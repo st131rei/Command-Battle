@@ -6,7 +6,7 @@ export function createPicker(state, side) {
 }
 
 export const currentUnit = p => p.order[p.index] ?? null;
-export const isComplete = p => p.index >= p.order.length;
+export const isComplete = p => p.order.every(id => id in p.picks);
 export const commandsOf = p => ({ ...p.picks });
 
 export function skillOptions(state, p) {
@@ -18,8 +18,34 @@ export function skillOptions(state, p) {
 
 const needsTarget = skill => skill.target === 'enemy' || skill.target === 'ally';
 
+// 次に選ぶキャラ: 今より後ろの未選択、無ければ先頭からの未選択、全員済みなら order.length
+function nextIndex(order, picks, from) {
+  const n = order.length;
+  for (let k = 1; k <= n; k++) {
+    const i = from + k;
+    if (i < n && !(order[i] in picks)) return i;
+  }
+  for (let i = 0; i < n; i++) if (!(order[i] in picks)) return i;
+  return n;
+}
+
 function confirm(p, id, skill, target) {
-  return { ...p, picks: { ...p.picks, [id]: { skill, target } }, index: p.index + 1, pendingSkill: null };
+  const picks = { ...p.picks, [id]: { skill, target } };
+  return { ...p, picks, index: nextIndex(p.order, picks, p.index), pendingSkill: null };
+}
+
+// 選ぶキャラを切り替える(選び済みでもよい。選び直すと上書き)
+export function focus(state, p, unitId) {
+  const i = p.order.indexOf(unitId);
+  if (i < 0) return p;
+  return { ...p, index: i, pendingSkill: null };
+}
+
+// キャラをタップしたとき: 対象待ちで候補なら対象に、自分の側なら切り替え
+export function tapUnit(state, p, unitId) {
+  if (p.pendingSkill !== null && targetOptions(state, p).includes(unitId)) return chooseTarget(state, p, unitId);
+  if (p.order.includes(unitId)) return focus(state, p, unitId);
+  return p;
 }
 
 export function chooseSkill(state, p, index) {

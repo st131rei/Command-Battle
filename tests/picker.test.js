@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createPicker, currentUnit, skillOptions, chooseSkill, targetOptions, chooseTarget, back, isComplete, commandsOf } from '../src/ui/picker.js';
+import { createPicker, currentUnit, skillOptions, chooseSkill, targetOptions, chooseTarget, back, isComplete, commandsOf, focus, tapUnit } from '../src/ui/picker.js';
 import { getUnit } from '../src/battle/state.js';
 import { battle } from './helpers.js';
 
@@ -95,4 +95,67 @@ test('B 側の Picker は B の3人だけを扱う', () => {
   const p = createPicker(s, 'B');
   assert.deepEqual(p.order, ['B0', 'B1', 'B2']);
   assert.deepEqual(targetOptions(s, chooseSkill(s, p, 0)), ['A0', 'A1', 'A2']);
+});
+
+// p2-sr: 技0 仮タックル(敵単体) / 技1 仮かばう(自分) / 技2 仮まもり(味方単体) / 技3 必殺
+test('2人目→1人目の順でも選べ、全員そろうと完了', () => {
+  const s = battle();
+  let p = focus(s, createPicker(s, 'A'), 'A1');
+  assert.equal(currentUnit(p), 'A1');
+  p = chooseSkill(s, p, 1);
+  assert.equal(currentUnit(p), 'A2');      // 後ろの未選択を優先
+  p = chooseSkill(s, p, 1);
+  assert.equal(currentUnit(p), 'A0');      // 後ろに無ければ先頭から
+  assert.equal(isComplete(p), false);
+  p = chooseSkill(s, p, 1);
+  assert.equal(isComplete(p), true);
+  assert.equal(currentUnit(p), null);
+});
+
+test('選び終えたキャラを focus して選び直すと上書きされ、他の選択は残る', () => {
+  const s = battle();
+  let p = createPicker(s, 'A');
+  p = chooseSkill(s, p, 1);                // A0 かばう
+  p = chooseTarget(s, chooseSkill(s, p, 0), 'B0'); // A1 タックル→B0
+  p = focus(s, p, 'A0');
+  assert.equal(currentUnit(p), 'A0');
+  assert.deepEqual(commandsOf(p).A0, { skill: 1, target: null });
+  p = chooseTarget(s, chooseSkill(s, p, 0), 'B2');
+  assert.deepEqual(commandsOf(p), { A0: { skill: 0, target: 'B2' }, A1: { skill: 0, target: 'B0' } });
+  assert.equal(currentUnit(p), 'A2');
+});
+
+test('focus は対象待ちを取り消し、自分の側にいないキャラなら何もしない', () => {
+  const s = battle();
+  let p = chooseSkill(s, createPicker(s, 'A'), 0);
+  assert.equal(focus(s, p, 'B0'), p);
+  p = focus(s, p, 'A0');
+  assert.equal(p.pendingSkill, null);
+});
+
+test('時間切れ用の commandsOf に順不同で選んだ分が全部入る', () => {
+  const s = battle();
+  let p = focus(s, createPicker(s, 'A'), 'A2');
+  p = chooseSkill(s, p, 1);
+  p = focus(s, p, 'A0');
+  p = chooseTarget(s, chooseSkill(s, p, 0), 'B1');
+  assert.deepEqual(commandsOf(p), { A2: { skill: 1, target: null }, A0: { skill: 0, target: 'B1' } });
+});
+
+test('味方対象の技を選んでいる最中の味方タップは対象選択になる', () => {
+  const s = battle();
+  let p = chooseSkill(s, createPicker(s, 'A'), 2);  // A0 仮まもり(味方)
+  p = tapUnit(s, p, 'A2');
+  assert.deepEqual(commandsOf(p).A0, { skill: 2, target: 'A2' });
+  assert.equal(currentUnit(p), 'A1');
+});
+
+test('対象選択中でなければ味方タップは focus、相手タップは何もしない', () => {
+  const s = battle();
+  const p0 = createPicker(s, 'A');
+  assert.equal(currentUnit(tapUnit(s, p0, 'A2')), 'A2');
+  assert.equal(tapUnit(s, p0, 'B1'), p0);
+  const p1 = chooseSkill(s, p0, 0);                  // 敵単体の対象待ち
+  assert.deepEqual(commandsOf(tapUnit(s, p1, 'B1')).A0, { skill: 0, target: 'B1' });
+  assert.equal(currentUnit(tapUnit(s, p1, 'A1')), 'A1'); // 敵対象待ちで味方タップ → 切り替え
 });
