@@ -1,6 +1,6 @@
 import { CHARACTERS } from '../data/characters.js';
 import { pull } from '../game/gacha.js';
-import { PULL_COST } from '../game/save.js';
+import { PULL_COST, ownedIds } from '../game/save.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -25,7 +25,7 @@ export function openGacha({ show, getSave, setSave, audio, onBack }) {
   const render = () => {
     const s = getSave();
     $('gacha-stones').textContent = s.stones;
-    $('gacha-owned').textContent = Object.keys(s.roster).length;
+    $('gacha-owned').textContent = ownedIds(s).length;
     $('gacha-candy').textContent = s.candy;
     $('gacha-1').disabled = s.stones < PULL_COST;
     $('gacha-10').disabled = s.stones < PULL_COST * 10;

@@ -2,6 +2,7 @@ import { CHARACTERS } from '../data/characters.js';
 
 // セーブデータ: 形・端末への保存・書き出し/読み込み(DOM に触れない)
 export const SAVE_KEY = 'cb-save';
+export const SAVE_VERSION = 1;
 export const PULL_COST = 10;        // 1回 = 10 石
 export const START_STONES = 1000;   // 100連分
 export const BATTLE_REWARD = 100;   // 対戦1回で10連分
@@ -16,21 +17,24 @@ const clampInt = (x, lo, hi, dflt) => (Number.isInteger(x) ? Math.min(hi, Math.m
 function normalizeOwned(o) {
   const r = isObj(o) ? o : {};
   return {
+    ...r,   // 新しい版で足された項目は残す
     awaken: clampInt(r.awaken, 0, 5, 0),
     exp: intIn(r.exp, 0, Number.MAX_SAFE_INTEGER, 0),
     affection: intIn(r.affection, 0, 100, 100),
   };
 }
 
-// 欠けた項目・おかしな値を初期値で埋める(項目が増えても古いデータが読める)
+// 欠けた項目・おかしな値を初期値で埋める。知らない項目やキャラは消さない
+// (新しい版のデータを古い版のページが読んで書き戻しても、育成やキャラが消えないように)
 export function normalize(raw) {
   if (!isObj(raw)) return null;
   const roster = {};
   if (isObj(raw.roster)) {
-    for (const [id, o] of Object.entries(raw.roster)) if (Object.hasOwn(CHARACTERS, id)) roster[id] = normalizeOwned(o);
+    for (const [id, o] of Object.entries(raw.roster)) if (id !== '__proto__') roster[id] = normalizeOwned(o);
   }
   return {
-    v: 1,
+    ...raw,
+    v: Number.isInteger(raw.v) && raw.v > SAVE_VERSION ? raw.v : SAVE_VERSION,
     stones: intIn(raw.stones, 0, Number.MAX_SAFE_INTEGER, START_STONES),
     candy: intIn(raw.candy, 0, Number.MAX_SAFE_INTEGER, 0),
     roster,
@@ -48,9 +52,17 @@ export function loadSave(storage) {
   }
 }
 
+// 今の版が知っているキャラだけ(画面・バトルで使う)
+export const ownedIds = save => Object.keys(save.roster).filter(id => Object.hasOwn(CHARACTERS, id));
+
+const storedVersion = storage => {
+  try { return JSON.parse(storage.getItem(SAVE_KEY) || '{}')?.v || 0; } catch { return 0; }
+};
+
 export function writeSave(storage, save) {
   try {
     if (!storage) return false;
+    if (save.v > SAVE_VERSION || storedVersion(storage) > SAVE_VERSION) return false;   // 新しい版のデータは古い版で上書きしない
     storage.setItem(SAVE_KEY, JSON.stringify(save));
     return true;
   } catch {

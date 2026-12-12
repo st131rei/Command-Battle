@@ -5,7 +5,7 @@ import { mountBattle } from './ui/battle-screen.js';
 import { createAudio, loadSettings, saveSettings } from './ui/audio.js';
 import { startOnline } from './ui/lobby.js';
 import { parseInvite } from './net/protocol.js';
-import { loadSave, writeSave, exportSave, importSave, addStones, BATTLE_REWARD } from './game/save.js';
+import { loadSave, writeSave, exportSave, importSave, addStones, ownedIds, BATTLE_REWARD, SAVE_KEY } from './game/save.js';
 import { openGacha } from './ui/gacha-screen.js';
 
 const $ = id => document.getElementById(id);
@@ -25,6 +25,12 @@ function updateSettings(next) {
 let save = loadSave(storage);
 const getSave = () => save;
 function setSave(next) { save = next; writeSave(storage, save); }
+// 別のタブ(や別に開いたアプリ)で保存されたら、こちらも読み直す。古い内容で上書きしないため
+window.addEventListener('storage', e => {
+  if (e.key !== SAVE_KEY) return;
+  save = loadSave(storage);
+  if (!$('gacha').hidden) $('gacha-back').click(), $('btn-gacha').click();
+});
 
 function show(id) {
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
@@ -97,7 +103,10 @@ function online(mode, initialCode = '') {
 $('btn-gacha').addEventListener('click', () => openGacha({ show, getSave, setSave, audio, onBack: () => show('home') }));
 
 // ---- データの書き出し・読み込み ----
-$('btn-data').addEventListener('click', () => { $('data-text').value = ''; $('data-status').textContent = ''; show('data'); });
+let pendingImport = null;   // 置き換える前に1回確かめる
+const resetImport = () => { pendingImport = null; $('data-import').textContent = '読み込む'; };
+$('btn-data').addEventListener('click', () => { $('data-text').value = ''; $('data-status').textContent = ''; resetImport(); show('data'); });
+$('data-text').addEventListener('input', resetImport);
 $('data-export').addEventListener('click', async () => {
   const box = $('data-text');
   box.value = exportSave(save);
@@ -105,11 +114,19 @@ $('data-export').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(box.value); $('data-status').textContent = 'コピーしました。メモなどに貼って保存してください'; }
   catch { $('data-status').textContent = '表示された文字をすべてコピーして保存してください'; }
 });
+const summary = s => `石 ${s.stones}・手持ち ${ownedIds(s).length} 体・飴 ${s.candy} 個`;
 $('data-import').addEventListener('click', () => {
+  if (pendingImport) {
+    setSave(pendingImport);
+    $('data-status').textContent = `読み込みました(${summary(pendingImport)})`;
+    resetImport();
+    return;
+  }
   const r = importSave($('data-text').value);
   if (!r.ok) { $('data-status').textContent = '読み込めませんでした: ' + r.error; return; }
-  setSave(r.save);
-  $('data-status').textContent = `読み込みました(石 ${r.save.stones}・手持ち ${Object.keys(r.save.roster).length} 体)`;
+  pendingImport = r.save;
+  $('data-import').textContent = '置き換える';
+  $('data-status').textContent = `今のデータ(${summary(save)})を、読み込むデータ(${summary(r.save)})に置き換えます。よければ「置き換える」を押してください`;
 });
 
 $('btn-host').addEventListener('click', () => online('host'));
@@ -157,7 +174,7 @@ $('btn-credits').addEventListener('click', async () => {
   } catch { box.textContent = 'なし'; }
 });
 
-for (const b of document.querySelectorAll('.panel .back')) b.addEventListener('click', () => show('home'));
+for (const b of document.querySelectorAll('.panel .back')) b.addEventListener('click', () => show(b.closest('#data') ? 'settings' : 'home'));
 
 // ---- ホーム画面に追加の案内(ブラウザで開いているときだけ) ----
 const installed = ['fullscreen', 'standalone'].some(m => window.matchMedia?.(`(display-mode: ${m})`).matches) || navigator.standalone === true;

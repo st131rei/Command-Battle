@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   SAVE_KEY, PULL_COST, START_STONES, BATTLE_REWARD,
-  newSave, normalize, loadSave, writeSave, exportSave, importSave, addStones,
+  newSave, normalize, loadSave, writeSave, exportSave, importSave, addStones, ownedIds,
 } from '../src/game/save.js';
 
 const mem = () => { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, m }; };
@@ -23,9 +23,10 @@ test('normalize: 知らないキャラ・負の石・小数・文字列を直す
   });
   assert.equal(s.stones, START_STONES);
   assert.equal(s.candy, 0);
-  assert.deepEqual(Object.keys(s.roster).sort(), ['p1-sr', 'p2-ssr']);
+  assert.deepEqual(Object.keys(s.roster).sort(), ['p1-sr', 'p2-ssr', 'toString', 'zz']);   // 知らない id も消さない(新しい版のキャラかもしれない)
   assert.deepEqual(s.roster['p1-sr'], { awaken: 5, exp: 0, affection: 100 });
   assert.deepEqual(s.roster['p2-ssr'], { awaken: 2, exp: 30, affection: 100 });
+  assert.deepEqual(s.roster.zz, { awaken: 1, exp: 0, affection: 100 });
   assert.deepEqual(s.teams, []);
   assert.equal(normalize(null), null);
   assert.equal(normalize([]), null);
@@ -77,4 +78,32 @@ test('addStones', () => {
   const t = addStones(s, BATTLE_REWARD);
   assert.equal(t.stones, 1100);
   assert.equal(s.stones, 1000);
+});
+
+test('新しい版で足された項目を消さない', () => {
+  const raw = { v: 1, stones: 5, candy: 1, roster: { 'p1-sr': { awaken: 1, exp: 0, affection: 90, level: 12, points: { atk: 3 } } }, teams: [], trainings: 7 };
+  const s = normalize(raw);
+  assert.equal(s.roster['p1-sr'].level, 12);
+  assert.deepEqual(s.roster['p1-sr'].points, { atk: 3 });
+  assert.equal(s.trainings, 7);
+});
+
+test('__proto__ の id は無視し、プロトタイプを汚さない', () => {
+  const s = normalize(JSON.parse('{"v":1,"roster":{"__proto__":{"awaken":1},"p1-sr":{}}}'));
+  assert.deepEqual(Object.keys(s.roster), ['p1-sr']);
+  assert.equal(({}).awaken, undefined);
+});
+
+test('新しい版の保存データは古い版で上書きしない', () => {
+  const st = mem();
+  st.setItem(SAVE_KEY, JSON.stringify({ v: 2, stones: 50, candy: 0, roster: {}, teams: [] }));
+  const s = loadSave(st);
+  assert.equal(s.v, 2);
+  assert.equal(writeSave(st, { ...s, stones: 0 }), false);
+  assert.equal(JSON.parse(st.m[SAVE_KEY]).stones, 50);
+});
+
+test('ownedIds: 今の版が知っているキャラだけ', () => {
+  const s = normalize({ v: 1, roster: { zz: {}, 'p1-sr': {} } });
+  assert.deepEqual(ownedIds(s), ['p1-sr']);
 });
