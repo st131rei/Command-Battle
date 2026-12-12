@@ -123,7 +123,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
       case 'counter':
         push(e, BEAT_MS.info, { fx: [{ type: 'lunge', unit: e.unit }] });
         break;
-      case 'miss': case 'cover': case 'stance':
+      case 'miss': case 'cover': case 'stance': case 'late':
         push(e, BEAT_MS.info, {});
         break;
       default: break;

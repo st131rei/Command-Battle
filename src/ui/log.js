@@ -16,6 +16,7 @@ export function formatEvent(e, state, mySide) {
       return line(`${e.crit ? '会心! ' : ''}${n(e.target)}に ${e.amount} ダメージ`, e.crit ? 'crit' : 'damage');
     case 'heal': return line(`${n(e.unit)}の HP が ${e.amount} 回復`, 'good');
     case 'cure': return line(`${n(e.unit)}の毒が治った`, 'good');
+    case 'late': return line('長期戦! ここからダメージが毎ターン上がっていく', 'combo');
     case 'faint': return line(`${n(e.unit)}は倒れた`, 'bad');
     case 'mod': {
       const up = e.mult > 1;
@@ -36,7 +37,7 @@ export function formatEvent(e, state, mySide) {
     case 'trait': {
       const t = {
         reviveOnce: '{u}は立ち上がった!', poisonImmune: '{u}は毒を受けつけない',
-        counterChance: '{u}の特性:反撃', firstStrike: '{u}の特性:先制', regen: '{u}の特性:再生',
+        counterChance: '{u}の特性:反撃', firstStrike: '{u}の特性:先制'
       }[e.trait];
       return t ? line(t.replace('{u}', n(e.unit)), 'trait') : null;
     }

@@ -29,8 +29,3 @@ export function rollCounterTrait(ctx, unit) {
 export function announceFirstStrike(ctx, unit) {
   if (unit.trait === 'firstStrike' && unit.alive) announce(ctx, unit, 'firstStrike');
 }
-
-// 特性「再生」(ターン終了時の回復の前に知らせる)
-export function announceRegen(ctx, unit) {
-  announce(ctx, unit, 'regen');
-}

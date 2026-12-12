@@ -169,3 +169,9 @@ test('回復: 緑の数字・HP 更新・声 heal・効果音 se-heal、毒治�
   assert.equal(b[1].patch[0].set.status.poison, 0);
   assert.equal(b[1].line.text, '仮Bの毒が治った');
 });
+
+test('長期戦の知らせは info の長さで1行出る', () => {
+  const b = buildTimeline([{ type: 'late' }], s, 'A');
+  assert.deepEqual(b.map(x => x.ms), [BEAT_MS.info]);
+  assert.equal(b[0].line.text, '長期戦! ここからダメージが毎ターン上がっていく');
+});

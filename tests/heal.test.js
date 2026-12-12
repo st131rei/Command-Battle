@@ -94,7 +94,6 @@ test('特性「再生」: ターン終了時に最大 HP の 5% 回復', () => {
   endOfTurn(ctx);
   const amt = Math.round(u.stats.hp * 0.05);
   assert.equal(u.hp, 100 + amt);
-  assert.ok(ctx.events.some(e => e.type === 'trait' && e.unit === 'A0' && e.trait === 'regen'));
   assert.ok(ctx.events.some(e => e.type === 'heal' && e.unit === 'A0' && e.amount === amt));
 });
 
@@ -138,4 +137,28 @@ test('追加効果: 身代わりが受けたら、単体の追加効果も身代
     also: [{ name: 'y', kind: 'debuff', target: 'enemy', stat: 'spd', mult: 0.8, turns: 2, chance: 1, mp: 0 }] }, 'B1');
   assert.deepEqual(ctx.events.filter(e => e.type === 'mod').map(e => e.unit), ['B0']);
   assert.equal(ctx.events.filter(e => e.type === 'cover').length, 1);   // 追加効果で2回かばわない
+});
+
+test('長期戦: 31ターン目の最初に1回だけ late イベント、ログは「長期戦!」', async () => {
+  const { formatEvent } = await import('../src/ui/log.js');
+  const s = battle();
+  s.turn = 30;
+  const r30 = resolveTurn(s, {}, () => 0.5);
+  assert.ok(!r30.events.some(e => e.type === 'late'));
+  const r31 = resolveTurn(r30.state, {}, () => 0.5);
+  assert.equal(r31.events[0].type, 'late');
+  assert.equal(r31.events.filter(e => e.type === 'late').length, 1);
+  const r32 = resolveTurn(r31.state, {}, () => 0.5);
+  assert.ok(!r32.events.some(e => e.type === 'late'));
+  assert.equal(formatEvent({ type: 'late' }, s, 'A').text, '長期戦! ここからダメージが毎ターン上がっていく');
+});
+
+test('再生: 特性の行は出さず、回復の行だけ', () => {
+  const s = battle();
+  const u = getUnit(s, 'A0');
+  u.trait = 'regen'; u.hp = 100;
+  const ctx = ctxOf(s);
+  endOfTurn(ctx);
+  assert.ok(!ctx.events.some(e => e.type === 'trait'));
+  assert.ok(ctx.events.some(e => e.type === 'heal' && e.unit === 'A0'));
 });

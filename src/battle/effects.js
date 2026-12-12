@@ -1,7 +1,7 @@
 import { BALANCE } from '../data/balance.js';
 import { aliveUnits, enemySide } from './state.js';
 import { calcDamage, effectiveStat } from './damage.js';
-import { tryRevive, blocksPoison, rollCounterTrait, announceRegen } from './traits.js';
+import { tryRevive, blocksPoison, rollCounterTrait } from './traits.js';
 
 export function addGauge(ctx, unit, amount) {
   if (!unit.alive) return;
@@ -150,10 +150,7 @@ export function endOfTurn(ctx) {
       applyHpLoss(ctx, u, amount);
       u.status.poison -= 1;
     }
-    if (u.alive && u.trait === 'regen' && u.hp < u.stats.hp) {
-      announceRegen(ctx, u);
-      healUnit(ctx, u, u.stats.hp * BALANCE.regenRatio);
-    }
+    if (u.alive && u.trait === 'regen') healUnit(ctx, u, u.stats.hp * BALANCE.regenRatio);   // 毎ターン出るので特性の行は出さない
     u.mods = u.mods.map(m => ({ ...m, turns: m.turns - 1 })).filter(m => m.turns > 0);
     u.guarding = false;
     u.countering = false;

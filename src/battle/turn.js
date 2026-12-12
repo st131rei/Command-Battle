@@ -81,6 +81,7 @@ export function resolveTurn(input, commands, rng) {
   if (input.winner) return { state: input, events: [] };
   const state = structuredClone(input);
   const ctx = { state, events: [], rng };
+  if (state.turn === BALANCE.lateStart + 1) ctx.events.push({ type: 'late' });   // 長期戦の始まりを知らせる
   const norm = normalizeCommands(state, commands, rng);
   const order = actionOrder(state, norm, rng);
   runSpecials(ctx, order.specials, norm);
