@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>接続検証(使い捨て)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 12px; background: #111; color: #eee; }
+  h1 { font-size: 18px; margin: 0 0 8px; }
+  section { background: #1c1c1c; border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+  label { display: block; font-size: 13px; margin: 6px 0 2px; }
+  input[type=text] { width: 100%; box-sizing: border-box; font-size: 16px; padding: 8px; background: #000; color: #eee; border: 1px solid #444; border-radius: 6px; }
+  button { font-size: 16px; padding: 10px 14px; margin: 6px 6px 0 0; border: 0; border-radius: 6px; background: #3a6ff7; color: #fff; }
+  button:disabled { background: #444; }
+  .code { font-size: 40px; letter-spacing: 6px; font-weight: bold; text-align: center; }
+  .big { font-size: 20px; font-weight: bold; }
+  .ok { color: #5fd35f; } .ng { color: #ff6060; } .warn { color: #f0c040; }
+  #log { font: 12px/1.4 monospace; white-space: pre-wrap; max-height: 40vh; overflow-y: auto; }
+  .row { display: flex; gap: 8px; align-items: center; }
+</style>
+</head>
+<body>
+<h1>接続検証(PeerJS + Metered TURN)</h1>
+
+<section id="setup">
+  <label>Metered のアプリ名(xxx.metered.live の xxx)</label>
+  <input type="text" id="app" autocomplete="off" autocapitalize="off">
+  <label>Metered の API キー</label>
+  <input type="text" id="key" autocomplete="off" autocapitalize="off">
+  <label class="row"><input type="checkbox" id="relayOnly"> 中継のみで接続する(TURN が働くかの確認用)</label>
+  <button id="shareBtn">設定入りリンクをコピー</button>
+</section>
+
+<section id="lobby">
+  <button id="hostBtn">部屋を作る</button>
+  <label>部屋コード</label>
+  <div class="row"><input type="text" id="codeIn" maxlength="4" autocapitalize="characters"><button id="joinBtn">入る</button></div>
+</section>
+
+<section id="room" hidden>
+  <div id="codeOut" class="code"></div>
+  <div id="status" class="big">待機中…</div>
+  <div id="route"></div>
+  <div id="rtt"></div>
+  <button id="msgBtn" disabled>メッセージ送信</button>
+  <button id="leaveBtn">閉じる</button>
+  <div id="recv"></div>
+</section>
+
+<section><div id="log"></div></section>
+
+<script>
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const PREFIX = 'command-battle-spike-';
+const $ = id => document.getElementById(id);
+const t0 = Date.now();
+function log(s, cls) {
+  const line = document.createElement('div');
+  if (cls) line.className = cls;
+  line.textContent = `[${((Date.now() - t0) / 1000).toFixed(1)}s] ${s}`;
+  $('log').prepend(line);
+}
+
+// 設定: URL の # (サーバーに送られない) → localStorage の順で読む
+const hash = new URLSearchParams(location.hash.slice(1));
+for (const k of ['app', 'key']) {
+  const v = hash.get(k) || localStorage.getItem('spike-' + k) || '';
+  $(k).value = v;
+}
+$('relayOnly').checked = hash.get('relay') === '1' || localStorage.getItem('spike-relay') === '1';
+function saveSettings() {
+  localStorage.setItem('spike-app', $('app').value.trim());
+  localStorage.setItem('spike-key', $('key').value.trim());
+  localStorage.setItem('spike-relay', $('relayOnly').checked ? '1' : '0');
+}
+if (hash.get('room')) $('codeIn').value = hash.get('room');
+
+$('shareBtn').onclick = async () => {
+  saveSettings();
+  const p = new URLSearchParams({ app: $('app').value.trim(), key: $('key').value.trim(), relay: $('relayOnly').checked ? '1' : '0' });
+  const url = location.origin + location.pathname + '#' + p;
+  try { await navigator.clipboard.writeText(url); log('リンクをコピーしました'); }
+  catch { prompt('このリンクをコピー', url); }
+};
+
+async function iceConfig() {
+  const app = $('app').value.trim(), key = $('key').value.trim();
+  const cfg = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+  if (app && key) {
+    try {
+      const r = await fetch(`https://${app}.metered.live/api/v1/turn/credentials?apiKey=${encodeURIComponent(key)}`);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      cfg.iceServers = await r.json();
+      log(`TURN 資格情報を取得: ${cfg.iceServers.length} 件`, 'ok');
+    } catch (e) {
+      log('TURN 資格情報の取得に失敗: ' + e.message, 'ng');
+    }
+  } else {
+    log('Metered 未設定: STUN のみで接続します', 'warn');
+  }
+  if ($('relayOnly').checked) { cfg.iceTransportPolicy = 'relay'; log('中継のみモード'); }
+  return cfg;
+}
+
+let peer = null, conn = null, pingTimer = null, lastRecv = 0, closed = false, sent = 0;
+
+function setStatus(s, cls) { $('status').textContent = s; $('status').className = 'big ' + (cls || ''); }
+
+function enterRoom(code) {
+  $('setup').hidden = true; $('lobby').hidden = true; $('room').hidden = false;
+  $('codeOut').textContent = code || '';
+}
+
+async function showRoute(pc) {
+  if (!pc) return;
+  const stats = await pc.getStats();
+  let pair = null;
+  stats.forEach(r => { if (r.type === 'transport' && r.selectedCandidatePairId) pair = stats.get(r.selectedCandidatePairId); });
+  if (!pair) stats.forEach(r => { if (r.type === 'candidate-pair' && r.state === 'succeeded' && (r.nominated || r.selected)) pair = pair || r; });
+  if (!pair) { $('route').textContent = '経路: 不明'; return; }
+  const l = stats.get(pair.localCandidateId), rm = stats.get(pair.remoteCandidateId);
+  const desc = c => c ? `${c.candidateType}${c.relayProtocol ? '/' + c.relayProtocol : ''} ${c.protocol || ''}` : '?';
+  const relayed = (l && l.candidateType === 'relay') || (rm && rm.candidateType === 'relay');
+  $('route').innerHTML = `経路: 自分=${desc(l)} / 相手=${desc(rm)} → <b class="${relayed ? 'warn' : 'ok'}">${relayed ? '中継(TURN)' : '直接'}</b>`;
+  log(`経路: 自分=${desc(l)} 相手=${desc(rm)} ${relayed ? '中継' : '直接'}`);
+}
+
+function watchIce(c) {
+  const pc = c.peerConnection;
+  if (!pc) return;
+  pc.addEventListener('iceconnectionstatechange', () => log('ICE: ' + pc.iceConnectionState));
+  pc.addEventListener('icecandidate', e => { if (e.candidate) log('自分の候補: ' + (e.candidate.type || '?') + ' ' + (e.candidate.protocol || '')); });
+}
+
+function onOpen(c) {
+  conn = c;
+  lastRecv = Date.now();
+  setStatus('接続しました', 'ok');
+  log('データ接続 open', 'ok');
+  $('msgBtn').disabled = false;
+  setTimeout(() => showRoute(c.peerConnection), 500);
+  pingTimer = setInterval(() => {
+    if (conn.open) conn.send({ t: 'ping', at: Date.now() });
+    if (Date.now() - lastRecv > 6000) disconnected('応答なし(6秒)');
+  }, 1000);
+  c.on('data', msg => {
+    lastRecv = Date.now();
+    if (msg.t === 'ping') conn.send({ t: 'pong', at: msg.at });
+    else if (msg.t === 'pong') $('rtt').textContent = `往復 ${Date.now() - msg.at} ms`;
+    else if (msg.t === 'msg') { $('recv').textContent = `受信: ${msg.text}`; log('受信: ' + msg.text); }
+  });
+  c.on('close', () => disconnected('相手が閉じた'));
+  c.on('error', e => disconnected('エラー: ' + e));
+}
+
+function disconnected(why) {
+  if (closed) return;
+  closed = true;
+  clearInterval(pingTimer);
+  log('切断: ' + why, 'ng');
+  setStatus('切断されました', 'ng');
+  $('msgBtn').disabled = true;
+  try { conn && conn.close(); } catch {}
+  try { peer && peer.destroy(); } catch {}
+  $('leaveBtn').textContent = 'ホームに戻る';
+}
+
+$('msgBtn').onclick = () => { sent++; conn.send({ t: 'msg', text: `こんにちは #${sent}` }); log('送信: #' + sent); };
+$('leaveBtn').onclick = () => { disconnected('自分で閉じた'); location.reload(); };
+window.addEventListener('pagehide', () => { try { conn && conn.close(); peer && peer.destroy(); } catch {} });
+
+$('hostBtn').onclick = async () => {
+  saveSettings();
+  let code = '';
+  for (let i = 0; i < 4; i++) code += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
+  enterRoom(code);
+  const config = await iceConfig();
+  peer = new Peer(PREFIX + code, { config });
+  peer.on('open', () => { setStatus('相手を待っています…'); log('部屋を作成: ' + code); });
+  peer.on('connection', c => {
+    if (conn) { c.close(); return; }
+    log('相手から接続要求');
+    watchIce(c);
+    c.on('open', () => onOpen(c));
+  });
+  peer.on('error', e => { log('Peer エラー: ' + e.type, 'ng'); setStatus('エラー: ' + e.type, 'ng'); });
+};
+
+$('joinBtn').onclick = async () => {
+  saveSettings();
+  const code = $('codeIn').value.trim().toUpperCase();
+  if (code.length !== 4) { log('部屋コードは4文字', 'ng'); return; }
+  enterRoom(code);
+  setStatus('接続中…');
+  const config = await iceConfig();
+  peer = new Peer({ config });
+  peer.on('open', () => {
+    log('シグナリング接続 OK');
+    const c = peer.connect(PREFIX + code, { serialization: 'json', reliable: true });
+    watchIce(c);
+    c.on('open', () => onOpen(c));
+    setTimeout(() => { if (!conn && !closed) { log('20秒つながらず', 'ng'); setStatus('つながりませんでした', 'ng'); } }, 20000);
+  });
+  peer.on('error', e => { log('Peer エラー: ' + e.type, 'ng'); setStatus('エラー: ' + e.type, 'ng'); });
+};
+</script>
+</body>
+</html>
