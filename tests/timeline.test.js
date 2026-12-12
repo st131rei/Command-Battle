@@ -1,0 +1,159 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { buildTimeline, badgesOf, BEAT_MS } from '../src/ui/timeline.js';
+import { battle } from './helpers.js';
+
+// A0 = 仮A(p1-ssr, friend p1) / A1 = 仮B(p2-sr) / A2 = 仮C(p3-ssr) / B0..B2 = 仮B(p2-sr, friend p2)
+const s = battle([{ charId: 'p1-ssr' }, {}, { charId: 'p3-ssr' }]);
+const act = (actor, skillIndex = 1, mp = 40) => ({ type: 'action', actor, skillIndex, name: '技', mp });
+const dmg = (target, amount = 30, crit = false, hp = 390) => ({ type: 'damage', actor: 'A0', target, amount, crit, elem: 1, hp });
+
+test('BEAT_MS の値', () => {
+  assert.deepEqual(BEAT_MS, { lunge: 500, cutin: 1500, hit: 700, faint: 600, info: 500, end: 800 });
+});
+
+test('通常の技: 踏み込み 500ms + 被弾 700ms、声は attack1 と damage1', () => {
+  const b = buildTimeline([act('A0'), dmg('B0')], s, 'A');
+  assert.deepEqual(b.map(x => x.ms), [500, 700]);
+  assert.deepEqual(b[0].fx, [{ type: 'lunge', unit: 'A0' }]);
+  assert.deepEqual(b[0].patch, [{ unit: 'A0', set: { mp: 40 } }]);
+  assert.deepEqual(b[0].voice, { friend: 'p1', cue: 'attack1' });
+  assert.equal(b[0].se, null);
+  assert.equal(b[0].line.kind, 'action');
+  assert.deepEqual(b[1].fx, [{ type: 'shake', unit: 'B0' }, { type: 'number', unit: 'B0', amount: 30, kind: 'damage' }]);
+  assert.deepEqual(b[1].patch, [{ unit: 'B0', set: { hp: 390 } }]);
+  assert.equal(b[1].se, 'se-hit');
+  assert.deepEqual(b[1].voice, { friend: 'p2', cue: 'damage1' });
+});
+
+test('同じキャラの2回目は attack2 / damage2、3回目は attack1 に戻る', () => {
+  const b = buildTimeline([act('A0'), dmg('B0'), act('A0'), dmg('B0'), act('A0')], s, 'A');
+  assert.deepEqual(b.map(x => x.voice.cue), ['attack1', 'damage1', 'attack2', 'damage2', 'attack1']);
+});
+
+test('×2 で ms が半分', () => {
+  assert.deepEqual(buildTimeline([act('A0'), dmg('B0')], s, 'A', 2).map(x => x.ms), [250, 350]);
+});
+
+test('会心は crit の数字と se-hit-strong', () => {
+  const [b] = buildTimeline([dmg('B0', 50, true)], s, 'A');
+  assert.equal(b.fx[1].kind, 'crit');
+  assert.equal(b.se, 'se-hit-strong');
+});
+
+test('必殺はカットイン 1500ms・special の声・se-cutin、必殺中の被弾は se-hit-strong', () => {
+  const b = buildTimeline([{ type: 'action', actor: 'A0', skillIndex: 3, name: '真の必殺', mp: 50 }, dmg('B0'), act('A1'), dmg('B1')], s, 'A');
+  assert.equal(b[0].ms, 1500);
+  assert.deepEqual(b[0].fx, [{ type: 'cutin', unit: 'A0', name: '真の必殺', variant: 'special' }]);
+  assert.deepEqual(b[0].voice, { friend: 'p1', cue: 'special' });
+  assert.equal(b[0].se, 'se-cutin');
+  assert.equal(b[1].se, 'se-hit-strong');
+  assert.equal(b[3].se, 'se-hit');
+});
+
+test('連携の直後の必殺は combo、友情技なら friendship・se-combo、combo/friendship 自体は beat にならない', () => {
+  const sp = actor => ({ type: 'action', actor, skillIndex: 3, name: '必殺', mp: 0 });
+  const b = buildTimeline([
+    sp('A0'), { type: 'combo', side: 'A', count: 2, mult: 1.2 }, sp('A2'),
+    { type: 'combo', side: 'A', count: 3, mult: 1.4 }, { type: 'friendship', units: ['A0', 'A1'], name: '友情' }, sp('A1'),
+  ], s, 'A');
+  assert.equal(b.length, 3);
+  assert.deepEqual(b.map(x => x.fx[0].variant), ['special', 'combo', 'friendship']);
+  assert.deepEqual(b.map(x => x.se), ['se-cutin', 'se-combo', 'se-combo']);
+});
+
+test('倒れる: down・alive=false・faint の声', () => {
+  const [b] = buildTimeline([{ type: 'faint', unit: 'B1' }], s, 'A');
+  assert.equal(b.ms, 600);
+  assert.deepEqual(b.fx, [{ type: 'down', unit: 'B1' }]);
+  assert.deepEqual(b.patch, [{ unit: 'B1', set: { alive: false } }]);
+  assert.deepEqual(b.voice, { friend: 'p2', cue: 'faint' });
+  assert.equal(b.se, 'se-faint');
+});
+
+test('復活(trait に hp): revive・回復の数字・heal の声・se-heal', () => {
+  const b = buildTimeline([{ type: 'faint', unit: 'A0' }, { type: 'trait', unit: 'A0', trait: 'reviveOnce', hp: 120 }], s, 'A')[1];
+  assert.equal(b.ms, 700);
+  assert.deepEqual(b.fx, [{ type: 'revive', unit: 'A0' }, { type: 'number', unit: 'A0', amount: 120, kind: 'heal' }]);
+  assert.deepEqual(b.patch, [{ unit: 'A0', set: { hp: 120, alive: true } }]);
+  assert.deepEqual(b.voice, { friend: 'p1', cue: 'heal' });
+  assert.equal(b.se, 'se-heal');
+});
+
+test('毒ダメージ: 揺れと毒の数字、声なしで se-debuff', () => {
+  const [b] = buildTimeline([{ type: 'poison', unit: 'B0', amount: 12, hp: 300 }], s, 'A');
+  assert.deepEqual(b.fx, [{ type: 'shake', unit: 'B0' }, { type: 'number', unit: 'B0', amount: 12, kind: 'poison' }]);
+  assert.deepEqual(b.patch, [{ unit: 'B0', set: { hp: 300 } }]);
+  assert.equal(b.voice, null);
+  assert.equal(b.se, 'se-debuff');
+});
+
+test('強化は heal の声と se-buff、弱体は声なしで se-debuff、mods に積まれる', () => {
+  const b = buildTimeline([
+    { type: 'mod', unit: 'A1', stat: 'atk', mult: 1.2, turns: 2 },
+    { type: 'mod', unit: 'A1', stat: 'def', mult: 0.7, turns: 2 },
+  ], s, 'A');
+  assert.deepEqual(b.map(x => x.ms), [500, 500]);
+  assert.deepEqual(b[0].voice, { friend: 'p2', cue: 'heal' });
+  assert.equal(b[0].se, 'se-buff');
+  assert.equal(b[1].voice, null);
+  assert.equal(b[1].se, 'se-debuff');
+  assert.deepEqual(b[1].patch, [{ unit: 'A1', set: { mods: [{ stat: 'atk', mult: 1.2, turns: 2 }, { stat: 'def', mult: 0.7, turns: 2 }] } }]);
+});
+
+test('毒の付与: status.poison を設定、se-debuff', () => {
+  const [b] = buildTimeline([{ type: 'status', unit: 'B2', status: 'poison', turns: 3 }], s, 'A');
+  assert.deepEqual(b.patch, [{ unit: 'B2', set: { status: { poison: 3 } } }]);
+  assert.equal(b.se, 'se-debuff');
+});
+
+test('決着: 勝者側で生き残っているキャラの victory。先に倒れたキャラは選ばれない', () => {
+  const b = buildTimeline([{ type: 'faint', unit: 'A0' }, { type: 'end', winner: 'A' }], s, 'A');
+  assert.equal(b[1].ms, 800);
+  assert.deepEqual(b[1].voice, { friend: 'p2', cue: 'victory' });
+  assert.equal(b[1].line.kind, 'end');
+});
+
+test('引き分けの end は声なし', () => {
+  assert.equal(buildTimeline([{ type: 'end', winner: 'draw' }], s, 'A')[0].voice, null);
+});
+
+test('反撃は踏み込み、かばう・外れ・構えは情報だけ', () => {
+  const b = buildTimeline([
+    { type: 'counter', unit: 'B0', target: 'A0' },
+    { type: 'cover', guard: 'B1', for: 'B0' },
+    { type: 'miss', actor: 'A0', target: 'B0' },
+    { type: 'stance', unit: 'B2', stance: 'guard' },
+  ], s, 'A');
+  assert.deepEqual(b.map(x => x.ms), [500, 500, 500, 500]);
+  assert.deepEqual(b[0].fx, [{ type: 'lunge', unit: 'B0' }]);
+  assert.deepEqual(b[1].fx, []);
+});
+
+test('gauge は 0ms で patch だけ、retarget と未知のイベントは beat にならない', () => {
+  const b = buildTimeline([
+    { type: 'gauge', unit: 'A0', value: 40 },
+    { type: 'retarget', actor: 'A0', from: 'B0', to: 'B1' },
+    { type: 'whatever' },
+  ], s, 'A');
+  assert.equal(b.length, 1);
+  assert.equal(b[0].ms, 0);
+  assert.deepEqual(b[0].patch, [{ unit: 'A0', set: { gauge: 40 } }]);
+  assert.equal(b[0].line, null);
+});
+
+test('相手側の視点では行の文章に「相手の」が付く', () => {
+  assert.match(buildTimeline([act('A0')], s, 'B')[0].line.text, /^相手の/);
+});
+
+test('入力の state を書き換えない', () => {
+  const before = JSON.stringify(s);
+  buildTimeline([act('A0'), dmg('B0'), { type: 'faint', unit: 'B0' }, { type: 'mod', unit: 'A1', stat: 'atk', mult: 1.2, turns: 2 }], s, 'A');
+  assert.equal(JSON.stringify(s), before);
+});
+
+test('badgesOf: 攻↑・防↓・毒', () => {
+  assert.deepEqual(badgesOf({ mods: [{ stat: 'atk', mult: 1.2 }, { stat: 'def', mult: 0.7 }], status: { poison: 2 } }), ['攻↑', '防↓', '毒']);
+  assert.deepEqual(badgesOf({ mods: [{ stat: 'spd', mult: 1.1 }, { stat: 'foc', mult: 0.8 }], status: { poison: 0 } }), ['速↑', '集↓']);
+  assert.deepEqual(badgesOf({ mods: [], status: { poison: 0 } }), []);
+});
