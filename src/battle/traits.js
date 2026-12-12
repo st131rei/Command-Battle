@@ -1,13 +1,13 @@
 import { BALANCE } from '../data/balance.js';
 
-const announce = (ctx, unit, trait) => ctx.events.push({ type: 'trait', unit: unit.id, trait });
+const announce = (ctx, unit, trait, extra = {}) => ctx.events.push({ type: 'trait', unit: unit.id, trait, ...extra });
 
 // HP が 0 になった直後に呼ぶ。立ち上がったら true
 export function tryRevive(ctx, unit) {
   if (unit.trait !== 'reviveOnce' || unit.traitUsed) return false;
   unit.traitUsed = true;
   unit.hp = Math.ceil(unit.stats.hp * BALANCE.reviveRatio);
-  announce(ctx, unit, 'reviveOnce');
+  announce(ctx, unit, 'reviveOnce', { hp: unit.hp });
   return true;
 }
 

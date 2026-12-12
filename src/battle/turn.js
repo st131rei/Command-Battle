@@ -41,7 +41,10 @@ function act(ctx, id, cmd, opts = {}) {
   }
   events.push({ type: 'action', actor: id, skillIndex, name: skill.name });
   u.mp -= skillIndex === 3 ? 0 : skill.mp;
-  if (skillIndex === 3) u.gauge = 0;
+  if (skillIndex === 3) {
+    u.gauge = 0;
+    events.push({ type: 'gauge', unit: id, value: 0 });
+  }
   applySkill(ctx, u, skill, target, opts);
 }
 

@@ -23,7 +23,7 @@ export function applyHpLoss(ctx, unit, amount) {
 
 export function dealDamage(ctx, actor, target, power, opts = {}) {
   const { amount, crit, elem } = calcDamage(actor, target, power, ctx.rng, opts);
-  ctx.events.push({ type: 'damage', actor: actor.id, target: target.id, amount, crit, elem });
+  ctx.events.push({ type: 'damage', actor: actor.id, target: target.id, amount, crit, elem, hp: Math.max(0, target.hp - amount) });
   const killed = applyHpLoss(ctx, target, amount);
   addGauge(ctx, actor, killed ? BALANCE.gauge.kill : BALANCE.gauge.attack);
   addGauge(ctx, target, BALANCE.gauge.hit);
@@ -115,7 +115,7 @@ export function endOfTurn(ctx) {
   for (const u of ctx.state.units) {
     if (u.alive && u.status.poison > 0) {
       const amount = Math.max(1, Math.round(u.stats.hp * BALANCE.poisonRatio));
-      ctx.events.push({ type: 'poison', unit: u.id, amount });
+      ctx.events.push({ type: 'poison', unit: u.id, amount, hp: Math.max(0, u.hp - amount) });
       applyHpLoss(ctx, u, amount);
       u.status.poison -= 1;
     }

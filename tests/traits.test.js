@@ -67,3 +67,12 @@ test('復活 + 毒: 毒で倒れても復活する', () => {
   assert.ok(traitEv(events, 'B0', 'reviveOnce'));
   assert.equal(getUnit(state, 'B0').alive, true);
 });
+
+test('復活の trait イベントの hp は立ち上がった後の HP', () => {
+  const s = battle(fast, [{ charId: 'p1-ssr', stats: { spd: 30 } }, spd(20), spd(10)]);
+  getUnit(s, 'B0').hp = 1;
+  const { events } = resolveTurn(s, { ...quiet, A0: { skill: 0, target: 'B0' } }, makeRng(1));
+  assert.equal(traitEv(events, 'B0', 'reviveOnce').hp, Math.ceil(460 * 0.3));
+  const d = events.find(e => e.type === 'damage' && e.target === 'B0');
+  assert.equal(d.hp, 0);
+});

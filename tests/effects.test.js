@@ -117,3 +117,11 @@ test('命中率は下限0.1・上限0.95に収まる', () => {
   assert.equal(statusChance(highFoc, lowFoc, 1), 0.95);
   assert.equal(statusChance(lowFoc, lowFoc, 0.5), 0.5);
 });
+
+test('poison イベントの hp', () => {
+  const s = battle([spd(100), spd(90), spd(80)], slow);
+  const b0 = getUnit(s, 'B0'); b0.status.poison = 2;
+  const { events } = resolveTurn(s, { A0: { skill: 1 }, A1: { skill: 1 }, A2: { skill: 1 }, B0: { skill: 1 }, B1: { skill: 1 }, B2: { skill: 1 } }, makeRng(1));
+  const p = events.find(e => e.type === 'poison' && e.unit === 'B0');
+  assert.equal(p.hp, b0.stats.hp - p.amount);
+});

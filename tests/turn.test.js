@@ -114,3 +114,19 @@ test('決着後の state を渡すと何もしない', () => {
   assert.deepEqual(events, []);
   assert.deepEqual(state, s);
 });
+
+test('damage イベントの hp は受けた側の残りHP', () => {
+  const s = battle(fast, slow);
+  const quietB = { B0: { skill: 1 }, B1: { skill: 1 }, B2: { skill: 1 } };
+  const { state, events } = resolveTurn(s, { ...quietB, A0: { skill: 0, target: 'B1' }, A1: { skill: 1 }, A2: { skill: 1 } }, makeRng(1));
+  const d = events.find(e => e.type === 'damage' && e.actor === 'A0');
+  assert.equal(d.hp, getUnit(state, d.target).hp);
+});
+
+test('必殺技を撃つと gauge 0 のイベントが action の直後に出る', () => {
+  const s = battle(fast, slow);
+  getUnit(s, 'A0').gauge = 80;
+  const { events } = resolveTurn(s, { A0: { skill: 3, target: 'B0' } }, makeRng(1));
+  const i = events.findIndex(e => e.type === 'action' && e.actor === 'A0');
+  assert.deepEqual(events[i + 1], { type: 'gauge', unit: 'A0', value: 0 });
+});
