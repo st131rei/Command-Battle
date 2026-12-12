@@ -81,6 +81,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave }) {
     }
     backBtn.disabled = phase !== 'pick' || (picker.index === 0 && picker.pendingSkill === null);
     skipBtn.hidden = phase !== 'play';
+    backBtn.hidden = phase === 'play';
   }
 
   const draw = () => { drawUnits(); drawBar(); };
@@ -155,6 +156,8 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave }) {
       draw();
       step();
     },
+    // 時間切れのときに使う、選びかけのコマンド
+    currentCommands() { return phase === 'pick' ? commandsOf(picker) : {}; },
     setRemaining(ms) {
       const s = Math.ceil(ms / 1000);
       timerEl.textContent = phase === 'pick' || phase === 'wait' ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : '';

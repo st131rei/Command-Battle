@@ -10,8 +10,9 @@ export function createSession(state, now, rng = Math.random) {
 
 export const remainingMs = (s, now) => (s.deadline === Infinity ? 0 : Math.max(0, s.deadline - now));
 
-function run(s, now) {
-  const result = resolveTurn(s.state, mergeCommands(s.submitted.A || {}, s.submitted.B || {}), s.rng);
+function run(s, now, fallback = {}) {
+  const pick = side => s.submitted[side] || fallback[side] || {};
+  const result = resolveTurn(s.state, mergeCommands(pick('A'), pick('B')), s.rng);
   const session = {
     ...s, state: result.state, turn: result.state.turn,
     deadline: result.state.winner ? Infinity : now + TURN_MS,
@@ -27,9 +28,10 @@ export function submit(s, side, commands, now, turn = s.turn) {
   return { session: next, result: null };
 }
 
-export function tick(s, now) {
+// fallback: 締切時に未提出の側が使う「選びかけ」のコマンド({ A?: cmds, B?: cmds })
+export function tick(s, now, fallback = {}) {
   if (s.state.winner || now < s.deadline) return { session: s, result: null };
-  return run(s, now);
+  return run(s, now, fallback);
 }
 
 // ログ再生が終わってから1分を数え始めるために使う

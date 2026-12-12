@@ -1,10 +1,11 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; background: #14161c; color: #eee; font-family: system-ui, "Hiragino Sans", sans-serif; overflow: hidden; -webkit-text-size-adjust: 100%; }
+html, .unit { touch-action: manipulation; }
 button { font: inherit; color: inherit; border: 0; border-radius: 8px; background: #2c3140; padding: 6px 10px; touch-action: manipulation; }
 button:disabled { opacity: .35; }
 button.primary { background: #3d6df2; font-size: 20px; padding: 12px 32px; }
-#app { height: 100dvh; width: 100vw; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+#app { height: 100vh; height: 100dvh; width: 100vw; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 .screen { height: 100%; }
 #home { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
 #home h1 { margin: 0; font-size: 32px; letter-spacing: 2px; }
@@ -46,5 +47,5 @@ button.primary { background: #3d6df2; font-size: 20px; padding: 12px 32px; }
 .skills button small { display: block; font-size: 10px; color: #aaa; }
 .skills button.special { background: #6a3d00; }
 .side-btns { display: flex; flex-direction: column; gap: 4px; }
-.side-btns button { font-size: 12px; padding: 4px 8px; }
+.side-btns button { font-size: 13px; padding: 4px 10px; min-height: 40px; }
 .result { position: absolute; inset: 0; background: rgba(0,0,0,.7); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; font-size: 32px; font-weight: bold; z-index: 10; }

@@ -35,7 +35,7 @@ function startPractice() {
   });
   const loop = setInterval(() => {
     if (playing) return;
-    handle(tick(session, Date.now()));
+    handle(tick(session, Date.now(), { A: screen.currentCommands() }));
     screen.setRemaining(remainingMs(session, Date.now()));
   }, 250);
 }

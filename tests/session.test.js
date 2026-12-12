@@ -104,3 +104,19 @@ test('restartTimer: 締切を now + 1分 に置き直す(決着後は Infinity �
   const done = { ...s, state: { ...s.state, winner: 'A' }, deadline: Infinity };
   assert.equal(restartTimer(done, 5000).deadline, Infinity);
 });
+
+test('締切で未提出の側は fallback(選びかけのコマンド)を使う', () => {
+  const s = createSession(battle(), 0, makeRng(1));
+  const r = tick(s, TURN_MS, { A: { A0: { skill: 1, target: null } } });
+  const a0 = r.result.events.find(e => e.type === 'action' && e.actor === 'A0');
+  const a1 = r.result.events.find(e => e.type === 'action' && e.actor === 'A1');
+  assert.equal(a0.skillIndex, 1);
+  assert.equal(a1.skillIndex, 0);
+});
+
+test('提出済みの側は fallback より提出したものを使う', () => {
+  let s = createSession(battle(), 0, makeRng(1));
+  s = submit(s, 'A', { A0: { skill: 1, target: null } }, 0).session;
+  const r = tick(s, TURN_MS, { A: { A0: { skill: 0, target: 'B0' } } });
+  assert.equal(r.result.events.find(e => e.type === 'action' && e.actor === 'A0').skillIndex, 1);
+});

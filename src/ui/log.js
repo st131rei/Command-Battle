@@ -28,8 +28,11 @@ export function formatEvent(e, state, mySide) {
     case 'counter': return line(`${n(e.unit)}の反撃!`, 'action');
     case 'stance':
       return line(e.stance === 'guard' ? `${n(e.unit)}は味方をかばう構え` : `${n(e.unit)}は反撃の構え`, 'info');
-    case 'combo': return line(`連携! ×${e.mult}`, 'combo');
-    case 'friendship': return line(`友情技「${e.name}」!`, 'friendship');
+    case 'combo': return line(`${e.side === mySide ? '' : '相手の'}連携! ×${e.mult}`, 'combo');
+    case 'friendship': {
+      const theirs = getUnit(state, e.units[0])?.side !== mySide;
+      return line(`${theirs ? '相手の' : ''}友情技「${e.name}」!`, 'friendship');
+    }
     case 'trait': {
       const t = {
         reviveOnce: '{u}は立ち上がった!', poisonImmune: '{u}は毒を受けつけない',

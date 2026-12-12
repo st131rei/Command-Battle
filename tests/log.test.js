@@ -74,3 +74,9 @@ test('end は視点で変わる', () => {
 test('未知の type は null', () => {
   assert.equal(f({ type: 'teleport', unit: 'A0' }), null);
 });
+
+test('連携・友情技は相手側なら「相手の」が付く', () => {
+  assert.equal(f({ type: 'combo', side: 'B', count: 2, mult: 1.2 }).text, '相手の連携! ×1.2');
+  assert.equal(f({ type: 'friendship', units: ['B0', 'B1'], name: '友' }).text, '相手の友情技「友」!');
+  assert.equal(f({ type: 'combo', side: 'B', count: 2, mult: 1.2 }, 'B').text, '連携! ×1.2');
+});
