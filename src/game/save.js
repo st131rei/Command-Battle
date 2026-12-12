@@ -14,6 +14,13 @@ const isObj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const intIn = (x, lo, hi, dflt) => (Number.isInteger(x) && x >= lo && x <= hi ? x : dflt);
 const clampInt = (x, lo, hi, dflt) => (Number.isInteger(x) ? Math.min(hi, Math.max(lo, x)) : dflt);
 
+const POINT_KEYS = ['hp', 'mp', 'atk', 'def', 'spd', 'foc'];
+function normalizePoints(p) {
+  const r = isObj(p) ? p : {};
+  return Object.fromEntries(POINT_KEYS.map(k => [k, intIn(r[k], 0, Number.MAX_SAFE_INTEGER, 0)]));
+}
+export const newOwned = () => ({ awaken: 0, exp: 0, affection: 100, points: normalizePoints() });
+
 function normalizeOwned(o) {
   const r = isObj(o) ? o : {};
   return {
@@ -21,6 +28,7 @@ function normalizeOwned(o) {
     awaken: clampInt(r.awaken, 0, 5, 0),
     exp: intIn(r.exp, 0, Number.MAX_SAFE_INTEGER, 0),
     affection: intIn(r.affection, 0, 100, 100),
+    points: normalizePoints(r.points),
   };
 }
 

@@ -65,7 +65,7 @@ test('新規 → 覚醒1〜5 → 経験値', () => {
   assert.deepEqual(kinds[0], { kind: 'new', charId: id });
   for (let a = 1; a <= 5; a++) assert.deepEqual(kinds[a], { kind: 'awaken', charId: id, awaken: a });
   assert.deepEqual(kinds[6], { kind: 'exp', charId: id, exp: 100 });
-  assert.deepEqual(s.roster[id], { awaken: 5, exp: 200, affection: 100 });
+  assert.deepEqual(s.roster[id], { awaken: 5, exp: 200, affection: 100, points: { hp: 0, mp: 0, atk: 0, def: 0, spd: 0, foc: 0 } });
 });
 
 test('SSR の重複の経験値は 300', () => {

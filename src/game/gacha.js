@@ -1,5 +1,5 @@
 import { CHARACTERS } from '../data/characters.js';
-import { PULL_COST } from './save.js';
+import { PULL_COST, newOwned } from './save.js';
 
 // ガチャ: 抽選と重複の処理(DOM に触れない)
 export const RATES = { SSR: 0.03, SR: 0.10 };
@@ -27,7 +27,7 @@ export function pull(save, times, rng) {
     if (r.kind === 'candy') { candy += r.count; results.push(r); continue; }
     const own = roster[r.charId];
     if (!own) {
-      roster[r.charId] = { awaken: 0, exp: 0, affection: 100 };
+      roster[r.charId] = newOwned();
       results.push({ kind: 'new', charId: r.charId });
     } else if (own.awaken < MAX_AWAKEN) {
       roster[r.charId] = { ...own, awaken: own.awaken + 1 };

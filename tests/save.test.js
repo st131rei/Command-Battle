@@ -18,15 +18,15 @@ test('定数と初期データ', () => {
 test('normalize: 知らないキャラ・負の石・小数・文字列を直す', () => {
   const s = normalize({
     v: 1, stones: -5, candy: 2.5,
-    roster: { 'p1-sr': { awaken: 9, exp: -1 }, zz: { awaken: 1 }, toString: {}, 'p2-ssr': { awaken: 2, exp: 30, affection: 150 } },
+    roster: { 'p1-sr': { awaken: 9, exp: -1 }, zz: { awaken: 1 }, toString: {}, 'p2-ssr': { awaken: 2, exp: 30, affection: 150, points: { hp: 0, mp: 0, atk: 0, def: 0, spd: 0, foc: 0 } } },
     teams: 'x',
   });
   assert.equal(s.stones, START_STONES);
   assert.equal(s.candy, 0);
   assert.deepEqual(Object.keys(s.roster).sort(), ['p1-sr', 'p2-ssr', 'toString', 'zz']);   // 知らない id も消さない(新しい版のキャラかもしれない)
-  assert.deepEqual(s.roster['p1-sr'], { awaken: 5, exp: 0, affection: 100 });
-  assert.deepEqual(s.roster['p2-ssr'], { awaken: 2, exp: 30, affection: 100 });
-  assert.deepEqual(s.roster.zz, { awaken: 1, exp: 0, affection: 100 });
+  assert.deepEqual(s.roster['p1-sr'], { awaken: 5, exp: 0, affection: 100, points: { hp: 0, mp: 0, atk: 0, def: 0, spd: 0, foc: 0 } });
+  assert.deepEqual(s.roster['p2-ssr'], { awaken: 2, exp: 30, affection: 100, points: { hp: 0, mp: 0, atk: 0, def: 0, spd: 0, foc: 0 } });
+  assert.deepEqual(s.roster.zz, { awaken: 1, exp: 0, affection: 100, points: { hp: 0, mp: 0, atk: 0, def: 0, spd: 0, foc: 0 } });
   assert.deepEqual(s.teams, []);
   assert.equal(normalize(null), null);
   assert.equal(normalize([]), null);
@@ -34,7 +34,7 @@ test('normalize: 知らないキャラ・負の石・小数・文字列を直す
 });
 
 test('normalize: 正しい値はそのまま', () => {
-  const s = { v: 1, stones: 30, candy: 7, roster: { 'p1-sr': { awaken: 1, exp: 100, affection: 40 } }, teams: [] };
+  const s = { v: 1, stones: 30, candy: 7, roster: { 'p1-sr': { awaken: 1, exp: 100, affection: 40, points: { hp: 0, mp: 0, atk: 0, def: 0, spd: 0, foc: 0 } } }, teams: [] };
   assert.deepEqual(normalize(s), s);
 });
 
@@ -48,7 +48,7 @@ test('loadSave: 保存領域が無い・壊れている・例外でも初期デ�
 
 test('writeSave → loadSave の往復、書けないときは false', () => {
   const st = mem();
-  const s = { ...newSave(), stones: 40, candy: 3, roster: { 'p3-ssr': { awaken: 0, exp: 0, affection: 100 } } };
+  const s = { ...newSave(), stones: 40, candy: 3, roster: { 'p3-ssr': { awaken: 0, exp: 0, affection: 100, points: { hp: 0, mp: 0, atk: 0, def: 0, spd: 0, foc: 0 } } } };
   assert.equal(writeSave(st, s), true);
   assert.deepEqual(loadSave(st), s);
   assert.equal(writeSave({ setItem() { throw new Error('full'); } }, s), false);
@@ -56,7 +56,7 @@ test('writeSave → loadSave の往復、書けないときは false', () => {
 });
 
 test('書き出し → 読み込みの往復', () => {
-  const s = { ...newSave(), stones: 70, candy: 12, roster: { 'p1-ssr': { awaken: 3, exp: 300, affection: 88 } } };
+  const s = { ...newSave(), stones: 70, candy: 12, roster: { 'p1-ssr': { awaken: 3, exp: 300, affection: 88, points: { hp: 0, mp: 0, atk: 0, def: 0, spd: 0, foc: 0 } } } };
   const text = exportSave(s);
   assert.ok(text.startsWith('CB1:'));
   assert.deepEqual(importSave(text), { ok: true, save: s });
@@ -84,7 +84,7 @@ test('新しい版で足された項目を消さない', () => {
   const raw = { v: 1, stones: 5, candy: 1, roster: { 'p1-sr': { awaken: 1, exp: 0, affection: 90, level: 12, points: { atk: 3 } } }, teams: [], trainings: 7 };
   const s = normalize(raw);
   assert.equal(s.roster['p1-sr'].level, 12);
-  assert.deepEqual(s.roster['p1-sr'].points, { atk: 3 });
+  assert.deepEqual(s.roster['p1-sr'].points, { hp: 0, mp: 0, atk: 3, def: 0, spd: 0, foc: 0 });
   assert.equal(s.trainings, 7);
 });
 
