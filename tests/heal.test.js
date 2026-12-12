@@ -129,3 +129,13 @@ test('再生持ちで硬いキャラどうしでも決着する(SSR なかた ×
   for (let i = 0; i < 100 && !s.winner; i++) s = resolveTurn(s, all, () => 0.5).state;   // 再生 26 > 技1 約20
   assert.ok(s.winner, 'winner');
 });
+
+test('追加効果: 身代わりが受けたら、単体の追加効果も身代わりに付く', () => {
+  const s = battle();
+  getUnit(s, 'B0').guarding = true;
+  const ctx = ctxOf(s, () => 0.01);
+  applySkill(ctx, getUnit(s, 'A0'), { name: 'x', kind: 'attack', target: 'enemy', power: 50, mp: 0,
+    also: [{ name: 'y', kind: 'debuff', target: 'enemy', stat: 'spd', mult: 0.8, turns: 2, chance: 1, mp: 0 }] }, 'B1');
+  assert.deepEqual(ctx.events.filter(e => e.type === 'mod').map(e => e.unit), ['B0']);
+  assert.equal(ctx.events.filter(e => e.type === 'cover').length, 1);   // 追加効果で2回かばわない
+});

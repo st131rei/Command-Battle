@@ -116,9 +116,9 @@ test('振り直し: 全部未振りに戻る', () => {
 });
 
 test('セーブの points は正規化される(無い・負・小数・文字列)', () => {
-  const s = normalize({ v: 1, roster: { 'p1-sr': {}, 'p2-sr': { points: { hp: -1, atk: 2.5, def: 'x', spd: 3 } } } });
-  assert.deepEqual(s.roster['p1-sr'].points, { hp: 0, mp: 0, atk: 0, def: 0, spd: 0, foc: 0 });
-  assert.deepEqual(s.roster['p2-sr'].points, { hp: 0, mp: 0, atk: 0, def: 0, spd: 3, foc: 0 });
+  const s = normalize({ v: 1, roster: { 'nakata-sr': {}, 'ogata-sr': { points: { hp: -1, atk: 2.5, def: 'x', spd: 3 } } } });
+  assert.deepEqual(s.roster['nakata-sr'].points, { hp: 0, mp: 0, atk: 0, def: 0, spd: 0, foc: 0 });
+  assert.deepEqual(s.roster['ogata-sr'].points, { hp: 0, mp: 0, atk: 0, def: 0, spd: 3, foc: 0 });
 });
 
 test('振れる数を超えて保存されたポイントは使わない(未振り扱い)', () => {

@@ -85,9 +85,11 @@ export function healUnit(ctx, unit, amount) {
 }
 
 export function applySkill(ctx, actor, skill, targetId, opts = {}) {
+  let hitId = targetId;   // 単体技で実際に当たった相手(身代わりならそちら)
   for (const t0 of targetsOf(ctx, actor, skill, targetId)) {
     if (!t0.alive || !actor.alive) continue;
-    const t = coverTarget(ctx, actor, skill, t0);
+    const t = opts.noCover ? t0 : coverTarget(ctx, actor, skill, t0);
+    if (skill.target === 'enemy' || skill.target === 'ally') hitId = t.id;
     switch (skill.kind) {
       case 'attack':
         dealDamage(ctx, actor, t, skill.power, opts);
@@ -133,7 +135,9 @@ export function applySkill(ctx, actor, skill, targetId, opts = {}) {
   // 追加効果: 本体のあとに、同じ対象指定で順に(連携倍率などは本体だけ)
   for (const extra of skill.also || []) {
     if (!actor.alive) break;
-    applySkill(ctx, actor, { ...extra, also: undefined }, targetId, { isCounter: opts.isCounter });
+    // 本体と同じ種類の単体対象なら本体が実際に当たった相手へ(身代わりの判定はもうしない)
+    const sameKind = extra.target === skill.target;
+    applySkill(ctx, actor, { ...extra, also: undefined }, sameKind ? hitId : targetId, { isCounter: opts.isCounter, noCover: sameKind });
   }
 }
 

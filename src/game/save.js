@@ -38,7 +38,7 @@ export function normalize(raw) {
   if (!isObj(raw)) return null;
   const roster = {};
   if (isObj(raw.roster)) {
-    for (const [id, o] of Object.entries(raw.roster)) if (id !== '__proto__') roster[id] = normalizeOwned(o);
+    for (const [id, o] of Object.entries(raw.roster)) if (id !== '__proto__' && !CHARACTERS[id]?.hidden) roster[id] = normalizeOwned(o);   // 仮キャラは消す
   }
   return {
     ...raw,

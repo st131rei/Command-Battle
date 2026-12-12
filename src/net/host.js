@@ -10,7 +10,7 @@ const none = match => ({ match, out: [], result: null });
 
 // 古いページのゲストが知らないキャラを送ってきてもホストが止まらないように確かめる
 const STAT_KEYS = ['hp', 'mp', 'atk', 'def', 'spd', 'foc'];
-const knownFighter = f => Object.hasOwn(CHARACTERS, f.charId)
+export const knownFighter = f => Object.hasOwn(CHARACTERS, f.charId) && !CHARACTERS[f.charId].hidden
   && STAT_KEYS.every(k => typeof f.stats[k] === 'number' && Number.isFinite(f.stats[k]) && f.stats[k] >= 0);
 
 export function createHost(hostTeam, now, rng) {

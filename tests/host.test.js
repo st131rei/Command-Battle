@@ -7,8 +7,8 @@ import { makeRng } from '../src/battle/rng.js';
 import { CHARACTERS } from '../src/data/characters.js';
 
 const fighter = id => ({ charId: id, stats: { ...CHARACTERS[id].base } });
-const hostTeam = ['p1-ssr', 'p2-sr', 'p3-ssr'].map(fighter);
-const guestTeam = ['p2-ssr', 'p3-sr', 'p1-sr'].map(fighter);
+const hostTeam = ['kinpara-ssr', 'ogata-sr', 'yamaguchi-ssr'].map(fighter);
+const guestTeam = ['sugai-ssr', 'yamaguchi-sr', 'nakata-sr'].map(fighter);
 const hello = { t: 'hello', v: PROTOCOL, team: guestTeam };
 
 function started(now = 0) {
@@ -26,7 +26,7 @@ test('hello で start と timer を送り、A=ホスト編成・B=ゲスト編�
   assert.equal(r.match.phase, 'battle');
   assert.deepEqual(r.out.map(m => m.t), ['start', 'timer']);
   const st = r.out[0].state;
-  assert.deepEqual(st.units.map(u => u.charId), ['p1-ssr', 'p2-sr', 'p3-ssr', 'p2-ssr', 'p3-sr', 'p1-sr']);
+  assert.deepEqual(st.units.map(u => u.charId), ['kinpara-ssr', 'ogata-sr', 'yamaguchi-ssr', 'sugai-ssr', 'yamaguchi-sr', 'nakata-sr']);
   assert.deepEqual(r.out[1], { t: 'timer', turn: 1, ms: TURN_MS });
   assert.equal(r.result, null);
 });
@@ -133,7 +133,7 @@ test('決着後の cmd は無視', () => {
   // ゲストの3人を倒した状態にして 1 ターン回す
   m = { ...m, session: { ...m.session, state: structuredClone(m.session.state) } };
   for (const u of m.session.state.units.filter(u => u.side === 'B')) u.hp = 1;
-  m = onHostCommands(m, { A0: { skill: 2, target: null } }, 10).match;
+  m = onHostCommands(m, { A0: { skill: 1, target: null } }, 10).match;
   const r = onGuest(m, { t: 'cmd', turn: 1, commands: {} }, 10);
   if (r.match.phase === 'over') {
     const after = onGuest(r.match, { t: 'cmd', turn: r.match.session.turn, commands: {} }, 20);
@@ -154,14 +154,21 @@ test('不正なメッセージは無視', () => {
 
 test('知らないキャラや壊れた能力値の hello は error を返し lobby のまま', () => {
   const bads = [
-    [fighter('p1-sr'), fighter('p1-sr'), { charId: 'zz', stats: { ...CHARACTERS['p1-sr'].base } }],
-    [fighter('p1-sr'), fighter('p1-sr'), { charId: 'toString', stats: { ...CHARACTERS['p1-sr'].base } }],
-    [fighter('p1-sr'), fighter('p1-sr'), { charId: 'p2-sr', stats: {} }],
-    [fighter('p1-sr'), fighter('p1-sr'), { charId: 'p2-sr', stats: { ...CHARACTERS['p2-sr'].base, hp: 'x' } }],
+    [fighter('nakata-sr'), fighter('nakata-sr'), { charId: 'zz', stats: { ...CHARACTERS['nakata-sr'].base } }],
+    [fighter('nakata-sr'), fighter('nakata-sr'), { charId: 'toString', stats: { ...CHARACTERS['nakata-sr'].base } }],
+    [fighter('nakata-sr'), fighter('nakata-sr'), { charId: 'ogata-sr', stats: {} }],
+    [fighter('nakata-sr'), fighter('nakata-sr'), { charId: 'ogata-sr', stats: { ...CHARACTERS['ogata-sr'].base, hp: 'x' } }],
   ];
   for (const team of bads) {
     const r = onGuest(createHost(hostTeam, 0, makeRng(1)), { t: 'hello', v: PROTOCOL, team }, 0);
     assert.equal(r.match.phase, 'lobby');
     assert.deepEqual(r.out, [{ t: 'error', reason: 'team' }]);
   }
+});
+
+test('hello: 仮キャラ(hidden)を含むチームは team エラー', async () => {
+  const { knownFighter } = await import('../src/net/host.js');
+  const { CHARACTERS } = await import('../src/data/characters.js');
+  assert.equal(knownFighter({ charId: 'p1-sr', stats: { ...CHARACTERS['p1-sr'].base } }), false);
+  assert.equal(knownFighter({ charId: 'nakata-sr', stats: { ...CHARACTERS['nakata-sr'].base } }), true);
 });
