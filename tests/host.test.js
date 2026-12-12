@@ -151,3 +151,17 @@ test('不正なメッセージは無視', () => {
     assert.deepEqual(r.out, []);
   }
 });
+
+test('知らないキャラや壊れた能力値の hello は error を返し lobby のまま', () => {
+  const bads = [
+    [fighter('p1-sr'), fighter('p1-sr'), { charId: 'zz', stats: { ...CHARACTERS['p1-sr'].base } }],
+    [fighter('p1-sr'), fighter('p1-sr'), { charId: 'toString', stats: { ...CHARACTERS['p1-sr'].base } }],
+    [fighter('p1-sr'), fighter('p1-sr'), { charId: 'p2-sr', stats: {} }],
+    [fighter('p1-sr'), fighter('p1-sr'), { charId: 'p2-sr', stats: { ...CHARACTERS['p2-sr'].base, hp: 'x' } }],
+  ];
+  for (const team of bads) {
+    const r = onGuest(createHost(hostTeam, 0, makeRng(1)), { t: 'hello', v: PROTOCOL, team }, 0);
+    assert.equal(r.match.phase, 'lobby');
+    assert.deepEqual(r.out, [{ t: 'error', reason: 'team' }]);
+  }
+});

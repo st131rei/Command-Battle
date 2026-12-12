@@ -12,6 +12,7 @@ const REASONS = {
   network: '通信できません。電波を確かめてください',
   'server-error': '接続サーバーにつながりません',
   version: '相手とゲームの版が違います。両方ともページを読み込み直してください',
+  team: '相手とゲームの版が違います。両方ともページを読み込み直してください',
 };
 
 // 部屋を作る / 入る → 対戦 → 終了・切断 までの流れ。DOM と通信をつなぐだけで、進行の判断は host.js / guest.js
@@ -57,6 +58,7 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
   $('lobby-join').hidden = mode !== 'join';
   $('lobby-link').hidden = true;
   $('lobby-code').textContent = '----';
+  $('lobby-copy').onclick = null;   // 前の部屋のリンクをコピーしないように
   status(mode === 'host' ? '部屋を準備しています…' : '部屋コードを入れてください');
 
   if (mode === 'host') {
@@ -92,7 +94,7 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
           status('相手を待っています…(このコードかリンクを相手に送ってください)');
         },
         onOpen: () => status('接続しました。準備中…'),
-        onData: msg => apply(onGuest(match, msg, Date.now())),
+        onData: msg => { if (!ended) apply(onGuest(match, msg, Date.now())); },
         onClose,
       });
     });
@@ -110,6 +112,7 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
           ice,
           onOpen: () => { status('接続しました。準備中…'); link.send(guestHello(view)); },
           onData: msg => {
+            if (ended) return;   // やめた直後に届いたものは使わない
             const r = onHost(view, msg, Date.now());
             view = r.view;
             if (!r.show) return;

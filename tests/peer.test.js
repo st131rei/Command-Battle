@@ -1,0 +1,125 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { hostRoom, joinRoom } from '../src/net/peer.js';
+
+// PeerJS の代わり。on で登録し、emit で発火させる
+class Emitter {
+  constructor() { this.h = {}; }
+  on(ev, fn) { (this.h[ev] ||= []).push(fn); }
+  emit(ev, ...a) { for (const fn of this.h[ev] || []) fn(...a); }
+}
+class FakeConn extends Emitter {
+  constructor() { super(); this.open = false; this.sent = []; this.closed = false; }
+  send(m) { this.sent.push(m); }
+  close() { this.closed = true; }
+  doOpen() { this.open = true; this.emit('open'); }
+}
+class FakePeer extends Emitter {
+  constructor(id) { super(); this.id = id; this.destroyed = false; this.reconnects = 0; FakePeer.all.push(this); }
+  destroy() { this.destroyed = true; }
+  reconnect() { this.reconnects++; }
+  connect() { this.conn = new FakeConn(); return this.conn; }
+}
+FakePeer.all = [];
+globalThis.window = { Peer: FakePeer };
+
+function setup() {
+  FakePeer.all = [];
+  const calls = { close: [], open: 0 };
+  return calls;
+}
+
+test('ホスト: 開く前に失敗した接続では部屋を閉じず、次の接続を受け入れる', () => {
+  const calls = setup();
+  const room = hostRoom({ ice: {}, onOpen: () => calls.open++, onData() {}, onClose: w => calls.close.push(w) });
+  const peer = FakePeer.all[0];
+  const c1 = new FakeConn();
+  peer.emit('connection', c1);
+  c1.emit('error');
+  assert.deepEqual(calls.close, []);
+  assert.equal(peer.destroyed, false);
+  const c2 = new FakeConn();
+  peer.emit('connection', c2);
+  assert.equal(c2.closed, false);
+  c2.doOpen();
+  assert.equal(calls.open, 1);
+  c2.emit('close');
+  assert.deepEqual(calls.close, ['closed']);
+  assert.equal(peer.destroyed, true);
+  room.close();
+});
+
+test('ホスト: 待っている間にシグナリングが切れたら、部屋を閉じずにつなぎ直す', () => {
+  const calls = setup();
+  hostRoom({ ice: {}, onClose: w => calls.close.push(w) });
+  const peer = FakePeer.all[0];
+  peer.emit('open');
+  peer.emit('error', { type: 'network' });
+  peer.emit('disconnected');
+  assert.deepEqual(calls.close, []);
+  assert.equal(peer.destroyed, false);
+  assert.equal(peer.reconnects, 1);
+});
+
+test('ホスト: 対戦中のシグナリングの切断では対戦を終わらせない', () => {
+  const calls = setup();
+  hostRoom({ ice: {}, onClose: w => calls.close.push(w) });
+  const peer = FakePeer.all[0];
+  const c = new FakeConn();
+  peer.emit('connection', c);
+  c.doOpen();
+  peer.emit('error', { type: 'network' });
+  peer.emit('error', { type: 'server-error' });
+  peer.emit('disconnected');
+  assert.deepEqual(calls.close, []);
+  assert.equal(c.closed, false);
+  c.emit('close');
+  assert.deepEqual(calls.close, ['closed']);
+});
+
+test('ゲスト: 対戦中のシグナリングの切断では対戦を終わらせない', () => {
+  const calls = setup();
+  joinRoom('AB2C', { ice: {}, onClose: w => calls.close.push(w) });
+  const peer = FakePeer.all[0];
+  peer.emit('open');
+  peer.conn.doOpen();
+  peer.emit('error', { type: 'network' });
+  peer.emit('disconnected');
+  assert.deepEqual(calls.close, []);
+  peer.conn.emit('close');
+  assert.deepEqual(calls.close, ['closed']);
+});
+
+test('ゲスト: 部屋が無いときは peer-unavailable で閉じる', () => {
+  const calls = setup();
+  joinRoom('AB2C', { ice: {}, onClose: w => calls.close.push(w) });
+  const peer = FakePeer.all[0];
+  peer.emit('open');
+  peer.emit('error', { type: 'peer-unavailable' });
+  assert.deepEqual(calls.close, ['peer-unavailable']);
+  assert.equal(peer.destroyed, true);
+});
+
+test('ホスト: 部屋ができる前のエラーは失敗として閉じる', () => {
+  const calls = setup();
+  hostRoom({ ice: {}, onClose: w => calls.close.push(w) });
+  FakePeer.all[0].emit('error', { type: 'server-error' });
+  assert.deepEqual(calls.close, ['server-error']);
+});
+
+test('ホスト: 開きかけの接続があっても、新しい接続を受け入れる', () => {
+  const calls = setup();
+  hostRoom({ ice: {}, onOpen: () => calls.open++, onClose: w => calls.close.push(w) });
+  const peer = FakePeer.all[0];
+  const c1 = new FakeConn();
+  peer.emit('connection', c1);
+  const c2 = new FakeConn();
+  peer.emit('connection', c2);
+  assert.equal(c1.closed, true);
+  c2.doOpen();
+  assert.equal(calls.open, 1);
+  const c3 = new FakeConn();
+  peer.emit('connection', c3);
+  assert.equal(c3.closed, true);   // 対戦中の3人目は断る
+  c2.emit('close');
+});

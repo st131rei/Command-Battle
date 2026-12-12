@@ -4,6 +4,8 @@ import { makeRoomCode, peerIdOf, validMessage } from './protocol.js';
 const STUN = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
 const PING_MS = 1000;
 const TIMEOUT_MS = 6000;
+// シグナリングサーバーとの間だけの不調。つながったデータ通信には影響しない
+const SIGNAL_ERRORS = new Set(['network', 'server-error', 'socket-error', 'socket-closed', 'disconnected']);
 
 export async function iceConfig({ app, key } = {}) {
   if (!app || !key) return STUN;
@@ -18,18 +20,22 @@ export async function iceConfig({ app, key } = {}) {
 }
 
 // 1本のデータ接続を見張る。ping/pong/bye は中で処理し、それ以外の正しいメッセージだけ onData へ
-function wire(conn, peer, { onOpen, onData, onClose }) {
-  let lastRecv = Date.now(), timer = null, closed = false;
+// 開く前に失敗したら onAbort(部屋は残す)、開いた後に切れたら peer ごと閉じて onClose
+function wire(conn, peer, { onOpen, onData, onClose, onAbort }) {
+  let lastRecv = Date.now(), timer = null, closed = false, opened = false;
   const end = why => {
     if (closed) return;
     closed = true;
     clearInterval(timer);
     try { conn.close(); } catch { /* 無視 */ }
+    if (!opened) { onAbort?.(why); return; }
     try { peer.destroy(); } catch { /* 無視 */ }
     onClose?.(why);
   };
   const send = msg => { try { if (conn.open) conn.send(msg); } catch { /* 無視 */ } };
   conn.on('open', () => {
+    if (closed) return;
+    opened = true;
     lastRecv = Date.now();
     timer = setInterval(() => {
       send({ t: 'ping', at: Date.now() });
@@ -39,7 +45,7 @@ function wire(conn, peer, { onOpen, onData, onClose }) {
   });
   conn.on('data', msg => {
     lastRecv = Date.now();
-    if (!validMessage(msg)) return;
+    if (closed || !validMessage(msg)) return;
     if (msg.t === 'ping') { send({ t: 'pong', at: msg.at }); return; }
     if (msg.t === 'pong') return;
     if (msg.t === 'bye') { end('bye'); return; }
@@ -49,6 +55,7 @@ function wire(conn, peer, { onOpen, onData, onClose }) {
   conn.on('error', () => end('error'));
   return {
     send,
+    isOpen: () => opened && !closed,
     close() { send({ t: 'bye' }); setTimeout(() => end('left'), 100); },
     end,
   };
@@ -56,27 +63,41 @@ function wire(conn, peer, { onOpen, onData, onClose }) {
 
 // 部屋を作る。コードが使われていたら作り直す(最大5回)
 export function hostRoom({ ice, onCode, onOpen, onData, onClose }) {
-  let link = null, peer = null, tries = 0, done = false;
-  const fail = why => { if (done) return; done = true; try { peer?.destroy(); } catch { /* 無視 */ } onClose?.(why); };
+  let link = null, peer = null, tries = 0, done = false, ready = false;
+  const finish = why => { if (done) return; done = true; onClose?.(why); };
+  const fail = why => { if (done) return; try { peer?.destroy(); } catch { /* 無視 */ } finish(why); };
   const api = {
     send: msg => link?.send(msg),
-    close: () => { if (link) link.close(); else fail('left'); },
+    close: () => { if (link?.isOpen()) link.close(); else fail('left'); },
   };
   const open = () => {
     const code = makeRoomCode();
     const p = new window.Peer(peerIdOf(code), { config: ice });
     peer = p;
-    p.on('open', () => onCode?.(code));
+    ready = false;
+    p.on('open', () => { if (p !== peer) return; ready = true; onCode?.(code); });
     p.on('connection', conn => {
-      if (link) { try { conn.close(); } catch { /* 無視 */ } return; }   // 2人目は断る
-      link = wire(conn, p, { onOpen, onData, onClose: why => { if (done) return; done = true; onClose?.(why); } });
+      if (p !== peer || done) return;
+      if (link?.isOpen()) { try { conn.close(); } catch { /* 無視 */ } return; }   // 対戦中の2人目は断る
+      if (link) link.end('replaced');   // 開きかけの古い接続は捨てて、新しい方を使う
+      const mine = wire(conn, p, {
+        onOpen, onData, onClose: finish,
+        onAbort: () => { if (link === mine) link = null; },   // 部屋は残し、入り直しを待つ
+      });
+      link = mine;
     });
     p.on('error', err => {
       if (p !== peer) return;   // 作り直す前の古い部屋
-      if (err?.type === 'unavailable-id' && !link && ++tries < 5) { peer = null; try { p.destroy(); } catch { /* 無視 */ } open(); return; }
-      if (link) link.end('error'); else fail(err?.type || 'error');
+      const type = err?.type || 'error';
+      if (type === 'unavailable-id' && !link && ++tries < 5) { peer = null; try { p.destroy(); } catch { /* 無視 */ } open(); return; }
+      if (link?.isOpen()) return;   // 対戦中は ping の途切れで判断する
+      if (ready && SIGNAL_ERRORS.has(type)) return;   // 待っている間の不調は disconnected でつなぎ直す
+      fail(type);
     });
-    p.on('disconnected', () => { if (p === peer && !link) fail('signal'); });
+    p.on('disconnected', () => {
+      if (p !== peer || done || link?.isOpen()) return;
+      try { p.reconnect(); } catch { fail('signal'); }
+    });
   };
   open();
   return api;
@@ -86,14 +107,19 @@ export function hostRoom({ ice, onCode, onOpen, onData, onClose }) {
 export function joinRoom(code, { ice, onOpen, onData, onClose }) {
   let link = null, done = false;
   const peer = new window.Peer(undefined, { config: ice });
-  const fail = why => { if (done) return; done = true; try { peer.destroy(); } catch { /* 無視 */ } onClose?.(why); };
+  const finish = why => { if (done) return; done = true; onClose?.(why); };
+  const fail = why => { if (done) return; try { peer.destroy(); } catch { /* 無視 */ } finish(why); };
   peer.on('open', () => {
+    if (done || link) return;
     const conn = peer.connect(peerIdOf(code), { reliable: true, serialization: 'json' });
-    link = wire(conn, peer, { onOpen, onData, onClose: why => { if (done) return; done = true; onClose?.(why); } });
+    link = wire(conn, peer, { onOpen, onData, onClose: finish, onAbort: fail });
   });
-  peer.on('error', err => { if (link && err?.type !== 'peer-unavailable') link.end('error'); else fail(err?.type || 'error'); });
+  peer.on('error', err => {
+    if (link?.isOpen()) return;   // 対戦中は ping の途切れで判断する
+    fail(err?.type || 'error');
+  });
   return {
     send: msg => link?.send(msg),
-    close: () => { if (link) link.close(); else fail('left'); },
+    close: () => { if (link?.isOpen()) link.close(); else fail('left'); },
   };
 }

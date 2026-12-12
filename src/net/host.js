@@ -1,11 +1,17 @@
 import { createBattle } from '../battle/state.js';
 import { createSession, submit, tick, restartTimer, remainingMs, TURN_MS } from '../battle/session.js';
 import { PROTOCOL, validMessage } from './protocol.js';
+import { CHARACTERS } from '../data/characters.js';
 
 // ホストの進行(純粋)。戻り値は { match, out: ゲストに送るメッセージ, result: 自分の画面で再生する結果 }
 export const READY_CAP_MS = 30000;
 
 const none = match => ({ match, out: [], result: null });
+
+// 古いページのゲストが知らないキャラを送ってきてもホストが止まらないように確かめる
+const STAT_KEYS = ['hp', 'mp', 'atk', 'def', 'spd', 'foc'];
+const knownFighter = f => Object.hasOwn(CHARACTERS, f.charId)
+  && STAT_KEYS.every(k => typeof f.stats[k] === 'number' && Number.isFinite(f.stats[k]) && f.stats[k] >= 0);
 
 export function createHost(hostTeam, now, rng) {
   return { phase: 'lobby', hostTeam, session: null, ready: { A: false, B: false }, resultAt: 0, draftB: null, rng };
@@ -39,6 +45,7 @@ export function onGuest(match, msg, now) {
   if (msg.t === 'hello') {
     if (match.phase !== 'lobby') return none(match);
     if (msg.v !== PROTOCOL) return { match, out: [{ t: 'error', reason: 'version' }], result: null };
+    if (!msg.team.every(knownFighter)) return { match, out: [{ t: 'error', reason: 'team' }], result: null };
     const state = createBattle(match.hostTeam, msg.team);
     const session = createSession(state, now, match.rng);
     return { match: { ...match, phase: 'battle', session }, out: [{ t: 'start', state }, { t: 'timer', turn: state.turn, ms: TURN_MS }], result: null };
