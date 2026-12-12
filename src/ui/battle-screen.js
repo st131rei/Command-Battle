@@ -290,14 +290,25 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   }
 
   // 再生中は画面のどこをタップしても最後まで飛ばす
-  const onSkipTap = e => { if (phase === 'play' && !e.target.closest('.top')) finishPlayback(); };
+  // 飛ばしたタップが、指の下のキャラの選択や長押しにならないよう、その後の click も捨てる
+  let skippedAt = -Infinity;
+  const onSkipTap = e => {
+    if (phase !== 'play' || e.target.closest('.top')) return;
+    e.stopPropagation();
+    skippedAt = Date.now();
+    finishPlayback();
+  };
+  const onClickAfterSkip = e => { if (Date.now() - skippedAt < 800) { e.stopPropagation(); e.preventDefault(); skippedAt = -Infinity; } };
   root.addEventListener('pointerdown', onSkipTap, true);
+  root.addEventListener('click', onClickAfterSkip, true);
 
   history.push({ text: `— ターン ${state.turn} —`, kind: 'info' });
   draw();
 
   return {
     showTurn(result, done) {
+      if (phase === 'over') return;
+      if (phase === 'play') finishPlayback();   // 前のターンの再生中に次が届いたら、前を最後まで進めてから
       resolved = result;
       onPlaybackEnd = done || null;
       shown = structuredClone(shown);
@@ -310,6 +321,6 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     currentCommands() { return phase === 'pick' ? commandsOf(picker) : {}; },
     setRemaining(ms) { timerEl.textContent = phase === 'pick' || phase === 'wait' ? fmtTime(ms) : ''; },
     setSettings(s) { opts = { ...s }; drawControls(); },
-    destroy() { clearTimeout(timer); root.removeEventListener('pointerdown', onSkipTap, true); root.classList.remove('playing'); root.replaceChildren(); },
+    destroy() { clearTimeout(timer); root.removeEventListener('pointerdown', onSkipTap, true); root.removeEventListener('click', onClickAfterSkip, true); root.classList.remove('playing'); root.replaceChildren(); },
   };
 }

@@ -56,7 +56,8 @@ test('声の優先度: 必殺は被弾を上書き、被弾は必殺を上書き
   assert.equal(voiceWins('damage1', 'special'), true);
   assert.equal(voiceWins('special', 'damage1'), false);
   assert.equal(voiceWins('attack1', 'attack2'), true);
-  assert.equal(voiceWins('faint', 'victory'), false);
+  assert.equal(voiceWins('faint', 'victory'), true);   // 決着の直前は必ず誰かが倒れているので、勝利が上書きする
+  assert.equal(voiceWins('victory', 'special'), false);
   assert.equal(voiceWins('heal', 'select'), false);
   assert.equal(voiceWins(null, 'select'), true);
 });
@@ -118,4 +119,72 @@ test('同じ BGM をもう一度頼んでも作り直さない', () => {
   a.playBgm('bgm-win', { loop: false });
   assert.equal(made[0].paused, true);
   assert.equal(made[1].loop, false);
+});
+
+// Web Audio の偽物(iPhone 向けの経路)
+function fakeCtx({ decodeFails = false } = {}) {
+  const started = [];
+  const ctx = {
+    state: 'suspended', destination: {},
+    resume() { this.state = 'running'; return Promise.resolve(); },
+    decodeAudioData(buf) { return decodeFails ? Promise.reject(new Error('bad')) : Promise.resolve({ buf }); },
+    createGain() { return { gain: { value: 1 }, connect() {} }; },
+    createBufferSource() {
+      const src = { buffer: null, loop: false, onended: null, stopped: false,
+        connect(g) { this.gain = g; }, start() { started.push(this); }, stop() { this.stopped = true; } };
+      return src;
+    },
+  };
+  return { ctx, started };
+}
+const flush = () => new Promise(r => setTimeout(r, 0));
+
+test('AudioContext があれば、最初のタップで resume し、効果音は読み込んだ音を鳴らす', async () => {
+  const { ctx, started } = fakeCtx();
+  const loads = [];
+  const a = createAudio({ settings: DEFAULT_SETTINGS, ctx, load: async url => { loads.push(url); return new ArrayBuffer(8); } });
+  a.unlock();
+  assert.equal(ctx.state, 'running');
+  a.playSe('se-hit');
+  await flush(); await flush();
+  assert.deepEqual(loads, ['assets/sound/se-hit.mp3']);
+  assert.equal(started.length, 1);
+  assert.equal(started[0].gain.gain.value, 0.6);
+  a.playSe('se-hit');
+  await flush(); await flush();
+  assert.equal(loads.length, 1);   // 2回目は読み込み済みを使う
+  assert.equal(started.length, 2);
+});
+
+test('AudioContext 経路: 読み込み・解読の失敗は黙って無視し、声の枠も空く', async () => {
+  const caught = [];
+  const onRej = r => caught.push(r);
+  process.on('unhandledRejection', onRej);
+  try {
+    const { ctx, started } = fakeCtx({ decodeFails: true });
+    const a = createAudio({ settings: DEFAULT_SETTINGS, ctx, load: async () => { throw new Error('404'); } });
+    a.playVoice('p1', 'special'); a.playBgm('bgm-battle'); a.playSe('se-hit');
+    await flush(); await flush();
+    assert.equal(started.length, 0);
+    const b = createAudio({ settings: DEFAULT_SETTINGS, ctx, load: async () => new ArrayBuffer(8) });
+    b.playVoice('p1', 'special');
+    await flush(); await flush(); await new Promise(r => setTimeout(r, 10));
+  } finally { process.off('unhandledRejection', onRej); }
+  assert.deepEqual(caught, []);
+});
+
+test('AudioContext 経路: 声は優先度で上書き、BGM はループして消音で止まる', async () => {
+  const { ctx, started } = fakeCtx();
+  const a = createAudio({ settings: DEFAULT_SETTINGS, ctx, load: async () => new ArrayBuffer(8) });
+  a.playVoice('p1', 'attack1'); await flush(); await flush();
+  a.playVoice('p2', 'damage1'); await flush(); await flush();
+  assert.equal(started.length, 1);
+  a.playVoice('p2', 'special'); await flush(); await flush();
+  assert.equal(started.length, 2);
+  assert.equal(started[0].stopped, true);
+  a.playBgm('bgm-battle'); await flush(); await flush();
+  const bgm = started[2];
+  assert.equal(bgm.loop, true);
+  a.setSettings({ ...DEFAULT_SETTINGS, muted: true });
+  assert.equal(bgm.stopped, true);
 });

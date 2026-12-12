@@ -20,75 +20,139 @@ export function saveSettings(storage, settings) {
   try { storage.setItem(KEY, JSON.stringify(settings)); } catch { /* 保存できなくても遊べる */ }
 }
 
-export const VOICE_PRIORITY = { special: 6, faint: 5, victory: 4, attack1: 3, attack2: 3, damage1: 2, damage2: 2, heal: 1, select: 0 };
+// 勝利は最優先(決着の直前は必ず誰かの「倒れる」声が鳴っているため)
+export const VOICE_PRIORITY = { victory: 7, special: 6, faint: 5, attack1: 3, attack2: 3, damage1: 2, damage2: 2, heal: 1, select: 0 };
 
 export function voiceWins(current, next) {
   if (current == null) return true;
   return (VOICE_PRIORITY[next] ?? 0) >= (VOICE_PRIORITY[current] ?? 0);
 }
 
-export function createAudio({ settings, makeAudio = src => new Audio(src) }) {
-  let s = { ...settings };
-  let voice = null, voiceCue = null;
-  let bgm = null, bgmName = null, bgmLoop = true;
+const SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+const defaultLoad = url => fetch(url).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); });
 
-  function start(src, volume, loop = false) {
-    let a;
-    try { a = makeAudio(src); } catch { return null; }
-    a.volume = volume;
-    a.loop = loop;
-    a.addEventListener('error', () => {});
-    try {
-      const p = a.play();
-      if (p && typeof p.catch === 'function') p.catch(() => {});
-    } catch { /* 鳴らせない */ }
-    return a;
-  }
-  const stop = a => { try { a?.pause(); } catch { /* 無視 */ } };
-
-  function startBgm() {
-    stop(bgm);
-    bgm = bgmName ? start(`assets/sound/${bgmName}.mp3`, s.bgm, bgmLoop) : null;
-  }
-
+// 鳴らした音1つ分の取っ手: stop() / setVolume(v) / onEnd(f)(終わり・失敗のどちらでも1回呼ぶ)
+function handle() {
+  const ends = [];
+  let ended = false;
   return {
-    // iPhone は触れた直後に一度鳴らすと、以後の再生が許される
+    ends, stopped: false,
+    finish() { if (ended) return; ended = true; for (const f of ends) { try { f(); } catch { /* 無視 */ } } },
+    onEnd(f) { if (ended) f(); else ends.push(f); },
+  };
+}
+
+// iPhone でも鳴るよう、AudioContext があればそちらで鳴らす(最初のタップで resume すれば以後は自由に鳴らせる)
+function webBackend(ctx, load) {
+  const cache = new Map();
+  const buffer = url => {
+    if (!cache.has(url)) {
+      cache.set(url, Promise.resolve().then(() => load(url)).then(b => ctx.decodeAudioData(b)).catch(() => null));
+    }
+    return cache.get(url);
+  };
+  return {
+    unlock() {
+      try { const p = ctx.resume?.(); if (p && typeof p.catch === 'function') p.catch(() => {}); } catch { /* 無視 */ }
+      try {
+        const src = ctx.createBufferSource();
+        src.buffer = ctx.createBuffer(1, 1, 22050);
+        src.connect(ctx.destination);
+        src.start(0);
+      } catch { /* 無視 */ }
+    },
+    play(url, volume, loop) {
+      const h = handle();
+      let node = null, gain = null;
+      h.stop = () => { h.stopped = true; try { node?.stop(); } catch { /* 無視 */ } h.finish(); };
+      h.setVolume = v => { if (gain) gain.gain.value = v; };
+      buffer(url).then(buf => {
+        if (!buf || h.stopped) { h.finish(); return; }
+        gain = ctx.createGain();
+        gain.gain.value = volume;
+        gain.connect(ctx.destination);
+        node = ctx.createBufferSource();
+        node.buffer = buf;
+        node.loop = loop;
+        node.connect(gain);
+        node.onended = () => h.finish();
+        node.start(0);
+      }).catch(() => h.finish());
+      return h;
+    },
+  };
+}
+
+function elementBackend(makeAudio) {
+  return {
     unlock() {
       try {
-        const a = makeAudio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=');
+        const a = makeAudio(SILENT_WAV);
         a.volume = 0;
         const p = a.play();
         if (p && typeof p.catch === 'function') p.catch(() => {});
       } catch { /* 無視 */ }
     },
+    play(url, volume, loop) {
+      const h = handle();
+      let a = null;
+      h.stop = () => { h.stopped = true; try { a?.pause(); } catch { /* 無視 */ } h.finish(); };
+      h.setVolume = v => { if (a) a.volume = v; };
+      try { a = makeAudio(url); } catch { h.finish(); return h; }
+      a.volume = volume;
+      a.loop = loop;
+      a.addEventListener('ended', () => h.finish());
+      a.addEventListener('error', () => h.finish());
+      try {
+        const p = a.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch { /* 鳴らせない */ }
+      return h;
+    },
+  };
+}
+
+export function createAudio({ settings, makeAudio = src => new Audio(src), ctx = null, load = defaultLoad }) {
+  const out = ctx ? webBackend(ctx, load) : elementBackend(makeAudio);
+  let s = { ...settings };
+  let voice = null, voiceCue = null;
+  let bgm = null, bgmName = null, bgmLoop = true;
+
+  function startBgm() {
+    bgm?.stop();
+    if (!bgmName) { bgm = null; return; }
+    const h = out.play(`assets/sound/${bgmName}.mp3`, s.bgm, bgmLoop);
+    bgm = h;
+    if (!bgmLoop) h.onEnd(() => { if (bgm === h) { bgm = null; bgmName = null; } });
+  }
+
+  return {
+    unlock() { out.unlock(); },
     playSe(name) {
       if (s.muted) return;
-      start(`assets/sound/${name}.mp3`, s.se);
+      out.play(`assets/sound/${name}.mp3`, s.se, false);
     },
     playVoice(friend, cue) {
       if (s.muted) return;
       if (voice && !voiceWins(voiceCue, cue)) return;
-      stop(voice);
-      const a = start(`assets/voice/${friend}/${cue}.mp3`, s.voice);
-      if (!a) { voice = null; voiceCue = null; return; }
-      voice = a; voiceCue = cue;
-      const done = () => { if (voice === a) { voice = null; voiceCue = null; } };
-      a.addEventListener('ended', done);
-      a.addEventListener('error', done);
+      voice?.stop();
+      const h = out.play(`assets/voice/${friend}/${cue}.mp3`, s.voice, false);
+      voice = h; voiceCue = cue;
+      h.onEnd(() => { if (voice === h) { voice = null; voiceCue = null; } });
     },
     playBgm(name, { loop = true } = {}) {
       if (name === bgmName && bgm && !s.muted) return;
       bgmName = name; bgmLoop = loop;
-      if (s.muted) { stop(bgm); bgm = null; return; }
+      if (s.muted) { bgm?.stop(); bgm = null; return; }
       startBgm();
     },
-    stopBgm() { stop(bgm); bgm = null; bgmName = null; },
+    stopBgm() { bgm?.stop(); bgm = null; bgmName = null; },
     setSettings(next) {
       const wasMuted = s.muted;
       s = { ...next };
-      if (s.muted) { stop(bgm); bgm = null; stop(voice); voice = null; voiceCue = null; return; }
+      if (s.muted) { bgm?.stop(); bgm = null; voice?.stop(); voice = null; voiceCue = null; return; }
       if (wasMuted && bgmName) startBgm();
-      else if (bgm) bgm.volume = s.bgm;
+      else bgm?.setVolume(s.bgm);
     },
     settings: () => ({ ...s }),
   };

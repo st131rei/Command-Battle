@@ -9,7 +9,8 @@ const fighter = id => ({ charId: id, stats: { ...CHARACTERS[id].base } });
 const storage = (() => { try { return window.localStorage; } catch { return null; } })();
 
 let settings = loadSettings(storage);
-const audio = createAudio({ settings });
+const AC = window.AudioContext || window.webkitAudioContext;
+const audio = createAudio({ settings, ctx: AC ? new AC() : null });
 function updateSettings(next) {
   settings = { ...next };
   saveSettings(storage, settings);
