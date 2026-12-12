@@ -7,6 +7,9 @@ import { startOnline } from './ui/lobby.js';
 import { parseInvite } from './net/protocol.js';
 import { loadSave, writeSave, exportSave, importSave, addStones, ownedIds, BATTLE_REWARD, SAVE_KEY } from './game/save.js';
 import { openGacha } from './ui/gacha-screen.js';
+import { openRoster } from './ui/roster-screen.js';
+import { openTeams } from './ui/team-screen.js';
+import { activeTeam, activeSlot, fightersOf } from './game/teams.js';
 
 const $ = id => document.getElementById(id);
 const fighter = id => ({ charId: id, stats: { ...CHARACTERS[id].base } });
@@ -29,16 +32,34 @@ function setSave(next) { save = next; writeSave(storage, save); }
 window.addEventListener('storage', e => {
   if (e.key !== SAVE_KEY) return;
   save = loadSave(storage);
-  if (!$('gacha').hidden) $('gacha-back').click(), $('btn-gacha').click();
+  // 開いている画面を読み直した内容で描き直す
+  for (const [screen, btn] of [['gacha', 'btn-gacha'], ['roster', 'btn-roster'], ['teams', 'btn-teams']]) {
+    if (!$(screen).hidden) $(btn).click();
+  }
+  if (!$('home').hidden) show('home');
 });
 
 function show(id) {
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
+  if (id === 'home') renderHomeTeam();
 }
+
+// ホームに「使う編成」を出す
+function renderHomeTeam(warn = '') {
+  const ids = activeTeam(save);
+  const box = $('home-team');
+  box.classList.toggle('warn', !!warn);
+  box.textContent = warn || (ids
+    ? `使う編成 ${activeSlot(save) + 1}: ${ids.map(id => CHARACTERS[id].name + (CHARACTERS[id].rank === 'SSR' ? '(SSR)' : '')).join('・')}`
+    : '編成なし(ガチャで仲間を集めて「編成」で3人選んでください)');
+}
+// 練習・対戦に使うチーム。編成が無ければ null
+const myFighters = () => { const ids = activeTeam(save); return ids ? fightersOf(save, ids) : null; };
 
 // 練習: 自分 = A、相手 = B(毎ターン何も選ばない → 全員 技1・ランダム対象)
 function startPractice() {
-  const state = createBattle(['p1-ssr', 'p2-sr', 'p3-ssr'].map(fighter), ['p2-ssr', 'p3-sr', 'p1-sr'].map(fighter));
+  // 編成があればそれで、無ければ仮編成で練習する
+  const state = createBattle(myFighters() || ['p1-ssr', 'p2-sr', 'p3-ssr'].map(fighter), ['p2-ssr', 'p3-sr', 'p1-sr'].map(fighter));
   let session = submit(createSession(state, Date.now()), 'B', {}, Date.now()).session;
   let playing = false;
   show('battle');
@@ -80,9 +101,6 @@ document.addEventListener('pointerdown', () => {
 $('btn-practice').addEventListener('click', startPractice);
 
 // ---- オンライン対戦 ----
-// 編成は工程8まで仮。ホスト・ゲストで別の仮編成を使う
-const HOST_TEAM = ['p1-ssr', 'p2-sr', 'p3-ssr'];
-const GUEST_TEAM = ['p2-ssr', 'p3-sr', 'p1-sr'];
 // 通信(TURN)の設定。リポジトリには置かず、端末に保存する
 const TURN_KEY = 'cb-turn';
 function loadTurn() {
@@ -91,9 +109,10 @@ function loadTurn() {
 }
 function saveTurn(t) { try { storage?.setItem(TURN_KEY, JSON.stringify(t)); } catch { /* 保存できなくても続ける */ } }
 function online(mode, initialCode = '') {
+  const team = myFighters();
+  if (!team) { show('home'); renderHomeTeam('対戦するには、先に「編成」で3人選んでください'); return; }
   startOnline(mode, {
-    show, audio, initialCode,
-    team: (mode === 'host' ? HOST_TEAM : GUEST_TEAM).map(fighter),
+    show, audio, initialCode, team,
     turn: loadTurn,
     getSettings: () => settings,
     onSettings: updateSettings,
@@ -101,6 +120,8 @@ function online(mode, initialCode = '') {
   });
 }
 $('btn-gacha').addEventListener('click', () => openGacha({ show, getSave, setSave, audio, onBack: () => show('home') }));
+$('btn-roster').addEventListener('click', () => openRoster({ show, getSave, setSave, audio, onBack: () => show('home') }));
+$('btn-teams').addEventListener('click', () => openTeams({ show, getSave, setSave, audio, onBack: () => show('home') }));
 
 // ---- データの書き出し・読み込み ----
 let pendingImport = null;   // 置き換える前に1回確かめる
@@ -179,3 +200,4 @@ for (const b of document.querySelectorAll('.panel .back')) b.addEventListener('c
 // ---- ホーム画面に追加の案内(ブラウザで開いているときだけ) ----
 const installed = ['fullscreen', 'standalone'].some(m => window.matchMedia?.(`(display-mode: ${m})`).matches) || navigator.standalone === true;
 $('install-hint').hidden = installed;
+renderHomeTeam();

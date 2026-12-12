@@ -188,3 +188,44 @@ button.primary { background: #3d6df2; font-size: 20px; padding: 12px 32px; }
 #data-text { width: 80vw; height: 30vh; font: 16px/1.4 monospace; background: #0e1220; color: #fff; border: 1px solid #3a4670; border-radius: 8px; padding: 8px; box-sizing: border-box; resize: none; }
 #data-status { min-height: 1.4em; font-size: 15px; color: #cfd8f5; }
 .panel { overflow-y: auto; }
+
+/* ===== キャラ(育成) ===== */
+#roster:not([hidden]) { display: flex; gap: 12px; padding: 10px 12px; height: 100%; box-sizing: border-box; }
+.roster-list { width: 36%; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.roster-head { display: flex; justify-content: space-between; align-items: center; font-size: 15px; }
+.roster-head button { min-height: 40px; min-width: 90px; }
+#roster-items { overflow-y: auto; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.roster-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-radius: 8px; background: #141a2e; border: 2px solid #2a3350; font-size: 14px; text-align: left; color: #fff; }
+.roster-item.on { border-color: #9fd0ff; }
+.roster-item .rk { font-weight: 900; margin-right: 6px; }
+.rk.ssr { color: #f5c542; } .rk.sr { color: #c9a4ff; }
+.roster-item .sub { color: #cfd8f5; font-size: 12px; }
+.roster-detail { flex: 1; display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow-y: auto; }
+.roster-detail h2 { margin: 0; font-size: 20px; }
+.rd-line { font-size: 14px; color: #cfd8f5; display: flex; gap: 14px; flex-wrap: wrap; }
+.rd-bar { height: 6px; background: #2a3350; border-radius: 3px; overflow: hidden; }
+.rd-bar i { display: block; height: 100%; background: #7dffa8; }
+.rd-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 10px; }
+.rd-stat { display: flex; align-items: center; justify-content: space-between; gap: 4px; background: #141a2e; border-radius: 6px; padding: 2px 4px 2px 8px; font-size: 14px; }
+.rd-stat b { font-size: 16px; min-width: 3ch; text-align: right; }
+.rd-stat button { width: 34px; height: 34px; padding: 0; font-size: 18px; }
+.rd-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.rd-actions button { min-height: 42px; }
+.empty { color: #cfd8f5; font-size: 15px; margin: auto; text-align: center; }
+
+/* ===== 編成 ===== */
+#teams:not([hidden]) { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; height: 100%; box-sizing: border-box; }
+.teams-top { display: flex; gap: 8px; align-items: center; }
+.teams-top button { min-height: 40px; }
+.teams-tabs { display: flex; gap: 6px; flex: 1; }
+.teams-tabs button { min-width: 80px; }
+.teams-tabs button.on { background: #3a6ff7; color: #fff; }
+.teams-tabs button.active::after { content: ' ★'; color: #f5c542; }
+.teams-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.team-slot { min-height: 48px; border-radius: 8px; border: 2px dashed #3a4670; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; background: #141a2e; color: #fff; }
+.team-slot.filled { border-style: solid; }
+#teams-msg { margin: 0; min-height: 1.3em; font-size: 14px; }
+.teams-pool { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; overflow-y: auto; min-height: 0; }
+.pool-item { padding: 6px 8px; border-radius: 8px; background: #141a2e; border: 2px solid #2a3350; font-size: 14px; color: #fff; text-align: left; }
+.pool-item.in { border-color: #7dffa8; }
+#home-team.warn { color: #ff9a7a; font-weight: 800; }

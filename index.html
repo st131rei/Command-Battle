@@ -24,8 +24,11 @@
       </div>
       <div class="home-row">
         <button id="btn-gacha">ガチャ</button>
+        <button id="btn-roster">キャラ</button>
+        <button id="btn-teams">編成</button>
         <button id="btn-practice">練習</button>
       </div>
+      <p id="home-team" class="note"></p>
       <div class="home-row">
         <button id="btn-settings">設定</button>
         <button id="btn-credits">クレジット</button>
@@ -62,6 +65,23 @@
         <button id="gacha-back">もどる</button>
       </div>
       <div id="gacha-results" class="gacha-results"></div>
+    </section>
+    <section id="roster" class="screen" hidden>
+      <div class="roster-list">
+        <div class="roster-head"><button id="roster-back">もどる</button><span>飴 <b id="roster-candy">0</b></span></div>
+        <div id="roster-items"></div>
+      </div>
+      <div id="roster-detail" class="roster-detail"></div>
+    </section>
+    <section id="teams" class="screen" hidden>
+      <div class="teams-top">
+        <button id="teams-back">もどる</button>
+        <div id="teams-tabs" class="teams-tabs"></div>
+        <button id="teams-use" class="primary">この編成を使う</button>
+      </div>
+      <div id="teams-slots" class="teams-slots"></div>
+      <p id="teams-msg" class="note"></p>
+      <div id="teams-pool" class="teams-pool"></div>
     </section>
     <section id="data" class="screen panel" hidden>
       <h2>データの書き出し・読み込み</h2>
