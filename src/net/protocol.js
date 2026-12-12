@@ -1,0 +1,49 @@
+// 通信の決めごと: メッセージの形・部屋コード・招待リンク(PeerJS には触れない)
+export const PROTOCOL = 1;
+export const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+export function makeRoomCode(rng = Math.random) {
+  let s = '';
+  for (let i = 0; i < 4; i++) s += CODE_CHARS[Math.min(CODE_CHARS.length - 1, Math.floor(rng() * CODE_CHARS.length))];
+  return s;
+}
+
+export function normalizeCode(s) {
+  if (typeof s !== 'string') return null;
+  const c = s.replace(/\s+/g, '').toUpperCase();
+  return c.length === 4 && [...c].every(ch => CODE_CHARS.includes(ch)) ? c : null;
+}
+
+export const peerIdOf = code => 'command-battle-' + code;
+
+export function inviteUrl(base, { room, app, key }) {
+  const p = new URLSearchParams({ room });
+  if (app) p.set('app', app);
+  if (key) p.set('key', key);
+  return base.split('#')[0] + '#' + p.toString();
+}
+
+export function parseInvite(hash) {
+  const p = new URLSearchParams(String(hash || '').replace(/^#/, ''));
+  return { room: normalizeCode(p.get('room')), app: p.get('app') || '', key: p.get('key') || '' };
+}
+
+const isObj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
+const isNum = x => typeof x === 'number' && Number.isFinite(x);
+const isFighter = f => isObj(f) && typeof f.charId === 'string' && isObj(f.stats);
+
+export function validMessage(m) {
+  if (!isObj(m) || typeof m.t !== 'string') return false;
+  switch (m.t) {
+    case 'hello': return isNum(m.v) && Array.isArray(m.team) && m.team.length === 3 && m.team.every(isFighter);
+    case 'start': return isObj(m.state);
+    case 'result': return isNum(m.turn) && isObj(m.result) && isObj(m.result.state) && Array.isArray(m.result.events);
+    case 'cmd': case 'draft': return isNum(m.turn) && isObj(m.commands);
+    case 'ready': return isNum(m.turn);
+    case 'timer': return isNum(m.turn) && isNum(m.ms);
+    case 'ping': case 'pong': return isNum(m.at);
+    case 'bye': return true;
+    case 'error': return typeof m.reason === 'string';
+    default: return false;
+  }
+}
