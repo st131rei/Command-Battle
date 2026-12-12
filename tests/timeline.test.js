@@ -157,3 +157,15 @@ test('badgesOf: 攻↑・防↓・毒', () => {
   assert.deepEqual(badgesOf({ mods: [{ stat: 'spd', mult: 1.1 }, { stat: 'foc', mult: 0.8 }], status: { poison: 0 } }), ['速↑', '集↓']);
   assert.deepEqual(badgesOf({ mods: [], status: { poison: 0 } }), []);
 });
+
+test('回復: 緑の数字・HP 更新・声 heal・効果音 se-heal、毒治しは毒を 0 に', () => {
+  const b = buildTimeline([{ type: 'heal', unit: 'A1', amount: 40, hp: 300 }, { type: 'cure', unit: 'A1' }], s, 'A');
+  assert.deepEqual(b.map(x => x.ms), [BEAT_MS.hit, BEAT_MS.info]);
+  assert.deepEqual(b[0].fx, [{ type: 'number', unit: 'A1', amount: 40, kind: 'heal' }]);
+  assert.deepEqual(b[0].patch, [{ unit: 'A1', set: { hp: 300 } }]);
+  assert.deepEqual(b[0].voice, { friend: 'p2', cue: 'heal' });
+  assert.equal(b[0].se, 'se-heal');
+  assert.equal(b[0].line.text, '仮Bの HP が 40 回復');
+  assert.equal(b[1].patch[0].set.status.poison, 0);
+  assert.equal(b[1].line.text, '仮Bの毒が治った');
+});
