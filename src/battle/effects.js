@@ -1,6 +1,7 @@
 import { BALANCE } from '../data/balance.js';
 import { aliveUnits, enemySide } from './state.js';
 import { calcDamage, effectiveStat } from './damage.js';
+import { tryRevive, blocksPoison, rollCounterTrait } from './traits.js';
 
 export function addGauge(ctx, unit, amount) {
   if (!unit.alive) return;
@@ -14,6 +15,7 @@ export function addGauge(ctx, unit, amount) {
 export function applyHpLoss(ctx, unit, amount) {
   unit.hp = Math.max(0, unit.hp - amount);
   if (unit.hp > 0) return false;
+  if (tryRevive(ctx, unit)) return false;
   unit.alive = false;
   ctx.events.push({ type: 'faint', unit: unit.id });
   return true;
@@ -55,7 +57,7 @@ function coverTarget(ctx, actor, skill, target) {
 // 単体攻撃を受けて生きていれば反撃する。反撃は反撃を呼ばない
 function maybeCounter(ctx, attacker, target, skill, opts) {
   if (opts.isCounter || skill.target !== 'enemy' || !target.alive || !attacker.alive) return;
-  if (!target.countering) return;
+  if (!target.countering && !rollCounterTrait(ctx, target)) return;
   ctx.events.push({ type: 'counter', unit: target.id, target: attacker.id });
   dealDamage(ctx, target, attacker, BALANCE.counterPower, { isCounter: true });
 }
@@ -78,7 +80,7 @@ export function applySkill(ctx, actor, skill, targetId, opts = {}) {
         break;
       case 'poison':
         if (skill.power) dealDamage(ctx, actor, t, skill.power, opts);
-        if (t.alive) {
+        if (t.alive && !blocksPoison(ctx, t)) {
           if (ctx.rng() < statusChance(actor, t, skill.chance)) {
             t.status.poison = POISON_TURNS;
             ctx.events.push({ type: 'status', unit: t.id, status: 'poison', turns: POISON_TURNS });

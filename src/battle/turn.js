@@ -1,6 +1,7 @@
 import { getUnit, aliveUnits, skillsOf } from './state.js';
 import { normalizeCommands, actionOrder } from './commands.js';
 import { applySkill, endOfTurn } from './effects.js';
+import { announceFirstStrike } from './traits.js';
 import { pick } from './rng.js';
 import { FRIENDSHIPS } from '../data/characters.js';
 import { BALANCE } from '../data/balance.js';
@@ -76,6 +77,7 @@ export function resolveTurn(input, commands, rng) {
   runSpecials(ctx, order.specials, norm);
   for (const id of order.normals) {
     if (state.winner) break;
+    announceFirstStrike(ctx, getUnit(state, id));
     act(ctx, id, norm[id]);
     if (checkWinner(ctx)) break;
   }

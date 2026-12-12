@@ -11,4 +11,5 @@ export const BALANCE = {
   statusChanceFocus: 1 / 200, statusChanceMin: 0.1, statusChanceMax: 0.95,
   reviveRatio: 0.3,
   counterPower: 60,
+  counterTraitChance: 0.2,   // 特性「確率カウンター」
 };
