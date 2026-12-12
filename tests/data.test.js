@@ -74,3 +74,18 @@ test('素早さは6体すべて異なる', () => {
   const spds = Object.values(CHARACTERS).map(c => c.base.spd);
   assert.equal(new Set(spds).size, spds.length);
 });
+
+test('検出: face と flip の不正(省略や正しい値はエラーなし)', () => {
+  const v = change => validateData(withChar(firstId, change), FRIENDSHIPS);
+  assert.deepEqual(v(c => { c.face = { x: 40, y: 10 }; c.flip = true; }), []);
+  assert.deepEqual(v(c => { c.face = { x: 120, y: 10 }; }), [`${firstId}: face が不正`]);
+  assert.deepEqual(v(c => { c.face = { x: 'a' }; }), [`${firstId}: face が不正`]);
+  assert.deepEqual(v(c => { c.flip = 'yes'; }), [`${firstId}: flip が不正`]);
+});
+
+import { faceOf, flipOf } from '../src/ui/portrait.js';
+test('faceOf / flipOf の既定値と指定値', () => {
+  assert.deepEqual(faceOf('p1-sr'), { x: 50, y: 22 });
+  assert.equal(flipOf('p1-sr'), false);
+  assert.deepEqual(faceOf('nope'), { x: 50, y: 22 });
+});
