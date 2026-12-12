@@ -39,8 +39,8 @@ function act(ctx, id, cmd, opts = {}) {
       events.push({ type: 'retarget', actor: id, from: t.id, to: target });
     }
   }
-  events.push({ type: 'action', actor: id, skillIndex, name: skill.name });
   u.mp -= skillIndex === 3 ? 0 : skill.mp;
+  events.push({ type: 'action', actor: id, skillIndex, name: skill.name, mp: u.mp });
   if (skillIndex === 3) {
     u.gauge = 0;
     events.push({ type: 'gauge', unit: id, value: 0 });

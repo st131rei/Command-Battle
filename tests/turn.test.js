@@ -130,3 +130,10 @@ test('必殺技を撃つと gauge 0 のイベントが action の直後に出る
   const i = events.findIndex(e => e.type === 'action' && e.actor === 'A0');
   assert.deepEqual(events[i + 1], { type: 'gauge', unit: 'A0', value: 0 });
 });
+
+test('action イベントに消費後の MP が載る', () => {
+  const s = battle([{ charId: 'p1-ssr' }, {}, {}]);
+  const { events } = resolveTurn(s, { A0: { skill: 1, target: 'B0' } }, makeRng(1));
+  const a = events.find(e => e.type === 'action' && e.actor === 'A0');
+  assert.equal(a.mp, s.units[0].mp - 10);
+});
