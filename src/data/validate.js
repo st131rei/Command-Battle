@@ -1,14 +1,12 @@
-import { ELEMENTS } from './elements.js';
-
-export const TRAITS = ['reviveOnce', 'poisonImmune', 'counterChance', 'firstStrike'];
-export const KINDS = ['attack', 'buff', 'debuff', 'poison', 'guard', 'counter', 'gauge'];
+export const TRAITS = ['reviveOnce', 'poisonImmune', 'counterChance', 'firstStrike', 'regen'];
+export const KINDS = ['attack', 'buff', 'debuff', 'poison', 'guard', 'counter', 'gauge', 'heal'];
 export const TARGETS = ['enemy', 'enemyAll', 'ally', 'allyAll', 'self'];
 const STATS = ['hp', 'mp', 'atk', 'def', 'spd', 'foc'];
 const MOD_STATS = ['atk', 'def', 'spd', 'foc'];
 
 const isNum = x => typeof x === 'number' && Number.isFinite(x);
 
-function checkSkill(s, where, errs) {
+function checkSkill(s, where, errs, nested = false) {
   if (!s || typeof s !== 'object') { errs.push(`${where}: 技がない`); return; }
   if (typeof s.name !== 'string' || !s.name) errs.push(`${where}: name がない`);
   if (!KINDS.includes(s.kind)) errs.push(`${where}: 未知の kind ${s.kind}`);
@@ -23,6 +21,13 @@ function checkSkill(s, where, errs) {
   }
   if ((s.kind === 'debuff' || s.kind === 'poison') && !(isNum(s.chance) && s.chance >= 0 && s.chance <= 1)) errs.push(`${where}: chance が不正`);
   if (s.kind === 'gauge' && !(isNum(s.amount) && s.amount > 0)) errs.push(`${where}: amount が不正`);
+  if (s.kind === 'heal' && !(isNum(s.ratio) && s.ratio > 0 && s.ratio <= 1)) errs.push(`${where}: ratio が不正`);
+  if (s.cure !== undefined && typeof s.cure !== 'boolean') errs.push(`${where}: cure が不正`);
+  if (s.also !== undefined) {
+    if (nested) errs.push(`${where}: 追加効果の中に追加効果は書けない`);
+    else if (!Array.isArray(s.also)) errs.push(`${where}: also が配列でない`);
+    else s.also.forEach((x, i) => checkSkill(x, `${where}.also[${i}]`, errs, true));
+  }
 }
 
 // 問題の説明の配列を返す。空なら正常
@@ -34,7 +39,6 @@ export function validateData(chars, friendships) {
     if (typeof c.friend !== 'string' || !c.friend) errs.push(`${key}: friend がない`);
     else friends.add(c.friend);
     if (c.rank !== 'SR' && c.rank !== 'SSR') errs.push(`${key}: rank が不正`);
-    if (!ELEMENTS.includes(c.element)) errs.push(`${key}: 未知の属性 ${c.element}`);
     for (const st of STATS) if (!(isNum(c.base?.[st]) && c.base[st] > 0)) errs.push(`${key}: base.${st} が不正`);
     if (!(isNum(c.gaugeMax) && c.gaugeMax > 0)) errs.push(`${key}: gaugeMax が不正`);
     if (c.trait !== null && !TRAITS.includes(c.trait)) errs.push(`${key}: 未知の特性 ${c.trait}`);

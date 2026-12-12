@@ -1,6 +1,5 @@
 // 調整用の数値。遊んでみて直すときはここだけ触る
 export const BALANCE = {
-  elementAdvantage: 1.3, elementDisadvantage: 0.75,
   damageScale: 0.5,          // 生ダメージ = power/100 × atk × 100/(100+def) × damageScale
   varianceMin: 0.9,          // 乱数幅 0.9〜1.0
   critMultiplier: 1.5,
@@ -12,4 +11,5 @@ export const BALANCE = {
   reviveRatio: 0.3,
   counterPower: 60,
   counterTraitChance: 0.2,   // 特性「確率カウンター」
+  regenRatio: 0.05,          // 特性「再生」: ターン終了時に最大HP の 5%
 };

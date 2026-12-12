@@ -31,11 +31,14 @@ test('検出: 必殺技の mp が 0 でない', () => {
   assert.ok(validateData(withChar(firstId, c => { c.skills[3].mp = 5; }), FRIENDSHIPS).length > 0);
 });
 
-test('検出: 未知の属性 / 特性 / kind / target', () => {
-  assert.ok(validateData(withChar(firstId, c => { c.element = 'light'; }), FRIENDSHIPS).length > 0);
+test('検出: 未知の特性 / kind / target、回復と追加効果の不正', () => {
   assert.ok(validateData(withChar(firstId, c => { c.trait = 'fly'; }), FRIENDSHIPS).length > 0);
-  assert.ok(validateData(withChar(firstId, c => { c.skills[1].kind = 'heal'; }), FRIENDSHIPS).length > 0);
+  assert.ok(validateData(withChar(firstId, c => { c.skills[1].kind = 'fly'; }), FRIENDSHIPS).length > 0);
   assert.ok(validateData(withChar(firstId, c => { c.skills[1].target = 'everyone'; }), FRIENDSHIPS).length > 0);
+  assert.ok(validateData(withChar(firstId, c => { c.skills[1] = { name: 'h', kind: 'heal', target: 'ally', ratio: 0, mp: 5 }; }), FRIENDSHIPS).length > 0);
+  assert.ok(validateData(withChar(firstId, c => { c.skills[1].also = [{ name: 'x', kind: 'fly', target: 'self', mp: 0 }]; }), FRIENDSHIPS).length > 0);
+  assert.ok(validateData(withChar(firstId, c => { c.skills[1].also = [{ name: 'x', kind: 'guard', target: 'self', mp: 0, also: [] }]; }), FRIENDSHIPS).length > 0);
+  assert.deepEqual(validateData(withChar(firstId, c => { c.skills[1] = { name: 'h', kind: 'heal', target: 'ally', ratio: 0.3, cure: true, mp: 5, also: [{ name: 'g', kind: 'gauge', target: 'ally', amount: 10, mp: 0 }] }; }), FRIENDSHIPS), []);
 });
 
 test('検出: 友情技ペアが存在しない friend を指す', () => {

@@ -73,6 +73,16 @@ export function buildTimeline(events, state, mySide, speed = 1) {
           se: 'se-debuff',
         });
         break;
+      case 'heal':
+        push(e, BEAT_MS.hit, {
+          fx: [{ type: 'number', unit: e.unit, amount: e.amount, kind: 'heal' }],
+          patch: [set(e.unit, { hp: e.hp })],
+          voice: voice(e.unit, 'heal'), se: 'se-heal',
+        });
+        break;
+      case 'cure':
+        push(e, BEAT_MS.info, { patch: [set(e.unit, { status: { ...u(e.unit).status, poison: 0 } })], se: 'se-heal' });
+        break;
       case 'faint':
         push(e, BEAT_MS.faint, {
           fx: [{ type: 'down', unit: e.unit }], patch: [set(e.unit, { alive: false })],

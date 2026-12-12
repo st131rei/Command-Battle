@@ -16,12 +16,11 @@ test('視点を B にすると A 側に「相手の」が付く', () => {
   assert.equal(f({ type: 'action', actor: 'A0', skillIndex: 0, name: '仮パンチ' }, 'B').text, '相手の仮Aの「仮パンチ」!');
 });
 
-test('damage: 通常・会心・ばつぐん・いまひとつ', () => {
+test('damage: 通常・会心(属性の表示は無い)', () => {
   const d = (crit, elem) => f({ type: 'damage', actor: 'A0', target: 'B1', amount: 42, crit, elem, hp: 10 });
   assert.deepEqual(d(false, 1), { text: '相手の仮Bに 42 ダメージ', kind: 'damage' });
   assert.deepEqual(d(true, 1), { text: '会心! 相手の仮Bに 42 ダメージ', kind: 'crit' });
-  assert.equal(d(false, 1.3).text, '相手の仮Bに 42 ダメージ (効果ばつぐん)');
-  assert.equal(d(true, 0.75).text, '会心! 相手の仮Bに 42 ダメージ (いまひとつ)');
+  assert.equal(d(false, 1.3).text, '相手の仮Bに 42 ダメージ');
 });
 
 test('faint', () => {

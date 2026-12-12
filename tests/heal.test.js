@@ -1,0 +1,106 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { applySkill, endOfTurn } from '../src/battle/effects.js';
+import { getUnit } from '../src/battle/state.js';
+import { resolveTurn } from '../src/battle/turn.js';
+import { FRIENDSHIPS } from '../src/data/characters.js';
+import { calcDamage } from '../src/battle/damage.js';
+import { battle, spd, unit } from './helpers.js';
+
+const ctxOf = (state, rng = () => 0.5) => ({ state, events: [], rng });
+const heal = (ratio, target = 'ally', extra = {}) => ({ name: '回復', kind: 'heal', target, ratio, mp: 0, ...extra });
+
+test('回復: 最大 HP × ratio、最大 HP を超えない', () => {
+  const s = battle();
+  const u = getUnit(s, 'A1');
+  u.hp = 100;
+  const ctx = ctxOf(s);
+  applySkill(ctx, getUnit(s, 'A0'), heal(0.25), 'A1');
+  const max = u.stats.hp;
+  assert.equal(u.hp, 100 + Math.round(max * 0.25));
+  assert.deepEqual(ctx.events, [{ type: 'heal', unit: 'A1', amount: Math.round(max * 0.25), hp: u.hp }]);
+  u.hp = max - 3;
+  const ctx2 = ctxOf(s);
+  applySkill(ctx2, getUnit(s, 'A0'), heal(0.5), 'A1');
+  assert.equal(u.hp, max);
+  assert.equal(ctx2.events[0].amount, 3);
+});
+
+test('回復: 倒れているキャラには効かない、満タンなら何も出ない', () => {
+  const s = battle();
+  const dead = getUnit(s, 'A1');
+  dead.alive = false; dead.hp = 0;
+  const ctx = ctxOf(s);
+  applySkill(ctx, getUnit(s, 'A0'), heal(0.5, 'allyAll'), null);
+  assert.equal(dead.hp, 0);
+  assert.deepEqual(ctx.events, []);   // 生きている2人は満タン
+});
+
+test('回復の cure で毒が治る', () => {
+  const s = battle();
+  const u = getUnit(s, 'A1');
+  u.status.poison = 2; u.hp = 50;
+  const ctx = ctxOf(s);
+  applySkill(ctx, getUnit(s, 'A0'), heal(0.1, 'ally', { cure: true }), 'A1');
+  assert.equal(u.status.poison, 0);
+  assert.ok(ctx.events.some(e => e.type === 'cure' && e.unit === 'A1'));
+});
+
+test('追加効果: 単体技は同じ相手、全体技は全員に順に効く', () => {
+  const s = battle();
+  const ctx = ctxOf(s);
+  const skill = { name: 'x', kind: 'attack', target: 'enemy', power: 50, mp: 0,
+    also: [{ name: 'y', kind: 'debuff', target: 'enemy', stat: 'def', mult: 0.8, turns: 2, chance: 1, mp: 0 }] };
+  applySkill(ctx, getUnit(s, 'A0'), skill, 'B1');
+  assert.deepEqual(ctx.events.filter(e => e.type === 'mod').map(e => e.unit), ['B1']);
+  const ctx2 = ctxOf(s);
+  applySkill(ctx2, getUnit(s, 'A0'), { name: 'z', kind: 'attack', target: 'enemyAll', power: 10, mp: 0,
+    also: [{ name: 'w', kind: 'heal', target: 'self', ratio: 0.5, mp: 0 }] }, null);
+  // 全体攻撃の追加効果「自分を回復」は1回だけ(対象は追加効果の target で決まる)
+  assert.equal(ctx2.events.filter(e => e.type === 'damage').length, 3);
+});
+
+test('追加効果: 本体で相手が倒れたら、その相手への追加効果は飛ばす', () => {
+  const s = battle();
+  getUnit(s, 'B1').hp = 1;
+  const ctx = ctxOf(s);
+  applySkill(ctx, getUnit(s, 'A0'), { name: 'x', kind: 'attack', target: 'enemy', power: 100, mp: 0,
+    also: [{ name: 'p', kind: 'poison', target: 'enemy', chance: 1, mp: 0 }] }, 'B1');
+  assert.equal(getUnit(s, 'B1').alive, false);
+  assert.ok(!ctx.events.some(e => e.type === 'status'));
+});
+
+test('友情技の追加効果も働く', () => {
+  const saved = FRIENDSHIPS[0].skill;
+  FRIENDSHIPS[0].skill = { name: '友情回復', kind: 'attack', target: 'enemyAll', power: 50, mp: 0,
+    also: [{ name: '回復', kind: 'heal', target: 'allyAll', ratio: 0.5, mp: 0 }] };
+  try {
+    const tank = [spd(30), spd(20), spd(10)].map(x => ({ ...x, stats: { ...x.stats, hp: 9999, def: 9999 } }));
+    const s = battle([{ charId: 'p1-ssr', stats: { spd: 100 } }, spd(90), spd(80)], tank);
+    for (const id of ['A0', 'A1']) getUnit(s, id).gauge = getUnit(s, id).gaugeMax;
+    getUnit(s, 'A2').hp = 10;
+    const { events } = resolveTurn(s, { A0: { skill: 3, target: 'B1' }, A1: { skill: 3, target: 'B1' } }, () => 0.5);
+    assert.ok(events.some(e => e.type === 'friendship'));
+    assert.ok(events.some(e => e.type === 'heal' && e.unit === 'A2'));
+  } finally { FRIENDSHIPS[0].skill = saved; }
+});
+
+test('特性「再生」: ターン終了時に最大 HP の 5% 回復', () => {
+  const s = battle();
+  const u = getUnit(s, 'A0');
+  u.trait = 'regen'; u.hp = 100;
+  const ctx = ctxOf(s);
+  endOfTurn(ctx);
+  const amt = Math.round(u.stats.hp * 0.05);
+  assert.equal(u.hp, 100 + amt);
+  assert.ok(ctx.events.some(e => e.type === 'trait' && e.unit === 'A0' && e.trait === 'regen'));
+  assert.ok(ctx.events.some(e => e.type === 'heal' && e.unit === 'A0' && e.amount === amt));
+});
+
+test('属性は無い: element が違ってもダメージは同じ', () => {
+  const hi = () => 0.99;
+  const a = unit();
+  const d1 = calcDamage(a, unit({ element: 'wind' }), 100, hi).amount;
+  const d2 = calcDamage(a, unit({ element: 'water' }), 100, hi).amount;
+  assert.equal(d1, d2);
+});

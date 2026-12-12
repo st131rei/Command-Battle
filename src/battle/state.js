@@ -4,7 +4,7 @@ function makeUnit(f, side, i) {
   const t = CHARACTERS[f.charId];
   return {
     id: side + i, side, charId: f.charId, friend: t.friend, name: t.name, rank: t.rank,
-    element: t.element, trait: t.trait,
+    trait: t.trait,
     stats: { ...f.stats }, hp: f.stats.hp, mp: f.stats.mp,
     gauge: 0, gaugeMax: t.gaugeMax,
     mods: [], status: { poison: 0 }, guarding: false, countering: false,

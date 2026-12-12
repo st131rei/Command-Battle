@@ -1,7 +1,7 @@
 import { BALANCE } from '../data/balance.js';
 import { aliveUnits, enemySide } from './state.js';
 import { calcDamage, effectiveStat } from './damage.js';
-import { tryRevive, blocksPoison, rollCounterTrait } from './traits.js';
+import { tryRevive, blocksPoison, rollCounterTrait, announceRegen } from './traits.js';
 
 export function addGauge(ctx, unit, amount) {
   if (!unit.alive) return;
@@ -22,8 +22,8 @@ export function applyHpLoss(ctx, unit, amount) {
 }
 
 export function dealDamage(ctx, actor, target, power, opts = {}) {
-  const { amount, crit, elem } = calcDamage(actor, target, power, ctx.rng, opts);
-  ctx.events.push({ type: 'damage', actor: actor.id, target: target.id, amount, crit, elem, hp: Math.max(0, target.hp - amount) });
+  const { amount, crit } = calcDamage(actor, target, power, ctx.rng, opts);
+  ctx.events.push({ type: 'damage', actor: actor.id, target: target.id, amount, crit, hp: Math.max(0, target.hp - amount) });
   const killed = applyHpLoss(ctx, target, amount);
   addGauge(ctx, actor, killed ? BALANCE.gauge.kill : BALANCE.gauge.attack);
   addGauge(ctx, target, BALANCE.gauge.hit);
@@ -69,6 +69,15 @@ function addMod(ctx, unit, skill) {
 
 const POISON_TURNS = 3;
 
+// HP を回復する(最大 HP まで)。倒れていれば何もしない
+export function healUnit(ctx, unit, amount) {
+  if (!unit.alive) return;
+  const v = Math.min(unit.stats.hp, unit.hp + Math.max(0, Math.round(amount)));
+  if (v === unit.hp) return;
+  ctx.events.push({ type: 'heal', unit: unit.id, amount: v - unit.hp, hp: v });
+  unit.hp = v;
+}
+
 export function applySkill(ctx, actor, skill, targetId, opts = {}) {
   for (const t0 of targetsOf(ctx, actor, skill, targetId)) {
     if (!t0.alive || !actor.alive) continue;
@@ -106,7 +115,19 @@ export function applySkill(ctx, actor, skill, targetId, opts = {}) {
       case 'gauge':
         addGauge(ctx, t, skill.amount);
         break;
+      case 'heal':
+        if (skill.cure && t.status.poison > 0) {
+          t.status.poison = 0;
+          ctx.events.push({ type: 'cure', unit: t.id });
+        }
+        healUnit(ctx, t, t.stats.hp * skill.ratio);
+        break;
     }
+  }
+  // 追加効果: 本体のあとに、同じ対象指定で順に(連携倍率などは本体だけ)
+  for (const extra of skill.also || []) {
+    if (!actor.alive) break;
+    applySkill(ctx, actor, { ...extra, also: undefined }, targetId, { isCounter: opts.isCounter });
   }
 }
 
@@ -118,6 +139,10 @@ export function endOfTurn(ctx) {
       ctx.events.push({ type: 'poison', unit: u.id, amount, hp: Math.max(0, u.hp - amount) });
       applyHpLoss(ctx, u, amount);
       u.status.poison -= 1;
+    }
+    if (u.alive && u.trait === 'regen' && u.hp < u.stats.hp) {
+      announceRegen(ctx, u);
+      healUnit(ctx, u, u.stats.hp * BALANCE.regenRatio);
     }
     u.mods = u.mods.map(m => ({ ...m, turns: m.turns - 1 })).filter(m => m.turns > 0);
     u.guarding = false;

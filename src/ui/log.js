@@ -12,10 +12,10 @@ export function formatEvent(e, state, mySide) {
   const line = (text, kind) => ({ text, kind });
   switch (e.type) {
     case 'action': return line(`${n(e.actor)}の「${e.name}」!`, 'action');
-    case 'damage': {
-      const tag = e.elem > 1 ? ' (効果ばつぐん)' : e.elem < 1 ? ' (いまひとつ)' : '';
-      return line(`${e.crit ? '会心! ' : ''}${n(e.target)}に ${e.amount} ダメージ${tag}`, e.crit ? 'crit' : 'damage');
-    }
+    case 'damage':
+      return line(`${e.crit ? '会心! ' : ''}${n(e.target)}に ${e.amount} ダメージ`, e.crit ? 'crit' : 'damage');
+    case 'heal': return line(`${n(e.unit)}の HP が ${e.amount} 回復`, 'good');
+    case 'cure': return line(`${n(e.unit)}の毒が治った`, 'good');
     case 'faint': return line(`${n(e.unit)}は倒れた`, 'bad');
     case 'mod': {
       const up = e.mult > 1;
@@ -36,7 +36,7 @@ export function formatEvent(e, state, mySide) {
     case 'trait': {
       const t = {
         reviveOnce: '{u}は立ち上がった!', poisonImmune: '{u}は毒を受けつけない',
-        counterChance: '{u}の特性:反撃', firstStrike: '{u}の特性:先制',
+        counterChance: '{u}の特性:反撃', firstStrike: '{u}の特性:先制', regen: '{u}の特性:再生',
       }[e.trait];
       return t ? line(t.replace('{u}', n(e.unit)), 'trait') : null;
     }
