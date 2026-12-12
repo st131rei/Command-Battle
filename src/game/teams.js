@@ -1,0 +1,40 @@
+import { CHARACTERS } from '../data/characters.js';
+import { statsOf } from './growth.js';
+
+// 編成: 3人・3枠まで。保存された編成は読むたびに確かめる(DOM に触れない)
+export const TEAM_SLOTS = 3;
+const known = id => typeof id === 'string' && Object.hasOwn(CHARACTERS, id);
+
+export function teamError(save, ids) {
+  if (!Array.isArray(ids) || ids.length !== 3) return '3人選んでください';
+  if (!ids.every(id => known(id) && save.roster[id])) return '持っていないキャラがいます';
+  if (new Set(ids).size !== 3) return '同じキャラは入れられません';
+  if (new Set(ids.map(id => CHARACTERS[id].friend)).size !== 3) return '同じ友人の SR と SSR は一緒に入れられません';
+  return null;
+}
+
+export function teamsOf(save) {
+  const raw = Array.isArray(save.teams) ? save.teams : [];
+  return Array.from({ length: TEAM_SLOTS }, (_, i) => (teamError(save, raw[i]) ? null : [...raw[i]]));
+}
+
+export function setTeam(save, slot, ids) {
+  if (!Number.isInteger(slot) || slot < 0 || slot >= TEAM_SLOTS || teamError(save, ids)) return save;
+  const teams = teamsOf(save);
+  teams[slot] = [...ids];
+  return { ...save, teams };
+}
+
+export function setActive(save, slot) {
+  if (!Number.isInteger(slot) || slot < 0 || slot >= TEAM_SLOTS) return save;
+  return { ...save, activeTeam: slot };
+}
+
+export const activeSlot = save => (Number.isInteger(save.activeTeam) && save.activeTeam >= 0 && save.activeTeam < TEAM_SLOTS ? save.activeTeam : 0);
+
+export function activeTeam(save) {
+  if (save.activeTeam !== undefined && !Number.isInteger(save.activeTeam)) return null;
+  return teamsOf(save)[activeSlot(save)];
+}
+
+export const fightersOf = (save, ids) => ids.map(id => ({ charId: id, stats: statsOf(id, save.roster[id]) }));
