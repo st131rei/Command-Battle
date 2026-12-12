@@ -15,3 +15,16 @@ export function seq(...xs) {
   let i = 0;
   return () => xs[Math.min(i++, xs.length - 1)];
 }
+
+import { CHARACTERS } from '../src/data/characters.js';
+import { createBattle } from '../src/battle/state.js';
+
+// spec: [{ charId?, stats? }] を3つずつ。charId 省略時は特性の影響が少ない 'p2-sr'(毒無効のみ)
+export function fighter(spec = {}) {
+  const charId = spec.charId || 'p2-sr';
+  return { charId, stats: { ...CHARACTERS[charId].base, ...(spec.stats || {}) } };
+}
+export function battle(a = [{}, {}, {}], b = [{}, {}, {}]) {
+  return createBattle(a.map(fighter), b.map(fighter));
+}
+export const spd = n => ({ stats: { spd: n } });

@@ -1,0 +1,34 @@
+import { CHARACTERS } from '../data/characters.js';
+
+function makeUnit(f, side, i) {
+  const t = CHARACTERS[f.charId];
+  return {
+    id: side + i, side, charId: f.charId, friend: t.friend, name: t.name, rank: t.rank,
+    element: t.element, trait: t.trait,
+    stats: { ...f.stats }, hp: f.stats.hp, mp: f.stats.mp,
+    gauge: 0, gaugeMax: t.gaugeMax,
+    mods: [], status: { poison: 0 }, guarding: false, countering: false,
+    traitUsed: false, alive: true,
+  };
+}
+
+// Fighter = { charId, stats }(育成・愛情度の補正後の値)
+export function createBattle(teamA, teamB) {
+  return {
+    turn: 1,
+    units: [...teamA.map((f, i) => makeUnit(f, 'A', i)), ...teamB.map((f, i) => makeUnit(f, 'B', i))],
+    winner: null,
+  };
+}
+
+export const getUnit = (state, id) => state.units.find(u => u.id === id);
+export const aliveUnits = (state, side) => state.units.filter(u => u.side === side && u.alive);
+export const enemySide = side => (side === 'A' ? 'B' : 'A');
+export const skillsOf = unit => CHARACTERS[unit.charId].skills;
+
+export function canUseSkill(unit, i) {
+  if (i === 0) return true;
+  if (i === 3) return unit.gauge >= unit.gaugeMax;
+  if (i === 1 || i === 2) return unit.mp >= skillsOf(unit)[i].mp;
+  return false;
+}
