@@ -1,0 +1,14 @@
+// 調整用の数値。遊んでみて直すときはここだけ触る
+export const BALANCE = {
+  elementAdvantage: 1.3, elementDisadvantage: 0.75,
+  damageScale: 0.5,          // 生ダメージ = power/100 × atk × 100/(100+def) × damageScale
+  varianceMin: 0.9,          // 乱数幅 0.9〜1.0
+  critMultiplier: 1.5,
+  critPerFocus: 1 / 400, critMax: 0.5,   // 会心率 = min(critMax, foc × critPerFocus)
+  gauge: { attack: 20, hit: 15, kill: 40 },   // とどめは attack の代わりに kill
+  combo: [1, 1.2, 1.5],       // その側で n 発目の必殺技の倍率
+  poisonRatio: 0.1,           // 毒: 毎ターン終了時に最大HP の 10%
+  statusChanceFocus: 1 / 200, statusChanceMin: 0.1, statusChanceMax: 0.95,
+  reviveRatio: 0.3,
+  counterPower: 60,
+};
