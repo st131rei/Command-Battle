@@ -1,0 +1,121 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { DEFAULT_SETTINGS, loadSettings, saveSettings, voiceWins, createAudio } from '../src/ui/audio.js';
+
+const mem = (init = {}) => {
+  const m = { ...init };
+  return { getItem: k => m[k] ?? null, setItem: (k, v) => { m[k] = v; } };
+};
+
+// 偽の Audio。play() の結果と呼び出しを記録する
+function fakeAudio({ reject = false } = {}) {
+  const made = [];
+  const makeAudio = src => {
+    const a = {
+      src, volume: 1, loop: false, paused: true, listeners: {},
+      play() { this.paused = false; return reject ? Promise.reject(new Error('404')) : Promise.resolve(); },
+      pause() { this.paused = true; },
+      addEventListener(t, f) { (this.listeners[t] ||= []).push(f); },
+      fire(t) { for (const f of this.listeners[t] || []) f(); },
+    };
+    made.push(a);
+    return a;
+  };
+  return { made, makeAudio };
+}
+
+test('既定値', () => {
+  assert.deepEqual(DEFAULT_SETTINGS, { bgm: 0.4, se: 0.6, voice: 0.8, muted: false, speed: 1 });
+});
+
+test('保存したものを読み戻せる', () => {
+  const st = mem();
+  saveSettings(st, { ...DEFAULT_SETTINGS, bgm: 0.1, speed: 2, muted: true });
+  assert.deepEqual(loadSettings(st), { ...DEFAULT_SETTINGS, bgm: 0.1, speed: 2, muted: true });
+});
+
+test('壊れた JSON・getItem の例外・範囲外は既定値に戻る', () => {
+  assert.deepEqual(loadSettings(mem({ 'cb-settings': '{' })), DEFAULT_SETTINGS);
+  assert.deepEqual(loadSettings({ getItem() { throw new Error('denied'); } }), DEFAULT_SETTINGS);
+  assert.deepEqual(loadSettings(null), DEFAULT_SETTINGS);
+  const s = loadSettings(mem({ 'cb-settings': JSON.stringify({ bgm: 5, voice: -1, se: 'x', speed: 3, muted: 'yes' }) }));
+  assert.deepEqual(s, { ...DEFAULT_SETTINGS, bgm: 1, voice: 0 });
+});
+
+test('読み込んだ設定を書き換えても既定値は変わらない', () => {
+  const s = loadSettings(mem());
+  s.bgm = 0;
+  assert.equal(DEFAULT_SETTINGS.bgm, 0.4);
+});
+
+test('saveSettings は setItem の例外で落ちない', () => {
+  assert.doesNotThrow(() => saveSettings({ setItem() { throw new Error('quota'); } }, DEFAULT_SETTINGS));
+});
+
+test('声の優先度: 必殺は被弾を上書き、被弾は必殺を上書きしない、同じ強さは上書き', () => {
+  assert.equal(voiceWins('damage1', 'special'), true);
+  assert.equal(voiceWins('special', 'damage1'), false);
+  assert.equal(voiceWins('attack1', 'attack2'), true);
+  assert.equal(voiceWins('faint', 'victory'), false);
+  assert.equal(voiceWins('heal', 'select'), false);
+  assert.equal(voiceWins(null, 'select'), true);
+});
+
+test('ファイルが無くても例外も未処理の拒否も出ない', async () => {
+  const caught = [];
+  const onRej = r => caught.push(r);
+  process.on('unhandledRejection', onRej);
+  try {
+    const { makeAudio } = fakeAudio({ reject: true });
+    const a = createAudio({ settings: DEFAULT_SETTINGS, makeAudio });
+    a.unlock(); a.playSe('se-hit'); a.playVoice('p1', 'special'); a.playBgm('bgm-battle'); a.stopBgm();
+    await new Promise(r => setTimeout(r, 20));
+  } finally {
+    process.off('unhandledRejection', onRej);
+  }
+  assert.deepEqual(caught, []);
+});
+
+test('パスと音量', () => {
+  const { made, makeAudio } = fakeAudio();
+  const a = createAudio({ settings: { ...DEFAULT_SETTINGS, se: 0.5, voice: 0.7, bgm: 0.3 }, makeAudio });
+  a.playSe('se-hit'); a.playVoice('nakata', 'special'); a.playBgm('bgm-home');
+  assert.deepEqual(made.map(x => x.src), ['assets/sound/se-hit.mp3', 'assets/voice/nakata/special.mp3', 'assets/sound/bgm-home.mp3']);
+  assert.deepEqual(made.map(x => x.volume), [0.5, 0.7, 0.3]);
+  assert.equal(made[2].loop, true);
+});
+
+test('muted なら makeAudio を呼ばず、BGM も止まる', () => {
+  const { made, makeAudio } = fakeAudio();
+  const a = createAudio({ settings: DEFAULT_SETTINGS, makeAudio });
+  a.playBgm('bgm-battle');
+  a.setSettings({ ...DEFAULT_SETTINGS, muted: true });
+  assert.equal(made[0].paused, true);
+  a.playSe('se-hit'); a.playVoice('p1', 'special'); a.playBgm('bgm-home');
+  assert.equal(made.length, 1);
+  assert.equal(a.settings().muted, true);
+});
+
+test('声の再生中に優先度の低い声は捨てられ、高い声は前の声を止めてから鳴る', () => {
+  const { made, makeAudio } = fakeAudio();
+  const a = createAudio({ settings: DEFAULT_SETTINGS, makeAudio });
+  a.playVoice('p1', 'attack1');
+  a.playVoice('p2', 'damage1');
+  assert.equal(made.length, 1);
+  a.playVoice('p2', 'special');
+  assert.equal(made.length, 2);
+  assert.equal(made[0].paused, true);
+  made[1].fire('ended');
+  a.playVoice('p2', 'select');
+  assert.equal(made.length, 3);
+});
+
+test('同じ BGM をもう一度頼んでも作り直さない', () => {
+  const { made, makeAudio } = fakeAudio();
+  const a = createAudio({ settings: DEFAULT_SETTINGS, makeAudio });
+  a.playBgm('bgm-battle'); a.playBgm('bgm-battle');
+  assert.equal(made.length, 1);
+  a.playBgm('bgm-win', { loop: false });
+  assert.equal(made[0].paused, true);
+  assert.equal(made[1].loop, false);
+});
