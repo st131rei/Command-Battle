@@ -44,6 +44,8 @@ const rawStat = (charId, own, k) =>
   Math.min(capOf(charId, k), CHARACTERS[charId].base[k] + (own.points?.[k] || 0) * GROWTH.perPoint[k]);
 
 export function statsOf(charId, own) {
+  // 振れる数を超えて保存されている(読み込んだデータ・数値の調整後)なら未振り扱い。振り直せば戻る
+  if (pointsLeft(own) < 0) own = { ...own, points: {} };
   const mul = (1 + GROWTH.awakenBonus * (own.awaken || 0)) * affectionMul(own.affection ?? 100);
   const out = {};
   for (const k of STAT_KEYS) out[k] = Math.round(rawStat(charId, own, k) * mul);

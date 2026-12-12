@@ -30,7 +30,12 @@ export function setActive(save, slot) {
   return { ...save, activeTeam: slot };
 }
 
-export const activeSlot = save => (Number.isInteger(save.activeTeam) && save.activeTeam >= 0 && save.activeTeam < TEAM_SLOTS ? save.activeTeam : 0);
+// 未設定なら、保存されている最初の枠(どれも無ければ枠1)
+export function activeSlot(save) {
+  if (Number.isInteger(save.activeTeam) && save.activeTeam >= 0 && save.activeTeam < TEAM_SLOTS) return save.activeTeam;
+  const i = teamsOf(save).findIndex(Boolean);
+  return i < 0 ? 0 : i;
+}
 
 export function activeTeam(save) {
   if (save.activeTeam !== undefined && !Number.isInteger(save.activeTeam)) return null;

@@ -37,7 +37,7 @@ test('teamsOf: 壊れた枠は null', () => {
 
 test('使う編成: 選んだ枠、無効なら null', () => {
   let s = setTeam(all, 2, ['p1-sr', 'p2-ssr', 'p3-sr']);
-  assert.equal(activeTeam(s), null);   // activeTeam 既定 0、枠0は空
+  assert.deepEqual(activeTeam(s), ['p1-sr', 'p2-ssr', 'p3-sr']);   // 未設定なら保存されている最初の枠
   s = setActive(s, 2);
   assert.deepEqual(activeTeam(s), ['p1-sr', 'p2-ssr', 'p3-sr']);
   assert.equal(setActive(s, 5), s);
@@ -54,4 +54,11 @@ test('fightersOf: 育成後のステータスを使う', () => {
   assert.deepEqual(f.map(x => x.charId), ['p1-sr', 'p2-ssr', 'p3-sr']);
   assert.deepEqual(f[0].stats, statsOf('p1-sr', s.roster['p1-sr']));
   assert.equal(f[0].stats.atk, 77);   // 愛情度 94 → ×1.1
+});
+
+test('使う枠が未設定で枠1が空なら、保存されている最初の枠を使う', () => {
+  const s = setTeam(all, 1, ['p1-sr', 'p2-ssr', 'p3-sr']);
+  assert.deepEqual(activeTeam(s), ['p1-sr', 'p2-ssr', 'p3-sr']);
+  // 明示的に選んだ空の枠はそのまま(勝手に変えない)
+  assert.equal(activeTeam(setActive(s, 0)), null);
 });

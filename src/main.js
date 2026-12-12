@@ -110,7 +110,13 @@ function loadTurn() {
 function saveTurn(t) { try { storage?.setItem(TURN_KEY, JSON.stringify(t)); } catch { /* 保存できなくても続ける */ } }
 function online(mode, initialCode = '') {
   const team = myFighters();
-  if (!team) { show('home'); renderHomeTeam('対戦するには、先に「編成」で3人選んでください'); return; }
+  if (!team) {
+    show('home');
+    renderHomeTeam(initialCode
+      ? `部屋 ${initialCode} に入るには、先に「編成」で3人選んでから、もう一度招待リンクを開いてください`
+      : '対戦するには、先に「編成」で3人選んでください');
+    return;
+  }
   startOnline(mode, {
     show, audio, initialCode, team,
     turn: loadTurn,

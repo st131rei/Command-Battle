@@ -120,3 +120,12 @@ test('セーブの points は正規化される(無い・負・小数・文字�
   assert.deepEqual(s.roster['p1-sr'].points, { hp: 0, mp: 0, atk: 0, def: 0, spd: 0, foc: 0 });
   assert.deepEqual(s.roster['p2-sr'].points, { hp: 0, mp: 0, atk: 0, def: 0, spd: 3, foc: 0 });
 });
+
+test('振れる数を超えて保存されたポイントは使わない(未振り扱い)', () => {
+  const over = own({ affection: 50, points: { hp: 5, mp: 0, atk: 1000, def: 0, spd: 0, foc: 0 } });
+  assert.ok(pointsLeft(over) < 0);
+  assert.deepEqual(statsOf('p1-sr', over), statsOf('p1-sr', own({ affection: 50 })));
+  // 振り直せば普通に使える
+  const s = resetPoints(withChar({ points: over.points }), 'p1-sr');
+  assert.equal(pointsLeft(s.roster['p1-sr']), 0);
+});
