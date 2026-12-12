@@ -1,6 +1,6 @@
 import { getUnit, aliveUnits, skillsOf } from './state.js';
 import { normalizeCommands, actionOrder } from './commands.js';
-import { applySkill } from './effects.js';
+import { applySkill, endOfTurn } from './effects.js';
 import { pick } from './rng.js';
 
 function checkWinner(ctx) {
@@ -46,6 +46,7 @@ export function resolveTurn(input, commands, rng) {
     act(ctx, id, norm[id]);
     if (checkWinner(ctx)) break;
   }
+  if (!state.winner) { endOfTurn(ctx); checkWinner(ctx); }
   state.turn += 1;
   return { state, events: ctx.events };
 }
