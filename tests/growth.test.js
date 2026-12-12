@@ -52,7 +52,7 @@ test('上限: 基本値 × 倍率(SR 1.8 / SSR 2.0)', () => {
 
 test('statsOf: 振り・覚醒・愛情度が掛かる', () => {
   // 愛情度 50 (×1.0)、振り atk 5 → 70+10=80、覚醒 2 → ×1.08 = 86.4 → 86
-  const s = statsOf('p1-sr', own({ affection: 50, awaken: 2, points: { hp: 1, mp: 0, atk: 5, def: 0, spd: 0, foc: 0 } }));
+  const s = statsOf('p1-sr', own({ exp: expFor(50), affection: 50, awaken: 2, points: { hp: 1, mp: 0, atk: 5, def: 0, spd: 0, foc: 0 } }));
   assert.equal(s.atk, 86);
   assert.equal(s.hp, Math.round(348 * 1.08));
   // 愛情度 100 は ×1.1
@@ -60,7 +60,7 @@ test('statsOf: 振り・覚醒・愛情度が掛かる', () => {
   // 愛情度 0 は ×0.7
   assert.equal(statsOf('p1-sr', own({ affection: 0 })).atk, 49);
   // 上限で止まる
-  assert.equal(statsOf('p1-sr', own({ affection: 50, points: { hp: 0, mp: 0, atk: 999, def: 0, spd: 0, foc: 0 } })).atk, 126);
+  assert.equal(statsOf('p1-sr', own({ exp: expFor(50), affection: 50, points: { hp: 0, mp: 0, atk: 100, def: 0, spd: 0, foc: 0 } })).atk, 126);
 });
 
 test('訓練: 経験値 +100、愛情度 −3(0 未満にならない)', () => {
