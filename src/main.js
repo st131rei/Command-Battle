@@ -3,6 +3,8 @@ import { CHARACTERS } from './data/characters.js';
 import { createSession, submit, tick, remainingMs, restartTimer } from './battle/session.js';
 import { mountBattle } from './ui/battle-screen.js';
 import { createAudio, loadSettings, saveSettings } from './ui/audio.js';
+import { startOnline } from './ui/lobby.js';
+import { parseInvite } from './net/protocol.js';
 
 const $ = id => document.getElementById(id);
 const fighter = id => ({ charId: id, stats: { ...CHARACTERS[id].base } });
@@ -64,11 +66,48 @@ document.addEventListener('pointerdown', () => {
 
 $('btn-practice').addEventListener('click', startPractice);
 
+// ---- オンライン対戦 ----
+// 編成は工程8まで仮。ホスト・ゲストで別の仮編成を使う
+const HOST_TEAM = ['p1-ssr', 'p2-sr', 'p3-ssr'];
+const GUEST_TEAM = ['p2-ssr', 'p3-sr', 'p1-sr'];
+// 通信(TURN)の設定。リポジトリには置かず、端末に保存する
+const TURN_KEY = 'cb-turn';
+function loadTurn() {
+  try { const t = JSON.parse(storage?.getItem(TURN_KEY) || '{}'); return { app: String(t.app || ''), key: String(t.key || '') }; }
+  catch { return { app: '', key: '' }; }
+}
+function saveTurn(t) { try { storage?.setItem(TURN_KEY, JSON.stringify(t)); } catch { /* 保存できなくても続ける */ } }
+function online(mode, initialCode = '') {
+  startOnline(mode, {
+    show, audio, initialCode,
+    team: (mode === 'host' ? HOST_TEAM : GUEST_TEAM).map(fighter),
+    turn: loadTurn,
+    getSettings: () => settings,
+    onSettings: updateSettings,
+  });
+}
+$('btn-host').addEventListener('click', () => online('host'));
+$('btn-join').addEventListener('click', () => online('join'));
+
+// 招待リンクで開かれたとき: 通信設定を保存し、アドレス欄から鍵を消してから参加画面へ
+function openInvite() {
+  const inv = parseInvite(location.hash);
+  if (inv.app && inv.key) saveTurn({ app: inv.app, key: inv.key });
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  // 対戦中や部屋の画面にいるときは割り込まない
+  if (inv.room && !$('home').hidden) online('join', inv.room);
+}
+openInvite();
+window.addEventListener('hashchange', openInvite);
+
 // ---- 設定 ----
 const VOLS = ['bgm', 'se', 'voice'];
 function openSettings() {
   for (const k of VOLS) $(`vol-${k}`).value = Math.round(settings[k] * 100);
   $('opt-muted').checked = settings.muted;
+  const t = loadTurn();
+  $('turn-app').value = t.app;
+  $('turn-key').value = t.key;
   show('settings');
 }
 for (const k of VOLS) {
@@ -77,6 +116,9 @@ for (const k of VOLS) {
 }
 $('opt-muted').addEventListener('change', e => updateSettings({ ...settings, muted: e.target.checked }));
 $('btn-settings').addEventListener('click', openSettings);
+for (const id of ['turn-app', 'turn-key']) {
+  $(id).addEventListener('change', () => saveTurn({ app: $('turn-app').value.trim(), key: $('turn-key').value.trim() }));
+}
 
 // ---- クレジット ----
 $('btn-credits').addEventListener('click', async () => {

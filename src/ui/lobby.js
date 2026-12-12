@@ -1,0 +1,141 @@
+import { mountBattle } from './battle-screen.js';
+import { inviteUrl, normalizeCode } from '../net/protocol.js';
+import { iceConfig, hostRoom, joinRoom } from '../net/peer.js';
+import { createHost, onGuest, onHostCommands, onHostReady, onTick, hostRemaining } from '../net/host.js';
+import { createGuest, guestHello, onHost, guestCommands, guestDraft, guestReady, guestRemaining } from '../net/guest.js';
+
+const $ = id => document.getElementById(id);
+
+const REASONS = {
+  'peer-unavailable': '部屋が見つかりません。コードを確かめてください',
+  'unavailable-id': '部屋を作れませんでした。もう一度試してください',
+  network: '通信できません。電波を確かめてください',
+  'server-error': '接続サーバーにつながりません',
+  version: '相手とゲームの版が違います。両方ともページを読み込み直してください',
+};
+
+// 部屋を作る / 入る → 対戦 → 終了・切断 までの流れ。DOM と通信をつなぐだけで、進行の判断は host.js / guest.js
+export function startOnline(mode, { show, team, turn, audio, getSettings, onSettings, initialCode = '' }) {
+  let link = null, screen = null, loop = null, draftLoop = null;
+  let ended = false, over = false;
+
+  const status = t => { $('lobby-status').textContent = t; };
+  function cleanup() {
+    ended = true;
+    clearInterval(loop); clearInterval(draftLoop);
+    try { link?.close(); } catch { /* 無視 */ }
+    screen?.destroy(); screen = null;
+    $('notice').hidden = true;
+  }
+  function goHome() { cleanup(); show('home'); audio.playBgm('bgm-home'); }
+  function notice(text) {
+    if (ended) return;
+    $('notice-text').textContent = text;
+    $('notice').hidden = false;
+    $('notice-home').onclick = goHome;
+  }
+  function onClose(why) {
+    if (ended || over) return;
+    clearInterval(loop); clearInterval(draftLoop);   // 切れた後は裏でターンを進めない
+    notice(screen ? '切断されました' : (REASONS[why] || '接続できませんでした'));
+  }
+  $('lobby-cancel').onclick = goHome;
+
+  function mount(state, mySide, onSubmit) {
+    show('battle');
+    audio.playBgm('bgm-battle');
+    screen = mountBattle($('battle'), {
+      state, mySide, onSubmit, audio, settings: getSettings(), onSettings,
+      onLeave: goHome,
+    });
+  }
+
+  // ---- 画面の準備 ----
+  show('lobby');
+  $('lobby-title').textContent = mode === 'host' ? '部屋を作る' : '部屋に入る';
+  $('lobby-host').hidden = mode !== 'host';
+  $('lobby-join').hidden = mode !== 'join';
+  $('lobby-link').hidden = true;
+  $('lobby-code').textContent = '----';
+  status(mode === 'host' ? '部屋を準備しています…' : '部屋コードを入れてください');
+
+  if (mode === 'host') {
+    let match = createHost(team, Date.now(), Math.random);
+    const apply = r => {
+      match = r.match;
+      for (const m of r.out) link.send(m);
+      const start = r.out.find(m => m.t === 'start');
+      if (start && !screen) {
+        mount(start.state, 'A', cmds => apply(onHostCommands(match, cmds, Date.now())));
+        loop = setInterval(() => {
+          if (!screen) return;
+          apply(onTick(match, Date.now(), screen.currentCommands()));
+          screen?.setRemaining(hostRemaining(match, Date.now()));
+        }, 250);
+      }
+      if (r.result) {
+        if (r.result.state.winner) over = true;
+        screen.showTurn(r.result, () => apply(onHostReady(match, Date.now())));
+      }
+    };
+    iceConfig(turn()).then(ice => {
+      if (ended) return;
+      link = hostRoom({
+        ice,
+        onCode: code => {
+          $('lobby-code').textContent = code;
+          const url = inviteUrl(location.href, { room: code, ...turn() });
+          $('lobby-copy').onclick = async () => {
+            try { await navigator.clipboard.writeText(url); status('招待リンクをコピーしました。相手に送ってください'); }
+            catch { const i = $('lobby-link'); i.hidden = false; i.value = url; i.select(); status('このリンクをコピーして相手に送ってください'); }
+          };
+          status('相手を待っています…(このコードかリンクを相手に送ってください)');
+        },
+        onOpen: () => status('接続しました。準備中…'),
+        onData: msg => apply(onGuest(match, msg, Date.now())),
+        onClose,
+      });
+    });
+  } else {
+    let view = createGuest(team);
+    $('join-code').value = initialCode;
+    const go = () => {
+      const code = normalizeCode($('join-code').value);
+      if (!code) { status('部屋コードは4文字です'); return; }
+      $('join-go').disabled = true;
+      status('接続しています…');
+      iceConfig(turn()).then(ice => {
+        if (ended) return;
+        link = joinRoom(code, {
+          ice,
+          onOpen: () => { status('接続しました。準備中…'); link.send(guestHello(view)); },
+          onData: msg => {
+            const r = onHost(view, msg, Date.now());
+            view = r.view;
+            if (!r.show) return;
+            if (r.show.type === 'start' && !screen) {
+              mount(r.show.state, 'B', cmds => link.send(guestCommands(view, cmds)));
+              loop = setInterval(() => screen?.setRemaining(guestRemaining(view, Date.now())), 250);
+              draftLoop = setInterval(() => {
+                if (!screen) return;
+                const d = guestDraft(view, screen.currentCommands());
+                view = d.view;
+                if (d.out) link.send(d.out);
+              }, 1000);
+            } else if (r.show.type === 'result' && screen) {
+              if (r.show.result.state.winner) over = true;
+              screen.showTurn(r.show.result, () => link.send(guestReady(view)));
+            } else if (r.show.type === 'error') {
+              notice(REASONS[r.show.reason] || '接続できませんでした');
+            }
+          },
+          onClose: why => { $('join-go').disabled = false; onClose(why); },
+        });
+      });
+    };
+    $('join-go').disabled = false;
+    $('join-go').onclick = go;
+    if (initialCode) go();
+  }
+  return { cancel: goHome };
+}
