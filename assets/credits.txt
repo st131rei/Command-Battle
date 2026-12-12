@@ -1,3 +1,5 @@
 Command-Battle
 
-イラスト・声・音楽・効果音の素材は、届きしだいここに追記します。
+声: ElevenLabs(https://elevenlabs.io)で合成
+
+イラスト・音楽・効果音の素材は、届きしだいここに追記します。
