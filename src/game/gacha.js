@@ -6,7 +6,7 @@ export const RATES = { SSR: 0.03, SR: 0.10 };
 export const DUP_EXP = { SR: 100, SSR: 300 };
 export const MAX_AWAKEN = 5;
 
-const ofRank = rank => Object.values(CHARACTERS).filter(c => c.rank === rank).map(c => c.id);
+const ofRank = rank => Object.values(CHARACTERS).filter(c => c.rank === rank && !c.hidden).map(c => c.id);
 
 export function rollOne(rng) {
   const r = rng();

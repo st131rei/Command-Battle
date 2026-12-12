@@ -11,8 +11,8 @@ test('仮キャラのデータに問題がない', () => {
   assert.deepEqual(validateData(CHARACTERS, FRIENDSHIPS), []);
 });
 
-test('仮キャラは3人 × SR/SSR の6体', () => {
-  const list = Object.values(CHARACTERS);
+test('仮キャラ(テスト用・hidden)は3人 × SR/SSR の6体', () => {
+  const list = Object.values(CHARACTERS).filter(c => c.hidden);
   assert.equal(list.length, 6);
   for (const f of ['p1', 'p2', 'p3']) {
     assert.deepEqual(list.filter(c => c.friend === f).map(c => c.rank).sort(), ['SR', 'SSR']);
@@ -73,8 +73,8 @@ test('SSR は同じ友人の SR より base の合計が高く、SR は支援技
   }
 });
 
-test('素早さは6体すべて異なる', () => {
-  const spds = Object.values(CHARACTERS).map(c => c.base.spd);
+test('仮キャラの素早さは6体すべて異なる(行動順のテストが前提にしている)', () => {
+  const spds = Object.values(CHARACTERS).filter(c => c.hidden).map(c => c.base.spd);
   assert.equal(new Set(spds).size, spds.length);
 });
 
@@ -91,4 +91,36 @@ test('faceOf / flipOf の既定値と指定値', () => {
   assert.deepEqual(faceOf('p1-sr'), { x: 50, y: 22 });
   assert.equal(flipOf('p1-sr'), false);
   assert.deepEqual(faceOf('nope'), { x: 50, y: 22 });
+});
+
+test('友人9人 × SR/SSR の18体が遊べるキャラ', async () => {
+  const { playableIds } = await import('../src/data/characters.js');
+  const ids = playableIds();
+  const friends = ['nakata', 'ogata', 'yamaguchi', 'usukura', 'kinpara', 'naoto', 'sugai', 'kazuma', 'matsumura'];
+  assert.equal(ids.length, 18);
+  for (const f of friends) for (const r of ['sr', 'ssr']) {
+    const c = CHARACTERS[`${f}-${r}`];
+    assert.ok(c, `${f}-${r}`);
+    assert.equal(c.friend, f);
+    assert.equal(c.rank, r.toUpperCase());
+    assert.ok(!c.hidden);
+  }
+  assert.ok(ids.every(id => !id.startsWith('p')));
+});
+
+test('友情技: 10組以上、ペアは実在する友人どうし(仮キャラ以外)', () => {
+  const real = FRIENDSHIPS.filter(f => !f.pair.some(p => p.startsWith('p')));
+  assert.ok(real.length >= 10, String(real.length));
+  const friends = new Set(Object.values(CHARACTERS).filter(c => !c.hidden).map(c => c.friend));
+  for (const f of real) for (const p of f.pair) assert.ok(friends.has(p), p);
+  const keys = real.map(f => [...f.pair].sort().join());
+  assert.equal(new Set(keys).size, keys.length);
+});
+
+test('SSR は同じ友人の SR よりステータスの合計が高い', () => {
+  for (const c of Object.values(CHARACTERS).filter(x => !x.hidden && x.rank === 'SSR')) {
+    const sr = CHARACTERS[`${c.friend}-sr`];
+    const sum = b => b.hp / 5 + b.mp + b.atk + b.def + b.spd + b.foc;
+    assert.ok(sum(c.base) > sum(sr.base), c.id);
+  }
 });

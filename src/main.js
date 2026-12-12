@@ -9,7 +9,7 @@ import { loadSave, writeSave, exportSave, importSave, addStones, ownedIds, BATTL
 import { openGacha } from './ui/gacha-screen.js';
 import { openRoster } from './ui/roster-screen.js';
 import { openTeams } from './ui/team-screen.js';
-import { activeTeam, activeSlot, fightersOf } from './game/teams.js';
+import { activeTeam, activeSlot, fightersOf, randomTeam } from './game/teams.js';
 
 const $ = id => document.getElementById(id);
 const fighter = id => ({ charId: id, stats: { ...CHARACTERS[id].base } });
@@ -58,8 +58,8 @@ const myFighters = () => { const ids = activeTeam(save); return ids ? fightersOf
 
 // 練習: 自分 = A、相手 = B(毎ターン何も選ばない → 全員 技1・ランダム対象)
 function startPractice() {
-  // 編成があればそれで、無ければ仮編成で練習する
-  const state = createBattle(myFighters() || ['p1-ssr', 'p2-sr', 'p3-ssr'].map(fighter), ['p2-ssr', 'p3-sr', 'p1-sr'].map(fighter));
+  // 相手は本物のキャラからランダムに3人。編成が無ければ自分もランダム(初期値)
+  const state = createBattle(myFighters() || randomTeam(Math.random).map(fighter), randomTeam(Math.random).map(fighter));
   let session = submit(createSession(state, Date.now()), 'B', {}, Date.now()).session;
   let playing = false;
   show('battle');

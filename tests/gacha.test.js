@@ -70,7 +70,7 @@ test('新規 → 覚醒1〜5 → 経験値', () => {
 
 test('SSR の重複の経験値は 300', () => {
   let s = { ...newSave(), roster: {} };
-  const ssr = Object.values(CHARACTERS).find(c => c.rank === 'SSR').id;
+  const ssr = Object.values(CHARACTERS).find(c => c.rank === 'SSR' && !c.hidden).id;
   s.roster[ssr] = { awaken: 5, exp: 0, affection: 100 };
   const r = pull(s, 1, seq(0.01, 0));
   assert.deepEqual(r.results[0], { kind: 'exp', charId: ssr, exp: 300 });
@@ -93,4 +93,12 @@ test('元のセーブは書き換えない', () => {
   const s = newSave();
   pull(s, 10, makeRng(3));
   assert.deepEqual(s, newSave());
+});
+
+test('ガチャから仮キャラは出ない', () => {
+  const rng = makeRng(7);
+  for (let i = 0; i < 3000; i++) {
+    const r = rollOne(rng);
+    if (r.kind === 'char') assert.ok(!CHARACTERS[r.charId].hidden, r.charId);
+  }
 });

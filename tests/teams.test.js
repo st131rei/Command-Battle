@@ -62,3 +62,16 @@ test('使う枠が未設定で枠1が空なら、保存されている最初の�
   // 明示的に選んだ空の枠はそのまま(勝手に変えない)
   assert.equal(activeTeam(setActive(s, 0)), null);
 });
+
+test('randomTeam: 遊べるキャラから3人、同じ友人は1人まで、仮キャラなし', async () => {
+  const { randomTeam } = await import('../src/game/teams.js');
+  const { CHARACTERS } = await import('../src/data/characters.js');
+  const { makeRng } = await import('../src/battle/rng.js');
+  const rng = makeRng(3);
+  for (let i = 0; i < 300; i++) {
+    const ids = randomTeam(rng);
+    assert.equal(ids.length, 3);
+    assert.equal(new Set(ids.map(id => CHARACTERS[id].friend)).size, 3);
+    assert.ok(ids.every(id => CHARACTERS[id] && !CHARACTERS[id].hidden));
+  }
+});

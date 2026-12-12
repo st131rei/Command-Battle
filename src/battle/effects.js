@@ -21,8 +21,14 @@ export function applyHpLoss(ctx, unit, amount) {
   return true;
 }
 
+// 長期戦: lateStart ターンを過ぎると1ターンごとにダメージ +lateStep(再生・回復で終わらない対戦を防ぐ)
+export function lateMultiplier(turn) {
+  return 1 + Math.max(0, turn - BALANCE.lateStart) * BALANCE.lateStep;
+}
+
 export function dealDamage(ctx, actor, target, power, opts = {}) {
-  const { amount, crit } = calcDamage(actor, target, power, ctx.rng, opts);
+  const mult = (opts.mult ?? 1) * lateMultiplier(ctx.state.turn);
+  const { amount, crit } = calcDamage(actor, target, power, ctx.rng, { ...opts, mult });
   ctx.events.push({ type: 'damage', actor: actor.id, target: target.id, amount, crit, hp: Math.max(0, target.hp - amount) });
   const killed = applyHpLoss(ctx, target, amount);
   addGauge(ctx, actor, killed ? BALANCE.gauge.kill : BALANCE.gauge.attack);

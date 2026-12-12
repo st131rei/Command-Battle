@@ -11,5 +11,6 @@ export const BALANCE = {
   reviveRatio: 0.3,
   counterPower: 60,
   counterTraitChance: 0.2,   // 特性「確率カウンター」
+  lateStart: 30, lateStep: 0.1,   // 長期戦: 31ターン目からダメージ 1.1倍、1.2倍…
   regenRatio: 0.05,          // 特性「再生」: ターン終了時に最大HP の 5%
 };

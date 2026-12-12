@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { applySkill, endOfTurn } from '../src/battle/effects.js';
 import { getUnit } from '../src/battle/state.js';
 import { resolveTurn } from '../src/battle/turn.js';
-import { FRIENDSHIPS } from '../src/data/characters.js';
+import { FRIENDSHIPS, CHARACTERS } from '../src/data/characters.js';
+import { createBattle } from '../src/battle/state.js';
 import { calcDamage } from '../src/battle/damage.js';
 import { battle, spd, unit } from './helpers.js';
 
@@ -103,4 +104,28 @@ test('属性は無い: element が違ってもダメージは同じ', () => {
   const d1 = calcDamage(a, unit({ element: 'wind' }), 100, hi).amount;
   const d2 = calcDamage(a, unit({ element: 'water' }), 100, hi).amount;
   assert.equal(d1, d2);
+});
+
+test('長期戦: 30ターンを過ぎるとダメージが1ターンごとに 10% ずつ増える', async () => {
+  const { lateMultiplier } = await import('../src/battle/effects.js');
+  assert.equal(lateMultiplier(1), 1);
+  assert.equal(lateMultiplier(30), 1);
+  assert.ok(Math.abs(lateMultiplier(31) - 1.1) < 1e-9);
+  assert.ok(Math.abs(lateMultiplier(40) - 2.0) < 1e-9);
+  const s = battle();
+  const hi = () => 0.99;
+  const d = turn => { const st = structuredClone(s); st.turn = turn; const ctx = ctxOf(st, hi);
+    applySkill(ctx, getUnit(st, 'A0'), { name: 'x', kind: 'attack', target: 'enemy', power: 100, mp: 0 }, 'B0');
+    return ctx.events.find(e => e.type === 'damage').amount; };
+  assert.ok(d(40) > d(10) * 1.9, `${d(40)} vs ${d(10)}`);
+});
+
+test('再生持ちで硬いキャラどうしでも決着する(SSR なかた × 3 の鏡合わせ)', () => {
+  const t = () => [0, 1, 2].map(() => ({ charId: 'nakata-ssr', stats: { ...CHARACTERS['nakata-ssr'].base } }));
+  let s = createBattle(t(), t());
+  for (const id of ['A1', 'A2', 'B1', 'B2']) { const u = getUnit(s, id); u.alive = false; u.hp = 0; }   // 1対1
+  const all = { A0: { skill: 0, target: 'B0' }, A1: { skill: 0, target: 'B0' }, A2: { skill: 0, target: 'B0' },
+    B0: { skill: 0, target: 'A0' }, B1: { skill: 0, target: 'A0' }, B2: { skill: 0, target: 'A0' } };
+  for (let i = 0; i < 100 && !s.winner; i++) s = resolveTurn(s, all, () => 0.5).state;   // 再生 26 > 技1 約20
+  assert.ok(s.winner, 'winner');
 });

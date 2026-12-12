@@ -1,10 +1,20 @@
-// キャラのテンプレート。友人9人の情報が届いたら、ここを差し替える(工程9)
+// キャラのデータ。p1〜p3 は自動テスト用の仮キャラ(hidden: ガチャ・練習の相手に出ない)
 // skills[0] = 技1(MP 消費なし)、skills[1..2] = 技2・技3、skills[3] = 必殺技
-const atk = (name, power, target = 'enemy', mp = 0) => ({ name, kind: 'attack', target, power, mp });
+const atk = (name, power, target = 'enemy', mp = 0, also) => ({ name, kind: 'attack', target, power, mp, ...(also ? { also } : {}) });
+const heal = (name, target, ratio, mp = 0, more = {}) => ({ name, kind: 'heal', target, ratio, mp, ...more });
+const buff = (name, target, stat, mult, mp = 0, turns = 2) => ({ name, kind: 'buff', target, stat, mult, turns, mp });
+const debuff = (name, target, stat, mult, chance, mp = 0, turns = 2) => ({ name, kind: 'debuff', target, stat, mult, turns, chance, mp });
+const poison = (name, target, chance, mp = 0) => ({ name, kind: 'poison', target, chance, mp });
+const guard = (name, mp = 10) => ({ name, kind: 'guard', target: 'self', mp });
+const counter = (name, mp = 10) => ({ name, kind: 'counter', target: 'self', mp });
+const gauge = (name, target, amount, mp = 0) => ({ name, kind: 'gauge', target, amount, mp });
+const char = (friend, name, rank, base, gaugeMax, trait, skills) =>
+  ({ id: `${friend}-${rank.toLowerCase()}`, friend, name, rank, base, gaugeMax, trait, skills });
+const b = (hp, mp, atk, def, spd, foc) => ({ hp, mp, atk, def, spd, foc });
 
 export const CHARACTERS = {
   'p1-sr': {
-    id: 'p1-sr', friend: 'p1', name: '仮A', rank: 'SR', element: 'fire',
+    id: 'p1-sr', friend: 'p1', name: '仮A', rank: 'SR', hidden: true,
     base: { hp: 340, mp: 50, atk: 70, def: 60, spd: 110, foc: 40 }, gaugeMax: 80,
     trait: 'firstStrike',
     skills: [
@@ -15,7 +25,7 @@ export const CHARACTERS = {
     ],
   },
   'p1-ssr': {
-    id: 'p1-ssr', friend: 'p1', name: '仮A', rank: 'SSR', element: 'fire',
+    id: 'p1-ssr', friend: 'p1', name: '仮A', rank: 'SSR', hidden: true,
     base: { hp: 460, mp: 50, atk: 115, def: 80, spd: 95, foc: 50 }, gaugeMax: 100,
     trait: 'reviveOnce',
     skills: [
@@ -26,7 +36,7 @@ export const CHARACTERS = {
     ],
   },
   'p2-sr': {
-    id: 'p2-sr', friend: 'p2', name: '仮B', rank: 'SR', element: 'water',
+    id: 'p2-sr', friend: 'p2', name: '仮B', rank: 'SR', hidden: true,
     base: { hp: 420, mp: 40, atk: 60, def: 95, spd: 60, foc: 30 }, gaugeMax: 80,
     trait: 'poisonImmune',
     skills: [
@@ -37,7 +47,7 @@ export const CHARACTERS = {
     ],
   },
   'p2-ssr': {
-    id: 'p2-ssr', friend: 'p2', name: '仮B', rank: 'SSR', element: 'water',
+    id: 'p2-ssr', friend: 'p2', name: '仮B', rank: 'SSR', hidden: true,
     base: { hp: 500, mp: 45, atk: 100, def: 110, spd: 70, foc: 40 }, gaugeMax: 100,
     trait: 'counterChance',
     skills: [
@@ -48,7 +58,7 @@ export const CHARACTERS = {
     ],
   },
   'p3-sr': {
-    id: 'p3-sr', friend: 'p3', name: '仮C', rank: 'SR', element: 'wind',
+    id: 'p3-sr', friend: 'p3', name: '仮C', rank: 'SR', hidden: true,
     base: { hp: 320, mp: 60, atk: 75, def: 55, spd: 100, foc: 70 }, gaugeMax: 80,
     trait: 'poisonImmune',
     skills: [
@@ -59,7 +69,7 @@ export const CHARACTERS = {
     ],
   },
   'p3-ssr': {
-    id: 'p3-ssr', friend: 'p3', name: '仮C', rank: 'SSR', element: 'wind',
+    id: 'p3-ssr', friend: 'p3', name: '仮C', rank: 'SSR', hidden: true,
     base: { hp: 400, mp: 50, atk: 120, def: 70, spd: 120, foc: 80 }, gaugeMax: 100,
     trait: 'firstStrike',
     skills: [
@@ -71,7 +81,145 @@ export const CHARACTERS = {
   },
 };
 
+// ── 友人9人(SR は支援寄り、SSR は強い。数値はたたき台) ──
+const REAL = [
+  // なかた: 守り。体力があって足が速い。コーヒー好き
+  char('nakata', 'なかた', 'SR', b(400, 50, 65, 90, 105, 40), 80, 'firstStrike', [
+    atk('ショルダータックル', 100),
+    guard('かばう'),
+    heal('コーヒーブレイク', 'ally', 0.25, 15),
+    atk('エスプレッソ・ショット', 200, 'enemy', 0, [buff('目が冴える', 'self', 'def', 1.3)]),
+  ]),
+  char('nakata', 'なかた', 'SSR', b(520, 60, 95, 120, 115, 50), 100, 'regen', [
+    atk('ショルダータックル', 100),
+    guard('かばう'),
+    buff('カフェインチャージ', 'allyAll', 'spd', 1.2, 15),
+    atk('ラストオーダー', 160, 'enemyAll', 0, [buff('おかわり自由', 'allyAll', 'def', 1.3)]),
+  ]),
+  // おがた: タンク。大柄でよく食べる。馬が好き
+  char('ogata', 'おがた', 'SR', b(520, 40, 70, 100, 45, 25), 80, 'poisonImmune', [
+    atk('体当たり', 100),
+    guard('かばう'),
+    heal('つまみ食い', 'self', 0.3, 10),
+    atk('いただきます!', 220, 'enemy', 0, [heal('ごちそうさま', 'self', 0.2)]),
+  ]),
+  char('ogata', 'おがた', 'SSR', b(680, 50, 95, 125, 50, 30), 100, 'reviveOnce', [
+    atk('体当たり', 100),
+    guard('かばう'),
+    heal('おかわり', 'self', 0.35, 15, { cure: true }),
+    atk('食べ放題スタンピード', 170, 'enemyAll', 0, [heal('満腹', 'self', 0.25)]),
+  ]),
+  // やまぐち: 支援。頭が良い天才。本を読む(速読)
+  char('yamaguchi', 'やまぐち', 'SR', b(360, 70, 60, 65, 90, 80), 80, 'firstStrike', [
+    atk('本の角', 90),
+    gauge('速読', 'ally', 30, 10),
+    debuff('弱点の分析', 'enemy', 'def', 0.8, 0.9, 15),
+    atk('ひらめき', 180, 'enemy', 0, [gauge('知恵のおすそわけ', 'allyAll', 25)]),
+  ]),
+  char('yamaguchi', 'やまぐち', 'SSR', b(430, 90, 80, 80, 105, 110), 100, 'firstStrike', [
+    atk('本の角', 90),
+    gauge('速読', 'ally', 35, 10),
+    debuff('完全攻略', 'enemyAll', 'def', 0.8, 0.8, 20),
+    atk('天才の方程式', 160, 'enemyAll', 0, [buff('冴えわたる', 'allyAll', 'foc', 1.3)]),
+  ]),
+  // うすくら: トリッキー。物知りで電車好き。科学・物理を使う
+  char('usukura', 'うすくら', 'SR', b(360, 70, 75, 60, 85, 70), 80, 'counterChance', [
+    atk('フラスコ投げ', 100),
+    poison('謎の薬品', 'enemy', 0.8, 10),
+    debuff('慣性の法則', 'enemy', 'spd', 0.7, 0.85, 15),
+    atk('急行列車アタック', 220),
+  ]),
+  char('usukura', 'うすくら', 'SSR', b(440, 90, 100, 75, 95, 95), 100, 'counterChance', [
+    atk('フラスコ投げ', 100),
+    poison('化学反応', 'enemyAll', 0.6, 20),
+    counter('作用・反作用'),
+    atk('超電導リニア', 180, 'enemyAll', 0, [debuff('急ブレーキ', 'enemyAll', 'spd', 0.8, 0.8)]),
+  ]),
+  // きんぱら: 攻め。格闘家で銃も使う
+  char('kinpara', 'きんぱら', 'SR', b(380, 40, 100, 70, 90, 50), 80, 'counterChance', [
+    atk('ジャブ', 100),
+    atk('ストレート', 150, 'enemy', 10),
+    counter('構え'),
+    atk('早撃ち', 230),
+  ]),
+  char('kinpara', 'きんぱら', 'SSR', b(470, 50, 135, 85, 100, 70), 100, 'firstStrike', [
+    atk('ジャブ', 100),
+    atk('連射', 85, 'enemyAll', 15),
+    buff('闘気', 'self', 'atk', 1.3, 10),
+    atk('零距離射撃', 250, 'enemy', 0, [debuff('風穴', 'enemy', 'def', 0.8, 1)]),
+  ]),
+  // なおと: トリッキー。背が高くピクルス好き。毒を使う
+  char('naoto', 'なおと', 'SR', b(380, 60, 70, 70, 80, 60), 80, 'poisonImmune', [
+    atk('ピクルスはたき', 90, 'enemy', 0, [poison('酸っぱい', 'enemy', 0.25)]),
+    poison('酢漬けの刑', 'enemy', 0.85, 10),
+    debuff('高みの見物', 'enemy', 'atk', 0.8, 0.85, 15),
+    atk('特製ピクルス', 150, 'enemyAll', 0, [poison('漬け込み', 'enemyAll', 0.7)]),
+  ]),
+  char('naoto', 'なおと', 'SSR', b(460, 80, 90, 85, 90, 80), 100, 'poisonImmune', [
+    atk('ピクルスはたき', 90, 'enemy', 0, [poison('酸っぱい', 'enemy', 0.3)]),
+    poison('酢の霧', 'enemyAll', 0.7, 20),
+    atk('長い腕', 140, 'enemy', 10),
+    atk('熟成ピクルス地獄', 170, 'enemyAll', 0, [poison('漬け込み', 'enemyAll', 0.9)]),
+  ]),
+  // すがい: 攻め。サッカーが得意。キック
+  char('sugai', 'すがい', 'SR', b(370, 40, 95, 60, 110, 55), 80, 'firstStrike', [
+    atk('キック', 100),
+    atk('スライディング', 130, 'enemy', 10, [debuff('転倒', 'enemy', 'spd', 0.8, 0.8)]),
+    buff('声出し', 'allyAll', 'atk', 1.15, 15),
+    atk('ボレーシュート', 230),
+  ]),
+  char('sugai', 'すがい', 'SSR', b(450, 50, 130, 75, 125, 70), 100, 'firstStrike', [
+    atk('キック', 100),
+    atk('ドリブル突破', 150, 'enemy', 10),
+    buff('声出し', 'allyAll', 'atk', 1.2, 15),
+    atk('ハットトリック', 190, 'enemyAll'),
+  ]),
+  // かずま: 支援。医者。たまに変なことを言う。治癒
+  char('kazuma', 'かずま', 'SR', b(380, 80, 60, 75, 75, 60), 80, 'regen', [
+    atk('メス', 90),
+    heal('応急処置', 'ally', 0.3, 10, { cure: true }),
+    debuff('謎の名言', 'enemy', 'atk', 0.8, 0.8, 15),
+    heal('集中治療', 'allyAll', 0.35, 0, { cure: true }),
+  ]),
+  char('kazuma', 'かずま', 'SSR', b(450, 100, 75, 90, 85, 80), 100, 'regen', [
+    atk('メス', 90),
+    heal('手術', 'ally', 0.45, 15, { cure: true }),
+    heal('往診', 'allyAll', 0.2, 25),
+    heal('ゴッドハンド', 'allyAll', 0.5, 0, { cure: true, also: [buff('健康第一', 'allyAll', 'def', 1.2)] }),
+  ]),
+  // まつむら: バランサー。屈強で中国拳法。ブドウジュース好き
+  char('matsumura', 'まつむら', 'SR', b(430, 50, 85, 85, 80, 50), 80, 'reviveOnce', [
+    atk('掌底', 100),
+    heal('グレープジュース', 'self', 0.25, 10, { also: [buff('ポリフェノール', 'self', 'atk', 1.2)] }),
+    counter('化勁'),
+    atk('ブドウ拳', 210, 'enemy', 0, [heal('一服', 'self', 0.15)]),
+  ]),
+  char('matsumura', 'まつむら', 'SSR', b(520, 60, 115, 105, 90, 65), 100, 'reviveOnce', [
+    atk('掌底', 100),
+    counter('化勁'),
+    heal('グレープ乾杯', 'allyAll', 0.15, 20, { also: [buff('乾杯!', 'allyAll', 'atk', 1.15)] }),
+    atk('紫電葡萄拳', 170, 'enemyAll', 0, [heal('ブドウの力', 'allyAll', 0.15)]),
+  ]),
+];
+for (const c of REAL) CHARACTERS[c.id] = c;
+
+// 遊べるキャラ(仮キャラを除く)。ガチャ・練習の相手はここから
+export const playableIds = () => Object.values(CHARACTERS).filter(c => !c.hidden).map(c => c.id);
+
 // 特定の2人(friend 単位)が同じターンに必殺技を撃つと、2発目がこの技に変わる
 export const FRIENDSHIPS = [
-  { pair: ['p1', 'p2'], skill: atk('仮・友情アタック', 220, 'enemyAll') },
+  { pair: ['p1', 'p2'], skill: atk('仮・友情アタック', 220, 'enemyAll') },   // テスト用(先頭に置く)
+  { pair: ['nakata', 'yamaguchi'], skill: atk('朝カフェ勉強会', 200, 'enemyAll', 0, [buff('冴えた頭', 'allyAll', 'spd', 1.2), gauge('予習済み', 'allyAll', 20)]) },
+  { pair: ['ogata', 'usukura'], skill: atk('満腹エネルギー変換', 230, 'enemyAll', 0, [heal('カロリー還元', 'allyAll', 0.2)]) },
+  { pair: ['kinpara', 'kazuma'], skill: atk('殴って治す', 260, 'enemy', 0, [heal('アフターケア', 'allyAll', 0.25, 0, { cure: true })]) },
+  { pair: ['naoto', 'sugai'], skill: atk('ピクルス・シュート', 220, 'enemyAll', 0, [poison('酢まみれ', 'enemyAll', 0.9)]) },
+  { pair: ['matsumura', 'nakata'], skill: atk('グレープ&コーヒー', 200, 'enemyAll', 0, [buff('目覚めの一杯', 'allyAll', 'atk', 1.2)]) },
+  { pair: ['matsumura', 'ogata'], skill: atk('食い倒れ拳法', 240, 'enemyAll', 0, [heal('腹ごしらえ', 'allyAll', 0.15)]) },
+  { pair: ['matsumura', 'kinpara'], skill: atk('双龍拳', 280, 'enemy', 0, [debuff('骨砕き', 'enemy', 'def', 0.7, 1)]) },
+  { pair: ['matsumura', 'kazuma'], skill: heal('ポリフェノール療法', 'allyAll', 0.3, 0, { cure: true, also: [buff('血行促進', 'allyAll', 'def', 1.2)] }) },
+  { pair: ['kazuma', 'yamaguchi'], skill: heal('臨床研究', 'allyAll', 0.4, 0, { cure: true, also: [buff('論文どおり', 'allyAll', 'foc', 1.3)] }) },
+  { pair: ['usukura', 'naoto'], skill: { ...poison('酢酸の化学反応', 'enemyAll', 1, 0), also: [debuff('ただれ', 'enemyAll', 'def', 0.75, 1)] } },
+  { pair: ['sugai', 'kinpara'], skill: atk('シュート&ショット', 230, 'enemyAll') },
+  { pair: ['ogata', 'nakata'], skill: heal('食後のコーヒー', 'allyAll', 0.35, 0, { also: [buff('腹八分目', 'allyAll', 'def', 1.25)] }) },
+  { pair: ['yamaguchi', 'usukura'], skill: atk('理論と実験', 230, 'enemyAll', 0, [debuff('想定外', 'enemyAll', 'spd', 0.8, 0.9)]) },
 ];

@@ -8,7 +8,7 @@ import {
 const mem = () => { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, m }; };
 
 test('定数と初期データ', () => {
-  assert.equal(SAVE_KEY, 'cb-save');
+  assert.equal(SAVE_KEY, 'cb-save2');
   assert.equal(PULL_COST, 10);
   assert.equal(START_STONES, 1000);
   assert.equal(BATTLE_REWARD, 100);
@@ -106,4 +106,8 @@ test('新しい版の保存データは古い版で上書きしない', () => {
 test('ownedIds: 今の版が知っているキャラだけ', () => {
   const s = normalize({ v: 1, roster: { zz: {}, 'p1-sr': {} } });
   assert.deepEqual(ownedIds(s), ['p1-sr']);
+});
+
+test('セーブのキーは cb-save2(2026-12-13 に仮キャラのデータを消した)', () => {
+  assert.equal(SAVE_KEY, 'cb-save2');
 });

@@ -1,7 +1,7 @@
 import { CHARACTERS } from '../data/characters.js';
 
 // セーブデータ: 形・端末への保存・書き出し/読み込み(DOM に触れない)
-export const SAVE_KEY = 'cb-save';
+export const SAVE_KEY = 'cb-save2';   // 2026-12-13 仮キャラのデータを消すため cb-save から変更
 export const SAVE_VERSION = 1;
 export const PULL_COST = 10;        // 1回 = 10 石
 export const START_STONES = 1000;   // 100連分
