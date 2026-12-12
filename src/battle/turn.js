@@ -1,5 +1,5 @@
 import { getUnit, aliveUnits, skillsOf } from './state.js';
-import { normalizeCommands, actionOrder } from './commands.js';
+import { normalizeCommands, actionOrder, resolveTarget } from './commands.js';
 import { applySkill, endOfTurn } from './effects.js';
 import { announceFirstStrike } from './traits.js';
 import { pick } from './rng.js';
@@ -24,6 +24,12 @@ function act(ctx, id, cmd, opts = {}) {
   const skillIndex = cmd.skill;
   const skill = opts.skill || skillsOf(u)[skillIndex];
   let target = skill.target === 'enemy' || skill.target === 'ally' ? cmd.target : null;
+  // 友情技は元の必殺技と対象の種類が違うことがある。合わなければ選び直す
+  if (opts.skill && (skill.target === 'enemy' || skill.target === 'ally')) {
+    const t = getUnit(state, target);
+    if (!t || !t.alive) target = resolveTarget(state, u, skill, target, rng);
+    else if ((skill.target === 'enemy') === (t.side === u.side)) target = resolveTarget(state, u, skill, null, rng);
+  }
   if (target) {
     const t = getUnit(state, target);
     if (!t.alive) {

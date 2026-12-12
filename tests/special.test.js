@@ -79,3 +79,20 @@ test('必殺技を撃つとゲージが0に戻る(その攻撃のぶんだけ溜
   const { state } = resolveTurn(s, { ...bGuard, A0: { skill: 3, target: 'B1' }, A1: { skill: 1 }, A2: { skill: 1 } }, mid);
   assert.equal(getUnit(state, 'A0').gauge, 20);
 });
+
+import { FRIENDSHIPS } from '../src/data/characters.js';
+
+test('友情技の対象の種類が元の必殺技と違っても、ちゃんと当たる', () => {
+  const saved = FRIENDSHIPS[0].skill;
+  FRIENDSHIPS[0].skill = { name: '単体友情', kind: 'attack', target: 'enemy', power: 200, mp: 0 };
+  try {
+    // A0 = p2-sr(単体の必殺)が先、A1 = p1-ssr(全体の必殺 → target null)が2発目
+    const s = battle([spd(100), { charId: 'p1-ssr', stats: { spd: 90 } }, spd(80)], tank);
+    full(s, 'A0', 'A1');
+    const { events } = resolveTurn(s, { ...bGuard, A0: { skill: 3, target: 'B1' }, A1: { skill: 3 } }, mid);
+    assert.ok(events.some(e => e.type === 'friendship'));
+    assert.equal(events.filter(e => e.type === 'damage' && e.actor === 'A1').length, 1);
+  } finally {
+    FRIENDSHIPS[0].skill = saved;
+  }
+});

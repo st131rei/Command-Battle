@@ -121,3 +121,14 @@ test('先制は通常フェーズで素早さより前', () => {
   const o = actionOrder(s, normalizeCommands(s, {}, makeRng(1)), makeRng(1));
   assert.equal(o.normals[0], 'A0');
 });
+
+import { mergeCommands } from '../src/battle/commands.js';
+
+test('mergeCommands: 各プレイヤーは自分の側のユニットにしか命令できない', () => {
+  const m = mergeCommands(
+    { A0: { skill: 0, target: 'B0' }, B0: { skill: 1, target: null } },
+    { B1: { skill: 0, target: 'A0' }, A1: { skill: 2, target: 'A2' } },
+  );
+  assert.deepEqual(m, { A0: { skill: 0, target: 'B0' }, B1: { skill: 0, target: 'A0' } });
+  assert.deepEqual(mergeCommands(null, undefined), {});
+});

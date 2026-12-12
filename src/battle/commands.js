@@ -3,7 +3,7 @@ import { effectiveStat } from './damage.js';
 import { pick } from './rng.js';
 
 // 技の target に合う対象を決める。不正ならその側のランダムな生存ユニット
-function resolveTarget(state, unit, skill, wanted, rng) {
+export function resolveTarget(state, unit, skill, wanted, rng) {
   if (skill.target === 'enemy' || skill.target === 'ally') {
     const side = skill.target === 'enemy' ? enemySide(unit.side) : unit.side;
     const t = getUnit(state, wanted);
@@ -38,4 +38,13 @@ export function actionOrder(state, normalized, rng) {
   const normals = keyed.filter(k => !k.special)
     .sort((a, b) => (b.first - a.first) || bySpd(a, b)).map(k => k.id);
   return { specials, normals };
+}
+
+// ホストとゲストのコマンドを1つにまとめる。各プレイヤーは自分の側(A=ホスト、B=ゲスト)だけ
+export function mergeCommands(cmdsA, cmdsB) {
+  const out = {};
+  for (const [side, cmds] of [['A', cmdsA], ['B', cmdsB]]) {
+    for (const [id, c] of Object.entries(cmds || {})) if (id.startsWith(side)) out[id] = c;
+  }
+  return out;
 }
