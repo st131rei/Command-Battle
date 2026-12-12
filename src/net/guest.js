@@ -1,0 +1,43 @@
+import { TURN_MS } from '../battle/session.js';
+import { PROTOCOL, validMessage } from './protocol.js';
+
+// ゲストの進行(純粋)。計算はせず、ホストから届いた結果を画面に渡すだけ
+export function createGuest(team) {
+  return { phase: 'joining', team, turn: 0, deadlineAt: Infinity, lastDraft: '' };
+}
+
+export const guestHello = view => ({ t: 'hello', v: PROTOCOL, team: view.team });
+
+const same = view => ({ view, out: null, show: null });
+
+export function onHost(view, msg, now) {
+  if (!validMessage(msg)) return same(view);
+  switch (msg.t) {
+    case 'start':
+      return { view: { ...view, phase: 'battle', turn: msg.state.turn, deadlineAt: Infinity, lastDraft: '' }, out: null, show: { type: 'start', state: msg.state } };
+    case 'timer':
+      return msg.turn === view.turn ? same({ ...view, deadlineAt: now + msg.ms }) : same(view);
+    case 'result': {
+      const st = msg.result.state;
+      return {
+        view: { ...view, phase: st.winner ? 'over' : 'battle', turn: st.turn, deadlineAt: Infinity, lastDraft: '' },
+        out: null, show: { type: 'result', result: msg.result },
+      };
+    }
+    case 'error':
+      return { view, out: null, show: { type: 'error', reason: msg.reason } };
+    default:
+      return same(view);
+  }
+}
+
+export const guestCommands = (view, commands) => ({ t: 'cmd', turn: view.turn, commands });
+export const guestReady = view => ({ t: 'ready', turn: view.turn });
+
+export function guestDraft(view, commands) {
+  const key = view.turn + ':' + JSON.stringify(commands || {});
+  if (key === view.lastDraft) return { view, out: null };
+  return { view: { ...view, lastDraft: key }, out: { t: 'draft', turn: view.turn, commands: commands || {} } };
+}
+
+export const guestRemaining = (view, now) => (view.deadlineAt === Infinity ? TURN_MS : Math.max(0, view.deadlineAt - now));
