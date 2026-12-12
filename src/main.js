@@ -62,3 +62,34 @@ document.addEventListener('pointerdown', () => {
 }, { capture: true });
 
 $('btn-practice').addEventListener('click', startPractice);
+
+// ---- 設定 ----
+const VOLS = ['bgm', 'se', 'voice'];
+function openSettings() {
+  for (const k of VOLS) $(`vol-${k}`).value = Math.round(settings[k] * 100);
+  $('opt-muted').checked = settings.muted;
+  show('settings');
+}
+for (const k of VOLS) {
+  $(`vol-${k}`).addEventListener('input', e => updateSettings({ ...settings, [k]: Number(e.target.value) / 100 }));
+  $(`vol-${k}`).addEventListener('change', () => { if (k === 'se') audio.playSe('se-tap'); });
+}
+$('opt-muted').addEventListener('change', e => updateSettings({ ...settings, muted: e.target.checked }));
+$('btn-settings').addEventListener('click', openSettings);
+
+// ---- クレジット ----
+$('btn-credits').addEventListener('click', async () => {
+  show('credits');
+  const box = $('credits-text');
+  box.textContent = '読み込み中…';
+  try {
+    const r = await fetch('assets/credits.txt', { cache: 'no-cache' });
+    box.textContent = r.ok ? await r.text() : 'なし';
+  } catch { box.textContent = 'なし'; }
+});
+
+for (const b of document.querySelectorAll('.panel .back')) b.addEventListener('click', () => show('home'));
+
+// ---- ホーム画面に追加の案内(ブラウザで開いているときだけ) ----
+const installed = ['fullscreen', 'standalone'].some(m => window.matchMedia?.(`(display-mode: ${m})`).matches) || navigator.standalone === true;
+$('install-hint').hidden = installed;

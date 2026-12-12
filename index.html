@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Command-Battle</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#151b33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Command-Battle">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -11,7 +18,25 @@
     <section id="home" class="screen">
       <h1>Command-Battle</h1>
       <button id="btn-practice" class="primary">練習</button>
+      <div class="home-row">
+        <button id="btn-settings">設定</button>
+        <button id="btn-credits">クレジット</button>
+      </div>
       <p class="note">練習: 相手は毎ターン何も選ばない(全員 技1)。画面の確認用</p>
+      <p id="install-hint" class="note hint" hidden>ホーム画面に追加すると、全画面で遊べます</p>
+    </section>
+    <section id="settings" class="screen panel" hidden>
+      <h2>設定</h2>
+      <label>BGM <input type="range" id="vol-bgm" min="0" max="100"></label>
+      <label>効果音 <input type="range" id="vol-se" min="0" max="100"></label>
+      <label>声 <input type="range" id="vol-voice" min="0" max="100"></label>
+      <label class="check"><input type="checkbox" id="opt-muted"> 音を消す</label>
+      <button class="back">もどる</button>
+    </section>
+    <section id="credits" class="screen panel" hidden>
+      <h2>クレジット</h2>
+      <pre id="credits-text"></pre>
+      <button class="back">もどる</button>
     </section>
     <section id="battle" class="screen" hidden></section>
   </div>
