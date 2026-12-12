@@ -95,3 +95,12 @@ test('ゲストが A 側のユニットに出した命令は使われない', ()
   const r = submit(s, 'B', { A1: { skill: 1, target: null } }, 0);
   assert.equal(r.result.events.find(e => e.type === 'action' && e.actor === 'A1').skillIndex, 0);
 });
+
+import { restartTimer } from '../src/battle/session.js';
+
+test('restartTimer: 締切を now + 1分 に置き直す(決着後は Infinity のまま)', () => {
+  const s = createSession(battle(), 0, makeRng(1));
+  assert.equal(restartTimer(s, 5000).deadline, 5000 + TURN_MS);
+  const done = { ...s, state: { ...s.state, winner: 'A' }, deadline: Infinity };
+  assert.equal(restartTimer(done, 5000).deadline, Infinity);
+});

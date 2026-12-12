@@ -31,3 +31,8 @@ export function tick(s, now) {
   if (s.state.winner || now < s.deadline) return { session: s, result: null };
   return run(s, now);
 }
+
+// ログ再生が終わってから1分を数え始めるために使う
+export function restartTimer(s, now) {
+  return s.state.winner ? s : { ...s, deadline: now + TURN_MS };
+}

@@ -1,0 +1,50 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: #14161c; color: #eee; font-family: system-ui, "Hiragino Sans", sans-serif; overflow: hidden; -webkit-text-size-adjust: 100%; }
+button { font: inherit; color: inherit; border: 0; border-radius: 8px; background: #2c3140; padding: 6px 10px; touch-action: manipulation; }
+button:disabled { opacity: .35; }
+button.primary { background: #3d6df2; font-size: 20px; padding: 12px 32px; }
+#app { height: 100dvh; width: 100vw; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.screen { height: 100%; }
+#home { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+#home h1 { margin: 0; font-size: 32px; letter-spacing: 2px; }
+.note { font-size: 12px; color: #999; margin: 0; }
+#rotate { display: none; position: fixed; inset: 0; background: #14161c; z-index: 100; align-items: center; justify-content: center; font-size: 22px; }
+@media (orientation: portrait) { #rotate { display: flex; } }
+
+/* バトル: 上 = 味方 | ログ | 相手、下 = コマンド帯 */
+#battle:not([hidden]) { position: relative; display: grid; grid-template-rows: 1fr auto; height: 100%; }
+.field { display: grid; grid-template-columns: minmax(0, 30%) minmax(0, 1fr) minmax(0, 30%); gap: 6px; padding: 6px; min-height: 0; }
+.team { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 4px; min-height: 0; }
+.unit { display: flex; gap: 6px; align-items: center; background: #1e222c; border-radius: 8px; padding: 3px; min-height: 0; border: 2px solid transparent; }
+.unit.enemy { flex-direction: row-reverse; text-align: right; }
+.unit.current { border-color: #f2c94c; }
+.unit.targetable { border-color: #3d6df2; cursor: pointer; }
+.unit.down { opacity: .35; }
+.unit.flash { animation: flash .35s; }
+@keyframes flash { 0% { background: #c0392b; } 100% { background: #1e222c; } }
+.portrait { height: 100%; aspect-ratio: 3 / 2; max-width: 50%; border-radius: 6px; overflow: hidden; flex: none; }
+.portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.portrait .ph { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; color: #fff; }
+.info { flex: 1; min-width: 0; font-size: 12px; }
+.info .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar { height: 7px; background: #333; border-radius: 4px; margin-top: 3px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: #4caf50; transition: width .3s; }
+.bar.gauge > i { background: #f2c94c; }
+.bar.gauge.full > i { background: #ff7a00; }
+.unit.enemy .bar > i { margin-left: auto; }
+.log { background: #0e1015; border-radius: 8px; padding: 6px; overflow-y: auto; font-size: 12px; line-height: 1.45; min-height: 0; }
+.log .action { color: #fff; font-weight: bold; margin-top: 4px; }
+.log .damage { color: #ddd; } .log .crit { color: #ff9f43; } .log .good { color: #7bd88f; } .log .bad { color: #ff6b6b; }
+.log .info { color: #aaa; } .log .trait { color: #c39bff; } .log .end { color: #f2c94c; font-size: 16px; font-weight: bold; }
+.log .combo, .log .friendship { color: #ffd23f; font-size: 15px; font-weight: bold; }
+.bar-cmd { min-height: 52px; display: flex; gap: 6px; align-items: center; padding: 4px 6px 6px; background: #1a1d25; }
+.bar-cmd .status { font-size: 12px; min-width: 0; flex: 0 1 26%; }
+.bar-cmd .timer { font-size: 18px; font-weight: bold; font-variant-numeric: tabular-nums; }
+.skills { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; flex: 1; min-width: 0; }
+.skills button { font-size: 12px; padding: 6px 4px; line-height: 1.2; min-height: 40px; overflow: hidden; }
+.skills button small { display: block; font-size: 10px; color: #aaa; }
+.skills button.special { background: #6a3d00; }
+.side-btns { display: flex; flex-direction: column; gap: 4px; }
+.side-btns button { font-size: 12px; padding: 4px 8px; }
+.result { position: absolute; inset: 0; background: rgba(0,0,0,.7); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; font-size: 32px; font-weight: bold; z-index: 10; }
