@@ -1,0 +1,153 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createHost, onGuest, onHostCommands, onHostReady, onTick, hostRemaining, READY_CAP_MS } from '../src/net/host.js';
+import { PROTOCOL } from '../src/net/protocol.js';
+import { TURN_MS } from '../src/battle/session.js';
+import { makeRng } from '../src/battle/rng.js';
+import { CHARACTERS } from '../src/data/characters.js';
+
+const fighter = id => ({ charId: id, stats: { ...CHARACTERS[id].base } });
+const hostTeam = ['p1-ssr', 'p2-sr', 'p3-ssr'].map(fighter);
+const guestTeam = ['p2-ssr', 'p3-sr', 'p1-sr'].map(fighter);
+const hello = { t: 'hello', v: PROTOCOL, team: guestTeam };
+
+function started(now = 0) {
+  return onGuest(createHost(hostTeam, now, makeRng(1)), hello, now).match;
+}
+// 1ターン目を両者の cmd で解決したところ
+function afterTurn1(now = 1000) {
+  let m = started();
+  m = onHostCommands(m, {}, now).match;
+  return onGuest(m, { t: 'cmd', turn: 1, commands: {} }, now);
+}
+
+test('hello で start と timer を送り、A=ホスト編成・B=ゲスト編成', () => {
+  const r = onGuest(createHost(hostTeam, 0, makeRng(1)), hello, 0);
+  assert.equal(r.match.phase, 'battle');
+  assert.deepEqual(r.out.map(m => m.t), ['start', 'timer']);
+  const st = r.out[0].state;
+  assert.deepEqual(st.units.map(u => u.charId), ['p1-ssr', 'p2-sr', 'p3-ssr', 'p2-ssr', 'p3-sr', 'p1-sr']);
+  assert.deepEqual(r.out[1], { t: 'timer', turn: 1, ms: TURN_MS });
+  assert.equal(r.result, null);
+});
+
+test('バージョン違いの hello は error、battle 中の hello は無視', () => {
+  const r = onGuest(createHost(hostTeam, 0, makeRng(1)), { ...hello, v: PROTOCOL + 1 }, 0);
+  assert.equal(r.match.phase, 'lobby');
+  assert.deepEqual(r.out, [{ t: 'error', reason: 'version' }]);
+  const m = started();
+  const again = onGuest(m, hello, 5);
+  assert.equal(again.match, m);
+  assert.deepEqual(again.out, []);
+});
+
+test('両者の cmd がそろうと result を送り、ホストの画面用にも返す', () => {
+  let m = started();
+  const a = onHostCommands(m, {}, 1000);
+  assert.equal(a.result, null);
+  assert.deepEqual(a.out, []);
+  const r = onGuest(a.match, { t: 'cmd', turn: 1, commands: {} }, 1000);
+  assert.ok(r.result);
+  assert.equal(r.out.length, 1);
+  assert.equal(r.out[0].t, 'result');
+  assert.equal(r.out[0].turn, 1);
+  assert.equal(r.out[0].result, r.result);
+  assert.equal(r.result.state.turn, 2);
+});
+
+test('ゲストのコマンドは B の unit にだけ効く', () => {
+  let m = started();
+  m = onHostCommands(m, { A0: { skill: 0, target: 'B0' } }, 1000).match;
+  // ゲストが A0 の行動を書き換えようとしても無視される
+  const r = onGuest(m, { t: 'cmd', turn: 1, commands: { A0: { skill: 2, target: null }, B0: { skill: 1, target: null } } }, 1000);
+  const acts = r.result.events.filter(e => e.type === 'action');
+  assert.equal(acts.find(e => e.actor === 'A0').skillIndex, 0);
+  assert.equal(acts.find(e => e.actor === 'B0').skillIndex, 1);
+});
+
+test('前のターン番号の cmd / draft / ready は無視', () => {
+  const { match } = afterTurn1();
+  const stale = [
+    { t: 'cmd', turn: 1, commands: {} },
+    { t: 'draft', turn: 1, commands: { B0: { skill: 1, target: null } } },
+    { t: 'ready', turn: 1 },
+  ];
+  for (const msg of stale) {
+    const r = onGuest(match, msg, 2000);
+    assert.equal(r.match.session.submitted.B, null);
+    assert.equal(r.match.draftB, null);
+    assert.equal(r.match.ready.B, false);
+    assert.deepEqual(r.out, []);
+  }
+});
+
+test('結果の後はタイマー待ち。ready が両方そろうと timer を送る', () => {
+  const { match } = afterTurn1(1000);
+  assert.equal(match.session.deadline, Infinity);
+  assert.equal(hostRemaining(match, 50000), TURN_MS);
+  const a = onHostReady(match, 3000);
+  assert.deepEqual(a.out, []);
+  const b = onGuest(a.match, { t: 'ready', turn: 2 }, 4000);
+  assert.deepEqual(b.out, [{ t: 'timer', turn: 2, ms: TURN_MS }]);
+  assert.equal(b.match.session.deadline, 4000 + TURN_MS);
+  assert.equal(hostRemaining(b.match, 5000), TURN_MS - 1000);
+});
+
+test('ゲストが先に ready でも、ホストの ready で timer', () => {
+  const { match } = afterTurn1(1000);
+  const a = onGuest(match, { t: 'ready', turn: 2 }, 2000);
+  assert.deepEqual(a.out, []);
+  assert.deepEqual(onHostReady(a.match, 2500).out, [{ t: 'timer', turn: 2, ms: TURN_MS }]);
+});
+
+test('結果から 30 秒経てば ready がそろわなくても timer を送る', () => {
+  const { match } = afterTurn1(1000);
+  const m = onHostReady(match, 2000).match;
+  assert.deepEqual(onTick(m, 1000 + READY_CAP_MS - 1, {}).out, []);
+  const r = onTick(m, 1000 + READY_CAP_MS, {});
+  assert.deepEqual(r.out, [{ t: 'timer', turn: 2, ms: TURN_MS }]);
+  assert.equal(r.result, null);
+  assert.equal(READY_CAP_MS, 30000);
+});
+
+test('時間切れ: ゲストの下書きとホストの選びかけが使われる', () => {
+  let m = started(0);
+  m = onGuest(m, { t: 'draft', turn: 1, commands: { B0: { skill: 1, target: null } } }, 100).match;
+  const r = onTick(m, TURN_MS, { A0: { skill: 1, target: 'B1' } });
+  assert.ok(r.result);
+  const acts = r.result.events.filter(e => e.type === 'action');
+  assert.equal(acts.find(e => e.actor === 'B0').skillIndex, 1);
+  assert.equal(acts.find(e => e.actor === 'A0').skillIndex, 1);
+  assert.equal(r.out[0].t, 'result');
+});
+
+test('締切前の onTick は何もしない', () => {
+  const m = started(0);
+  const r = onTick(m, TURN_MS - 1, {});
+  assert.equal(r.match, m);
+  assert.deepEqual(r.out, []);
+});
+
+test('決着後の cmd は無視', () => {
+  let m = started(0);
+  // ゲストの3人を倒した状態にして 1 ターン回す
+  m = { ...m, session: { ...m.session, state: structuredClone(m.session.state) } };
+  for (const u of m.session.state.units.filter(u => u.side === 'B')) u.hp = 1;
+  m = onHostCommands(m, { A0: { skill: 2, target: null } }, 10).match;
+  const r = onGuest(m, { t: 'cmd', turn: 1, commands: {} }, 10);
+  if (r.match.phase === 'over') {
+    const after = onGuest(r.match, { t: 'cmd', turn: r.match.session.turn, commands: {} }, 20);
+    assert.equal(after.match, r.match);
+    assert.deepEqual(after.out, []);
+    assert.deepEqual(onTick(r.match, 10 ** 9, {}).out, []);
+  } else assert.fail('決着していない');
+});
+
+test('不正なメッセージは無視', () => {
+  const m = started();
+  for (const bad of [{ t: 'cmd', turn: '1', commands: {} }, null, { t: 'zzz' }, 'hello']) {
+    const r = onGuest(m, bad, 5);
+    assert.equal(r.match, m);
+    assert.deepEqual(r.out, []);
+  }
+});
