@@ -2,6 +2,8 @@ import { getUnit, aliveUnits, skillsOf } from './state.js';
 import { normalizeCommands, actionOrder } from './commands.js';
 import { applySkill, endOfTurn } from './effects.js';
 import { pick } from './rng.js';
+import { FRIENDSHIPS } from '../data/characters.js';
+import { BALANCE } from '../data/balance.js';
 
 function checkWinner(ctx) {
   const { state } = ctx;
@@ -20,7 +22,7 @@ function act(ctx, id, cmd, opts = {}) {
   if (!u.alive) return;
   const skillIndex = cmd.skill;
   const skill = opts.skill || skillsOf(u)[skillIndex];
-  let target = cmd.target;
+  let target = skill.target === 'enemy' || skill.target === 'ally' ? cmd.target : null;
   if (target) {
     const t = getUnit(state, target);
     if (!t.alive) {
@@ -36,13 +38,44 @@ function act(ctx, id, cmd, opts = {}) {
   applySkill(ctx, u, skill, target, opts);
 }
 
+// 必殺フェーズ: 側ごとに撃った数で連携倍率、友情ペアなら2発目を友情技に差し替える
+function runSpecials(ctx, ids, norm) {
+  const fired = { A: [], B: [] };
+  const usedPairs = new Set();
+  for (const id of ids) {
+    const u = getUnit(ctx.state, id);
+    if (!u.alive) continue;
+    const mine = fired[u.side];
+    const n = mine.length + 1;
+    const opts = { mult: BALANCE.combo[n - 1] };
+    let partner = null, f = null;
+    for (const p of mine) {
+      f = FRIENDSHIPS.findIndex(fr => !usedPairs.has(u.side + fr.pair.join()) &&
+        fr.pair.includes(u.friend) && fr.pair.includes(p.friend) && u.friend !== p.friend);
+      if (f >= 0) { partner = p; break; }
+    }
+    if (n >= 2) ctx.events.push({ type: 'combo', side: u.side, count: n, mult: opts.mult });
+    if (partner) {
+      const fr = FRIENDSHIPS[f];
+      usedPairs.add(u.side + fr.pair.join());
+      opts.skill = fr.skill;
+      ctx.events.push({ type: 'friendship', units: [partner.id, u.id], name: fr.skill.name });
+    }
+    mine.push(u);
+    act(ctx, id, norm[id], opts);
+    if (checkWinner(ctx)) return;
+  }
+}
+
 export function resolveTurn(input, commands, rng) {
   if (input.winner) return { state: input, events: [] };
   const state = structuredClone(input);
   const ctx = { state, events: [], rng };
   const norm = normalizeCommands(state, commands, rng);
   const order = actionOrder(state, norm, rng);
-  for (const id of [...order.specials, ...order.normals]) {
+  runSpecials(ctx, order.specials, norm);
+  for (const id of order.normals) {
+    if (state.winner) break;
     act(ctx, id, norm[id]);
     if (checkWinner(ctx)) break;
   }

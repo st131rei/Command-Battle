@@ -1,0 +1,81 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { resolveTurn } from '../src/battle/turn.js';
+import { getUnit } from '../src/battle/state.js';
+import { battle, spd } from './helpers.js';
+
+const mid = () => 0.5;   // 会心なし・乱数幅固定
+const tank = [{ stats: { hp: 99999, spd: 30 } }, { stats: { hp: 99999, spd: 20 } }, { stats: { hp: 99999, spd: 10 } }];
+const full = (s, ...ids) => ids.forEach(id => { const u = getUnit(s, id); u.gauge = u.gaugeMax; });
+const bGuard = { B0: { skill: 1 }, B1: { skill: 1 }, B2: { skill: 1 } };
+const actions = events => events.filter(e => e.type === 'action');
+const dmg = (events, actor) => events.filter(e => e.type === 'damage' && e.actor === actor).map(e => e.amount);
+
+test('必殺技は通常の技より先に、素早さ順で処理される', () => {
+  const s = battle([spd(10), spd(5), spd(8)], [spd(100), spd(90), spd(80)]);
+  full(s, 'A0', 'A1');
+  const { events } = resolveTurn(s, { A0: { skill: 3, target: 'B0' }, A1: { skill: 3, target: 'B0' } }, mid);
+  assert.deepEqual(actions(events).slice(0, 3).map(e => [e.actor, e.skillIndex]), [['A0', 3], ['A1', 3], ['B0', 0]]);
+});
+
+test('ゲージ不足の必殺技は技1になる', () => {
+  const s = battle([spd(100), spd(90), spd(80)], tank);
+  const { events } = resolveTurn(s, { A0: { skill: 3, target: 'B0' } }, mid);
+  assert.equal(actions(events).find(e => e.actor === 'A0').skillIndex, 0);
+});
+
+test('同じ側の2人が必殺技 → combo イベント、2発目のダメージが単独より大きい', () => {
+  const s = battle([spd(100), spd(90), spd(80)], tank);
+  full(s, 'A0', 'A1');
+  const alone = resolveTurn(s, { ...bGuard, A1: { skill: 3, target: 'B1' } }, mid).events;
+  const both = resolveTurn(s, { ...bGuard, A0: { skill: 3, target: 'B1' }, A1: { skill: 3, target: 'B1' } }, mid).events;
+  const c = both.find(e => e.type === 'combo');
+  assert.deepEqual(c, { type: 'combo', side: 'A', count: 2, mult: 1.2 });
+  assert.ok(both.indexOf(c) < both.findIndex(e => e.type === 'action' && e.actor === 'A1'));
+  const ratio = dmg(both, 'A1')[0] / dmg(alone, 'A1')[0];
+  assert.ok(Math.abs(ratio - 1.2) < 0.02, `ratio ${ratio}`);
+});
+
+test('3人目は 1.5倍', () => {
+  const s = battle([spd(100), spd(90), spd(80)], tank);
+  full(s, 'A0', 'A1', 'A2');
+  const alone = resolveTurn(s, { ...bGuard, A2: { skill: 3, target: 'B1' } }, mid).events;
+  const all = resolveTurn(s, { ...bGuard, A0: { skill: 3, target: 'B1' }, A1: { skill: 3, target: 'B1' }, A2: { skill: 3, target: 'B1' } }, mid).events;
+  assert.ok(all.some(e => e.type === 'combo' && e.count === 3 && e.mult === 1.5));
+  const ratio = dmg(all, 'A2')[0] / dmg(alone, 'A2')[0];
+  assert.ok(Math.abs(ratio - 1.5) < 0.02, `ratio ${ratio}`);
+});
+
+test('相手側の必殺技は連携に数えない', () => {
+  const s = battle([spd(100), spd(90), spd(80)], [spd(95), spd(20), spd(10)]);
+  full(s, 'A0', 'B0');
+  const { events } = resolveTurn(s, { A0: { skill: 3, target: 'B1' }, B0: { skill: 3, target: 'A1' } }, mid);
+  assert.ok(!events.some(e => e.type === 'combo'));
+});
+
+test('友情ペアが同じターンに必殺技 → 2発目が友情技に変わる', () => {
+  const s = battle([{ charId: 'p1-ssr', stats: { spd: 100 } }, spd(90), spd(80)], tank);
+  full(s, 'A0', 'A1');
+  const { events } = resolveTurn(s, { ...bGuard, A0: { skill: 3, target: 'B1' }, A1: { skill: 3, target: 'B1' } }, mid);
+  const f = events.find(e => e.type === 'friendship');
+  assert.deepEqual(f, { type: 'friendship', units: ['A0', 'A1'], name: '仮・友情アタック' });
+  const a1 = actions(events).find(e => e.actor === 'A1');
+  assert.equal(a1.name, '仮・友情アタック');
+  assert.deepEqual(events.filter(e => e.type === 'damage' && e.actor === 'A1').map(e => e.target).sort(), ['B0', 'B1', 'B2']);
+  assert.ok(events.some(e => e.type === 'combo' && e.count === 2));
+});
+
+test('友情ペアでない2人は友情技にならない(連携のみ)', () => {
+  const s = battle([spd(100), { charId: 'p3-ssr', stats: { spd: 90 } }, spd(80)], tank);
+  full(s, 'A0', 'A1');
+  const { events } = resolveTurn(s, { ...bGuard, A0: { skill: 3, target: 'B1' }, A1: { skill: 3, target: 'B1' } }, mid);
+  assert.ok(!events.some(e => e.type === 'friendship'));
+  assert.ok(events.some(e => e.type === 'combo'));
+});
+
+test('必殺技を撃つとゲージが0に戻る(その攻撃のぶんだけ溜まる)', () => {
+  const s = battle([spd(100), spd(90), spd(80)], tank);
+  full(s, 'A0');
+  const { state } = resolveTurn(s, { ...bGuard, A0: { skill: 3, target: 'B1' }, A1: { skill: 1 }, A2: { skill: 1 } }, mid);
+  assert.equal(getUnit(state, 'A0').gauge, 20);
+});
