@@ -22,7 +22,10 @@
         <button id="btn-host" class="primary">部屋を作る</button>
         <button id="btn-join" class="primary">部屋に入る</button>
       </div>
-      <button id="btn-practice">練習</button>
+      <div class="home-row">
+        <button id="btn-gacha">ガチャ</button>
+        <button id="btn-practice">練習</button>
+      </div>
       <div class="home-row">
         <button id="btn-settings">設定</button>
         <button id="btn-credits">クレジット</button>
@@ -38,12 +41,38 @@
       <label class="check"><input type="checkbox" id="opt-muted"> 音を消す</label>
       <label>通信 アプリ名 <input type="text" id="turn-app" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
       <label>通信 API キー <input type="text" id="turn-key" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-      <button class="back">もどる</button>
+      <div class="home-row">
+        <button id="btn-data">データの書き出し・読み込み</button>
+        <button class="back">もどる</button>
+      </div>
     </section>
     <section id="credits" class="screen panel" hidden>
       <h2>クレジット</h2>
       <pre id="credits-text"></pre>
       <button class="back">もどる</button>
+    </section>
+    <section id="gacha" class="screen" hidden>
+      <div class="gacha-side">
+        <h2>ガチャ</h2>
+        <div class="gacha-stones">石 <b id="gacha-stones">0</b></div>
+        <div class="gacha-own">手持ち <span id="gacha-owned">0</span> 体 ・ 飴 <span id="gacha-candy">0</span> 個</div>
+        <button id="gacha-1" class="primary">1回 (10石)</button>
+        <button id="gacha-10" class="primary">10回 (100石)</button>
+        <p class="note">SSR 3% / SR 10% / 飴 87%</p>
+        <button id="gacha-back">もどる</button>
+      </div>
+      <div id="gacha-results" class="gacha-results"></div>
+    </section>
+    <section id="data" class="screen panel" hidden>
+      <h2>データの書き出し・読み込み</h2>
+      <p class="note">書き出した文字をメモなどに保存しておくと、機種変更や消えたときに読み込んで戻せます</p>
+      <textarea id="data-text" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+      <div class="home-row">
+        <button id="data-export" class="primary">書き出す</button>
+        <button id="data-import">読み込む</button>
+        <button class="back">もどる</button>
+      </div>
+      <p id="data-status" class="note"></p>
     </section>
     <section id="lobby" class="screen panel" hidden>
       <h2 id="lobby-title"></h2>

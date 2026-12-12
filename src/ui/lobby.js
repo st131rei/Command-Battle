@@ -16,11 +16,13 @@ const REASONS = {
 };
 
 // 部屋を作る / 入る → 対戦 → 終了・切断 までの流れ。DOM と通信をつなぐだけで、進行の判断は host.js / guest.js
-export function startOnline(mode, { show, team, turn, audio, getSettings, onSettings, initialCode = '' }) {
+export function startOnline(mode, { show, team, turn, audio, getSettings, onSettings, onMatchEnd, initialCode = '' }) {
   let link = null, screen = null, loop = null, draftLoop = null;
   let ended = false, over = false;
 
   const status = t => { $('lobby-status').textContent = t; };
+  // 決着の結果を受け取ったら1試合に1回だけ知らせる(石の付与)
+  const matchOver = () => { if (over) return; over = true; onMatchEnd?.(); };
   function cleanup() {
     ended = true;
     clearInterval(loop); clearInterval(draftLoop);
@@ -76,7 +78,7 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
         }, 250);
       }
       if (r.result) {
-        if (r.result.state.winner) over = true;
+        if (r.result.state.winner) matchOver();
         screen.showTurn(r.result, () => apply(onHostReady(match, Date.now())));
       }
     };
@@ -126,7 +128,7 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
                 if (d.out) link.send(d.out);
               }, 1000);
             } else if (r.show.type === 'result' && screen) {
-              if (r.show.result.state.winner) over = true;
+              if (r.show.result.state.winner) matchOver();
               screen.showTurn(r.show.result, () => link.send(guestReady(view)));
             } else if (r.show.type === 'error') {
               notice(REASONS[r.show.reason] || '接続できませんでした');

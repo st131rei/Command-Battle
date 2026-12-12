@@ -5,6 +5,8 @@ import { mountBattle } from './ui/battle-screen.js';
 import { createAudio, loadSettings, saveSettings } from './ui/audio.js';
 import { startOnline } from './ui/lobby.js';
 import { parseInvite } from './net/protocol.js';
+import { loadSave, writeSave, exportSave, importSave, addStones, BATTLE_REWARD } from './game/save.js';
+import { openGacha } from './ui/gacha-screen.js';
 
 const $ = id => document.getElementById(id);
 const fighter = id => ({ charId: id, stats: { ...CHARACTERS[id].base } });
@@ -18,6 +20,11 @@ function updateSettings(next) {
   saveSettings(storage, settings);
   audio.setSettings(settings);
 }
+
+// ---- セーブデータ ----
+let save = loadSave(storage);
+const getSave = () => save;
+function setSave(next) { save = next; writeSave(storage, save); }
 
 function show(id) {
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
@@ -84,8 +91,27 @@ function online(mode, initialCode = '') {
     turn: loadTurn,
     getSettings: () => settings,
     onSettings: updateSettings,
+    onMatchEnd: () => setSave(addStones(save, BATTLE_REWARD)),
   });
 }
+$('btn-gacha').addEventListener('click', () => openGacha({ show, getSave, setSave, audio, onBack: () => show('home') }));
+
+// ---- データの書き出し・読み込み ----
+$('btn-data').addEventListener('click', () => { $('data-text').value = ''; $('data-status').textContent = ''; show('data'); });
+$('data-export').addEventListener('click', async () => {
+  const box = $('data-text');
+  box.value = exportSave(save);
+  box.select();
+  try { await navigator.clipboard.writeText(box.value); $('data-status').textContent = 'コピーしました。メモなどに貼って保存してください'; }
+  catch { $('data-status').textContent = '表示された文字をすべてコピーして保存してください'; }
+});
+$('data-import').addEventListener('click', () => {
+  const r = importSave($('data-text').value);
+  if (!r.ok) { $('data-status').textContent = '読み込めませんでした: ' + r.error; return; }
+  setSave(r.save);
+  $('data-status').textContent = `読み込みました(石 ${r.save.stones}・手持ち ${Object.keys(r.save.roster).length} 体)`;
+});
+
 $('btn-host').addEventListener('click', () => online('host'));
 $('btn-join').addEventListener('click', () => online('join'));
 
