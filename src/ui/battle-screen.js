@@ -1,167 +1,315 @@
 import { getUnit, skillsOf } from '../battle/state.js';
-import { formatEvent } from './log.js';
+import { buildTimeline, badgesOf } from './timeline.js';
 import { portrait } from './portrait.js';
 import {
-  createPicker, currentUnit, skillOptions, chooseSkill, targetOptions, chooseTarget, back, isComplete, commandsOf,
+  createPicker, currentUnit, skillOptions, chooseSkill, targetOptions, tapUnit, isComplete, commandsOf,
 } from './picker.js';
 
-const STEP_MS = 600;
+const LONG_PRESS_MS = 450;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const fmtTime = ms => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const restart = (node, cls) => { node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); };
 
-// バトル画面。state は表示の基準、picker は自分の選択。ログ再生中は入力しない
-export function mountBattle(root, { state, mySide, onSubmit, onLeave }) {
-  let shown = state;          // 表示中の状態(再生中はイベントで少しずつ書き換える)
+// バトル画面。shown は表示の基準、picker は自分の選択。再生中(play)は入力の代わりにタップで飛ばす
+export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = null, settings = { speed: 1, muted: false }, onSettings = () => {} }) {
+  let shown = state;
   let picker = createPicker(state, mySide);
-  let phase = 'pick';         // pick | wait | play | over
-  let queue = [], timer = null, resolved = null;
+  let phase = 'pick';               // pick | wait | play | over
+  let beats = [], timer = null, resolved = null, onPlaybackEnd = null;
+  let opts = { ...settings };
+  let heroId = null, heroEnemy = false;
+  let lastSelect = null;
+  const history = [];
 
   root.replaceChildren();
-  const field = el('div', 'field');
-  const mine = el('div', 'team'), log = el('div', 'log'), theirs = el('div', 'team');
-  field.append(mine, log, theirs);
-  const bar = el('div', 'bar-cmd');
-  const status = el('div', 'status');
-  const timerEl = el('div', 'timer', '1:00');
-  const left = el('div', 'side-btns');
-  left.append(timerEl);
-  const skills = el('div', 'skills');
-  const right = el('div', 'side-btns');
-  const backBtn = el('button', null, '戻る');
-  const skipBtn = el('button', null, '早送り');
-  right.append(backBtn, skipBtn);
-  bar.append(left, status, skills, right);
-  root.append(field, bar);
+  // ---- 骨組み ----
+  const top = el('div', 'top');
+  const turnEl = el('div', 'turn'), timerEl = el('div', 'timer');
+  const speedBtn = el('button', 'chip'), logBtn = el('button', 'chip', 'ログ'), muteBtn = el('button', 'chip');
+  const chips = el('div', 'chips');
+  chips.append(speedBtn, logBtn, muteBtn);
+  top.append(turnEl, timerEl, chips);
 
+  const enemies = el('div', 'enemies'), allies = el('div', 'allies');
+  const lineEl = el('div', 'line');
+  const hero = el('div', 'hero'), heroPic = el('div', 'hero-pic'), heroName = el('div', 'hero-name');
+  hero.append(heroPic, heroName);
+  const skills = el('div', 'skills');
+  const doneBtn = el('button', 'done', '選択完了');
+  const fxLayer = el('div', 'fx-layer');
+  root.append(hero, enemies, allies, lineEl, top, skills, doneBtn, fxLayer);
+
+  // ---- キャラの札 ----
   const cards = {};
   for (const u of state.units) {
-    const card = el('div', 'unit' + (u.side === mySide ? '' : ' enemy'));
+    const mine = u.side === mySide;
+    const card = el('div', 'unit ' + (mine ? 'ally' : 'enemy'));
     const info = el('div', 'info');
-    info.append(el('div', 'name', u.name + ' ' + u.rank), el('div', 'bar hp'), el('div', 'bar gauge'));
-    info.children[1].append(el('i')); info.children[2].append(el('i'));
-    card.append(portrait(u), info);
-    card.addEventListener('click', () => onTapUnit(u.id));
-    (u.side === mySide ? mine : theirs).append(card);
+    if (mine) {
+      info.append(el('div', 'pick'), el('div', 'num hp-num'), el('div', 'bar hp'), el('div', 'num mp-num'), el('div', 'bar mp'), el('div', 'bar gauge'));
+    } else {
+      info.append(el('div', 'num hp-num'), el('div', 'bar hp'));
+    }
+    for (const b of info.querySelectorAll('.bar')) b.append(el('i'));
+    card.append(portrait(u, 'face'), info, el('div', 'badges'));
+    bindPress(card, () => onTap(u.id), () => showDetail(u.id));
+    (mine ? allies : enemies).append(card);
     cards[u.id] = card;
   }
+
+  // 長押しで詳細。長押しの後の click は捨てる
+  function bindPress(node, onClick, onLong) {
+    let t = null, long = false;
+    const clear = () => { clearTimeout(t); t = null; };
+    node.addEventListener('pointerdown', () => { long = false; clear(); t = setTimeout(() => { long = true; onLong(); }, LONG_PRESS_MS); });
+    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) node.addEventListener(ev, clear);
+    node.addEventListener('contextmenu', e => e.preventDefault());
+    node.addEventListener('click', () => { if (long) { long = false; return; } onClick(); });
+  }
+
+  // ---- 描画 ----
+  const unitName = id => getUnit(shown, id)?.name ?? '?';
 
   function drawUnits() {
     const cur = phase === 'pick' ? currentUnit(picker) : null;
     const targets = phase === 'pick' ? targetOptions(shown, picker) : [];
     for (const u of shown.units) {
       const c = cards[u.id];
-      c.querySelector('.hp > i').style.width = `${(100 * u.hp) / u.stats.hp}%`;
-      const g = c.querySelector('.gauge');
-      g.firstChild.style.width = `${(100 * u.gauge) / u.gaugeMax}%`;
-      g.classList.toggle('full', u.gauge >= u.gaugeMax);
+      const w = (v, max) => `${Math.max(0, Math.min(100, (100 * v) / max))}%`;
+      c.querySelector('.hp-num').textContent = u.side === mySide ? `HP ${u.hp}/${u.stats.hp}` : `HP ${u.hp}`;
+      c.querySelector('.hp > i').style.width = w(u.hp, u.stats.hp);
+      if (u.side === mySide) {
+        c.querySelector('.mp-num').textContent = `MP ${u.mp}/${u.stats.mp}`;
+        c.querySelector('.mp > i').style.width = w(u.mp, u.stats.mp);
+        const g = c.querySelector('.gauge');
+        g.firstChild.style.width = w(u.gauge, u.gaugeMax);
+        g.classList.toggle('full', u.gauge >= u.gaugeMax);
+        const pk = picker.picks[u.id];
+        const pickEl = c.querySelector('.pick');
+        if (!u.alive) pickEl.textContent = '戦闘不能';
+        else if (pk) {
+          const sk = skillsOf(u)[pk.skill];
+          pickEl.textContent = pk.target ? `${sk.name} → ${unitName(pk.target)}` : sk.name;
+        } else pickEl.textContent = '未選択';
+        pickEl.classList.toggle('empty', !pk);
+      }
+      c.querySelector('.badges').replaceChildren(...badgesOf(u).map(b => el('span', b.includes('↓') || b === '毒' ? 'down' : 'up', b)));
       c.classList.toggle('down', !u.alive);
       c.classList.toggle('current', u.id === cur);
       c.classList.toggle('targetable', targets.includes(u.id));
     }
   }
 
-  function drawBar() {
+  function setHero(id, enemy = false) {
+    if (id === heroId && enemy === heroEnemy) return;
+    heroId = id; heroEnemy = enemy;
+    heroPic.replaceChildren();
+    if (!id) { heroName.textContent = ''; return; }
+    const u = getUnit(shown, id);
+    heroPic.append(portrait(u, 'bust'));
+    heroName.replaceChildren(el('span', null, u.name), el('small', null, u.rank));
+    if (enemy) heroName.prepend(el('em', null, '相手'));
+    hero.classList.toggle('enemy', enemy);
+  }
+
+  function drawControls() {
+    turnEl.textContent = `TURN ${shown.turn}`;
+    speedBtn.textContent = opts.speed === 2 ? '×2' : '×1';
+    muteBtn.textContent = opts.muted ? '音 OFF' : '音 ON';
     skills.replaceChildren();
     const cur = phase === 'pick' ? currentUnit(picker) : null;
     if (cur) {
+      setHero(cur);
       const u = getUnit(shown, cur);
       for (const o of skillOptions(shown, picker)) {
-        const b = el('button', o.index === 3 ? 'special' : null);
-        b.append(el('span', null, o.name), el('small', null, o.index === 3 ? '必殺' : o.mp ? `MP ${o.mp}` : '—'));
+        const sp = o.index === 3;
+        const b = el('button', 'skill' + (sp ? ' sp' : ''));
+        const cost = sp ? (o.enabled ? 'MAX' : `${u.gauge}/${u.gaugeMax}`) : o.mp ? String(o.mp) : '—';
+        b.append(el('span', 'nm', (sp ? '必殺 ' : '') + o.name), el('span', 'cost', cost));
         b.disabled = !o.enabled;
-        if (picker.pendingSkill === o.index) b.style.outline = '2px solid #f2c94c';
-        b.addEventListener('click', () => { picker = chooseSkill(shown, picker, o.index); afterPick(); });
+        b.classList.toggle('sel', picker.pendingSkill === o.index || (picker.pendingSkill === null && picker.picks[cur]?.skill === o.index));
+        b.addEventListener('click', () => { audio?.playSe('se-tap'); picker = chooseSkill(shown, picker, o.index); draw(); });
         skills.append(b);
       }
-      const n = picker.order.indexOf(cur) + 1;
-      status.textContent = picker.pendingSkill === null
-        ? `${n}/${picker.order.length}人目 ${u.name}`
-        : `${n}/${picker.order.length}人目 対象をタップ`;
-    } else {
-      status.textContent = { wait: '相手を待っています…', play: '', over: '' }[phase] ?? '';
+      setLine(picker.pendingSkill === null ? `${u.name}の技を選んでね` : '対象をタップ', 'hint');
+      if (lastSelect !== cur) { lastSelect = cur; audio?.playVoice(u.friend, 'select'); }
+    } else if (phase === 'pick' || phase === 'wait') {
+      lastSelect = null;
+      setLine(phase === 'wait' ? '相手を待っています…' : '「選択完了」で決定', 'hint');
     }
-    backBtn.disabled = phase !== 'pick' || (picker.index === 0 && picker.pendingSkill === null);
-    skipBtn.hidden = phase !== 'play';
-    backBtn.hidden = phase === 'play';
+    skills.hidden = phase !== 'pick' || !cur;
+    doneBtn.hidden = !(phase === 'pick' || phase === 'wait');
+    doneBtn.disabled = phase !== 'pick' || !isComplete(picker);
+    doneBtn.textContent = phase === 'wait' ? '待機中…' : '選択完了';
+    root.classList.toggle('playing', phase === 'play');
   }
 
-  const draw = () => { drawUnits(); drawBar(); };
+  const draw = () => { drawUnits(); drawControls(); };
 
-  function afterPick() {
-    if (isComplete(picker)) { phase = 'wait'; draw(); onSubmit(commandsOf(picker)); }
-    else draw();
+  function setLine(text, kind) {
+    lineEl.replaceChildren(el('span', kind, text));
+    restart(lineEl, 'pop');
   }
 
-  function onTapUnit(id) {
+  // ---- 操作 ----
+  function onTap(id) {
     if (phase !== 'pick') return;
-    picker = chooseTarget(shown, picker, id);
-    afterPick();
+    const before = picker;
+    picker = tapUnit(shown, picker, id);
+    if (picker !== before) { audio?.playSe('se-tap'); draw(); }
   }
-  backBtn.addEventListener('click', () => { if (phase === 'pick') { picker = back(picker); draw(); } });
+  doneBtn.addEventListener('click', () => {
+    if (phase !== 'pick' || !isComplete(picker)) return;
+    audio?.playSe('se-decide');
+    phase = 'wait';
+    draw();
+    onSubmit(commandsOf(picker));
+  });
+  speedBtn.addEventListener('click', e => { e.stopPropagation(); opts = { ...opts, speed: opts.speed === 2 ? 1 : 2 }; onSettings(opts); drawControls(); });
+  muteBtn.addEventListener('click', e => { e.stopPropagation(); opts = { ...opts, muted: !opts.muted }; onSettings(opts); drawControls(); });
+  logBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    const ov = overlay('history');
+    const list = el('div', 'history-list');
+    for (const h of history) list.append(el('div', h.kind, h.text));
+    ov.append(list);
+    list.scrollTop = list.scrollHeight;
+  });
 
-  // イベント1件を表示に反映する
-  function apply(e) {
-    const line = formatEvent(e, shown, mySide);
-    if (line) { const d = el('div', line.kind, line.text); log.append(d); log.scrollTop = log.scrollHeight; }
-    const u = id => getUnit(shown, id);
-    if (e.type === 'damage') { u(e.target).hp = e.hp; flash(e.target); }
-    if (e.type === 'poison') { u(e.unit).hp = e.hp; flash(e.unit); }
-    if (e.type === 'faint') u(e.unit).alive = false;
-    if (e.type === 'trait' && e.hp != null) { u(e.unit).hp = e.hp; u(e.unit).alive = true; }
-    if (e.type === 'gauge') u(e.unit).gauge = e.value;
+  function overlay(cls) {
+    const ov = el('div', 'overlay ' + cls);
+    ov.addEventListener('click', e => { e.stopPropagation(); ov.remove(); });
+    ov.addEventListener('pointerdown', e => e.stopPropagation());
+    root.append(ov);
+    return ov;
   }
-  function flash(id) { const c = cards[id]; c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); }
+
+  function showDetail(id) {
+    const u = getUnit(shown, id);
+    const ov = overlay('detail');
+    const box = el('div', 'detail-box');
+    box.append(
+      el('div', 'd-name', `${u.side === mySide ? '' : '相手の'}${u.name} ${u.rank}`),
+      el('div', null, `HP ${u.hp} / ${u.stats.hp}`),
+      el('div', null, `MP ${u.mp} / ${u.stats.mp}`),
+      el('div', null, `必殺ゲージ ${u.gauge} / ${u.gaugeMax}`),
+      el('div', 'badges', badgesOf(u).join(' ') || '状態の変化なし'),
+    );
+    ov.append(box);
+  }
+
+  // ---- 演出 ----
+  function cardPos(id) {
+    const r = cards[id].getBoundingClientRect(), base = root.getBoundingClientRect();
+    return { x: r.left - base.left + r.width / 2, y: r.top - base.top + r.height * 0.35 };
+  }
+
+  function runFx(f, ms) {
+    const c = cards[f.unit];
+    switch (f.type) {
+      case 'lunge': {
+        const u = getUnit(shown, f.unit);
+        setHero(f.unit, u.side !== mySide);
+        restart(c, 'lunge');
+        break;
+      }
+      case 'shake': restart(c, 'shake'); break;
+      case 'revive': restart(c, 'revive'); break;
+      case 'down': break; // alive=false の描画で沈む
+      case 'number': {
+        const p = cardPos(f.unit);
+        const n = el('div', 'dmg ' + f.kind, (f.kind === 'heal' ? '+' : '') + f.amount);
+        n.style.left = `${p.x}px`; n.style.top = `${p.y}px`;
+        fxLayer.append(n);
+        setTimeout(() => n.remove(), 1200);
+        break;
+      }
+      case 'cutin': {
+        const u = getUnit(shown, f.unit);
+        setHero(f.unit, u.side !== mySide);
+        const ci = el('div', `cutin ${f.variant}${u.side === mySide ? '' : ' theirs'}`);
+        const band = el('div', 'band');
+        const pic = el('div', 'ci-pic');
+        pic.append(portrait(u, 'bust'));
+        const label = { special: '必殺技', combo: '連携!', friendship: '友情技!' }[f.variant];
+        const txt = el('div', 'ci-text');
+        txt.append(el('div', 'ci-label', `${u.side === mySide ? '' : '相手の'}${u.name}の${label}`), el('div', 'ci-name', f.name));
+        band.append(pic, txt);
+        ci.append(band);
+        ci.style.setProperty('--ci-ms', `${ms}ms`);
+        fxLayer.append(ci);
+        setTimeout(() => ci.remove(), ms);
+        break;
+      }
+      default: break;
+    }
+  }
+
+  function applyBeat(b, withFx) {
+    if (b.line) { history.push(b.line); setLine(b.line.text, b.line.kind); }
+    for (const p of b.patch) Object.assign(getUnit(shown, p.unit), structuredClone(p.set));
+    drawUnits();
+    if (!withFx) return;
+    for (const f of b.fx) runFx(f, b.ms);
+    if (b.voice) audio?.playVoice(b.voice.friend, b.voice.cue);
+    if (b.se) audio?.playSe(b.se);
+  }
+
+  function step() {
+    timer = null;
+    if (!beats.length) { finishPlayback(); return; }
+    const b = beats.shift();
+    applyBeat(b, true);
+    timer = setTimeout(step, b.ms);
+  }
 
   function finishPlayback() {
     clearTimeout(timer); timer = null;
-    while (queue.length) apply(queue.shift());
+    while (beats.length) { const b = beats.shift(); if (b.line) history.push(b.line); }
+    fxLayer.replaceChildren();
+    for (const c of Object.values(cards)) c.classList.remove('lunge', 'shake', 'revive');
     shown = resolved.state;
     if (shown.winner) {
       phase = 'over';
-      const r = el('div', 'result', shown.winner === 'draw' ? '引き分け' : shown.winner === mySide ? '勝利!' : '敗北…');
+      const win = shown.winner === mySide;
+      const r = el('div', 'result ' + (shown.winner === 'draw' ? 'draw' : win ? 'win' : 'lose'),
+        shown.winner === 'draw' ? '引き分け' : win ? '勝利!' : '敗北…');
       const home = el('button', 'primary', 'ホームに戻る');
       home.addEventListener('click', () => onLeave());
       r.append(home);
       root.append(r);
+      audio?.playBgm(shown.winner === 'draw' || !win ? 'bgm-lose' : 'bgm-win', { loop: false });
     } else {
       phase = 'pick';
       picker = createPicker(shown, mySide);
-      log.append(el('div', 'info', `— ターン ${shown.turn} —`));
-      log.scrollTop = log.scrollHeight;
+      history.push({ text: `— ターン ${shown.turn} —`, kind: 'info' });
     }
     draw();
-    onPlaybackEnd?.();
-  }
-  let onPlaybackEnd = null;
-  skipBtn.addEventListener('click', () => { if (phase === 'play') finishPlayback(); });
-
-  function step() {
-    if (!queue.length) { finishPlayback(); return; }
-    apply(queue.shift());
-    drawUnits();
-    timer = setTimeout(step, STEP_MS);
+    const done = onPlaybackEnd; onPlaybackEnd = null;
+    done?.();
   }
 
-  log.append(el('div', 'info', `— ターン ${state.turn} —`));
+  // 再生中は画面のどこをタップしても最後まで飛ばす
+  const onSkipTap = e => { if (phase === 'play' && !e.target.closest('.top')) finishPlayback(); };
+  root.addEventListener('pointerdown', onSkipTap, true);
+
+  history.push({ text: `— ターン ${state.turn} —`, kind: 'info' });
   draw();
 
   return {
-    // ターンの結果を再生する。done は再生が終わったら呼ばれる
     showTurn(result, done) {
       resolved = result;
       onPlaybackEnd = done || null;
       shown = structuredClone(shown);
-      queue = [...result.events];
+      beats = buildTimeline(result.events, shown, mySide, opts.speed);
       phase = 'play';
       timerEl.textContent = '';
       draw();
       step();
     },
-    // 時間切れのときに使う、選びかけのコマンド
     currentCommands() { return phase === 'pick' ? commandsOf(picker) : {}; },
-    setRemaining(ms) {
-      const s = Math.ceil(ms / 1000);
-      timerEl.textContent = phase === 'pick' || phase === 'wait' ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : '';
-    },
-    destroy() { clearTimeout(timer); root.replaceChildren(); },
+    setRemaining(ms) { timerEl.textContent = phase === 'pick' || phase === 'wait' ? fmtTime(ms) : ''; },
+    setSettings(s) { opts = { ...s }; drawControls(); },
+    destroy() { clearTimeout(timer); root.removeEventListener('pointerdown', onSkipTap, true); root.classList.remove('playing'); root.replaceChildren(); },
   };
 }
