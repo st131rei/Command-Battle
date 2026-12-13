@@ -217,3 +217,13 @@ test('鳴らせなかった声は終わったことにする(演出が声待ち�
   await flush(); await flush();
   assert.equal(ended2, 1);
 });
+
+test('stopVoice: 鳴っている声を止め、次の声は優先度に関係なく鳴る', () => {
+  const { made, makeAudio } = fakeAudio();
+  const a = createAudio({ settings: DEFAULT_SETTINGS, makeAudio });
+  a.playVoice('p1', 'special');
+  a.stopVoice();
+  assert.equal(made[0].paused, true);
+  assert.notEqual(a.playVoice('p2', 'select'), null);
+  a.stopVoice(); a.stopVoice();   // 鳴っていなくても落ちない
+});

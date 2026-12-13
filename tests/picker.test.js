@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createPicker, currentUnit, skillOptions, chooseSkill, targetOptions, chooseTarget, back, isComplete, commandsOf, focus, tapUnit, suggestedTarget } from '../src/ui/picker.js';
+import { createPicker, currentUnit, skillOptions, chooseSkill, targetOptions, chooseTarget, isComplete, commandsOf, focus, tapUnit, suggestedTarget } from '../src/ui/picker.js';
 import { getUnit } from '../src/battle/state.js';
 import { battle } from './helpers.js';
 
@@ -64,21 +64,6 @@ test('全体技・自分技は1回目のタップでは確定せず、同じ技�
   assert.deepEqual(targetOptions(s, p), []);
   p = twice(s, p, 1);                             // A1 guard
   assert.deepEqual(commandsOf(p).A1, { skill: 1, target: null });
-});
-
-test('back: 対象待ちを取り消す / 1人前に戻る', () => {
-  const s = battle();
-  let p = createPicker(s, 'A');
-  p = chooseSkill(s, p, 0);
-  p = back(p);
-  assert.equal(currentUnit(p), 'A0');
-  assert.deepEqual(targetOptions(s, p), []);
-  p = twice(s, p, 1);
-  assert.equal(currentUnit(p), 'A1');
-  p = back(p);
-  assert.equal(currentUnit(p), 'A0');
-  assert.deepEqual(commandsOf(p), {});
-  assert.equal(back(createPicker(s, 'A')).index, 0);
 });
 
 test('全員選ぶと isComplete、commandsOf が3件', () => {

@@ -19,7 +19,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   let phase = 'pick';               // pick | wait | play | over
   let beats = [], cancelBeat = null, resolved = null, onPlaybackEnd = null;
   let paused = false;               // 再生中に詳細・ログを開いている間は止める
-  let longAt = -Infinity;           // 最後に長押しが成立した時刻(その後の click で再生を飛ばさない)
+  let afterLong = false;            // 長押しが成立した後、次に指を置くまでの click では再生を飛ばさない
   let opts = { ...settings };
   let heroId = null, heroEnemy = false;
   let lastSelect = null;
@@ -64,7 +64,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   function bindPress(node, onClick, onLong) {
     let t = null, long = false;
     const clear = () => { clearTimeout(t); t = null; };
-    node.addEventListener('pointerdown', () => { long = false; clear(); t = setTimeout(() => { long = true; longAt = Date.now(); onLong(); }, LONG_PRESS_MS); });
+    node.addEventListener('pointerdown', () => { long = false; clear(); t = setTimeout(() => { long = true; afterLong = true; onLong(); }, LONG_PRESS_MS); });
     for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) node.addEventListener(ev, clear);
     node.addEventListener('contextmenu', e => e.preventDefault());
     node.addEventListener('click', () => { if (long) { long = false; return; } onClick(); });
@@ -192,7 +192,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     const ov = el('div', 'overlay ' + cls);
     ov.addEventListener('click', e => { e.stopPropagation(); closeOverlay(ov); });
     ov.addEventListener('pointerdown', e => e.stopPropagation());
-    if (phase === 'play' && cancelBeat) { cancelBeat(); cancelBeat = null; paused = true; }
+    if (phase === 'play' && cancelBeat) { cancelBeat(); cancelBeat = null; paused = true; audio?.stopVoice?.(); }
     root.append(ov);
     return ov;
   }
@@ -361,11 +361,13 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   // 長押し(キャラの詳細)・上のボタン・重ねた画面の中では飛ばさない。飛ばしたタップはキャラの選択にしない
   const onSkipTap = e => {
     if (phase !== 'play' || e.target.closest('.top, .overlay')) return;
-    if (Date.now() - longAt < 1500) return;
+    if (afterLong) return;
     e.stopPropagation(); e.preventDefault();
     finishPlayback();
   };
   root.addEventListener('click', onSkipTap, true);
+  const onPointerDown = () => { afterLong = false; };   // 新しいタップの始まり(長押しの名残りを消す)
+  root.addEventListener('pointerdown', onPointerDown, true);
 
   history.push({ text: `— ターン ${state.turn} —`, kind: 'info' });
   draw();
@@ -388,6 +390,6 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     currentCommands() { return phase === 'pick' ? commandsOf(picker) : {}; },
     setRemaining(ms) { timerEl.textContent = phase === 'pick' || phase === 'wait' ? fmtTime(ms) : ''; },
     setSettings(s) { opts = { ...s }; drawControls(); },
-    destroy() { cancelBeat?.(); cancelBeat = null; root.removeEventListener('click', onSkipTap, true); root.classList.remove('playing'); root.replaceChildren(); },
+    destroy() { cancelBeat?.(); cancelBeat = null; root.removeEventListener('click', onSkipTap, true); root.removeEventListener('pointerdown', onPointerDown, true); root.classList.remove('playing'); root.replaceChildren(); },
   };
 }

@@ -81,7 +81,6 @@ export function resolveTurn(input, commands, rng) {
   const norm = normalizeCommands(state, commands, rng);
   const fired = { A: [], B: [] }, usedPairs = new Set();
   for (const id of actionOrder(state, norm, rng)) {
-    if (state.winner) break;
     announceFirstStrike(ctx, getUnit(state, id));
     if (norm[id].skill === 3) fireSpecial(ctx, id, norm, fired, usedPairs);
     else act(ctx, id, norm[id]);

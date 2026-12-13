@@ -150,6 +150,8 @@ export function createAudio({ settings, makeAudio = src => new Audio(src), ctx =
       if (s.muted) { bgm?.stop(); bgm = null; return; }
       startBgm();
     },
+    // 声を止める(再生を一時停止したときなど)
+    stopVoice() { voice?.stop(); voice = null; voiceCue = null; },
     stopBgm() { bgm?.stop(); bgm = null; bgmName = null; },
     setSettings(next) {
       const wasMuted = s.muted;

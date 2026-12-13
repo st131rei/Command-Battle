@@ -119,12 +119,3 @@ export function chooseTarget(state, p, unitId) {
   if (!targetOptions(state, p).includes(unitId)) return p;   // 対象のない技を選んでいる間は何もしない
   return confirm(state, p, currentUnit(p), p.pendingSkill, unitId);
 }
-
-export function back(p) {
-  if (p.pendingSkill !== null) return { ...p, pendingSkill: null };
-  if (p.index === 0) return p;
-  const index = p.index - 1;
-  const picks = { ...p.picks };
-  delete picks[p.order[index]];
-  return { ...p, index, picks };
-}
