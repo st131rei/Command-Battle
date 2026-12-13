@@ -4,6 +4,7 @@ function makeUnit(f, side, i) {
   const t = CHARACTERS[f.charId];
   return {
     id: side + i, side, charId: f.charId, friend: t.friend, name: t.name, rank: t.rank,
+    level: Number.isInteger(f.level) && f.level >= 1 ? f.level : 1,
     trait: t.trait,
     stats: { ...f.stats }, hp: f.stats.hp, mp: f.stats.mp,
     gauge: 0, gaugeMax: t.gaugeMax,
@@ -12,7 +13,7 @@ function makeUnit(f, side, i) {
   };
 }
 
-// Fighter = { charId, stats }(育成・愛情度の補正後の値)
+// Fighter = { charId, stats, level? }(育成・愛情度の補正後の値。level が無い・不正なら 1)
 export function createBattle(teamA, teamB) {
   return {
     turn: 1,
