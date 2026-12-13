@@ -181,9 +181,10 @@ test('攻撃の声が無い被弾(反撃・行動前の被弾)は damage の声�
   assert.deepEqual(b.map(x => x.voice?.cue ?? null), ['damage1', 'attack1', null, null, 'damage1']);
 });
 
-test('必殺・倒れる・勝利は声を待つ(waitVoice)、それ以外は待たない', () => {
-  const b = buildTimeline([act('A0', 3), dmg('B0'), { type: 'faint', unit: 'B0' }, act('A1'), { type: 'end', winner: 'A' }], s, 'A');
-  assert.deepEqual(b.map(x => x.waitVoice), [true, false, true, false, true]);
+test('×1 は声のあるコマをすべて待つ、×2 は必殺・倒れる・勝利だけ', () => {
+  const ev = [act('A0', 3), dmg('B0'), { type: 'faint', unit: 'B0' }, act('A1'), dmg('B1'), { type: 'end', winner: 'A' }];
+  assert.deepEqual(buildTimeline(ev, s, 'A').map(x => x.waitVoice), [true, false, true, true, false, true]);
+  assert.deepEqual(buildTimeline(ev, s, 'A', 2).map(x => x.waitVoice), [true, false, true, false, false, true]);
   assert.equal(buildTimeline([{ type: 'end', winner: 'draw' }], s, 'A')[0].waitVoice, false);
 });
 

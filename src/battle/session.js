@@ -2,7 +2,7 @@ import { resolveTurn } from './turn.js';
 import { mergeCommands } from './commands.js';
 
 // ターン進行。両者のコマンドが揃うか締切で resolveTurn を1回だけ呼ぶ(ホスト側で使う)
-export const TURN_MS = 60000;
+export const TURN_MS = 180000;
 
 export function createSession(state, now, rng = Math.random) {
   return { state, turn: state.turn, deadline: state.winner ? Infinity : now + TURN_MS, submitted: { A: null, B: null }, rng };

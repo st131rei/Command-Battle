@@ -5,7 +5,7 @@ import { formatEvent } from './log.js';
 export const BEAT_MS = { lunge: 800, cutin: 1500, hit: 900, faint: 600, info: 700, end: 800 };
 // waitVoice の beat で声を待つ上限(beat の始まりから)。声が終わらない・届かないときの保険
 export const VOICE_WAIT_MAX_MS = 6000;
-// 必殺・倒れる・勝利は、声が鳴り終わるまで次の beat へ進まない
+// ×1 は声のある beat をすべて、×2 は必殺・倒れる・勝利だけ、声が鳴り終わるまで次へ進まない
 const WAIT_CUES = new Set(['special', 'faint', 'victory']);
 
 // beat の後、次へ進む時刻を決める: ms 経過と(voice があれば)声の終わりの遅いほう。上限は VOICE_WAIT_MAX_MS
@@ -50,7 +50,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
       ms: Math.round(ms / speed), line: formatEvent(e, work, mySide),
       fx: [], patch: [], voice: null, se: null, ...rest,
     };
-    b.waitVoice = !!b.voice && WAIT_CUES.has(b.voice.cue);
+    b.waitVoice = !!b.voice && (speed === 1 || WAIT_CUES.has(b.voice.cue));
     beats.push(b);
   };
 

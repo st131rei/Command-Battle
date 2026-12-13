@@ -120,3 +120,5 @@ test('提出済みの側は fallback より提出したものを使う', () => {
   const r = tick(s, TURN_MS, { A: { A0: { skill: 0, target: 'B0' } } });
   assert.equal(r.result.events.find(e => e.type === 'action' && e.actor === 'A0').skillIndex, 1);
 });
+
+test('TURN_MS は 180 秒', () => assert.equal(TURN_MS, 180000));
