@@ -1,6 +1,8 @@
 import { getUnit, skillsOf } from '../battle/state.js';
 import { buildTimeline, badgesOf, scheduleBeat } from './timeline.js';
 import { portrait } from './portrait.js';
+import { BALANCE } from '../data/balance.js';
+import { skillSummary, describeSkill, traitInfo, statLines } from './describe.js';
 import {
   createPicker, currentUnit, skillOptions, chooseSkill, targetOptions, tapUnit, isComplete, commandsOf,
 } from './picker.js';
@@ -45,13 +47,10 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     const mine = u.side === mySide;
     const card = el('div', 'unit ' + (mine ? 'ally' : 'enemy'));
     const info = el('div', 'info');
-    if (mine) {
-      info.append(el('div', 'pick'), el('div', 'num hp-num'), el('div', 'bar hp'), el('div', 'num mp-num'), el('div', 'bar mp'), el('div', 'bar gauge'));
-    } else {
-      info.append(el('div', 'num hp-num'), el('div', 'bar hp'));
-    }
+    // 相手の札も同じ形。一番上の行は、自分なら選んだ技、相手なら名前(相手の選択は出さない)
+    info.append(el('div', 'pick' + (mine ? '' : ' name'), mine ? null : u.name), el('div', 'num hp-num'), el('div', 'bar hp'), el('div', 'num mp-num'), el('div', 'bar mp'), el('div', 'bar gauge'));
     for (const b of info.querySelectorAll('.bar')) b.append(el('i'));
-    card.append(portrait(u, 'face'), info, el('div', 'badges'));
+    card.append(portrait(u, 'face'), info, el('div', 'badges'), el('div', 'lv', `Lv${u.level ?? 1}`));
     bindPress(card, () => onTap(u.id), () => showDetail(u.id));
     (mine ? allies : enemies).append(card);
     cards[u.id] = card;
@@ -76,14 +75,14 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     for (const u of shown.units) {
       const c = cards[u.id];
       const w = (v, max) => `${Math.max(0, Math.min(100, (100 * v) / max))}%`;
-      c.querySelector('.hp-num').textContent = u.side === mySide ? `HP ${u.hp}/${u.stats.hp}` : `HP ${u.hp}`;
+      c.querySelector('.hp-num').textContent = `HP ${u.hp}/${u.stats.hp}`;
       c.querySelector('.hp > i').style.width = w(u.hp, u.stats.hp);
+      c.querySelector('.mp-num').textContent = `MP ${u.mp}/${u.stats.mp}`;
+      c.querySelector('.mp > i').style.width = w(u.mp, u.stats.mp);
+      const g = c.querySelector('.gauge');
+      g.firstChild.style.width = w(u.gauge, u.gaugeMax);
+      g.classList.toggle('full', u.gauge >= u.gaugeMax);
       if (u.side === mySide) {
-        c.querySelector('.mp-num').textContent = `MP ${u.mp}/${u.stats.mp}`;
-        c.querySelector('.mp > i').style.width = w(u.mp, u.stats.mp);
-        const g = c.querySelector('.gauge');
-        g.firstChild.style.width = w(u.gauge, u.gaugeMax);
-        g.classList.toggle('full', u.gauge >= u.gaugeMax);
         const pk = picker.picks[u.id];
         const pickEl = c.querySelector('.pick');
         if (!u.alive) pickEl.textContent = '戦闘不能';
@@ -125,7 +124,9 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
         const sp = o.index === 3;
         const b = el('button', 'skill' + (sp ? ' sp' : ''));
         const cost = sp ? (o.enabled ? 'MAX' : `${u.gauge}/${u.gaugeMax}`) : o.mp ? String(o.mp) : '—';
-        b.append(el('span', 'nm', (sp ? '必殺 ' : '') + o.name), el('span', 'cost', cost));
+        const txt = el('span', 'txt');
+        txt.append(el('span', 'nm', (sp ? '必殺 ' : '') + o.name), el('span', 'sub', skillSummary(skillsOf(u)[o.index])));
+        b.append(txt, el('span', 'cost', cost));
         b.disabled = !o.enabled;
         b.classList.toggle('sel', picker.pendingSkill === o.index || (picker.pendingSkill === null && picker.picks[cur]?.skill === o.index));
         b.addEventListener('click', () => { audio?.playSe('se-tap'); picker = chooseSkill(shown, picker, o.index); draw(); });
@@ -184,17 +185,67 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     return ov;
   }
 
+  // 長押し: キャラクター状況(敵味方どちらも。相手の選んだ技は出さない)
   function showDetail(id) {
     const u = getUnit(shown, id);
     const ov = overlay('detail');
     const box = el('div', 'detail-box');
-    box.append(
-      el('div', 'd-name', `${u.side === mySide ? '' : '相手の'}${u.name} ${u.rank}`),
-      el('div', null, `HP ${u.hp} / ${u.stats.hp}`),
-      el('div', null, `MP ${u.mp} / ${u.stats.mp}`),
-      el('div', null, `必殺ゲージ ${u.gauge} / ${u.gaugeMax}`),
-      el('div', 'badges', badgesOf(u).join(' ') || '状態の変化なし'),
+    box.addEventListener('click', e => e.stopPropagation());
+    const bar = (label, cls, v, max) => {
+      const row = el('div', 'd-bar');
+      const b = el('div', 'bar ' + cls); const i = el('i'); i.style.width = `${Math.max(0, Math.min(100, (100 * v) / max))}%`; b.append(i);
+      row.append(el('span', 'k', label), b, el('span', 'v', `${v}/${max}`));
+      return row;
+    };
+    const head = el('div', 'd-head');
+    const who = el('div', 'd-who');
+    const nm = el('div', 'd-name');
+    if (u.side !== mySide) nm.append(el('em', null, '相手'));
+    nm.append(el('span', null, u.name), el('small', null, `${u.rank}  Lv${u.level ?? 1}`));
+    who.append(nm, bar('HP', 'hp', u.hp, u.stats.hp), bar('MP', 'mp', u.mp, u.stats.mp), bar('必殺', 'gauge' + (u.gauge >= u.gaugeMax ? ' full' : ''), u.gauge, u.gaugeMax));
+    head.append(portrait(u, 'face'), who);
+
+    const sec = (title, ...rows) => { const d = el('div', 'd-sec'); d.append(el('div', 'd-title', title), ...rows); return d; };
+    const stats = el('div', 'd-stats');
+    for (const l of statLines(u)) {
+      const row = el('div', 'd-stat' + (l.now > l.base ? ' up' : l.now < l.base ? ' down' : ''));
+      const note = l.mods.length ? `(元${l.base} ${l.mods.map(m => `×${m.mult} あと${m.turns}T`).join(' ')})` : '';
+      row.append(el('span', 'k', l.label), el('b', null, String(l.now)), el('small', null, note));
+      stats.append(row);
+    }
+    const tr = traitInfo(u.trait);
+    const trait = tr
+      ? el('div', 'd-row', `${tr.name}: ${tr.text}${u.trait === 'reviveOnce' && u.traitUsed ? '(使用済み)' : ''}`)
+      : el('div', 'd-row', 'なし');
+    const skillRows = skillsOf(u).map((sk, i) => {
+      const row = el('div', 'd-skill' + (i === 3 ? ' sp' : ''));
+      const cost = i === 3 ? 'ゲージMAXで使える' : sk.mp ? `MP ${sk.mp}` : 'MP 0';
+      const top = el('div', 'd-sk-top');
+      top.append(el('b', null, (i === 3 ? '必殺 ' : '') + sk.name), el('span', 'cost', cost));
+      row.append(top, el('div', 'd-sk-text', describeSkill(sk)));
+      return row;
+    });
+    const states = [];
+    if (u.status?.poison > 0) states.push(`毒 あと${u.status.poison}ターン(ターンの終わりに最大HPの${Math.round(BALANCE.poisonRatio * 100)}%のダメージ)`);
+    for (const m of u.mods || []) {
+      const label = statLines(u).find(l => l.key === m.stat)?.label ?? m.stat;
+      states.push(`${label}×${m.mult}(${m.mult > 1 ? '強化' : '弱体'}) あと${m.turns}ターン`);
+    }
+    if (u.guarding) states.push('かばう構え(このターン)');
+    if (u.countering) states.push('反撃の構え(このターン)');
+    if (!u.alive) states.push('戦闘不能');
+
+    const scroll = el('div', 'd-scroll');
+    scroll.append(
+      head,
+      sec('ステータス', stats),
+      sec('特性', trait),
+      sec('技', ...skillRows),
+      sec('状態', ...(states.length ? states.map(t => el('div', 'd-row', t)) : [el('div', 'd-row', 'なし')])),
     );
+    const close = el('button', 'd-close', '閉じる');
+    close.addEventListener('click', e => { e.stopPropagation(); ov.remove(); });
+    box.append(el('div', 'd-caption', 'キャラクター状況'), scroll, close);
     ov.append(box);
   }
 
