@@ -132,13 +132,15 @@ export function createAudio({ settings, makeAudio = src => new Audio(src), ctx =
       if (s.muted) return;
       out.play(`assets/sound/${name}.mp3`, s.se, false);
     },
+    // 鳴らした声の取っ手(onEnd で終わりを待てる)を返す。鳴らさなかったら null
     playVoice(friend, cue) {
-      if (s.muted) return;
-      if (voice && !voiceWins(voiceCue, cue)) return;
+      if (s.muted) return null;
+      if (voice && !voiceWins(voiceCue, cue)) return null;
       voice?.stop();
       const h = out.play(`assets/voice/${friend}/${cue}.mp3`, s.voice, false);
       voice = h; voiceCue = cue;
       h.onEnd(() => { if (voice === h) { voice = null; voiceCue = null; } });
+      return { onEnd: f => h.onEnd(f) };
     },
     playBgm(name, { loop = true } = {}) {
       if (name === bgmName && bgm && !s.muted) return;

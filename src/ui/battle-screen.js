@@ -1,5 +1,5 @@
 import { getUnit, skillsOf } from '../battle/state.js';
-import { buildTimeline, badgesOf } from './timeline.js';
+import { buildTimeline, badgesOf, scheduleBeat } from './timeline.js';
 import { portrait } from './portrait.js';
 import {
   createPicker, currentUnit, skillOptions, chooseSkill, targetOptions, tapUnit, isComplete, commandsOf,
@@ -15,7 +15,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   let shown = state;
   let picker = createPicker(state, mySide);
   let phase = 'pick';               // pick | wait | play | over
-  let beats = [], timer = null, resolved = null, onPlaybackEnd = null;
+  let beats = [], cancelBeat = null, resolved = null, onPlaybackEnd = null;
   let opts = { ...settings };
   let heroId = null, heroEnemy = false;
   let lastSelect = null;
@@ -251,20 +251,21 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     drawUnits();
     if (!withFx) return;
     for (const f of b.fx) runFx(f, b.ms);
-    if (b.voice) audio?.playVoice(b.voice.friend, b.voice.cue);
+    const v = b.voice ? audio?.playVoice(b.voice.friend, b.voice.cue) : null;
     if (b.se) audio?.playSe(b.se);
+    return v || null;
   }
 
   function step() {
-    timer = null;
+    cancelBeat = null;
     if (!beats.length) { finishPlayback(); return; }
     const b = beats.shift();
-    applyBeat(b, true);
-    timer = setTimeout(step, b.ms);
+    const v = applyBeat(b, true);
+    cancelBeat = scheduleBeat(b.ms, b.waitVoice ? v : null, step);
   }
 
   function finishPlayback() {
-    clearTimeout(timer); timer = null;
+    cancelBeat?.(); cancelBeat = null;
     while (beats.length) { const b = beats.shift(); if (b.line) history.push(b.line); }
     fxLayer.replaceChildren();
     for (const c of Object.values(cards)) c.classList.remove('lunge', 'shake', 'revive');
@@ -321,6 +322,6 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     currentCommands() { return phase === 'pick' ? commandsOf(picker) : {}; },
     setRemaining(ms) { timerEl.textContent = phase === 'pick' || phase === 'wait' ? fmtTime(ms) : ''; },
     setSettings(s) { opts = { ...s }; drawControls(); },
-    destroy() { clearTimeout(timer); root.removeEventListener('pointerdown', onSkipTap, true); root.removeEventListener('click', onClickAfterSkip, true); root.classList.remove('playing'); root.replaceChildren(); },
+    destroy() { cancelBeat?.(); cancelBeat = null; root.removeEventListener('pointerdown', onSkipTap, true); root.removeEventListener('click', onClickAfterSkip, true); root.classList.remove('playing'); root.replaceChildren(); },
   };
 }

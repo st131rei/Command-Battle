@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildTimeline, badgesOf, BEAT_MS } from '../src/ui/timeline.js';
+import { buildTimeline, badgesOf, BEAT_MS, scheduleBeat, VOICE_WAIT_MAX_MS } from '../src/ui/timeline.js';
 import { battle } from './helpers.js';
 
 // A0 = 仮A(p1-ssr, friend p1) / A1 = 仮B(p2-sr) / A2 = 仮C(p3-ssr) / B0..B2 = 仮B(p2-sr, friend p2)
@@ -9,12 +9,12 @@ const act = (actor, skillIndex = 1, mp = 40) => ({ type: 'action', actor, skillI
 const dmg = (target, amount = 30, crit = false, hp = 390) => ({ type: 'damage', actor: 'A0', target, amount, crit, elem: 1, hp });
 
 test('BEAT_MS の値', () => {
-  assert.deepEqual(BEAT_MS, { lunge: 500, cutin: 1500, hit: 700, faint: 600, info: 500, end: 800 });
+  assert.deepEqual(BEAT_MS, { lunge: 800, cutin: 1500, hit: 900, faint: 600, info: 700, end: 800 });
 });
 
-test('通常の技: 踏み込み 500ms + 被弾 700ms、声は attack1 と damage1', () => {
+test('通常の技: 踏み込み 800ms + 被弾 900ms、声は攻撃側の attack1 だけ(被弾の声は重ねない)', () => {
   const b = buildTimeline([act('A0'), dmg('B0')], s, 'A');
-  assert.deepEqual(b.map(x => x.ms), [500, 700]);
+  assert.deepEqual(b.map(x => x.ms), [800, 900]);
   assert.deepEqual(b[0].fx, [{ type: 'lunge', unit: 'A0' }]);
   assert.deepEqual(b[0].patch, [{ unit: 'A0', set: { mp: 40 } }]);
   assert.deepEqual(b[0].voice, { friend: 'p1', cue: 'attack1' });
@@ -23,16 +23,16 @@ test('通常の技: 踏み込み 500ms + 被弾 700ms、声は attack1 と damag
   assert.deepEqual(b[1].fx, [{ type: 'shake', unit: 'B0' }, { type: 'number', unit: 'B0', amount: 30, kind: 'damage' }]);
   assert.deepEqual(b[1].patch, [{ unit: 'B0', set: { hp: 390 } }]);
   assert.equal(b[1].se, 'se-hit');
-  assert.deepEqual(b[1].voice, { friend: 'p2', cue: 'damage1' });
+  assert.equal(b[1].voice, null);
 });
 
-test('同じキャラの2回目は attack2 / damage2、3回目は attack1 に戻る', () => {
+test('同じキャラの2回目は attack2、3回目は attack1 に戻る', () => {
   const b = buildTimeline([act('A0'), dmg('B0'), act('A0'), dmg('B0'), act('A0')], s, 'A');
-  assert.deepEqual(b.map(x => x.voice.cue), ['attack1', 'damage1', 'attack2', 'damage2', 'attack1']);
+  assert.deepEqual(b.map(x => x.voice?.cue ?? null), ['attack1', null, 'attack2', null, 'attack1']);
 });
 
 test('×2 で ms が半分', () => {
-  assert.deepEqual(buildTimeline([act('A0'), dmg('B0')], s, 'A', 2).map(x => x.ms), [250, 350]);
+  assert.deepEqual(buildTimeline([act('A0'), dmg('B0')], s, 'A', 2).map(x => x.ms), [400, 450]);
 });
 
 test('会心は crit の数字と se-hit-strong', () => {
@@ -73,7 +73,7 @@ test('倒れる: down・alive=false・faint の声', () => {
 
 test('復活(trait に hp): revive・回復の数字・heal の声・se-heal', () => {
   const b = buildTimeline([{ type: 'faint', unit: 'A0' }, { type: 'trait', unit: 'A0', trait: 'reviveOnce', hp: 120 }], s, 'A')[1];
-  assert.equal(b.ms, 700);
+  assert.equal(b.ms, BEAT_MS.hit);
   assert.deepEqual(b.fx, [{ type: 'revive', unit: 'A0' }, { type: 'number', unit: 'A0', amount: 120, kind: 'heal' }]);
   assert.deepEqual(b.patch, [{ unit: 'A0', set: { hp: 120, alive: true } }]);
   assert.deepEqual(b.voice, { friend: 'p1', cue: 'heal' });
@@ -93,7 +93,7 @@ test('強化は heal の声と se-buff、弱体は声なしで se-debuff、mods 
     { type: 'mod', unit: 'A1', stat: 'atk', mult: 1.2, turns: 2 },
     { type: 'mod', unit: 'A1', stat: 'def', mult: 0.7, turns: 2 },
   ], s, 'A');
-  assert.deepEqual(b.map(x => x.ms), [500, 500]);
+  assert.deepEqual(b.map(x => x.ms), [BEAT_MS.info, BEAT_MS.info]);
   assert.deepEqual(b[0].voice, { friend: 'p2', cue: 'heal' });
   assert.equal(b[0].se, 'se-buff');
   assert.equal(b[1].voice, null);
@@ -125,7 +125,7 @@ test('反撃は踏み込み、かばう・外れ・構えは情報だけ', () =>
     { type: 'miss', actor: 'A0', target: 'B0' },
     { type: 'stance', unit: 'B2', stance: 'guard' },
   ], s, 'A');
-  assert.deepEqual(b.map(x => x.ms), [500, 500, 500, 500]);
+  assert.deepEqual(b.map(x => x.ms), [700, 700, 700, 700]);
   assert.deepEqual(b[0].fx, [{ type: 'lunge', unit: 'B0' }]);
   assert.deepEqual(b[1].fx, []);
 });
@@ -174,4 +174,65 @@ test('長期戦の知らせは info の長さで1行出る', () => {
   const b = buildTimeline([{ type: 'late' }], s, 'A');
   assert.deepEqual(b.map(x => x.ms), [BEAT_MS.info]);
   assert.equal(b[0].line.text, '長期戦! ここからダメージが毎ターン上がっていく');
+});
+
+test('攻撃の声が無い被弾(反撃・行動前の被弾)は damage の声を鳴らす', () => {
+  const b = buildTimeline([dmg('B0'), act('A0'), dmg('B0'), { type: 'counter', unit: 'B0', target: 'A0' }, dmg('A0')], s, 'A');
+  assert.deepEqual(b.map(x => x.voice?.cue ?? null), ['damage1', 'attack1', null, null, 'damage1']);
+});
+
+test('必殺・倒れる・勝利は声を待つ(waitVoice)、それ以外は待たない', () => {
+  const b = buildTimeline([act('A0', 3), dmg('B0'), { type: 'faint', unit: 'B0' }, act('A1'), { type: 'end', winner: 'A' }], s, 'A');
+  assert.deepEqual(b.map(x => x.waitVoice), [true, false, true, false, true]);
+  assert.equal(buildTimeline([{ type: 'end', winner: 'draw' }], s, 'A')[0].waitVoice, false);
+});
+
+// 偽のタイマー: run() で予約を時刻順に進める
+function fakeTimers() {
+  let now = 0, id = 0;
+  const q = new Map();
+  return {
+    set(f, ms) { q.set(++id, { f, at: now + ms }); return id; },
+    clear(i) { q.delete(i); },
+    advance(ms) {
+      const end = now + ms;
+      for (;;) {
+        const next = [...q.entries()].filter(([, v]) => v.at <= end).sort((a, b) => a[1].at - b[1].at)[0];
+        if (!next) break;
+        q.delete(next[0]); now = next[1].at; next[1].f();
+      }
+      now = end;
+    },
+    get now() { return now; },
+  };
+}
+const fakeVoice = () => { const ends = []; return { onEnd: f => ends.push(f), end: () => ends.forEach(f => f()) }; };
+
+test('scheduleBeat: 声なしなら ms 後に次へ', () => {
+  const t = fakeTimers(); let n = 0;
+  scheduleBeat(800, null, () => n++, t);
+  t.advance(799); assert.equal(n, 0);
+  t.advance(1); assert.equal(n, 1);
+});
+
+test('scheduleBeat: 声が ms より長ければ声の終わりで次へ、短ければ ms で次へ', () => {
+  const t = fakeTimers(); let n = 0;
+  const v = fakeVoice();
+  scheduleBeat(1500, v, () => n++, t);
+  t.advance(3000); assert.equal(n, 0);
+  v.end(); assert.equal(n, 1);
+  const t2 = fakeTimers(); let m = 0; const v2 = fakeVoice();
+  scheduleBeat(1500, v2, () => m++, t2);
+  v2.end(); t2.advance(1499); assert.equal(m, 0);
+  t2.advance(1); assert.equal(m, 1);
+});
+
+test('scheduleBeat: 声が終わらなくても上限で次へ、取り消せば呼ばない', () => {
+  const t = fakeTimers(); let n = 0;
+  scheduleBeat(1500, fakeVoice(), () => n++, t);
+  t.advance(VOICE_WAIT_MAX_MS - 1); assert.equal(n, 0);
+  t.advance(1); assert.equal(n, 1);
+  const t2 = fakeTimers(); let m = 0; const v = fakeVoice();
+  const cancel = scheduleBeat(800, v, () => m++, t2);
+  cancel(); t2.advance(10000); v.end(); assert.equal(m, 0);
 });

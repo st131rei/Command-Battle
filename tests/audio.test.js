@@ -188,3 +188,16 @@ test('AudioContext 経路: 声は優先度で上書き、BGM はループして�
   a.setSettings({ ...DEFAULT_SETTINGS, muted: true });
   assert.equal(bgm.stopped, true);
 });
+
+test('playVoice は鳴らした声の取っ手(onEnd)を返し、鳴らさなかったときは null', () => {
+  const { made, makeAudio } = fakeAudio();
+  const a = createAudio({ settings: DEFAULT_SETTINGS, makeAudio });
+  const h = a.playVoice('p1', 'special');
+  let ended = 0;
+  h.onEnd(() => ended++);
+  assert.equal(a.playVoice('p2', 'damage1'), null);
+  made[0].fire('ended');
+  assert.equal(ended, 1);
+  a.setSettings({ ...DEFAULT_SETTINGS, muted: true });
+  assert.equal(a.playVoice('p1', 'special'), null);
+});

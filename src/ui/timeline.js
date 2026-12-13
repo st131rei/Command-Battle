@@ -2,7 +2,24 @@ import { getUnit } from '../battle/state.js';
 import { formatEvent } from './log.js';
 
 // イベント列 → 時間つきの手順(beat)の列。画面はこれを順に再生するだけ
-export const BEAT_MS = { lunge: 500, cutin: 1500, hit: 700, faint: 600, info: 500, end: 800 };
+export const BEAT_MS = { lunge: 800, cutin: 1500, hit: 900, faint: 600, info: 700, end: 800 };
+// waitVoice の beat で声を待つ上限(beat の始まりから)。声が終わらない・届かないときの保険
+export const VOICE_WAIT_MAX_MS = 6000;
+// 必殺・倒れる・勝利は、声が鳴り終わるまで次の beat へ進まない
+const WAIT_CUES = new Set(['special', 'faint', 'victory']);
+
+// beat の後、次へ進む時刻を決める: ms 経過と(voice があれば)声の終わりの遅いほう。上限は VOICE_WAIT_MAX_MS
+// 返り値の関数で取り消す(スキップ・画面破棄)
+export function scheduleBeat(ms, voice, next, timers = { set: (f, t) => setTimeout(f, t), clear: id => clearTimeout(id) }) {
+  let live = true, elapsed = false, done = !voice, t = null;
+  const go = () => { if (!live) return; live = false; timers.clear(t); next(); };
+  t = timers.set(() => {
+    elapsed = true;
+    if (done) go(); else t = timers.set(go, Math.max(0, VOICE_WAIT_MAX_MS - ms));
+  }, ms);
+  voice?.onEnd(() => { done = true; if (elapsed) go(); });
+  return () => { live = false; timers.clear(t); };
+}
 
 const STAT_SHORT = { atk: '攻', def: '防', spd: '速', foc: '集' };
 
@@ -18,6 +35,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
   const turns = {};           // 声の交互: `${unit}:${種類}` → 回数
   let variant = 'special';    // 次の必殺 action のカットインの種類
   let inSpecial = false;      // 直前の action が必殺か(被弾の効果音を強くする)
+  let voiced = false;         // 直前の行動で攻撃側が声を出したか(出したなら被弾の声は重ねない)
 
   const u = id => getUnit(work, id);
   const voice = (id, cue) => ({ friend: u(id).friend, cue });
@@ -28,10 +46,12 @@ export function buildTimeline(events, state, mySide, speed = 1) {
   };
   const set = (id, fields) => { Object.assign(u(id), fields); return { unit: id, set: structuredClone(fields) }; };
   const push = (e, ms, rest) => {
-    beats.push({
+    const b = {
       ms: Math.round(ms / speed), line: formatEvent(e, work, mySide),
       fx: [], patch: [], voice: null, se: null, ...rest,
-    });
+    };
+    b.waitVoice = !!b.voice && WAIT_CUES.has(b.voice.cue);
+    beats.push(b);
   };
 
   for (const e of events) {
@@ -39,6 +59,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
       case 'combo': if (variant !== 'friendship') variant = 'combo'; break;
       case 'friendship': variant = 'friendship'; break;
       case 'action': {
+        voiced = true;
         if (e.skillIndex === 3) {
           inSpecial = true;
           push(e, BEAT_MS.cutin, {
@@ -62,7 +83,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
         push(e, BEAT_MS.hit, {
           fx: [{ type: 'shake', unit: e.target }, { type: 'number', unit: e.target, amount: e.amount, kind: e.crit ? 'crit' : 'damage' }],
           patch: [set(e.target, { hp: e.hp })],
-          voice: alt(e.target, 'damage'),
+          voice: voiced ? null : alt(e.target, 'damage'),
           se: e.crit || inSpecial ? 'se-hit-strong' : 'se-hit',
         });
         break;
@@ -113,7 +134,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
         });
         break;
       case 'gauge':
-        beats.push({ ms: 0, line: null, fx: [], patch: [set(e.unit, { gauge: e.value })], voice: null, se: null });
+        beats.push({ ms: 0, line: null, fx: [], patch: [set(e.unit, { gauge: e.value })], voice: null, se: null, waitVoice: false });
         break;
       case 'end': {
         const winner = e.winner === 'draw' ? null : work.units.find(x => x.side === e.winner && x.alive);
@@ -121,6 +142,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
         break;
       }
       case 'counter':
+        voiced = false;
         push(e, BEAT_MS.info, { fx: [{ type: 'lunge', unit: e.unit }] });
         break;
       case 'miss': case 'cover': case 'stance': case 'late':
