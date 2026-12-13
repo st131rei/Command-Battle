@@ -24,8 +24,8 @@ export function scheduleBeat(ms, voice, next, timers = { set: (f, t) => setTimeo
 const STAT_SHORT = { atk: '攻', def: '防', spd: '速', foc: '集' };
 
 export function badgesOf(unit) {
-  const out = (unit.mods || []).map(m => (STAT_SHORT[m.stat] || m.stat) + (m.mult > 1 ? '↑' : '↓'));
-  if (unit.status?.poison > 0) out.push('毒');
+  const out = (unit.mods || []).map(m => (STAT_SHORT[m.stat] || m.stat) + (m.mult > 1 ? '↑' : '↓') + (m.turns ?? ''));
+  if (unit.status?.poison > 0) out.push(`毒${unit.status.poison}`);
   return out;
 }
 
@@ -111,6 +111,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
         });
         break;
       case 'trait':
+        if (e.trait === 'firstStrike') break;   // 毎ターン出て邪魔なので再生しない(順番を見れば分かる)
         if (e.hp != null) {
           push(e, BEAT_MS.hit, {
             fx: [{ type: 'revive', unit: e.unit }, { type: 'number', unit: e.unit, amount: e.hp, kind: 'heal' }],

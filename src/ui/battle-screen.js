@@ -92,7 +92,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
         } else pickEl.textContent = '未選択';
         pickEl.classList.toggle('empty', !pk);
       }
-      c.querySelector('.badges').replaceChildren(...badgesOf(u).map(b => el('span', b.includes('↓') || b === '毒' ? 'down' : 'up', b)));
+      c.querySelector('.badges').replaceChildren(...badgesOf(u).map(b => el('span', b.includes('↓') || b.startsWith('毒') ? 'down' : 'up', b)));
       c.classList.toggle('down', !u.alive);
       c.classList.toggle('current', u.id === cur);
       c.classList.toggle('targetable', targets.includes(u.id));

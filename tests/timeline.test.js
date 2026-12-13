@@ -152,9 +152,9 @@ test('入力の state を書き換えない', () => {
   assert.equal(JSON.stringify(s), before);
 });
 
-test('badgesOf: 攻↑・防↓・毒', () => {
-  assert.deepEqual(badgesOf({ mods: [{ stat: 'atk', mult: 1.2 }, { stat: 'def', mult: 0.7 }], status: { poison: 2 } }), ['攻↑', '防↓', '毒']);
-  assert.deepEqual(badgesOf({ mods: [{ stat: 'spd', mult: 1.1 }, { stat: 'foc', mult: 0.8 }], status: { poison: 0 } }), ['速↑', '集↓']);
+test('badgesOf: 攻↑・防↓・毒に残りターン', () => {
+  assert.deepEqual(badgesOf({ mods: [{ stat: 'atk', mult: 1.2, turns: 2 }, { stat: 'def', mult: 0.7, turns: 1 }], status: { poison: 3 } }), ['攻↑2', '防↓1', '毒3']);
+  assert.deepEqual(badgesOf({ mods: [{ stat: 'spd', mult: 1.1, turns: 2 }, { stat: 'foc', mult: 0.8, turns: 2 }], status: { poison: 0 } }), ['速↑2', '集↓2']);
   assert.deepEqual(badgesOf({ mods: [], status: { poison: 0 } }), []);
 });
 
@@ -236,4 +236,14 @@ test('scheduleBeat: 声が終わらなくても上限で次へ、取り消せば
   const t2 = fakeTimers(); let m = 0; const v = fakeVoice();
   const cancel = scheduleBeat(800, v, () => m++, t2);
   cancel(); t2.advance(10000); v.end(); assert.equal(m, 0);
+});
+
+test('先制の知らせは beat にしない、毒無効・反撃の知らせは残す', () => {
+  const b = buildTimeline([
+    { type: 'trait', unit: 'A0', trait: 'firstStrike' },
+    { type: 'trait', unit: 'B0', trait: 'poisonImmune' },
+    { type: 'trait', unit: 'B0', trait: 'counterChance' },
+  ], s, 'A');
+  assert.equal(b.length, 2);
+  assert.ok(b.every(x => !x.line.text.includes('先制')));
 });
