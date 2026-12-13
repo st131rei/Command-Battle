@@ -360,3 +360,10 @@ button.primary { background: #3d6df2; font-size: 20px; padding: 12px 32px; }
 .confirm-row { display: flex; gap: 3cqw; }
 .confirm-row button { font-weight: 900; font-size: 2cqw; min-height: 9cqh; min-width: 16cqw; border-radius: 3cqw; background: #ece4cf; color: #222; }
 .confirm-row button.danger { background: #c0392b; color: #fff; }
+
+/* 戦闘力 */
+.pw { color: #ffd24a; font-weight: 900; }
+.roster-item .pw, .pool-item .pw { font-size: .85em; }
+.team-slot .pw { display: block; font-size: .8em; }
+.cd-power { display: flex; gap: .8em; align-items: baseline; color: #ffd24a; font-weight: 900; }
+.cd-power b { font-size: 1.4em; }

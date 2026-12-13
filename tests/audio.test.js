@@ -82,7 +82,8 @@ test('パスと音量', () => {
   const a = createAudio({ settings: { ...DEFAULT_SETTINGS, se: 0.5, voice: 0.7, bgm: 0.3 }, makeAudio });
   a.playSe('se-hit'); a.playVoice('nakata', 'special'); a.playBgm('bgm-home');
   assert.deepEqual(made.map(x => x.src), ['assets/sound/se-hit.mp3', 'assets/voice/nakata/special.mp3', 'assets/sound/bgm-home.mp3']);
-  assert.deepEqual(made.map(x => x.volume), [0.5, 0.7, 0.3]);
+  // 設定の音量 × 混ぜ具合(BGM ×0.5・声 ×1.25)。HTMLAudio は 1 まで
+  assert.deepEqual(made.map(x => x.volume), [0.5, 0.875, 0.15]);
   assert.equal(made[2].loop, true);
 });
 

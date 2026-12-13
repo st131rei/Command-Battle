@@ -28,6 +28,8 @@ export function voiceWins(current, next) {
   return (VOICE_PRIORITY[next] ?? 0) >= (VOICE_PRIORITY[current] ?? 0);
 }
 
+// 音の混ぜ具合(設定の音量に掛ける)。BGM は鳴りっぱなしで声を隠すので控えめに、声は少し大きく(2026-12-13 測って調整)
+export const MIX = { bgm: 0.5, se: 1, voice: 1.25 };
 export const WAV_BGM = new Set(['bgm-win', 'bgm-lose']);
 const SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 const defaultLoad = url => fetch(url).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); });
@@ -100,9 +102,9 @@ function elementBackend(makeAudio) {
       const h = handle();
       let a = null;
       h.stop = () => { h.stopped = true; try { a?.pause(); } catch { /* 無視 */ } h.finish(); };
-      h.setVolume = v => { if (a) a.volume = v; };
+      h.setVolume = v => { if (a) a.volume = Math.min(1, v); };
       try { a = makeAudio(url); } catch { h.finish(); return h; }
-      a.volume = volume;
+      a.volume = Math.min(1, volume);
       a.loop = loop;
       a.addEventListener('ended', () => h.finish());
       a.addEventListener('error', () => h.finish());
@@ -126,7 +128,7 @@ export function createAudio({ settings, makeAudio = src => new Audio(src), ctx =
   function startBgm() {
     bgm?.stop();
     if (!bgmName) { bgm = null; return; }
-    const h = out.play(bgmUrl(bgmName), s.bgm, bgmLoop);
+    const h = out.play(bgmUrl(bgmName), s.bgm * MIX.bgm, bgmLoop);
     bgm = h;
     if (!bgmLoop) h.onEnd(() => { if (bgm === h) { bgm = null; bgmName = null; } });
   }
@@ -135,14 +137,14 @@ export function createAudio({ settings, makeAudio = src => new Audio(src), ctx =
     unlock() { out.unlock(); },
     playSe(name) {
       if (s.muted) return;
-      out.play(`assets/sound/${name}.mp3`, s.se, false);
+      out.play(`assets/sound/${name}.mp3`, s.se * MIX.se, false);
     },
     // 鳴らした声の取っ手(onEnd で終わりを待てる)を返す。鳴らさなかったら null
     playVoice(friend, cue) {
       if (s.muted) return null;
       if (voice && !voiceWins(voiceCue, cue)) return null;
       voice?.stop();
-      const h = out.play(`assets/voice/${friend}/${cue}.mp3`, s.voice, false);
+      const h = out.play(`assets/voice/${friend}/${cue}.mp3`, Math.min(1.05, s.voice * MIX.voice), false);   // 声の一番大きい所(0.94)が割れない所まで
       voice = h; voiceCue = cue;
       h.onEnd(() => { if (voice === h) { voice = null; voiceCue = null; } });
       return { onEnd: f => h.onEnd(f) };
@@ -161,7 +163,7 @@ export function createAudio({ settings, makeAudio = src => new Audio(src), ctx =
       s = { ...next };
       if (s.muted) { bgm?.stop(); bgm = null; voice?.stop(); voice = null; voiceCue = null; return; }
       if (wasMuted && bgmName) startBgm();
-      else bgm?.setVolume(s.bgm);
+      else bgm?.setVolume(s.bgm * MIX.bgm);
     },
     settings: () => ({ ...s }),
   };

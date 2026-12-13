@@ -3,6 +3,7 @@ import { ownedIds } from '../game/save.js';
 import { levelOf } from '../game/growth.js';
 import { portrait } from './portrait.js';
 import { onLongPress, showCharDetail } from './char-detail.js';
+import { powerOf } from '../game/power.js';
 import { TEAM_SLOTS, teamsOf, teamError, setTeam, setActive, activeSlot } from '../game/teams.js';
 
 const $ = id => document.getElementById(id);
@@ -42,7 +43,7 @@ export function openTeams({ show, getSave, setSave, audio }) {
       const id = draft[i];
       const b = el('button', 'team-slot' + (id ? ' filled' : ''));
       if (id) {
-        b.append(portrait(unitOf(id), 'face'), el('span', 'ts-name', `${CHARACTERS[id].rank} ${CHARACTERS[id].name}`));
+        b.append(portrait(unitOf(id), 'face'), el('span', 'ts-name', `${CHARACTERS[id].rank} ${CHARACTERS[id].name}`), el('span', 'pw', `戦闘力 ${powerOf(id, save.roster[id])}`));
         b.onclick = () => toggle(id);
         onLongPress(b, () => showCharDetail(id, getSave().roster[id]));
       } else b.textContent = '空き';
@@ -51,13 +52,15 @@ export function openTeams({ show, getSave, setSave, audio }) {
     const valid = draft.length === 3 && !teamError(save, draft) && saved[slot];
     $('teams-use').disabled = !valid || activeSlot(save) === slot;
     $('teams-use').textContent = activeSlot(save) === slot && valid ? '使っている編成' : 'この編成を使う';
-    $('teams-msg').textContent = msg || (draft.length < 3 ? `下から ${3 - draft.length} 人選んでください(同じ友人の SR と SSR は一緒に入れられません)` : '');
+    const total = draft.reduce((a, id) => a + (save.roster[id] ? powerOf(id, save.roster[id]) : 0), 0);
+    $('teams-msg').textContent = msg || (draft.length < 3 ? `下から ${3 - draft.length} 人選んでください(同じ友人の SR と SSR は一緒に入れられません)` : `チームの戦闘力 ${total}`);
     const ids = ownedIds(save);
     $('teams-pool').replaceChildren(...(ids.length ? ids.map(id => {
       const c = CHARACTERS[id];
       const b = el('button', 'pool-item' + (draft.includes(id) ? ' in' : ''));
       const nm = el('span', 'pi-name');
       nm.append(el('span', 'rk ' + c.rank.toLowerCase(), c.rank + ' '), document.createTextNode(`${c.name} Lv${levelOf(save.roster[id].exp).level}`));
+      nm.append(el('span', 'pw', ` 戦闘力 ${powerOf(id, save.roster[id])}`));
       b.append(portrait(unitOf(id), 'face'), nm);
       b.onclick = () => toggle(id);
       onLongPress(b, () => showCharDetail(id, getSave().roster[id]));

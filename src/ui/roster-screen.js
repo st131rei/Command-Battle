@@ -3,6 +3,7 @@ import { ownedIds } from '../game/save.js';
 import { STAT_KEYS, GROWTH, levelOf, pointsLeft, statsOf, feedCandy, candyToMax, assign, resetPoints } from '../game/growth.js';
 import { portrait } from './portrait.js';
 import { onLongPress, showCharDetail } from './char-detail.js';
+import { powerOf } from '../game/power.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -47,7 +48,7 @@ export function openRoster({ show, getSave, setSave, audio }) {
       const b = el('button', 'roster-item' + (id === current ? ' on' : ''));
       const left = el('span', 'ri-name');
       left.append(el('span', 'rk ' + c.rank.toLowerCase(), c.rank), el('span', null, c.name));
-      b.append(portrait(unitOf(id), 'face'), left, el('span', 'sub', `Lv${levelOf(own.exp).level}${own.awaken ? ` 覚醒${own.awaken}` : ''}`));
+      b.append(portrait(unitOf(id), 'face'), left, el('span', 'sub', `Lv${levelOf(own.exp).level}${own.awaken ? ` 覚醒${own.awaken}` : ''}`), el('span', 'pw', `戦闘力 ${powerOf(id, own)}`));
       b.onclick = () => { if (current !== id) qty = 1; current = id; render(); };
       onLongPress(b, () => showCharDetail(id, getSave().roster[id]));
       return b;
@@ -65,6 +66,7 @@ export function openRoster({ show, getSave, setSave, audio }) {
     line.append(
       el('span', null, `Lv ${lv.level}${lv.need ? `(${lv.into}/${lv.need})` : '(最大)'}`),
       el('span', null, `覚醒 ${own.awaken}`),
+      el('span', 'pw', `戦闘力 ${powerOf(current, own)}`),
       el('span', null, `残りポイント ${left}`),
     );
     const bar = el('div', 'rd-bar'), fill = el('i');

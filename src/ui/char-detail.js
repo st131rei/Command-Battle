@@ -1,6 +1,7 @@
 import { CHARACTERS, FRIENDSHIPS } from '../data/characters.js';
 import { levelOf, statsOf, STAT_KEYS } from '../game/growth.js';
 import { describeSkill, traitInfo, synergyText } from './describe.js';
+import { powerOfStats } from '../game/power.js';
 import { portrait } from './portrait.js';
 
 // ガチャ・キャラ・編成の画面で使うキャラ詳細(長押しで開く)。バトル中の詳細とは別(こちらは px で組む)
@@ -33,6 +34,8 @@ export function showCharDetail(charId, own = null) {
   const h = el('h3');
   h.append(el('span', 'rk ' + c.rank.toLowerCase(), c.rank + ' '), document.createTextNode(c.name),
     el('small', null, `  Lv${own ? levelOf(own.exp).level : 1}${own?.awaken ? ` 覚醒${own.awaken}` : ''}  必殺ゲージ ${c.gaugeMax}`));
+  const power = el('div', 'cd-power');
+  power.append(el('span', null, '戦闘力'), el('b', null, String(powerOfStats(charId, st))));
   const stats = el('div', 'cd-stats');
   for (const k of STAT_KEYS) { const r = el('div'); r.append(el('span', null, LABEL[k]), el('b', null, String(st[k]))); stats.append(r); }
   const sec = (title, rows) => { const d = el('div', 'cd-sec'); d.append(el('div', 'cd-title', title), ...rows); return d; };
@@ -48,7 +51,7 @@ export function showCharDetail(charId, own = null) {
     const other = f.pair.find(p => p !== c.friend);
     return el('div', 'cd-row', `${friendName(other)}と: 「${f.skill.name}」${synergyText(f) ? '・' + synergyText(f) : ''}`);
   });
-  main.append(h, stats, sec('特性', traits.length ? traits : [el('div', 'cd-row', 'なし')]), sec('技', skills),
+  main.append(h, power, stats, sec('特性', traits.length ? traits : [el('div', 'cd-row', 'なし')]), sec('技', skills),
     sec('友情技(相方と同じターンに必殺技)', fr.length ? fr : [el('div', 'cd-row', 'なし')]));
   const close = el('button', 'cd-close', '閉じる');
   const done = () => ov.remove();
