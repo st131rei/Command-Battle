@@ -106,8 +106,10 @@ export function resolveTurn(input, commands, rng) {
   for (const id of actionOrder(state, norm, rng)) {
     const u = getUnit(state, id);
     const c = norm[id];
-    const extraMult = c.anchor ? BALANCE.anchorMult : 1;
-    if (c.anchor && u.alive) announceTrait(ctx, u, 'anchor');
+    // アンカーでも「最初に動く」技(かばう SSR)を選んだら、アンカーは働かない
+    const anchored = c.anchor && !skillsOf(u)[c.skill]?.first;
+    const extraMult = anchored ? BALANCE.anchorMult : 1;
+    if (anchored && u.alive) announceTrait(ctx, u, 'anchor');
     const run = cmd => {
       if (cmd.skill === 3) fireSpecial(ctx, id, cmd, fired, usedPairs, count, extraMult);
       else act(ctx, id, cmd, extraMult === 1 ? {} : { mult: extraMult });

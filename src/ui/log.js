@@ -3,7 +3,7 @@ import { BALANCE } from '../data/balance.js';
 
 const dotName = kind => BALANCE.dots[kind]?.name ?? '毒';
 
-const STAT_NAMES = { atk: '攻撃力', def: '防御力', spd: '素早さ', foc: '集中力' };
+const STAT_NAMES = { atk: '攻撃力', def: '防御力', spd: '素早さ', foc: '集中力', gauge: '必殺ゲージの上昇量' };
 
 // イベント1件 → ログ1行。表示しないイベント・未知のイベントは null
 export function formatEvent(e, state, mySide) {

@@ -21,7 +21,7 @@ export function scheduleBeat(ms, voice, next, timers = { set: (f, t) => setTimeo
   return () => { live = false; timers.clear(t); };
 }
 
-const STAT_SHORT = { atk: '攻', def: '防', spd: '速', foc: '集' };
+const STAT_SHORT = { atk: '攻', def: '防', spd: '速', foc: '集', gauge: 'ゲ' };
 const DOT_NAME = { poison: '毒', bruise: '打撲', shock: '電気', devour: '食撃', burn: 'やけど' };
 export const isDotBadge = b => b.startsWith('回復×') || Object.values(DOT_NAME).some(n => b.startsWith(n));
 

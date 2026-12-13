@@ -35,8 +35,7 @@ export function dealDamage(ctx, actor, target, power, opts = {}) {
   ctx.events.push({ type: 'damage', actor: actor.id, target: target.id, amount, crit, hp: Math.max(0, target.hp - amount) });
   if (opts.single && !opts.isCounter) {
     target.takenSingle += amount;
-    if (target.trait === 'decoy' && actor.alive) {
-      announceTrait(ctx, target, 'decoy');
+    if (target.trait === 'decoy' && actor.alive) {   // 知らせは身代わりのときだけ(続けて2回出さない)
       addDot(ctx, target, actor, 'burn', BALANCE.decoyBurnTurns, BALANCE.decoyBurnRatio);
     }
   }

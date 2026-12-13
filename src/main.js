@@ -75,7 +75,7 @@ function renderPracticeTeam() {
   const ids = activeTeam(save);
   const box = $('practice-team');
   const el = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; if (text != null) e.textContent = text; return e; };
-  if (!ids) { box.replaceChildren(el('p', 'note', '編成なし(自分もランダムな3人で戦います)')); return; }
+  if (!ids) { box.replaceChildren(el('p', 'note', '編成なし(自分もランダムな3人で戦います。勝っても負けても石とレベルは変わりません)')); return; }
   box.replaceChildren(...ids.map(id => {
     const d = el('div', 'pt-member');
     d.append(portrait({ ...CHARACTERS[id], charId: id }, 'face'), el('span', 'nm', `${CHARACTERS[id].name} ${CHARACTERS[id].rank}`));
@@ -107,7 +107,8 @@ function startPractice() {
   // 相手は本物のキャラからランダムに3人。編成が無ければ自分もランダム(初期値)
   const mine = myFighters() || randomTeam(Math.random).map(fighter);
   const state = createBattle(mine, randomTeam(Math.random).map(fighter));
-  setSave(startMatch(save, mine.map(f => f.charId)));   // 途中で閉じたら次に開いたとき負け
+  const owned = !!myFighters();   // 編成なし(手持ちでないランダムな3人)の練習は、勝っても負けても何も変わらない
+  if (owned) setSave(startMatch(settlePending(save).save, mine.map(f => f.charId)));   // 途中で閉じたら次に開いたとき負け
   // 相手(CPU)は必殺技が撃てれば撃ち、それ以外は使える技からランダム
   const cpu = s => submit(s, 'B', cpuCommands(s.state, 'B', Math.random), Date.now()).session;
   let session = cpu(createSession(state, Date.now()));
@@ -119,7 +120,7 @@ function startPractice() {
     if (!r.result) { session = r.session; return; }
     session = r.session;
     playing = true;
-    if (r.result.state.winner) note = settle(mine.map(f => f.charId), r.result.state, 'A');
+    if (r.result.state.winner && owned) note = settle(mine.map(f => f.charId), r.result.state, 'A');
     screen.showTurn(r.result, () => {
       playing = false;
       session = restartTimer(session, Date.now());
@@ -174,7 +175,7 @@ function online(mode, initialCode = '') {
     turn: loadTurn,
     getSettings: () => settings,
     onSettings: updateSettings,
-    onMatchStart: () => setSave(startMatch(save, team.map(f => f.charId))),
+    onMatchStart: () => setSave(startMatch(settlePending(save).save, team.map(f => f.charId))),   // 前の印が残っていれば先に負けにする
     onMatchEnd: (state, side) => settle(team.map(f => f.charId), state, side),
   });
 }
