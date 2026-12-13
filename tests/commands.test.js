@@ -87,39 +87,38 @@ test('味方向けの技に敵を指定したら味方に直る / 範囲技は t
 test('通常の技は実効素早さの高い順', () => {
   const s = battle([spd(100), spd(50), spd(80)], [spd(90), spd(60), spd(70)]);
   const o = actionOrder(s, normalizeCommands(s, {}, makeRng(1)), makeRng(1));
-  assert.deepEqual(o.normals, ['A0', 'B0', 'A2', 'B2', 'B1', 'A1']);
-  assert.deepEqual(o.specials, []);
+  assert.deepEqual(o, ['A0', 'B0', 'A2', 'B2', 'B1', 'A1']);
 });
 
 test('素早さのバフが行動順に効く', () => {
   const s = battle([spd(100), spd(50), spd(80)], [spd(90), spd(60), spd(70)]);
   getUnit(s, 'A1').mods.push({ stat: 'spd', mult: 3, turns: 1 });
   const o = actionOrder(s, normalizeCommands(s, {}, makeRng(1)), makeRng(1));
-  assert.equal(o.normals[0], 'A1');
+  assert.equal(o[0], 'A1');
 });
 
-test('必殺技は specials に分かれ、素早さ順', () => {
+test('必殺技も通常の技と一緒に素早さ順', () => {
   const s = battle([spd(100), spd(50), spd(80)], [spd(90), spd(60), spd(70)]);
   for (const id of ['A1', 'B0']) getUnit(s, id).gauge = 80;
   const n = normalizeCommands(s, { A1: { skill: 3, target: 'B0' }, B0: { skill: 3, target: 'A0' } }, makeRng(1));
-  const o = actionOrder(s, n, makeRng(1));
-  assert.deepEqual(o.specials, ['B0', 'A1']);
-  assert.deepEqual(o.normals, ['A0', 'A2', 'B2', 'B1']);
+  assert.deepEqual(actionOrder(s, n, makeRng(1)), ['A0', 'B0', 'A2', 'B2', 'B1', 'A1']);
 });
 
 test('同じ素早さの順番は乱数で決まる', () => {
   const s = battle([spd(50), spd(50), spd(50)], [spd(50), spd(50), spd(50)]);
   const firsts = new Set();
   for (let seed = 1; seed <= 20; seed++) {
-    firsts.add(actionOrder(s, normalizeCommands(s, {}, makeRng(seed)), makeRng(seed)).normals[0]);
+    firsts.add(actionOrder(s, normalizeCommands(s, {}, makeRng(seed)), makeRng(seed))[0]);
   }
   assert.ok(firsts.size > 1);
 });
 
-test('先制は通常フェーズで素早さより前', () => {
+test('先制は素早さより前。必殺技でも同じ', () => {
   const s = battle([{ charId: 'p1-sr', stats: { spd: 10 } }, spd(100), spd(80)], [spd(90), spd(60), spd(70)]);
-  const o = actionOrder(s, normalizeCommands(s, {}, makeRng(1)), makeRng(1));
-  assert.equal(o.normals[0], 'A0');
+  assert.equal(actionOrder(s, normalizeCommands(s, {}, makeRng(1)), makeRng(1))[0], 'A0');
+  getUnit(s, 'A0').gauge = 80;
+  const n = normalizeCommands(s, { A0: { skill: 3, target: 'B0' } }, makeRng(1));
+  assert.equal(actionOrder(s, n, makeRng(1))[0], 'A0');
 });
 
 import { mergeCommands } from '../src/battle/commands.js';

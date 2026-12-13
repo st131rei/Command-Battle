@@ -11,11 +11,22 @@ const bGuard = { B0: { skill: 1 }, B1: { skill: 1 }, B2: { skill: 1 } };
 const actions = events => events.filter(e => e.type === 'action');
 const dmg = (events, actor) => events.filter(e => e.type === 'damage' && e.actor === actor).map(e => e.amount);
 
-test('必殺技は通常の技より先に、素早さ順で処理される', () => {
-  const s = battle([spd(10), spd(5), spd(8)], [spd(100), spd(90), spd(80)]);
+test('必殺技も通常の技と同じく素早さ順で処理される(遅い必殺技は速い通常の技の後)', () => {
+  const s = battle([spd(10), spd(5), spd(8)], [{ stats: { hp: 99999, spd: 100 } }, { stats: { hp: 99999, spd: 90 } }, { stats: { hp: 99999, spd: 80 } }]);
   full(s, 'A0', 'A1');
   const { events } = resolveTurn(s, { A0: { skill: 3, target: 'B0' }, A1: { skill: 3, target: 'B0' } }, mid);
-  assert.deepEqual(actions(events).slice(0, 3).map(e => [e.actor, e.skillIndex]), [['A0', 3], ['A1', 3], ['B0', 0]]);
+  assert.deepEqual(actions(events).map(e => [e.actor, e.skillIndex]),
+    [['B0', 0], ['B1', 0], ['B2', 0], ['A0', 3], ['A2', 0], ['A1', 3]]);
+});
+
+test('間に通常の技が挟まっても、同じ側の2発目の必殺技は連携になる', () => {
+  const mids = [{ stats: { hp: 99999, spd: 70 } }, { stats: { hp: 99999, spd: 60 } }, { stats: { hp: 99999, spd: 40 } }];
+  const s = battle([spd(100), spd(50), spd(90)], mids);
+  full(s, 'A0', 'A1');
+  const { events } = resolveTurn(s, { ...bGuard, A0: { skill: 3, target: 'B1' }, A1: { skill: 3, target: 'B1' } }, mid);
+  assert.deepEqual(actions(events).map(e => e.actor), ['A0', 'A2', 'B0', 'B1', 'A1', 'B2']);
+  const c = events.find(e => e.type === 'combo');
+  assert.deepEqual(c, { type: 'combo', side: 'A', count: 2, mult: 1.2 });
 });
 
 test('ゲージ不足の必殺技は技1になる', () => {

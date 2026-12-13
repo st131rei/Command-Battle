@@ -57,7 +57,7 @@ export function traitInfo(trait) {
     case 'reviveOnce': return { name: '一度だけ復活', text: `一度だけ、倒れてもHP${pct(BALANCE.reviveRatio)}で立ち上がる` };
     case 'poisonImmune': return { name: '毒無効', text: '毒にならない' };
     case 'counterChance': return { name: '反撃', text: `単体攻撃を受けると${pct(BALANCE.counterTraitChance)}の確率で反撃する` };
-    case 'firstStrike': return { name: '先制', text: '通常の技では、速さに関係なく先に動く(必殺技どうしの順番は速さで決まる)' };
+    case 'firstStrike': return { name: '先制', text: '速さに関係なく先に動く(必殺技でも同じ)' };
     case 'regen': return { name: '再生', text: `ターンの終わりにHPを最大の${pct(BALANCE.regenRatio)}回復する` };
     default: return null;
   }

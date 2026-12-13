@@ -48,33 +48,29 @@ function act(ctx, id, cmd, opts = {}) {
   applySkill(ctx, u, skill, target, opts);
 }
 
-// 必殺フェーズ: 側ごとに撃った数で連携倍率、友情ペアなら2発目を友情技に差し替える
-function runSpecials(ctx, ids, norm) {
-  const fired = { A: [], B: [] };
-  const usedPairs = new Set();
-  for (const id of ids) {
-    const u = getUnit(ctx.state, id);
-    if (!u.alive) continue;
-    const mine = fired[u.side];
-    const n = mine.length + 1;
-    const opts = { mult: BALANCE.combo[n - 1] };
-    let partner = null, f = null;
-    for (const p of mine) {
-      f = FRIENDSHIPS.findIndex(fr => !usedPairs.has(u.side + fr.pair.join()) &&
-        fr.pair.includes(u.friend) && fr.pair.includes(p.friend) && u.friend !== p.friend);
-      if (f >= 0) { partner = p; break; }
-    }
-    if (n >= 2) ctx.events.push({ type: 'combo', side: u.side, count: n, mult: opts.mult });
-    if (partner) {
-      const fr = FRIENDSHIPS[f];
-      usedPairs.add(u.side + fr.pair.join());
-      opts.skill = fr.skill;
-      ctx.events.push({ type: 'friendship', units: [partner.id, u.id], name: fr.skill.name });
-    }
-    mine.push(u);
-    act(ctx, id, norm[id], opts);
-    if (checkWinner(ctx)) return;
+// 必殺技: そのターンに側ごとに撃った数で連携倍率、友情ペアなら2発目を友情技に差し替える
+// (間に通常の技が挟まっても数える)。fired / usedPairs はターン内で共有する
+function fireSpecial(ctx, id, norm, fired, usedPairs) {
+  const u = getUnit(ctx.state, id);
+  if (!u.alive) return;
+  const mine = fired[u.side];
+  const n = mine.length + 1;
+  const opts = { mult: BALANCE.combo[n - 1] };
+  let partner = null, f = null;
+  for (const p of mine) {
+    f = FRIENDSHIPS.findIndex(fr => !usedPairs.has(u.side + fr.pair.join()) &&
+      fr.pair.includes(u.friend) && fr.pair.includes(p.friend) && u.friend !== p.friend);
+    if (f >= 0) { partner = p; break; }
   }
+  if (n >= 2) ctx.events.push({ type: 'combo', side: u.side, count: n, mult: opts.mult });
+  if (partner) {
+    const fr = FRIENDSHIPS[f];
+    usedPairs.add(u.side + fr.pair.join());
+    opts.skill = fr.skill;
+    ctx.events.push({ type: 'friendship', units: [partner.id, u.id], name: fr.skill.name });
+  }
+  mine.push(u);
+  act(ctx, id, norm[id], opts);
 }
 
 export function resolveTurn(input, commands, rng) {
@@ -83,12 +79,12 @@ export function resolveTurn(input, commands, rng) {
   const ctx = { state, events: [], rng };
   if (state.turn === BALANCE.lateStart + 1) ctx.events.push({ type: 'late' });   // 長期戦の始まりを知らせる
   const norm = normalizeCommands(state, commands, rng);
-  const order = actionOrder(state, norm, rng);
-  runSpecials(ctx, order.specials, norm);
-  for (const id of order.normals) {
+  const fired = { A: [], B: [] }, usedPairs = new Set();
+  for (const id of actionOrder(state, norm, rng)) {
     if (state.winner) break;
     announceFirstStrike(ctx, getUnit(state, id));
-    act(ctx, id, norm[id]);
+    if (norm[id].skill === 3) fireSpecial(ctx, id, norm, fired, usedPairs);
+    else act(ctx, id, norm[id]);
     if (checkWinner(ctx)) break;
   }
   if (!state.winner) { endOfTurn(ctx); checkWinner(ctx); }
