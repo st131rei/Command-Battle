@@ -26,10 +26,17 @@
       <p id="install-hint" class="note hint" hidden>ホーム画面に追加すると、全画面で遊べます</p>
     </section>
     <section id="practice" class="screen" hidden>
-      <h2>練習</h2>
+      <h2>CPU戦</h2>
       <div id="practice-team" class="practice-team"></div>
-      <button id="btn-practice" class="primary">練習開始</button>
-      <p class="note">相手はランダムな3人。相手は毎ターン何も選ばない(全員 技1)</p>
+      <div class="cpu-level">
+        <span>CPU の強さ</span>
+        <button id="cpu-minus" class="qbtn" aria-label="弱く">−</button>
+        <b id="cpu-lv">Lv 1</b>
+        <button id="cpu-plus" class="qbtn" aria-label="強く">＋</button>
+        <span id="cpu-desc" class="cpu-desc"></span>
+      </div>
+      <p id="cpu-note" class="note"></p>
+      <button id="btn-practice" class="primary">CPU戦開始</button>
     </section>
     <section id="menu" class="screen panel" hidden>
       <h2>メニュー</h2>
@@ -112,7 +119,7 @@
       <button data-tab="gacha">ガチャ</button>
       <button data-tab="roster">キャラ</button>
       <button data-tab="teams">編成</button>
-      <button data-tab="practice">練習</button>
+      <button data-tab="practice">CPU戦</button>
     </nav>
   </div>
   <div id="notice" hidden><div class="notice-box"><p id="notice-text"></p><button id="notice-home" class="primary">ホームに戻る</button></div></div>

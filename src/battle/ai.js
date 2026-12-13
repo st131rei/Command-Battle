@@ -1,14 +1,64 @@
 import { aliveUnits, enemySide, skillsOf, canUseSkill } from './state.js';
 
-// CPU の技選び(練習の相手・自動対戦): 必殺技が撃てれば撃つ。それ以外は使える技からランダム、対象もランダム
-export function cpuCommands(state, side, rng) {
+// CPU の技選び(CPU戦の相手・自動対戦)。
+// smart: 0〜1。キャラごとに、この確率で「考えて選ぶ」。外れたら今までどおり(必殺技が撃てれば撃ち、使える技と対象をランダム)
+export function cpuCommands(state, side, rng, { smart = 0 } = {}) {
   const cmds = {};
   for (const u of aliveUnits(state, side)) {
-    const usable = [0, 1, 2].filter(k => canUseSkill(u, k));
-    const i = canUseSkill(u, 3) ? 3 : usable[Math.floor(rng() * usable.length)] ?? 0;
-    const sk = skillsOf(u)[i];
-    const pool = sk.target === 'enemy' ? aliveUnits(state, enemySide(side)) : sk.target === 'ally' ? aliveUnits(state, side) : [];
-    cmds[u.id] = { skill: i, target: pool.length ? pool[Math.floor(rng() * pool.length)].id : null };
+    cmds[u.id] = smart > 0 && rng() < smart ? thinkFor(state, u, rng) : randomFor(state, u, rng);
   }
   return cmds;
+}
+
+function randomFor(state, u, rng) {
+  const usable = [0, 1, 2].filter(k => canUseSkill(u, k));
+  const i = canUseSkill(u, 3) ? 3 : usable[Math.floor(rng() * usable.length)] ?? 0;
+  const sk = skillsOf(u)[i];
+  const pool = sk.target === 'enemy' ? aliveUnits(state, enemySide(u.side)) : sk.target === 'ally' ? aliveUnits(state, u.side) : [];
+  return { skill: i, target: pool.length ? pool[Math.floor(rng() * pool.length)].id : null };
+}
+
+const hpRate = x => x.hp / x.stats.hp;
+const hasMod = (x, stat, up) => x.mods.some(m => m.stat === stat && (up ? m.mult > 1 : m.mult < 1));
+
+// 考えて選ぶ: 技ごとに今の場面での値打ちを付けて、一番高いものを使う(少しだけ揺らす)
+function thinkFor(state, u, rng) {
+  const allies = aliveUnits(state, u.side), foes = aliveUnits(state, enemySide(u.side));
+  const weakest = [...foes].sort((a, b) => a.hp - b.hp)[0];
+  const hurt = [...allies].sort((a, b) => hpRate(a) - hpRate(b))[0];
+  const target = sk => (sk.target === 'enemy' ? weakest?.id ?? null : sk.target === 'ally' ? hurt?.id ?? null : null);
+  if (canUseSkill(u, 3)) return { skill: 3, target: target(skillsOf(u)[3]) };
+
+  const value = sk => {
+    const n = sk.target === 'enemyAll' ? foes.length : sk.target === 'allyAll' ? allies.length : 1;
+    switch (sk.kind) {
+      case 'attack': return (sk.power || 100) * (sk.target === 'enemyAll' ? 0.6 * n : 1) + (weakest && hpRate(weakest) < 0.3 ? 30 : 0);
+      case 'poison': {
+        const fresh = sk.target === 'enemy' ? !weakest?.dots.some(d => d.kind === (sk.dot || 'poison')) : true;
+        return (sk.power || 0) + (fresh ? 70 : 20) * (sk.target === 'enemyAll' ? 0.7 * n : 1);
+      }
+      case 'heal': {
+        const need = sk.target === 'allyAll' ? allies.filter(a => hpRate(a) < 0.6).length : hpRate(sk.target === 'self' ? u : hurt) < 0.5 ? 1 : 0;
+        const dots = allies.some(a => a.dots.length) && sk.cure ? 40 : 0;
+        return need ? 90 + 40 * need + dots : dots ? 50 : 10;
+      }
+      case 'buff': {
+        const who = sk.target === 'self' ? [u] : sk.target === 'ally' ? [hurt] : allies;
+        return who.some(x => !hasMod(x, sk.stat, true)) ? 80 + 10 * n : 15;
+      }
+      case 'debuff': return foes.some(x => !hasMod(x, sk.stat, false)) ? 75 + 10 * n : 15;
+      case 'healBlock': return foes.some(x => !x.healBlock) ? 70 : 10;
+      case 'guard': return allies.some(a => a !== u && hpRate(a) < 0.4) && hpRate(u) > 0.5 ? 95 : 20;
+      case 'counter': return hpRate(u) > 0.5 ? 55 : 20;
+      case 'mp': return allies.some(a => a.mp < 15) ? 70 : 15;
+      case 'reaction': return 60;
+      default: return 50;
+    }
+  };
+  let best = 0, bestV = -Infinity;
+  for (const k of [0, 1, 2].filter(k => canUseSkill(u, k))) {
+    const v = value(skillsOf(u)[k]) * (0.9 + 0.2 * rng());
+    if (v > bestV) { bestV = v; best = k; }
+  }
+  return { skill: best, target: target(skillsOf(u)[best]) };
 }

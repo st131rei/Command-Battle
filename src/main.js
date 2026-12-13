@@ -8,6 +8,8 @@ import { parseInvite } from './net/protocol.js';
 import { loadSave, writeSave, exportSave, importSave, ownedIds, SAVE_KEY } from './game/save.js';
 import { applyOutcome, outcomeText, startMatch, settlePending } from './game/outcome.js';
 import { cpuCommands } from './battle/ai.js';
+import { CPU_MAX, cpuLevel, buildCpuTeam } from './game/cpu.js';
+import { powerOfStats } from './game/power.js';
 import { aliveUnits } from './battle/state.js';
 import { openGacha } from './ui/gacha-screen.js';
 import { openRoster } from './ui/roster-screen.js';
@@ -70,18 +72,40 @@ for (const b of $('tabbar').querySelectorAll('button')) {
 $('menu-btn').addEventListener('click', () => { audio.playSe('se-tap'); show('menu'); });
 $('menu-close').addEventListener('click', () => openTab(lastTab));
 
-// 練習タブ: 使う編成を顔で見せる
+// CPU戦タブ: 使う編成を顔で見せる・CPU の強さ(Lv1〜10)を選ぶ
+const CPU_KEY = 'cb-cpu-level';
+let cpuLv = (() => { try { return Math.min(CPU_MAX, Math.max(1, parseInt(localStorage.getItem(CPU_KEY), 10) || 1)); } catch { return 1; } })();
+const cpuWord = n => (n <= 2 ? 'やさしい' : n <= 4 ? 'ふつう' : n === 5 ? 'すこし強い' : n <= 7 ? '手ごわい' : n <= 9 ? 'かなり手ごわい' : '最強');
+const myTotal = () => (myFighters() || []).reduce((a, f) => a + powerOfStats(f.charId, f.stats), 0);
 function renderPracticeTeam() {
   const ids = activeTeam(save);
   const box = $('practice-team');
   const el = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; if (text != null) e.textContent = text; return e; };
-  if (!ids) { box.replaceChildren(el('p', 'note', '編成なし(自分もランダムな3人で戦います。勝っても負けても石とレベルは変わりません)')); return; }
-  box.replaceChildren(...ids.map(id => {
-    const d = el('div', 'pt-member');
-    d.append(portrait({ ...CHARACTERS[id], charId: id }, 'face'), el('span', 'nm', `${CHARACTERS[id].name} ${CHARACTERS[id].rank}`));
-    return d;
-  }));
+  if (!ids) box.replaceChildren(el('p', 'note', '編成なし(自分もランダムな3人で戦います。勝っても負けても石とレベルは変わりません)'));
+  else {
+    box.replaceChildren(...ids.map(id => {
+      const d = el('div', 'pt-member');
+      d.append(portrait({ ...CHARACTERS[id], charId: id }, 'face'), el('span', 'nm', `${CHARACTERS[id].name} ${CHARACTERS[id].rank}`));
+      return d;
+    }));
+  }
+  $('cpu-lv').textContent = `Lv ${cpuLv}`;
+  $('cpu-desc').textContent = cpuWord(cpuLv);
+  $('cpu-minus').disabled = cpuLv <= 1;
+  $('cpu-plus').disabled = cpuLv >= CPU_MAX;
+  const mine = myTotal();
+  $('cpu-note').textContent = ids
+    ? `自分のチームの戦闘力 ${mine} / 相手の目安 約${Math.max(0, mine + cpuLevel(cpuLv).gap)}。Lv が上がるほど相手は強く、技の選び方も賢くなります`
+    : 'Lv が上がるほど相手は強く、技の選び方も賢くなります';
 }
+const setCpuLv = n => {
+  cpuLv = Math.min(CPU_MAX, Math.max(1, n));
+  try { localStorage.setItem(CPU_KEY, String(cpuLv)); } catch { /* 保存できなくても遊べる */ }
+  audio.playSe('se-tap');
+  renderPracticeTeam();
+};
+$('cpu-minus').addEventListener('click', () => setCpuLv(cpuLv - 1));
+$('cpu-plus').addEventListener('click', () => setCpuLv(cpuLv + 1));
 
 // ホームに「使う編成」を出す
 function renderHomeTeam(warn = '') {
@@ -95,7 +119,7 @@ function renderHomeTeam(warn = '') {
 // 練習・対戦に使うチーム。編成が無ければ null
 const myFighters = () => { const ids = activeTeam(save); return ids ? fightersOf(save, ids) : null; };
 
-// 練習: 自分 = A、相手 = B(毎ターン何も選ばない → 全員 技1・ランダム対象)
+// CPU戦: 自分 = A、相手 = B(CPU。Lv に合わせた強さのチームと賢さ)
 // 決着したときの石・レベルの増減(練習・オンライン対戦共通)。結果画面に出す1行を返す
 function settle(ids, state, mySide) {
   const r = applyOutcome(save, { ids, winner: state.winner, mySide, alive: aliveUnits(state, mySide).length });
@@ -106,11 +130,13 @@ function settle(ids, state, mySide) {
 function startPractice() {
   // 相手は本物のキャラからランダムに3人。編成が無ければ自分もランダム(初期値)
   const mine = myFighters() || randomTeam(Math.random).map(fighter);
-  const state = createBattle(mine, randomTeam(Math.random).map(fighter));
+  const lvl = cpuLevel(cpuLv);
+  const total = mine.reduce((a, f) => a + powerOfStats(f.charId, f.stats), 0);
+  const state = createBattle(mine, buildCpuTeam(total + lvl.gap, Math.random));
   const owned = !!myFighters();   // 編成なし(手持ちでないランダムな3人)の練習は、勝っても負けても何も変わらない
   if (owned) setSave(startMatch(settlePending(save).save, mine.map(f => f.charId)));   // 途中で閉じたら次に開いたとき負け
   // 相手(CPU)は必殺技が撃てれば撃ち、それ以外は使える技からランダム
-  const cpu = s => submit(s, 'B', cpuCommands(s.state, 'B', Math.random), Date.now()).session;
+  const cpu = s => submit(s, 'B', cpuCommands(s.state, 'B', Math.random, { smart: lvl.smart }), Date.now()).session;
   let session = cpu(createSession(state, Date.now()));
   let playing = false, note = '';
   show('battle');
@@ -133,7 +159,7 @@ function startPractice() {
     onSettings: updateSettings,
     onSubmit: cmds => handle(submit(session, 'A', cmds, Date.now())),
     resultNote: () => note,
-    surrenderText: owned ? undefined : '降参しますか？ 負けになります(編成なしの練習なので Lv は下がりません)',
+    surrenderText: owned ? undefined : '降参しますか？ 負けになります(編成なしなので Lv は下がりません)',
     onSurrender: () => {
       if (session.state.winner) return;   // 決着の再生中は、もう精算済み
       clearInterval(loop);

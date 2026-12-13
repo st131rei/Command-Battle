@@ -1,0 +1,54 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { CPU_LEVELS, CPU_MAX, cpuLevel, buildCpuTeam, autoOwn } from '../src/game/cpu.js';
+import { powerOfStats, powerOf } from '../src/game/power.js';
+import { CHARACTERS } from '../src/data/characters.js';
+import { pointsLeft } from '../src/game/growth.js';
+import { makeRng } from '../src/battle/rng.js';
+
+test('CPU の強さは Lv1〜10。Lv が上がるほど賢く、相手のチームが強くなる', () => {
+  assert.equal(CPU_LEVELS.length, CPU_MAX);
+  assert.equal(CPU_MAX, 10);
+  for (let i = 1; i < CPU_MAX; i++) {
+    assert.ok(CPU_LEVELS[i].gap >= CPU_LEVELS[i - 1].gap);
+    assert.ok(CPU_LEVELS[i].smart >= CPU_LEVELS[i - 1].smart);
+  }
+  assert.ok(CPU_LEVELS[5].target < 0.5);   // Lv6 から五分を切る
+  assert.equal(cpuLevel(0), CPU_LEVELS[0]);
+  assert.equal(cpuLevel(99), CPU_LEVELS[9]);
+});
+
+test('自動の育て方: 振れる数を超えない・上限を超えない・Lv が高いほど強い', () => {
+  for (const id of ['kazuma-ssr', 'sugai-sr']) {
+    const lo = autoOwn(id, 10), hi = autoOwn(id, 50);
+    assert.ok(pointsLeft(lo) >= 0 && pointsLeft(hi) >= 0);
+    assert.ok(powerOf(id, hi) > powerOf(id, lo));
+  }
+});
+
+test('相手のチーム: 3人・同じ友人なし・合計の戦闘力がねらいに近い', () => {
+  const rng = makeRng(3);
+  for (const target of [3000, 3600, 4200]) {
+    const t = buildCpuTeam(target, rng);
+    assert.equal(t.length, 3);
+    assert.equal(new Set(t.map(f => CHARACTERS[f.charId].friend)).size, 3);
+    const sum = t.reduce((a, f) => a + powerOfStats(f.charId, f.stats), 0);
+    assert.ok(Math.abs(sum - target) < 60, `${target} → ${sum}`);
+  }
+});
+
+import { cpuCommands } from '../src/battle/ai.js';
+import { getUnit, skillsOf } from '../src/battle/state.js';
+import { battle } from './helpers.js';
+
+test('賢い CPU: 必殺技が撃てれば撃ち、単体攻撃は一番 HP の少ない相手を狙う', () => {
+  const s = battle();
+  getUnit(s, 'A1').hp = 5;
+  const b0 = getUnit(s, 'B0'); b0.gauge = b0.gaugeMax;
+  const c = cpuCommands(s, 'B', makeRng(1), { smart: 1 });
+  assert.equal(c.B0.skill, 3);
+  for (const id of ['B1', 'B2']) {
+    const sk = skillsOf(getUnit(s, id))[c[id].skill];
+    if (sk.target === 'enemy') assert.equal(c[id].target, 'A1');
+  }
+});
