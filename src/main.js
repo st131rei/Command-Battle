@@ -133,6 +133,12 @@ function startPractice() {
     onSettings: updateSettings,
     onSubmit: cmds => handle(submit(session, 'A', cmds, Date.now())),
     resultNote: () => note,
+    onSurrender: () => {
+      if (session.state.winner) return;   // 決着の再生中は、もう精算済み
+      clearInterval(loop);
+      if (owned) note = settle(mine.map(f => f.charId), { ...session.state, winner: 'B' }, 'A');
+      screen.endMatch('B', '降参しました');
+    },
     onLeave: () => { clearInterval(loop); screen.destroy(); show('practice'); audio.playBgm('bgm-home'); },
   });
   const loop = setInterval(() => {

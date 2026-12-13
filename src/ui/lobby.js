@@ -54,6 +54,24 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
   }
   $('lobby-cancel').onclick = goHome;
 
+  // 降参: 自分の負けで精算して相手に知らせる / 相手の降参: 自分の勝ち
+  function endBySurrender(winner, reason) {
+    if (over) return;
+    clearInterval(loop); clearInterval(draftLoop);
+    matchOver({ ...lastState, winner }, mySide);
+    screen?.endMatch(winner, reason);
+  }
+  const surrender = () => {
+    if (over) return;
+    try { link?.send({ t: 'surrender' }); } catch { /* 届かなくても、こちらは負けで終える(相手は切断として勝ちになる) */ }
+    endBySurrender(mySide === 'A' ? 'B' : 'A', '降参しました');
+  };
+  const onSurrendered = msg => {
+    if (msg?.t !== 'surrender') return false;
+    if (screen) endBySurrender(mySide, '相手が降参しました');
+    return true;
+  };
+
   function mount(state, side, onSubmit) {
     lastState = state; mySide = side;
     onMatchStart?.();
@@ -63,6 +81,7 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
       state, mySide: side, onSubmit, audio, settings: getSettings(), onSettings,
       onLeave: goHome,
       resultNote: () => resultNote,
+      onSurrender: surrender,
       canSkip: false,   // オンライン対戦は再生を飛ばさない(相手と見ている場面がずれないように)
     });
   }
@@ -111,7 +130,7 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
           status('相手を待っています…(このコードかリンクを相手に送ってください)');
         },
         onOpen: () => status('接続しました。準備中…'),
-        onData: msg => { if (!ended) apply(onGuest(match, msg, Date.now())); },
+        onData: msg => { if (!ended && !onSurrendered(msg)) apply(onGuest(match, msg, Date.now())); },
         onClose,
       });
     });
@@ -129,7 +148,7 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
           ice,
           onOpen: () => { status('接続しました。準備中…'); link.send(guestHello(view)); },
           onData: msg => {
-            if (ended) return;   // やめた直後に届いたものは使わない
+            if (ended || onSurrendered(msg)) return;   // やめた直後に届いたものは使わない
             const r = onHost(view, msg, Date.now());
             view = r.view;
             if (!r.show) return;

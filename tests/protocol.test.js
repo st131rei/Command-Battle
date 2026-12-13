@@ -54,6 +54,7 @@ test('validMessage: 正しい形', () => {
     { t: 'timer', turn: 3, ms: 60000 },
     { t: 'ping', at: 1 }, { t: 'pong', at: 1 },
     { t: 'bye' },
+    { t: 'surrender' },
     { t: 'error', reason: 'version' },
   ];
   for (const m of ok) assert.equal(validMessage(m), true, JSON.stringify(m));

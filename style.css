@@ -41,7 +41,8 @@ button.primary { background: #3d6df2; font-size: 20px; padding: 12px 32px; }
 .unit .nm { font-size: max(1.35cqw, 9px); font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .unit.enemy .nm { color: #ffb4b4; }
 .unit .nm small { color: #ffd24a; font-size: max(1.1cqw, 8px); margin-left: .5cqw; }
-.unit .badges { display: flex; flex-wrap: wrap; gap: .3cqw; min-height: 2cqh; pointer-events: none; }
+.unit .badges { display: flex; flex-wrap: nowrap; gap: .3cqw; min-height: 2cqh; overflow: hidden; pointer-events: none; }
+.unit .badges span { flex: none; white-space: nowrap; }
 .unit .pick { font-size: max(1.1cqw, 8px); font-weight: 800; background: rgba(0,0,0,.55); border-radius: .5cqw; padding: 0 .5cqw; min-height: 3.2cqh; line-height: 3.2cqh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .unit .pick.empty { opacity: .55; }
 .unit .pick.none { visibility: hidden; }
@@ -56,6 +57,7 @@ button.primary { background: #3d6df2; font-size: 20px; padding: 12px 32px; }
 .bar.gauge.full > i { background: #ffb800; box-shadow: 0 0 1cqw #ffb800; }
 .badges span { font-size: max(1.05cqw, 8px); font-weight: 900; padding: 0 .5cqw; border-radius: .6cqw; background: #1d6b35; }
 .badges span.down { background: #8b2335; }
+.badges span.more { background: #555c70; }
 .unit.current { border-color: #ffd24a; box-shadow: 0 0 1.5cqw #ffd24a88; }
 .unit.targetable { border-color: #ff5a5a; box-shadow: 0 0 1.5cqw #ff5a5a; cursor: pointer; animation: pulse 1s infinite alternate; }
 .unit.targetable.suggested { border-color: #ffd24a; box-shadow: 0 0 2.2cqw #ffd24a; }   /* おすすめの対象(前回選んだ相手など) */
@@ -350,3 +352,11 @@ button.primary { background: #3d6df2; font-size: 20px; padding: 12px 32px; }
 .cd-sk-top { display: flex; justify-content: space-between; gap: 8px; }
 .cd-sk-top span { color: #8fd0ff; font-weight: 800; white-space: nowrap; }
 .cd-close { position: absolute; right: 10px; top: 10px; background: #ece4cf; color: #222; font-weight: 900; min-height: 40px; }
+
+/* 降参 */
+.chip.give-up { color: #ffb4b4; border-color: #ff5a5a88; }
+.confirm-box { background: #0e1220; border: .25cqw solid #8b2335; border-radius: 1.5cqw; width: 50cqw; padding: 3cqh 3cqw; display: flex; flex-direction: column; gap: 3cqh; align-items: center; }
+.confirm-text { font-weight: 900; font-size: 2cqw; text-align: center; line-height: 1.5; }
+.confirm-row { display: flex; gap: 3cqw; }
+.confirm-row button { font-weight: 900; font-size: 2cqw; min-height: 9cqh; min-width: 16cqw; border-radius: 3cqw; background: #ece4cf; color: #222; }
+.confirm-row button.danger { background: #c0392b; color: #fff; }

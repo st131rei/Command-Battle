@@ -15,12 +15,12 @@ const restart = (node, cls) => { node.classList.remove(cls); void node.offsetWid
 
 // バトル画面。shown は表示の基準、picker は自分の選択。
 // 再生中(play)は、canSkip(練習)ならタップで今のキャラの行動を飛ばす。オンライン対戦は飛ばさない
-export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = null, settings = { speed: 1, muted: false }, onSettings = () => {}, canSkip = true, resultNote = () => '' }) {
+export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = null, settings = { speed: 1, muted: false }, onSettings = () => {}, canSkip = true, resultNote = () => '', onSurrender = null }) {
   let shown = state;
   let picker = createPicker(state, mySide);
   let phase = 'pick';               // pick | wait | play | over
   let beats = [], cancelBeat = null, resolved = null, onPlaybackEnd = null;
-  let paused = false;               // 再生中に詳細・ログを開いている間は止める
+  let detail = null;                // 開いている長押しの詳細 { ov, id, scroll }。進行に合わせて中身を描き直す
   let afterLong = false;            // 長押しが成立した後、次に指を置くまでの click では再生を飛ばさない
   let opts = { ...settings };
   let heroId = null, heroEnemy = false;
@@ -32,8 +32,10 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   const top = el('div', 'top');
   const turnEl = el('div', 'turn'), timerEl = el('div', 'timer');
   const speedBtn = el('button', 'chip'), logBtn = el('button', 'chip', 'ログ'), muteBtn = el('button', 'chip');
+  const giveUpBtn = el('button', 'chip give-up', '降参');
   const chips = el('div', 'chips');
   chips.append(speedBtn, logBtn, muteBtn);
+  if (onSurrender) chips.append(giveUpBtn);
   top.append(turnEl, timerEl, chips);
 
   const enemies = el('div', 'enemies'), allies = el('div', 'allies');
@@ -101,11 +103,23 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
         } else pickEl.textContent = '未選択';
         pickEl.classList.toggle('empty', !pk);
       }
-      c.querySelector('.badges').replaceChildren(...badgesOf(u).map(b => el('span', b.includes('↓') || isDotBadge(b) ? 'down' : 'up', b)));
+      fitBadges(c.querySelector('.badges'), badgesOf(u));
       c.classList.toggle('down', !u.alive);
       c.classList.toggle('current', u.id === cur);
       c.classList.toggle('targetable', targets.includes(u.id));
       c.classList.toggle('suggested', u.id === suggested);   // 前回の対象・ただ1人の候補
+    }
+    if (detail) fillDetail();
+  }
+
+  // 状態マークは1行だけ。入りきらない分は「+N」にまとめる(HP・MP が隠れないように。全部は長押しの詳細で見られる)
+  function fitBadges(box, list) {
+    const chip = b => el('span', b.includes('↓') || isDotBadge(b) ? 'down' : 'up', b);
+    box.replaceChildren(...list.map(chip));
+    if (box.scrollWidth <= box.clientWidth + 1) return;
+    for (let k = list.length - 1; k >= 0; k--) {
+      box.replaceChildren(...list.slice(0, k).map(chip), el('span', 'more', `+${list.length - k}`));
+      if (box.scrollWidth <= box.clientWidth + 1) return;
     }
   }
 
@@ -168,6 +182,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     doneBtn.disabled = phase !== 'pick' || !isComplete(shown, picker);
     doneBtn.textContent = phase === 'wait' ? '待機中…' : '選択完了';
     root.classList.toggle('playing', phase === 'play');
+    giveUpBtn.hidden = phase === 'over';
   }
 
   const draw = () => { drawUnits(); drawControls(); };
@@ -211,26 +226,54 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     list.scrollTop = list.scrollHeight;
   });
 
-  // 重ねて出す画面。再生中に開いたら再生を止め、閉じたら続きから
+  // 降参: 確かめてから。決着は呼んだ側が endMatch で知らせる
+  giveUpBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    if (phase === 'over' || (phase === 'play' && resolved?.state.winner)) return;   // もう決着している
+    const ov = overlay('confirm');
+    const box = el('div', 'confirm-box');
+    box.addEventListener('click', ev => ev.stopPropagation());
+    const yes = el('button', 'primary danger', '降参する'), no = el('button', null, 'やめる');
+    yes.addEventListener('click', ev => { ev.stopPropagation(); closeOverlay(ov); if (phase !== 'over') onSurrender(); });
+    no.addEventListener('click', ev => { ev.stopPropagation(); closeOverlay(ov); });
+    const row = el('div', 'confirm-row'); row.append(no, yes);
+    box.append(el('div', 'confirm-text', '降参しますか？ 負けになり、出たキャラの Lv が5下がります'), row);
+    ov.append(box);
+  });
+
+  // 重ねて出す画面。開いてもバトルの進行(再生・時間)は止めない
   function overlay(cls) {
     const ov = el('div', 'overlay ' + cls);
     ov.addEventListener('click', e => { e.stopPropagation(); closeOverlay(ov); });
     ov.addEventListener('pointerdown', e => e.stopPropagation());
-    if (phase === 'play' && cancelBeat) { cancelBeat(); cancelBeat = null; paused = true; audio?.stopVoice?.(); }
     root.append(ov);
     return ov;
   }
   function closeOverlay(ov) {
     ov.remove();
-    if (paused && phase === 'play' && !root.querySelector('.overlay')) { paused = false; step(); }
+    if (detail?.ov === ov) detail = null;
   }
 
   // 長押し: キャラクター状況(敵味方どちらも。相手の選んだ技は出さない)
   function showDetail(id) {
-    const u = getUnit(shown, id);
+    if (detail) closeOverlay(detail.ov);
     const ov = overlay('detail');
     const box = el('div', 'detail-box');
     box.addEventListener('click', e => e.stopPropagation());
+    const scroll = el('div', 'd-scroll');
+    const close = el('button', 'd-close', '閉じる');
+    close.addEventListener('click', e => { e.stopPropagation(); closeOverlay(ov); });
+    box.append(el('div', 'd-caption', 'キャラクター状況'), scroll, close);
+    ov.append(box);
+    detail = { ov, id, scroll };
+    fillDetail();
+  }
+
+  // 詳細の中身(再生が進むたびに今の状態で描き直す。読んでいる位置は保つ)
+  function fillDetail() {
+    if (!detail || !detail.ov.isConnected) { detail = null; return; }
+    const { id, scroll } = detail;
+    const u = getUnit(shown, id);
     const bar = (label, cls, v, max) => {
       const row = el('div', 'd-bar');
       const b = el('div', 'bar ' + cls); const i = el('i'); i.style.width = `${Math.max(0, Math.min(100, (100 * v) / max))}%`; b.append(i);
@@ -270,22 +313,20 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
       const label = statLines(u).find(l => l.key === m.stat)?.label ?? m.stat;
       states.push(`${label}×${m.mult}(${m.mult > 1 ? '強化' : '弱体'}) あと${m.turns}ターン`);
     }
+    if (u.healBlock > 0) states.push(`回復無効 あと${u.healBlock}ターン`);
     if (u.guarding) states.push('かばう構え(このターン)');
     if (u.countering) states.push('反撃の構え(このターン)');
     if (!u.alive) states.push('戦闘不能');
 
-    const scroll = el('div', 'd-scroll');
-    scroll.append(
+    const keep = scroll.scrollTop;
+    scroll.replaceChildren(
       head,
       sec('ステータス', stats),
       sec('特性', ...trait),
       sec('技', ...skillRows),
       sec('状態', ...(states.length ? states.map(t => el('div', 'd-row', t)) : [el('div', 'd-row', 'なし')])),
     );
-    const close = el('button', 'd-close', '閉じる');
-    close.addEventListener('click', e => { e.stopPropagation(); closeOverlay(ov); });
-    box.append(el('div', 'd-caption', 'キャラクター状況'), scroll, close);
-    ov.append(box);
+    scroll.scrollTop = keep;
   }
 
   // ---- 演出 ----
@@ -355,23 +396,13 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   }
 
   function finishPlayback() {
-    cancelBeat?.(); cancelBeat = null; paused = false;
+    cancelBeat?.(); cancelBeat = null;
     while (beats.length) { const b = beats.shift(); if (b.line) history.push(b.line); }
     fxLayer.replaceChildren();
     for (const c of Object.values(cards)) c.classList.remove('lunge', 'shake', 'revive');
     shown = resolved.state;
     if (shown.winner) {
-      phase = 'over';
-      const win = shown.winner === mySide;
-      const r = el('div', 'result ' + (shown.winner === 'draw' ? 'draw' : win ? 'win' : 'lose'),
-        shown.winner === 'draw' ? '引き分け' : win ? '勝利!' : '敗北…');
-      const home = el('button', 'primary', 'ホームに戻る');
-      home.addEventListener('click', () => onLeave());
-      const note = resultNote();   // 石 +100 / Lv −5
-      if (note) r.append(el('div', 'result-note', note));
-      r.append(home);
-      root.append(r);
-      audio?.playBgm(shown.winner === 'draw' || !win ? 'bgm-lose' : 'bgm-win', { loop: false });
+      showResult();
     } else {
       phase = 'pick';
       picker = createPicker(shown, mySide, picker);   // 前のターンの技と対象を引き継ぐ
@@ -380,6 +411,22 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     draw();
     const done = onPlaybackEnd; onPlaybackEnd = null;
     done?.();
+  }
+
+  // 決着の画面(reason: 降参など、決着のわけを1行添える)
+  function showResult(reason = '') {
+    phase = 'over';
+    const win = shown.winner === mySide;
+    const r = el('div', 'result ' + (shown.winner === 'draw' ? 'draw' : win ? 'win' : 'lose'),
+      shown.winner === 'draw' ? '引き分け' : win ? '勝利!' : '敗北…');
+    const home = el('button', 'primary', 'ホームに戻る');
+    home.addEventListener('click', () => onLeave());
+    if (reason) r.append(el('div', 'result-note', reason));
+    const note = resultNote();   // 石 +100 / Lv −5
+    if (note) r.append(el('div', 'result-note', note));
+    r.append(home);
+    root.append(r);
+    audio?.playBgm(shown.winner === 'draw' || !win ? 'bgm-lose' : 'bgm-win', { loop: false });
   }
 
   // 今のキャラの行動の残りを飛ばし(表示だけ反映)、次のキャラの行動(head の beat)から再生を続ける
@@ -395,7 +442,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   // 練習の再生中は画面のどこかを短くタップすると今のキャラの行動を飛ばす(指を離したとき)。
   // 長押し(キャラの詳細)・上のボタン・重ねた画面の中では飛ばさない。飛ばしたタップはキャラの選択にしない
   const onSkipTap = e => {
-    if (!canSkip || phase !== 'play' || paused || e.target.closest('.top, .overlay')) return;
+    if (!canSkip || phase !== 'play' || e.target.closest('.top, .overlay')) return;
     if (afterLong) return;
     e.stopPropagation(); e.preventDefault();
     skipAction();
@@ -411,8 +458,6 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     showTurn(result, done) {
       if (phase === 'over') return;
       if (phase === 'play') finishPlayback();   // 前のターンの再生中に次が届いたら、前を最後まで進めてから
-      // 長押しの詳細やログを開いたまま結果が届いたら閉じる(閉じるタップで再生が飛ばされないように)
-      for (const o of root.querySelectorAll('.overlay')) o.remove();
       resolved = result;
       onPlaybackEnd = done || null;
       shown = structuredClone(shown);
@@ -421,6 +466,19 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
       timerEl.textContent = '';
       draw();
       step();
+    },
+    // 降参などで、ターンの計算を待たずに決着させる。再生中ならそこで止める
+    endMatch(winner, reason = '') {
+      if (phase === 'over') return;
+      cancelBeat?.(); cancelBeat = null; beats = [];
+      audio?.stopVoice?.();
+      fxLayer.replaceChildren();
+      for (const o of root.querySelectorAll('.overlay')) o.remove();
+      detail = null;
+      onPlaybackEnd = null;
+      shown = { ...(resolved?.state && phase === 'play' ? resolved.state : shown), winner };
+      showResult(reason);
+      draw();
     },
     currentCommands() { return phase === 'pick' ? commandsOf(picker) : {}; },
     setRemaining(ms) { timerEl.textContent = phase === 'pick' || phase === 'wait' ? fmtTime(ms) : ''; },
