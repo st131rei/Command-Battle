@@ -3,3 +3,4 @@ Command-Battle
 声: ElevenLabs(https://elevenlabs.io)で合成
 
 音楽・効果音: フリー素材を使用
+勝利・敗北の曲: このゲームのために合成したオリジナル(scripts/make-jingles.py)

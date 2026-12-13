@@ -28,6 +28,7 @@ export function voiceWins(current, next) {
   return (VOICE_PRIORITY[next] ?? 0) >= (VOICE_PRIORITY[current] ?? 0);
 }
 
+export const WAV_BGM = new Set(['bgm-win', 'bgm-lose']);
 const SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 const defaultLoad = url => fetch(url).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); });
 
@@ -120,10 +121,12 @@ export function createAudio({ settings, makeAudio = src => new Audio(src), ctx =
   let voice = null, voiceCue = null;
   let bgm = null, bgmName = null, bgmLoop = true;
 
+  // 勝利・敗北のジングルは自前で合成した wav(scripts/make-jingles.py)
+  const bgmUrl = name => `assets/sound/${name}.${WAV_BGM.has(name) ? 'wav' : 'mp3'}`;
   function startBgm() {
     bgm?.stop();
     if (!bgmName) { bgm = null; return; }
-    const h = out.play(`assets/sound/${bgmName}.mp3`, s.bgm, bgmLoop);
+    const h = out.play(bgmUrl(bgmName), s.bgm, bgmLoop);
     bgm = h;
     if (!bgmLoop) h.onEnd(() => { if (bgm === h) { bgm = null; bgmName = null; } });
   }

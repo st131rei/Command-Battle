@@ -119,6 +119,7 @@ test('同じ BGM をもう一度頼んでも作り直さない', () => {
   a.playBgm('bgm-win', { loop: false });
   assert.equal(made[0].paused, true);
   assert.equal(made[1].loop, false);
+  assert.equal(made[1].src, 'assets/sound/bgm-win.wav');   // 勝利・敗北のジングルは自前の wav
 });
 
 // Web Audio の偽物(iPhone 向けの経路)
