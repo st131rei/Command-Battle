@@ -22,19 +22,21 @@
         <button id="btn-host" class="primary">部屋を作る</button>
         <button id="btn-join" class="primary">部屋に入る</button>
       </div>
-      <div class="home-row">
-        <button id="btn-gacha">ガチャ</button>
-        <button id="btn-roster">キャラ</button>
-        <button id="btn-teams">編成</button>
-        <button id="btn-practice">練習</button>
-      </div>
       <p id="home-team" class="note"></p>
-      <div class="home-row">
-        <button id="btn-settings">設定</button>
-        <button id="btn-credits">クレジット</button>
-      </div>
-      <p class="note">練習: 相手は毎ターン何も選ばない(全員 技1)。画面の確認用</p>
       <p id="install-hint" class="note hint" hidden>ホーム画面に追加すると、全画面で遊べます</p>
+    </section>
+    <section id="practice" class="screen" hidden>
+      <h2>練習</h2>
+      <div id="practice-team" class="practice-team"></div>
+      <button id="btn-practice" class="primary">練習開始</button>
+      <p class="note">相手はランダムな3人。相手は毎ターン何も選ばない(全員 技1)</p>
+    </section>
+    <section id="menu" class="screen panel" hidden>
+      <h2>メニュー</h2>
+      <button id="btn-settings" class="menu-item">設定</button>
+      <button id="btn-data" class="menu-item">データの書き出し・読み込み</button>
+      <button id="btn-credits" class="menu-item">クレジット</button>
+      <button id="menu-close" class="back-like">閉じる</button>
     </section>
     <section id="settings" class="screen panel" hidden>
       <h2>設定</h2>
@@ -44,10 +46,7 @@
       <label class="check"><input type="checkbox" id="opt-muted"> 音を消す</label>
       <label>通信 アプリ名 <input type="text" id="turn-app" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
       <label>通信 API キー <input type="text" id="turn-key" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-      <div class="home-row">
-        <button id="btn-data">データの書き出し・読み込み</button>
-        <button class="back">もどる</button>
-      </div>
+      <button class="back">もどる</button>
     </section>
     <section id="credits" class="screen panel" hidden>
       <h2>クレジット</h2>
@@ -62,20 +61,18 @@
         <button id="gacha-1" class="primary">1回 (10石)</button>
         <button id="gacha-10" class="primary">10回 (100石)</button>
         <p class="note">SSR 3% / SR 10% / 飴 87%</p>
-        <button id="gacha-back">もどる</button>
       </div>
       <div id="gacha-results" class="gacha-results"></div>
     </section>
     <section id="roster" class="screen" hidden>
       <div class="roster-list">
-        <div class="roster-head"><button id="roster-back">もどる</button><span>飴 <b id="roster-candy">0</b></span></div>
+        <div class="roster-head"><span>キャラ</span><span>飴 <b id="roster-candy">0</b></span></div>
         <div id="roster-items"></div>
       </div>
       <div id="roster-detail" class="roster-detail"></div>
     </section>
     <section id="teams" class="screen" hidden>
       <div class="teams-top">
-        <button id="teams-back">もどる</button>
         <div id="teams-tabs" class="teams-tabs"></div>
         <button id="teams-use" class="primary">この編成を使う</button>
       </div>
@@ -109,6 +106,14 @@
       <button id="lobby-cancel" class="back-like">やめる</button>
     </section>
     <section id="battle" class="screen" hidden></section>
+    <button id="menu-btn" class="menu-btn" aria-label="メニュー" hidden><i></i><i></i><i></i></button>
+    <nav id="tabbar" class="tabbar" hidden>
+      <button data-tab="home">対戦</button>
+      <button data-tab="gacha">ガチャ</button>
+      <button data-tab="roster">キャラ</button>
+      <button data-tab="teams">編成</button>
+      <button data-tab="practice">練習</button>
+    </nav>
   </div>
   <div id="notice" hidden><div class="notice-box"><p id="notice-text"></p><button id="notice-home" class="primary">ホームに戻る</button></div></div>
   <div id="rotate"><p>スマホを横にしてね</p></div>

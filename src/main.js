@@ -9,6 +9,7 @@ import { loadSave, writeSave, exportSave, importSave, addStones, ownedIds, BATTL
 import { openGacha } from './ui/gacha-screen.js';
 import { openRoster } from './ui/roster-screen.js';
 import { openTeams } from './ui/team-screen.js';
+import { portrait } from './ui/portrait.js';
 import { activeTeam, activeSlot, fightersOf, randomTeam } from './game/teams.js';
 
 const $ = id => document.getElementById(id);
@@ -33,15 +34,50 @@ window.addEventListener('storage', e => {
   if (e.key !== SAVE_KEY) return;
   save = loadSave(storage);
   // 開いている画面を読み直した内容で描き直す
-  for (const [screen, btn] of [['gacha', 'btn-gacha'], ['roster', 'btn-roster'], ['teams', 'btn-teams']]) {
-    if (!$(screen).hidden) $(btn).click();
-  }
-  if (!$('home').hidden) show('home');
+  const open = TABS.find(t => !$(t).hidden);
+  if (open) openTab(open);
 });
 
+// ---- 画面とタブ ----
+// 下のタブで切り替える画面。右上の ≡ はメニュー(設定・データ・クレジット)
+const TABS = ['home', 'gacha', 'roster', 'teams', 'practice'];
+let lastTab = 'home';
+const onTabScreen = () => TABS.some(t => !$(t).hidden);
 function show(id) {
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
+  const tabbed = TABS.includes(id);
+  if (tabbed) lastTab = id;
+  $('app').classList.toggle('tabbed', tabbed);
+  $('tabbar').hidden = !tabbed;
+  $('menu-btn').hidden = !tabbed;
+  for (const b of $('tabbar').querySelectorAll('button')) b.classList.toggle('on', b.dataset.tab === id);
   if (id === 'home') renderHomeTeam();
+  if (id === 'practice') renderPracticeTeam();
+}
+function openTab(id) {
+  const ctx = { show, getSave, setSave, audio };
+  if (id === 'gacha') openGacha(ctx);
+  else if (id === 'roster') openRoster(ctx);
+  else if (id === 'teams') openTeams(ctx);
+  else show(id);
+}
+for (const b of $('tabbar').querySelectorAll('button')) {
+  b.addEventListener('click', () => { audio.playSe('se-tap'); openTab(b.dataset.tab); });
+}
+$('menu-btn').addEventListener('click', () => { audio.playSe('se-tap'); show('menu'); });
+$('menu-close').addEventListener('click', () => openTab(lastTab));
+
+// 練習タブ: 使う編成を顔で見せる
+function renderPracticeTeam() {
+  const ids = activeTeam(save);
+  const box = $('practice-team');
+  const el = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; if (text != null) e.textContent = text; return e; };
+  if (!ids) { box.replaceChildren(el('p', 'note', '編成なし(自分もランダムな3人で戦います)')); return; }
+  box.replaceChildren(...ids.map(id => {
+    const d = el('div', 'pt-member');
+    d.append(portrait({ ...CHARACTERS[id], charId: id }, 'face'), el('span', 'nm', `${CHARACTERS[id].name} ${CHARACTERS[id].rank}`));
+    return d;
+  }));
 }
 
 // ホームに「使う編成」を出す
@@ -80,7 +116,7 @@ function startPractice() {
     state, mySide: 'A', audio, settings,
     onSettings: updateSettings,
     onSubmit: cmds => handle(submit(session, 'A', cmds, Date.now())),
-    onLeave: () => { clearInterval(loop); screen.destroy(); show('home'); audio.playBgm('bgm-home'); },
+    onLeave: () => { clearInterval(loop); screen.destroy(); show('practice'); audio.playBgm('bgm-home'); },
   });
   const loop = setInterval(() => {
     if (playing) return;
@@ -95,7 +131,7 @@ document.addEventListener('pointerdown', () => {
   if (unlocked) return;
   unlocked = true;
   audio.unlock();
-  if (!$('home').hidden) audio.playBgm('bgm-home');
+  if (onTabScreen()) audio.playBgm('bgm-home');
 }, { capture: true });
 
 $('btn-practice').addEventListener('click', startPractice);
@@ -125,9 +161,6 @@ function online(mode, initialCode = '') {
     onMatchEnd: () => setSave(addStones(save, BATTLE_REWARD)),
   });
 }
-$('btn-gacha').addEventListener('click', () => openGacha({ show, getSave, setSave, audio, onBack: () => show('home') }));
-$('btn-roster').addEventListener('click', () => openRoster({ show, getSave, setSave, audio, onBack: () => show('home') }));
-$('btn-teams').addEventListener('click', () => openTeams({ show, getSave, setSave, audio, onBack: () => show('home') }));
 
 // ---- データの書き出し・読み込み ----
 let pendingImport = null;   // 置き換える前に1回確かめる
@@ -165,7 +198,7 @@ function openInvite() {
   if (inv.app && inv.key) saveTurn({ app: inv.app, key: inv.key });
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   // 対戦中や部屋の画面にいるときは割り込まない
-  if (inv.room && !$('home').hidden) online('join', inv.room);
+  if (inv.room && onTabScreen()) online('join', inv.room);
 }
 openInvite();
 window.addEventListener('hashchange', openInvite);
@@ -201,9 +234,9 @@ $('btn-credits').addEventListener('click', async () => {
   } catch { box.textContent = 'なし'; }
 });
 
-for (const b of document.querySelectorAll('.panel .back')) b.addEventListener('click', () => show(b.closest('#data') ? 'settings' : 'home'));
+for (const b of document.querySelectorAll('.panel .back')) b.addEventListener('click', () => show('menu'));
 
 // ---- ホーム画面に追加の案内(ブラウザで開いているときだけ) ----
 const installed = ['fullscreen', 'standalone'].some(m => window.matchMedia?.(`(display-mode: ${m})`).matches) || navigator.standalone === true;
 $('install-hint').hidden = installed;
-renderHomeTeam();
+show('home');

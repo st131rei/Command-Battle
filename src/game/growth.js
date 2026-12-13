@@ -2,17 +2,13 @@ import { CHARACTERS } from '../data/characters.js';
 
 // 育成の計算(DOM に触れない)。数値を直すときは GROWTH だけ触る
 export const GROWTH = {
-  expPerTraining: 100,
+  expPerCandy: 100,
   expToNext: level => 10 * level + 10,
   maxLevel: 50,
   pointsPerLevel: 3,
   perPoint: { hp: 8, mp: 2, atk: 2, def: 2, spd: 2, foc: 2 },
   capRate: { SR: 1.8, SSR: 2.0 },
   awakenBonus: 0.04,
-  trainAffection: -3,
-  candyAffection: 1,
-  affectionHigh: 90, affectionHighMul: 1.1,
-  affectionLow: 50, affectionLowMin: 0.7,
 };
 export const STAT_KEYS = ['hp', 'mp', 'atk', 'def', 'spd', 'foc'];
 
@@ -27,12 +23,14 @@ export const pointsTotal = exp => (levelOf(exp).level - 1) * GROWTH.pointsPerLev
 const spent = own => STAT_KEYS.reduce((a, k) => a + (own.points?.[k] || 0), 0);
 export const pointsLeft = own => pointsTotal(own.exp) - spent(own);
 
-export function affectionMul(a) {
-  if (a >= GROWTH.affectionHigh) return GROWTH.affectionHighMul;
-  if (a >= GROWTH.affectionLow) return 1;
-  const lo = GROWTH.affectionLowMin;
-  return lo + (1 - lo) * (a / GROWTH.affectionLow);
-}
+// Lv50 までの残り経験値
+export const expToMax = exp => {
+  let total = 0;
+  for (let l = 1; l < GROWTH.maxLevel; l++) total += GROWTH.expToNext(l);
+  return Math.max(0, total - exp);
+};
+// Lv50 にするのに必要な飴の数(これより多くは使えない)
+export const candyToMax = own => Math.ceil(expToMax(own.exp) / GROWTH.expPerCandy);
 
 export function capOf(charId, stat) {
   const c = CHARACTERS[charId];
@@ -46,7 +44,7 @@ const rawStat = (charId, own, k) =>
 export function statsOf(charId, own) {
   // 振れる数を超えて保存されている(読み込んだデータ・数値の調整後)なら未振り扱い。振り直せば戻る
   if (pointsLeft(own) < 0) own = { ...own, points: {} };
-  const mul = (1 + GROWTH.awakenBonus * (own.awaken || 0)) * affectionMul(own.affection ?? 100);
+  const mul = 1 + GROWTH.awakenBonus * (own.awaken || 0);
   const out = {};
   for (const k of STAT_KEYS) out[k] = Math.round(rawStat(charId, own, k) * mul);
   return out;
@@ -59,16 +57,11 @@ const update = (save, id, fn) => {
   return next === own ? save : { ...save, roster: { ...save.roster, [id]: next } };
 };
 
-export const train = (save, id) => update(save, id, own => ({
-  ...own,
-  exp: own.exp + GROWTH.expPerTraining,
-  affection: Math.max(0, own.affection + GROWTH.trainAffection),
-}));
-
-export function feedCandy(save, id) {
-  if (save.candy <= 0) return save;
-  const next = update(save, id, own => (own.affection >= 100 ? own : { ...own, affection: Math.min(100, own.affection + GROWTH.candyAffection) }));
-  return next === save ? save : { ...next, candy: save.candy - 1 };
+// 飴を n 個あげる: 1個につき経験値 +expPerCandy。手持ちより多い・Lv50 を超える数は使えない(何も変えない)
+export function feedCandy(save, id, n) {
+  if (!Number.isInteger(n) || n <= 0 || n > save.candy) return save;
+  const next = update(save, id, own => (n > candyToMax(own) ? own : { ...own, exp: own.exp + n * GROWTH.expPerCandy }));
+  return next === save ? save : { ...next, candy: save.candy - n };
 }
 
 export const assign = (save, id, stat, delta) => update(save, id, own => {

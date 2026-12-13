@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { teamError, setTeam, setActive, teamsOf, activeTeam, fightersOf } from '../src/game/teams.js';
 import { newSave, newOwned } from '../src/game/save.js';
-import { statsOf, train, levelOf } from '../src/game/growth.js';
+import { statsOf, feedCandy, levelOf } from '../src/game/growth.js';
 
 const owning = (...ids) => ({ ...newSave(), roster: Object.fromEntries(ids.map(id => [id, newOwned()])) });
 const all = owning('p1-sr', 'p1-ssr', 'p2-sr', 'p2-ssr', 'p3-sr', 'p3-ssr');
@@ -49,11 +49,11 @@ test('使う編成: 選んだ枠、無効なら null', () => {
 
 test('fightersOf: 育成後のステータスを使う', () => {
   let s = setTeam(all, 0, ['p1-sr', 'p2-ssr', 'p3-sr']);
-  s = train(train(s, 'p1-sr'), 'p1-sr');
+  s = feedCandy({ ...s, candy: 2 }, 'p1-sr', 2);
   const f = fightersOf(s, activeTeam(s));
   assert.deepEqual(f.map(x => x.charId), ['p1-sr', 'p2-ssr', 'p3-sr']);
   assert.deepEqual(f[0].stats, statsOf('p1-sr', s.roster['p1-sr']));
-  assert.equal(f[0].stats.atk, 77);   // 愛情度 94 → ×1.1
+  assert.equal(f[0].stats.atk, 70);   // 振っていないので基本値
   assert.equal(f[0].level, levelOf(s.roster['p1-sr'].exp).level);
   assert.ok(f[0].level > 1);
   assert.equal(f[1].level, 1);

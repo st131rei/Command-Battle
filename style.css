@@ -269,3 +269,64 @@ button.primary { background: #3d6df2; font-size: 20px; padding: 12px 32px; }
 .pool-item { padding: 6px 8px; border-radius: 8px; background: #141a2e; border: 2px solid #2a3350; font-size: 14px; color: #fff; text-align: left; }
 .pool-item.in { border-color: #7dffa8; }
 #home-team.warn { color: #ff9a7a; font-weight: 800; }
+
+/* ---- タブ・メニュー(2026-12-13) ---- */
+:root { --tab-h: 50px; }
+#app { box-sizing: border-box; position: relative; }
+#app.tabbed > .screen { height: calc(100% - var(--tab-h)); box-sizing: border-box; padding-right: 52px !important; }
+.tabbar { position: absolute; left: env(safe-area-inset-left); right: env(safe-area-inset-right); bottom: env(safe-area-inset-bottom); height: var(--tab-h); display: grid; grid-template-columns: repeat(5, 1fr); background: #0e1220; border-top: 1px solid #2a3350; z-index: 20; }
+.tabbar[hidden] { display: none; }
+.tabbar button { background: none; border-radius: 0; font-size: 15px; font-weight: 800; color: #8a93b0; border-top: 3px solid transparent; }
+.tabbar button.on { color: #fff; border-top-color: #3d6df2; background: #18203a; }
+.menu-btn { position: absolute; top: calc(env(safe-area-inset-top) + 8px); right: calc(env(safe-area-inset-right) + 8px); width: 42px; height: 42px; padding: 10px 9px; display: flex; flex-direction: column; justify-content: space-between; background: #2c3140; z-index: 21; }
+.menu-btn[hidden] { display: none; }
+.menu-btn i { display: block; height: 3px; border-radius: 2px; background: #e8ecff; }
+#menu .menu-item { min-width: 280px; min-height: 46px; font-size: 17px; }
+#menu .back-like { min-width: 140px; min-height: 44px; }
+
+/* 練習タブ */
+#practice:not([hidden]) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+#practice h2 { margin: 0; font-size: 22px; }
+.practice-team { display: flex; gap: 14px; }
+.pt-member { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; }
+.pt-member .portrait { width: 76px; height: 76px; border-radius: 10px; overflow: hidden; }
+
+/* 画面のキャラ絵(バトル以外) */
+.portrait { position: relative; }
+.portrait .pic, .portrait .ph { width: 100%; height: 100%; background-repeat: no-repeat; background-size: cover; background-position: 50% 20%; }
+.roster-item .portrait, .pool-item .portrait, .team-slot .portrait { width: 40px; height: 40px; border-radius: 6px; overflow: hidden; flex: none; }
+.portrait.face .ph { font-size: 12px; }
+
+/* キャラ一覧・詳細 */
+.roster-item { gap: 8px; justify-content: flex-start; padding: 5px 8px; }
+.roster-item .ri-name { flex: 1; }
+.roster-detail { flex-direction: row !important; gap: 12px; }
+.rd-pic { width: 26%; flex: none; border-radius: 10px; overflow: hidden; background: #141a2e; }
+.rd-pic .portrait { width: 100%; height: 100%; }
+.rd-pic .portrait .pic { background-position: 50% 15%; }
+.rd-main { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow-y: auto; }
+.rd-candy { background: #141a2e; border: 1px solid #2a3350; border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; gap: 6px; }
+.qrow { display: flex; align-items: center; gap: 8px; }
+.qlabel { font-size: 14px; color: #ffd8f0; min-width: 6em; }
+.qb { width: 40px; height: 36px; padding: 0; font-size: 20px; font-weight: 900; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+.qb.wide { width: auto; padding: 0 12px; font-size: 14px; }
+.qn { min-width: 4em; text-align: center; font-size: 18px; }
+.qp { flex: 1; font-size: 13px; color: #cfd8f5; }
+.rd-candy button.give { font-size: 16px; padding: 8px 20px; }
+
+/* 編成 */
+.team-slot { display: flex; align-items: center; gap: 8px; justify-content: center; }
+.pool-item { display: flex; align-items: center; gap: 8px; text-align: left; }
+
+/* ガチャの札: 上にキャラ絵、下に名前 */
+.gacha-card:not(.candy) { padding: 0; overflow: hidden; gap: 0; justify-content: flex-start; }
+.gacha-card .portrait { flex: 1; min-height: 0; width: 100%; }
+.gacha-card .gc-info { padding: 3px 4px 5px; background: #0009; }
+.gacha-card:not(.candy) .rk { font-size: 12px; }
+.gacha-card:not(.candy) .nm { font-size: 14px; }
+.gacha-card:not(.candy) .tag { font-size: 11px; }
+.rd-pic { width: 20%; }
+.rd-main { overflow-x: hidden; }
+.rd-main .rd-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 6px; }
+.rd-main .rd-stat { font-size: 13px; padding: 2px 3px 2px 6px; white-space: nowrap; }
+.rd-main .rd-stat button { width: 30px; height: 30px; }

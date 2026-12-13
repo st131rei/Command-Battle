@@ -1,6 +1,7 @@
 import { CHARACTERS } from '../data/characters.js';
 import { pull } from '../game/gacha.js';
 import { PULL_COST, ownedIds } from '../game/save.js';
+import { portrait } from './portrait.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -15,13 +16,15 @@ function card(r, i) {
   const ch = CHARACTERS[r.charId];
   const c = el('div', `gacha-card ${ch.rank.toLowerCase()} ${r.kind}`);
   const tag = r.kind === 'new' ? 'NEW' : r.kind === 'awaken' ? `覚醒 ${r.awaken}` : `経験値 +${r.exp}`;
-  c.append(el('div', 'rk', ch.rank), el('div', 'nm', ch.name), el('div', 'tag', tag));
+  const info = el('div', 'gc-info');
+  info.append(el('div', 'rk', ch.rank), el('div', 'nm', ch.name), el('div', 'tag', tag));
+  c.append(portrait({ ...ch, charId: r.charId }, 'bust'), info);
   c.style.animationDelay = `${i * 80}ms`;
   return c;
 }
 
 // ガチャ画面。getSave / setSave でセーブを読み書きする
-export function openGacha({ show, getSave, setSave, audio, onBack }) {
+export function openGacha({ show, getSave, setSave, audio }) {
   const render = () => {
     const s = getSave();
     $('gacha-stones').textContent = s.stones;
@@ -42,7 +45,6 @@ export function openGacha({ show, getSave, setSave, audio, onBack }) {
   };
   $('gacha-1').onclick = () => go(1);
   $('gacha-10').onclick = () => go(10);
-  $('gacha-back').onclick = onBack;
   $('gacha-results').replaceChildren();
   render();
   show('gacha');

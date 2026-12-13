@@ -1,13 +1,16 @@
 import { CHARACTERS } from '../data/characters.js';
 import { ownedIds } from '../game/save.js';
 import { levelOf } from '../game/growth.js';
+import { portrait } from './portrait.js';
+
+const unitOf = id => ({ ...CHARACTERS[id], charId: id });
 import { TEAM_SLOTS, teamsOf, teamError, setTeam, setActive, activeSlot } from '../game/teams.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
 // 編成画面。3つの枠のうち1つを編集し、3人そろって正しければその場で保存する
-export function openTeams({ show, getSave, setSave, audio, onBack }) {
+export function openTeams({ show, getSave, setSave, audio }) {
   let slot = activeSlot(getSave());
   let draft = teamsOf(getSave())[slot] ? [...teamsOf(getSave())[slot]] : [];
   let msg = '';
@@ -37,8 +40,11 @@ export function openTeams({ show, getSave, setSave, audio, onBack }) {
     }));
     $('teams-slots').replaceChildren(...[0, 1, 2].map(i => {
       const id = draft[i];
-      const b = el('button', 'team-slot' + (id ? ' filled' : ''), id ? `${CHARACTERS[id].rank} ${CHARACTERS[id].name}` : '空き');
-      if (id) b.onclick = () => toggle(id);
+      const b = el('button', 'team-slot' + (id ? ' filled' : ''));
+      if (id) {
+        b.append(portrait(unitOf(id), 'face'), el('span', 'ts-name', `${CHARACTERS[id].rank} ${CHARACTERS[id].name}`));
+        b.onclick = () => toggle(id);
+      } else b.textContent = '空き';
       return b;
     }));
     const valid = draft.length === 3 && !teamError(save, draft) && saved[slot];
@@ -49,14 +55,15 @@ export function openTeams({ show, getSave, setSave, audio, onBack }) {
     $('teams-pool').replaceChildren(...(ids.length ? ids.map(id => {
       const c = CHARACTERS[id];
       const b = el('button', 'pool-item' + (draft.includes(id) ? ' in' : ''));
-      b.append(el('span', 'rk ' + c.rank.toLowerCase(), c.rank + ' '), document.createTextNode(`${c.name} Lv${levelOf(save.roster[id].exp).level}`));
+      const nm = el('span', 'pi-name');
+      nm.append(el('span', 'rk ' + c.rank.toLowerCase(), c.rank + ' '), document.createTextNode(`${c.name} Lv${levelOf(save.roster[id].exp).level}`));
+      b.append(portrait(unitOf(id), 'face'), nm);
       b.onclick = () => toggle(id);
       return b;
     }) : [el('p', 'empty', 'まだキャラがいません。ガチャで仲間を集めましょう')]));
   }
 
   $('teams-use').onclick = () => { setSave(setActive(getSave(), slot)); msg = 'この編成で対戦します'; render(); };
-  $('teams-back').onclick = onBack;
   render();
   show('teams');
 }

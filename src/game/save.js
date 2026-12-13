@@ -19,15 +19,14 @@ function normalizePoints(p) {
   const r = isObj(p) ? p : {};
   return Object.fromEntries(POINT_KEYS.map(k => [k, intIn(r[k], 0, Number.MAX_SAFE_INTEGER, 0)]));
 }
-export const newOwned = () => ({ awaken: 0, exp: 0, affection: 100, points: normalizePoints() });
+export const newOwned = () => ({ awaken: 0, exp: 0, points: normalizePoints() });
 
 function normalizeOwned(o) {
-  const r = isObj(o) ? o : {};
+  const { affection, ...r } = isObj(o) ? o : {};   // 愛情度は廃止(2026-12-13)。古いデータからは捨てる
   return {
     ...r,   // 新しい版で足された項目は残す
     awaken: clampInt(r.awaken, 0, 5, 0),
     exp: intIn(r.exp, 0, Number.MAX_SAFE_INTEGER, 0),
-    affection: intIn(r.affection, 0, 100, 100),
     points: normalizePoints(r.points),
   };
 }
