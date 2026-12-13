@@ -4,7 +4,7 @@ import { portrait } from './portrait.js';
 import { BALANCE } from '../data/balance.js';
 import { skillSummary, describeSkill, traitInfo, statLines } from './describe.js';
 import {
-  createPicker, currentUnit, skillOptions, chooseSkill, targetOptions, tapUnit, isComplete, commandsOf,
+  createPicker, currentUnit, skillOptions, chooseSkill, targetOptions, suggestedTarget, tapUnit, isComplete, commandsOf,
 } from './picker.js';
 
 const LONG_PRESS_MS = 450;
@@ -76,6 +76,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   function drawUnits() {
     const cur = phase === 'pick' ? currentUnit(picker) : null;
     const targets = phase === 'pick' ? targetOptions(shown, picker) : [];
+    const suggested = phase === 'pick' ? suggestedTarget(shown, picker) : null;
     for (const u of shown.units) {
       const c = cards[u.id];
       const w = (v, max) => `${Math.max(0, Math.min(100, (100 * v) / max))}%`;
@@ -100,6 +101,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
       c.classList.toggle('down', !u.alive);
       c.classList.toggle('current', u.id === cur);
       c.classList.toggle('targetable', targets.includes(u.id));
+      c.classList.toggle('suggested', u.id === suggested);   // 前回の対象・ただ1人の候補
     }
   }
 
@@ -129,7 +131,9 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
         const b = el('button', 'skill' + (sp ? ' sp' : ''));
         const cost = sp ? (o.enabled ? 'MAX' : `${u.gauge}/${u.gaugeMax}`) : o.mp ? String(o.mp) : '—';
         const txt = el('span', 'txt');
-        txt.append(el('span', 'nm', (sp ? '必殺 ' : '') + o.name), el('span', 'sub', skillSummary(skillsOf(u)[o.index])));
+        // 対象のない技は1回目のタップで「選んだ」状態になり、もう一度タップで決定
+        const armed = picker.pendingSkill === o.index && !targetOptions(shown, picker).length;
+        txt.append(el('span', 'nm', (sp ? '必殺 ' : '') + o.name), el('span', 'sub' + (armed ? ' again' : ''), armed ? 'もう一度タップで決定' : skillSummary(skillsOf(u)[o.index])));
         b.append(txt, el('span', 'cost', cost));
         b.disabled = !o.enabled;
         b.classList.toggle('sel', picker.pendingSkill === o.index || (picker.pendingSkill === null && picker.picks[cur]?.skill === o.index));

@@ -1,7 +1,8 @@
 import { getUnit, aliveUnits, enemySide, skillsOf, canUseSkill } from '../battle/state.js';
 
 // 自分の3人分のコマンド選択。すべて新しいオブジェクトを返す純粋関数
-// last: キャラごとに前回選んだ対象 { [unitId]: { enemy, ally } }(単体技の対象を自動で入れるのに使う)
+// 確定のしかた: 単体技は技を選んでから対象をタップ、それ以外の技は同じ技をもう一度タップ
+// last: キャラごとに前回選んだ対象 { [unitId]: { enemy, ally } }(単体技のおすすめの対象に使う)
 // prev を渡すと次のターン用: 前のターンの技と対象を引き継ぐ(使えない技・倒れた対象・倒れたキャラは未選択)
 export function createPicker(state, side, prev = null) {
   const order = aliveUnits(state, side).map(u => u.id);
@@ -67,7 +68,7 @@ export function focus(state, p, unitId) {
 
 // キャラをタップしたとき: 対象待ちで候補なら対象に、自分の側なら切り替え
 export function tapUnit(state, p, unitId) {
-  if (p.pendingSkill !== null && targetOptions(state, p).includes(unitId)) return chooseTarget(state, p, unitId);
+  if (targetOptions(state, p).includes(unitId)) return chooseTarget(state, p, unitId);
   if (p.order.includes(unitId)) return focus(state, p, unitId);
   return p;
 }
@@ -78,22 +79,34 @@ export function chooseSkill(state, p, index) {
   const opt = skillOptions(state, p)[index];
   if (!opt || !opt.enabled) return p;
   const skill = skillsOf(getUnit(state, id))[index];
-  if (!needsTarget(skill)) return confirm(state, p, id, index, null);
-  // 対象を自動で入れる: そのキャラが前回選んだ対象(生きていれば)、または候補がただ1人
-  const opts = candidates(state, p.side, skill);
-  const remembered = p.last?.[id]?.[kindOf(skill)];
-  const auto = opts.includes(remembered) ? remembered : opts.length === 1 ? opts[0] : null;
-  return auto ? confirm(state, p, id, index, auto) : { ...p, pendingSkill: index };
+  if (!needsTarget(skill) && p.pendingSkill === index) return confirm(state, p, id, index, null);
+  return { ...p, pendingSkill: index };
 }
 
-export function targetOptions(state, p) {
+// 選んでいる技が対象のない技なら null、単体技なら候補
+const pendingTargetSkill = (state, p) => {
   const id = currentUnit(p);
-  if (!id || p.pendingSkill === null) return [];
-  return candidates(state, p.side, skillsOf(getUnit(state, id))[p.pendingSkill]);
+  if (!id || p.pendingSkill === null) return null;
+  const skill = skillsOf(getUnit(state, id))[p.pendingSkill];
+  return needsTarget(skill) ? skill : null;
+};
+
+export function targetOptions(state, p) {
+  const skill = pendingTargetSkill(state, p);
+  return skill ? candidates(state, p.side, skill) : [];
+}
+
+// 単体技のおすすめの対象: そのキャラが前回選んだ対象(生きていれば)、または候補がただ1人。無ければ null
+export function suggestedTarget(state, p) {
+  const skill = pendingTargetSkill(state, p);
+  if (!skill) return null;
+  const opts = candidates(state, p.side, skill);
+  const remembered = p.last?.[currentUnit(p)]?.[kindOf(skill)];
+  return opts.includes(remembered) ? remembered : opts.length === 1 ? opts[0] : null;
 }
 
 export function chooseTarget(state, p, unitId) {
-  if (!targetOptions(state, p).includes(unitId)) return p;
+  if (!targetOptions(state, p).includes(unitId)) return p;   // 対象のない技を選んでいる間は何もしない
   return confirm(state, p, currentUnit(p), p.pendingSkill, unitId);
 }
 
