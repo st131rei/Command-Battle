@@ -406,3 +406,16 @@ test('アンカー: 「最後に動く」の切り替えは特性を持つキャ
   assert.equal(commandsOf(n).A0.anchor, true);
   assert.equal(commandsOf(toggleAnchor(s, n, 'A0')).A0.anchor, undefined);
 });
+
+test('スモール: 2回目の途中で他のキャラに切り替えて戻ると、2回目から選び直せる', () => {
+  const s = battle();
+  getUnit(s, 'A0').trait2 = 'small';
+  let p = createPicker(s, 'A');
+  p = chooseTarget(s, chooseSkill(s, p, 0), 'B1');   // 1回目を決めて2回目へ
+  p = focus(s, p, 'A1');
+  assert.equal(isSecondStage(p), false);
+  p = focus(s, p, 'A0');
+  assert.equal(isSecondStage(p), true);
+  p = twice(s, p, 1);
+  assert.deepEqual(commandsOf(p).A0.second, { skill: 1, target: null });
+});

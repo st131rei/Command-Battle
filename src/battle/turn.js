@@ -47,7 +47,8 @@ function act(ctx, id, cmd, opts = {}) {
   }
   applySkill(ctx, u, skill, target, opts);
   // 特性「聖なる光」: 攻撃の技(必殺技・友情技を除く)のあと、確率で同じ技をもう1回(MP なし・行動ゲージなし)
-  if (u.alive && u.trait2 === 'holyLight' && skillIndex !== 3 && !opts.skill && skill.kind === 'attack' && rng() < BALANCE.holyChance) {
+  const attacks = skill.kind === 'attack' || (skill.kind === 'poison' && skill.power > 0);   // 威力のある毒の技も攻撃
+  if (u.alive && u.trait2 === 'holyLight' && skillIndex !== 3 && !opts.skill && attacks && rng() < BALANCE.holyChance) {
     const again = target && !getUnit(state, target).alive ? resolveTarget(state, u, skill, null, rng) : target;
     if (!target || again) {
       announceTrait(ctx, u, 'holyLight');

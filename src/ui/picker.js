@@ -27,8 +27,12 @@ export function createPicker(state, side, prev = null) {
     if (smallActive(u) && second && !(second.skill === 3 && first.skill === 3) && valid(u, second, u.mp - costOf(u, first.skill))) picks[id].second = { ...second };
   }
   // ターンの最初は必ず先頭のキャラから(選び済みでも)
-  return { ...p, picks, index: 0, pendingSkill: pendingOf(state, p, picks, 0, 0) };
+  const stage = stageFor(state, picks, order[0]);
+  return { ...p, picks, index: 0, stage, pendingSkill: pendingOf(state, p, picks, 0, stage) };
 }
+
+// スモールで1回目だけ決まっているキャラは2回目から選ぶ
+const stageFor = (state, picks, id) => (id && picks[id] && !picks[id].second && needsSecond(state, id) ? 1 : 0);
 
 const costOf = (u, k) => (k === 1 || k === 2 ? skillsOf(u)[k].mp : 0);
 // その MP で使えるか(必殺技はゲージ)
@@ -119,7 +123,8 @@ function confirm(state, p, id, skill, target) {
 export function focus(state, p, unitId) {
   const i = p.order.indexOf(unitId);
   if (i < 0) return p;
-  return { ...p, index: i, stage: 0, pendingSkill: pendingOf(state, p, p.picks, i, 0) };
+  const stage = stageFor(state, p.picks, unitId);
+  return { ...p, index: i, stage, pendingSkill: pendingOf(state, p, p.picks, i, stage) };
 }
 
 // キャラをタップしたとき: 対象待ちで候補なら対象に、自分の側なら切り替え

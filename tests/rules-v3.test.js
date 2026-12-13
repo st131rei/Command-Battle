@@ -151,3 +151,13 @@ test('CPU: 必殺技が撃てれば撃ち、それ以外は使える技と生き
     }
   }
 });
+
+test('聖なる光: 威力のある毒の技でも発動する', () => {
+  const s = battle([{ charId: 'p3-sr' }, {}, {}]);
+  getUnit(s, 'A0').trait2 = 'holyLight';
+  const old = BALANCE.holyChance; BALANCE.holyChance = 1;
+  try {
+    const r = resolveTurn(s, { A0: { skill: 1, target: 'B0' }, A1: { skill: 1 }, A2: { skill: 1 }, B0: { skill: 1 }, B1: { skill: 1 }, B2: { skill: 1 } }, mid);
+    assert.ok(r.events.some(e => e.type === 'trait' && e.trait === 'holyLight' && e.unit === 'A0'));
+  } finally { BALANCE.holyChance = old; }
+});
