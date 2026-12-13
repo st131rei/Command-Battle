@@ -62,7 +62,7 @@ button.primary { background: #3d6df2; font-size: 20px; padding: 12px 32px; }
 .unit.down { opacity: .35; filter: grayscale(1); transform: translateY(1.5cqh); }
 
 /* 1行ログ */
-.line { position: absolute; left: 1.5cqw; top: 41cqh; width: 54cqw; text-align: center; z-index: 5; pointer-events: none; }
+.line { position: absolute; left: 20cqw; top: 54cqh; width: 60cqw; text-align: center; z-index: 5; pointer-events: none; }
 .line span { display: inline-block; background: rgba(0,0,0,.72); border: .2cqw solid #ffd24a; border-radius: 3cqw; padding: .6cqh 2cqw; font-size: 1.8cqw; font-weight: 800; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .line span.hint { border-color: #6b7db3; color: #cfd8f5; }
 .line span.crit, .line span.combo, .line span.friendship { color: #ffd24a; }

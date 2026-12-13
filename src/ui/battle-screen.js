@@ -136,7 +136,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
         b.addEventListener('click', () => { audio?.playSe('se-tap'); picker = chooseSkill(shown, picker, o.index); draw(); });
         skills.append(b);
       }
-      setLine(picker.pendingSkill === null ? `${u.name}の技を選んでね` : '対象をタップ', 'hint');
+      setLine(picker.pendingSkill === null ? '' : '対象をタップ', 'hint');
       if (lastSelect !== cur) { lastSelect = cur; audio?.playVoice(u.friend, 'select'); }
     } else if (phase === 'pick' || phase === 'wait') {
       lastSelect = null;
@@ -151,7 +151,9 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
 
   const draw = () => { drawUnits(); drawControls(); };
 
+  // 空の文字なら何も出さない
   function setLine(text, kind) {
+    if (!text) { lineEl.replaceChildren(); return; }
     lineEl.replaceChildren(el('span', kind, text));
     restart(lineEl, 'pop');
   }
