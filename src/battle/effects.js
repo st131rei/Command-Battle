@@ -73,7 +73,7 @@ function addMod(ctx, unit, skill) {
   ctx.events.push({ type: 'mod', unit: unit.id, stat: skill.stat, mult: skill.mult, turns: skill.turns });
 }
 
-const POISON_TURNS = 3;
+export const POISON_TURNS = 3;
 
 // HP を回復する(最大 HP まで)。倒れていれば何もしない
 export function healUnit(ctx, unit, amount) {
