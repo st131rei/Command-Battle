@@ -47,10 +47,12 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     const mine = u.side === mySide;
     const card = el('div', 'unit ' + (mine ? 'ally' : 'enemy'));
     const info = el('div', 'info');
-    // 相手の札も同じ形。一番上の行は、自分なら選んだ技、相手なら名前(相手の選択は出さない)
-    info.append(el('div', 'pick' + (mine ? '' : ' name'), mine ? null : u.name), el('div', 'num hp-num'), el('div', 'bar hp'), el('div', 'num mp-num'), el('div', 'bar mp'), el('div', 'bar gauge'));
+    // 右の列: 名前と Lv / 状態マーク / 選んだ技(相手は空。相手の選択は出さない) / HP / MP / 必殺ゲージ
+    const nm = el('div', 'nm');
+    nm.append(el('span', null, u.name), el('small', null, `Lv${u.level ?? 1}`));
+    info.append(nm, el('div', 'badges'), el('div', 'pick' + (mine ? '' : ' none')), el('div', 'num hp-num'), el('div', 'bar hp'), el('div', 'num mp-num'), el('div', 'bar mp'), el('div', 'bar gauge'));
     for (const b of info.querySelectorAll('.bar')) b.append(el('i'));
-    card.append(portrait(u, 'face'), info, el('div', 'badges'), el('div', 'lv', `Lv${u.level ?? 1}`));
+    card.append(portrait(u, 'face'), info);
     bindPress(card, () => onTap(u.id), () => showDetail(u.id));
     (mine ? allies : enemies).append(card);
     cards[u.id] = card;
