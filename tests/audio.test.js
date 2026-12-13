@@ -176,6 +176,7 @@ test('AudioContext 経路: 読み込み・解読の失敗は黙って無視し�
 test('AudioContext 経路: 声は優先度で上書き、BGM はループして消音で止まる', async () => {
   const { ctx, started } = fakeCtx();
   const a = createAudio({ settings: DEFAULT_SETTINGS, ctx, load: async () => new ArrayBuffer(8) });
+  a.unlock();
   a.playVoice('p1', 'attack1'); await flush(); await flush();
   a.playVoice('p2', 'damage1'); await flush(); await flush();
   assert.equal(started.length, 1);
@@ -200,4 +201,19 @@ test('playVoice は鳴らした声の取っ手(onEnd)を返し、鳴らさなか
   assert.equal(ended, 1);
   a.setSettings({ ...DEFAULT_SETTINGS, muted: true });
   assert.equal(a.playVoice('p1', 'special'), null);
+});
+
+test('鳴らせなかった声は終わったことにする(演出が声待ちで止まらない): play() が拒否 / AudioContext が止まっている', async () => {
+  const { makeAudio } = fakeAudio({ reject: true });
+  const a = createAudio({ settings: DEFAULT_SETTINGS, makeAudio });
+  let ended = 0;
+  a.playVoice('p1', 'special').onEnd(() => ended++);
+  await flush();
+  assert.equal(ended, 1);
+  const { ctx } = fakeCtx();   // resume していない(suspended)
+  const b = createAudio({ settings: DEFAULT_SETTINGS, ctx, load: async () => new ArrayBuffer(8) });
+  let ended2 = 0;
+  b.playVoice('p1', 'special').onEnd(() => ended2++);
+  await flush(); await flush();
+  assert.equal(ended2, 1);
 });

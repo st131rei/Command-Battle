@@ -77,6 +77,8 @@ function webBackend(ctx, load) {
         node.connect(gain);
         node.onended = () => h.finish();
         node.start(0);
+        // 止まっている(resume 前・着信などで中断)と onended が来ないので、終わったことにする
+        if (ctx.state && ctx.state !== 'running') h.finish();
       }).catch(() => h.finish());
       return h;
     },
@@ -105,8 +107,8 @@ function elementBackend(makeAudio) {
       a.addEventListener('error', () => h.finish());
       try {
         const p = a.play();
-        if (p && typeof p.catch === 'function') p.catch(() => {});
-      } catch { /* 鳴らせない */ }
+        if (p && typeof p.catch === 'function') p.catch(() => h.finish());
+      } catch { h.finish(); }
       return h;
     },
   };

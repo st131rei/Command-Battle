@@ -361,6 +361,8 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     showTurn(result, done) {
       if (phase === 'over') return;
       if (phase === 'play') finishPlayback();   // 前のターンの再生中に次が届いたら、前を最後まで進めてから
+      // 長押しの詳細やログを開いたまま結果が届いたら閉じる(閉じるタップで再生が飛ばされないように)
+      for (const o of root.querySelectorAll('.overlay')) o.remove();
       resolved = result;
       onPlaybackEnd = done || null;
       shown = structuredClone(shown);

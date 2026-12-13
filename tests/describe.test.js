@@ -30,8 +30,8 @@ test('skillSummary', () => {
 test('describeSkill', () => {
   assert.equal(describeSkill(atk('x', 150)), '敵1体に威力150の攻撃');
   assert.equal(describeSkill(debuff('x', 'enemy', 'def', 0.7, 0.6)), '敵1体の防御を0.7倍にする(2ターン・基本確率60%、集中の差で上下)');
-  assert.equal(describeSkill({ name: 'x', kind: 'guard', target: 'self', mp: 10 }), 'このターン、味方1体への単体攻撃を代わりに受ける');
-  assert.equal(describeSkill({ name: 'x', kind: 'counter', target: 'self', mp: 10 }), 'このターン、攻撃を受けたら威力60で反撃');
+  assert.equal(describeSkill({ name: 'x', kind: 'guard', target: 'self', mp: 10 }), 'このターン、他の味方への単体攻撃(毒の技も)を代わりに受ける');
+  assert.equal(describeSkill({ name: 'x', kind: 'counter', target: 'self', mp: 10 }), 'このターン、単体攻撃を受けたら威力60で反撃');
   assert.equal(describeSkill(heal('x', 'allyAll', 0.5, 0, { cure: true, also: [buff('y', 'allyAll', 'def', 1.2)] })),
     '味方全体のHPを最大の50%回復し、毒を治す。味方全体の防御を1.2倍にする(2ターン)');
   assert.equal(describeSkill({ ...poison('x', 'enemy', 0.6), power: 80 }), '敵1体に威力80の攻撃。毒にする(3ターン・基本確率60%、集中の差で上下)');
@@ -40,7 +40,7 @@ test('describeSkill', () => {
 
 test('traitInfo', () => {
   assert.deepEqual(traitInfo('reviveOnce'), { name: '一度だけ復活', text: '一度だけ、倒れてもHP30%で立ち上がる' });
-  assert.equal(traitInfo('counterChance').text, '攻撃を受けると20%の確率で反撃する');
+  assert.equal(traitInfo('counterChance').text, '単体攻撃を受けると20%の確率で反撃する');
   assert.equal(traitInfo('regen').text, 'ターンの終わりにHPを最大の5%回復する');
   assert.ok(traitInfo('firstStrike').text && traitInfo('poisonImmune').text);
   assert.equal(traitInfo(null), null);
@@ -61,4 +61,10 @@ test('全キャラの全技・友情技で説明と要約が空でなく、undef
     }
   }
   for (const c of Object.values(CHARACTERS)) if (c.trait) assert.ok(traitInfo(c.trait), c.id);
+});
+
+test('確率は実際のバトルと同じく 10〜95% に収めて出す', () => {
+  assert.equal(skillSummary(debuff('x', 'enemy', 'def', 0.7, 1)), '敵1体・防御×0.7・95%');
+  assert.equal(describeSkill(poison('x', 'enemy', 1)), '敵1体を毒にする(3ターン・基本確率95%、集中の差で上下)');
+  assert.equal(skillSummary(poison('x', 'enemy', 0.05)), '敵1体・毒10%');
 });
