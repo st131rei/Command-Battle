@@ -11,20 +11,20 @@ const bGuard = { B0: { skill: 1 }, B1: { skill: 1 }, B2: { skill: 1 } };
 const actions = events => events.filter(e => e.type === 'action');
 const dmg = (events, actor) => events.filter(e => e.type === 'damage' && e.actor === actor).map(e => e.amount);
 
-test('必殺技も通常の技と同じく素早さ順で処理される(遅い必殺技は速い通常の技の後)', () => {
+test('連携: 必殺技は、必殺を出すキャラのうち一番早いキャラの番にまとめて撃つ(遅い必殺技も繰り上がる)', () => {
   const s = battle([spd(10), spd(5), spd(8)], [{ stats: { hp: 99999, spd: 100 } }, { stats: { hp: 99999, spd: 90 } }, { stats: { hp: 99999, spd: 80 } }]);
   full(s, 'A0', 'A1');
   const { events } = resolveTurn(s, { A0: { skill: 3, target: 'B0' }, A1: { skill: 3, target: 'B0' } }, mid);
   assert.deepEqual(actions(events).map(e => [e.actor, e.skillIndex]),
-    [['B0', 0], ['B1', 0], ['B2', 0], ['A0', 3], ['A2', 0], ['A1', 3]]);
+    [['B0', 0], ['B1', 0], ['B2', 0], ['A0', 3], ['A1', 3], ['A2', 0]]);
 });
 
-test('間に通常の技が挟まっても、同じ側の2発目の必殺技は連携になる', () => {
+test('連携: 間に速い通常の技のキャラがいても、必殺技は一番早い必殺のキャラの番に続けて撃つ', () => {
   const mids = [{ stats: { hp: 99999, spd: 70 } }, { stats: { hp: 99999, spd: 60 } }, { stats: { hp: 99999, spd: 40 } }];
   const s = battle([spd(100), spd(50), spd(90)], mids);
   full(s, 'A0', 'A1');
   const { events } = resolveTurn(s, { ...bGuard, A0: { skill: 3, target: 'B1' }, A1: { skill: 3, target: 'B1' } }, mid);
-  assert.deepEqual(actions(events).map(e => e.actor), ['A0', 'A2', 'B0', 'B1', 'A1', 'B2']);
+  assert.deepEqual(actions(events).map(e => e.actor), ['A0', 'A1', 'A2', 'B0', 'B1', 'B2']);
   const c = events.find(e => e.type === 'combo');
   assert.deepEqual(c, { type: 'combo', side: 'A', count: 2, mult: 1.2 });
 });
@@ -106,4 +106,23 @@ test('友情技の対象の種類が元の必殺技と違っても、ちゃん�
   } finally {
     FRIENDSHIPS[0].skill = saved;
   }
+});
+
+test('連携: 一番早い必殺のキャラが番の前に倒れても、残りは次に早い必殺のキャラの番にまとめて撃つ', () => {
+  const s = battle([spd(10), spd(50), spd(40)], [{ stats: { hp: 99999, spd: 100 } }, { stats: { hp: 99999, spd: 20 } }, { stats: { hp: 99999, spd: 5 } }]);
+  full(s, 'A0', 'A1', 'A2');
+  getUnit(s, 'A1').alive = false; getUnit(s, 'A1').hp = 0;
+  const { events } = resolveTurn(s, { ...bGuard, A0: { skill: 3, target: 'B0' }, A1: { skill: 3, target: 'B0' }, A2: { skill: 3, target: 'B0' } }, mid);
+  assert.deepEqual(actions(events).map(e => e.actor), ['B0', 'A2', 'A0', 'B1', 'B2']);
+});
+
+test('連携: アンカーで最後を選んだキャラの必殺技は最後のまま(連携の人数には入る)', () => {
+  const s = battle([spd(100), spd(90), spd(80)], tank);
+  full(s, 'A0', 'A1');
+  getUnit(s, 'A0').trait2 = 'anchor';
+  const { events } = resolveTurn(s, { ...bGuard, A0: { skill: 3, target: 'B0', anchor: true }, A1: { skill: 3, target: 'B0' } }, mid);
+  const order = actions(events).map(e => e.actor);
+  assert.equal(order.at(-1), 'A0');
+  assert.ok(order.indexOf('A1') < order.indexOf('A2'));   // A1 は自分の番(A2 より早い)
+  assert.equal(events.filter(e => e.type === 'combo').every(e => e.count === 2), true);
 });

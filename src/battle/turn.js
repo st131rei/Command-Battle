@@ -58,7 +58,7 @@ function act(ctx, id, cmd, opts = {}) {
   addGauge(ctx, u, BALANCE.gauge.action);   // 技を使ったら(攻撃に限らず)+15
 }
 
-// 必殺技: そのターンにその側で必殺技を選んだ人数で連携倍率を決め、撃った全員に掛ける。
+// 必殺技: そのターンにその側で必殺技を選んだ人数で連携倍率を決め、撃った全員に掛ける(撃つのは一番早い必殺のキャラの番にまとめて)。
 // 友情ペアなら2発目を友情技に差し替える(間に通常の技が挟まっても数える)。fired / usedPairs はターン内で共有する
 function fireSpecial(ctx, id, cmd, fired, usedPairs, count, extraMult) {
   const u = getUnit(ctx.state, id);
@@ -103,22 +103,38 @@ export function resolveTurn(input, commands, rng) {
     if (c.skill === 3) count[side]++;
     if (c.second?.skill === 3) count[side]++;
   }
-  for (const id of actionOrder(state, norm, rng)) {
+  // 連携: 同じ側で必殺技を選んだキャラは、その中で一番早いキャラの番にまとめて続けて撃つ
+  // (アンカーで最後を選んだキャラは最後のまま。スモールの2回目は自分の番に動く)
+  const order = actionOrder(state, norm, rng);
+  const anchoredOf = id => { const c = norm[id]; return !!c.anchor && !skillsOf(getUnit(state, id))[c.skill]?.first; };
+  const grouped = id => norm[id].skill === 3 && !anchoredOf(id);
+  const specialDone = new Set();
+  const runCmd = (id, cmd) => {
+    const extraMult = anchoredOf(id) ? BALANCE.anchorMult : 1;
+    if (cmd.skill === 3) fireSpecial(ctx, id, cmd, fired, usedPairs, count, extraMult);
+    else act(ctx, id, cmd, extraMult === 1 ? {} : { mult: extraMult });
+  };
+  turnLoop:
+  for (const id of order) {
     const u = getUnit(state, id);
     const c = norm[id];
-    // アンカーでも「最初に動く」技(かばう SSR)を選んだら、アンカーは働かない
-    const anchored = c.anchor && !skillsOf(u)[c.skill]?.first;
-    const extraMult = anchored ? BALANCE.anchorMult : 1;
-    if (anchored && u.alive) announceTrait(ctx, u, 'anchor');
-    const run = cmd => {
-      if (cmd.skill === 3) fireSpecial(ctx, id, cmd, fired, usedPairs, count, extraMult);
-      else act(ctx, id, cmd, extraMult === 1 ? {} : { mult: extraMult });
-    };
-    run(c);
-    if (checkWinner(ctx)) break;
+    if (!specialDone.has(id)) {
+      if (grouped(id)) {
+        // この側で最初の必殺技: 同じ側の必殺技を素早さ順にまとめて撃つ
+        for (const m of order.filter(x => grouped(x) && !specialDone.has(x) && getUnit(state, x).side === u.side)) {
+          specialDone.add(m);
+          runCmd(m, norm[m]);
+          if (checkWinner(ctx)) break turnLoop;
+        }
+      } else {
+        if (anchoredOf(id) && u.alive) announceTrait(ctx, u, 'anchor');
+        runCmd(id, c);
+        if (checkWinner(ctx)) break;
+      }
+    }
     if (c.second && u.alive) {
       announceTrait(ctx, u, 'small');
-      run(c.second);
+      runCmd(id, c.second);
       if (checkWinner(ctx)) break;
     }
   }
