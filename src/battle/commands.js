@@ -1,6 +1,7 @@
 import { getUnit, aliveUnits, enemySide, skillsOf, canUseSkill } from './state.js';
 import { effectiveStat } from './damage.js';
 import { pick } from './rng.js';
+import { BALANCE } from '../data/balance.js';
 
 // 技の target に合う対象を決める。不正ならその側のランダムな生存ユニット
 export function resolveTarget(state, unit, skill, wanted, rng) {
@@ -22,17 +23,34 @@ export function normalizeCommands(state, commands, rng) {
     const c = commands?.[u.id];
     const ok = c && Number.isInteger(c.skill) && c.skill >= 0 && c.skill <= 3 && canUseSkill(u, c.skill);
     const skill = ok ? c.skill : 0;
-    out[u.id] = { skill, target: resolveTarget(state, u, skillsOf(u)[skill], ok ? c.target : null, rng) };
+    const n = { skill, target: resolveTarget(state, u, skillsOf(u)[skill], ok ? c.target : null, rng) };
+    if (c?.anchor === true && u.trait2 === 'anchor') n.anchor = true;
+    const second = smallSecond(state, u, skill, c?.second, rng);
+    if (second) n.second = second;
+    out[u.id] = n;
   }
   return out;
 }
 
-// 行動順: 必殺技も通常の技も区別せず、先制が前、あとは実効素早さの降順(同値は乱数)
+// 特性「スモール」: ターンの始めに HP が smallHp 以上なら2つ目の技。必殺技は2回のうち1回、MP は2回ぶん
+export const smallActive = u => u.trait2 === 'small' && u.hp >= u.stats.hp * BALANCE.smallHp;
+function smallSecond(state, u, first, c, rng) {
+  if (!smallActive(u)) return null;
+  c = c || { skill: 0 };   // 2回目を選んでいなければ技1
+  const skills = skillsOf(u);
+  const mpLeft = u.mp - (first === 1 || first === 2 ? skills[first].mp : 0);
+  let k = Number.isInteger(c.skill) && c.skill >= 0 && c.skill <= 3 ? c.skill : 0;
+  if (k === 3 && (first === 3 || !canUseSkill(u, 3))) k = 0;
+  if ((k === 1 || k === 2) && mpLeft < skills[k].mp) k = 0;
+  return { skill: k, target: resolveTarget(state, u, skills[k], k === c.skill ? c.target : null, rng) };
+}
+
+// 行動順: 必殺技も通常の技も区別せず実効素早さの降順(同値は乱数)。アンカーで「最後に動く」を選んだキャラは全員の後
 export function actionOrder(state, normalized, rng) {
   return Object.keys(normalized).map(id => {
     const u = getUnit(state, id);
-    return { id, first: u.trait === 'firstStrike', spd: effectiveStat(u, 'spd'), tie: rng() };
-  }).sort((a, b) => (b.first - a.first) || b.spd - a.spd || b.tie - a.tie).map(k => k.id);
+    return { id, last: normalized[id].anchor ? 1 : 0, spd: effectiveStat(u, 'spd'), tie: rng() };
+  }).sort((a, b) => (a.last - b.last) || b.spd - a.spd || b.tie - a.tie).map(k => k.id);
 }
 
 // ホストとゲストのコマンドを1つにまとめる。各プレイヤーは自分の側(A=ホスト、B=ゲスト)だけ

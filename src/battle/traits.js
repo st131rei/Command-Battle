@@ -26,6 +26,5 @@ export function rollCounterTrait(ctx, unit) {
   return true;
 }
 
-export function announceFirstStrike(ctx, unit) {
-  if (unit.trait === 'firstStrike' && unit.alive) announce(ctx, unit, 'firstStrike');
-}
+// 特性の発動を知らせる(アンカー・聖なる光・スモールなど)
+export const announceTrait = (ctx, unit, trait) => announce(ctx, unit, trait);

@@ -1,7 +1,7 @@
 import { getUnit, aliveUnits, skillsOf } from './state.js';
 import { normalizeCommands, actionOrder, resolveTarget } from './commands.js';
 import { applySkill, endOfTurn, addGauge } from './effects.js';
-import { announceFirstStrike } from './traits.js';
+import { announceTrait } from './traits.js';
 import { pick } from './rng.js';
 import { FRIENDSHIPS } from '../data/characters.js';
 import { BALANCE } from '../data/balance.js';
@@ -46,24 +46,32 @@ function act(ctx, id, cmd, opts = {}) {
     events.push({ type: 'gauge', unit: id, value: 0 });
   }
   applySkill(ctx, u, skill, target, opts);
+  // 特性「聖なる光」: 攻撃の技(必殺技・友情技を除く)のあと、確率で同じ技をもう1回(MP なし・行動ゲージなし)
+  if (u.alive && u.trait2 === 'holyLight' && skillIndex !== 3 && !opts.skill && skill.kind === 'attack' && rng() < BALANCE.holyChance) {
+    const again = target && !getUnit(state, target).alive ? resolveTarget(state, u, skill, null, rng) : target;
+    if (!target || again) {
+      announceTrait(ctx, u, 'holyLight');
+      applySkill(ctx, u, skill, again, opts);
+    }
+  }
   addGauge(ctx, u, BALANCE.gauge.action);   // 技を使ったら(攻撃に限らず)+15
 }
 
-// 必殺技: そのターンに側ごとに撃った数で連携倍率、友情ペアなら2発目を友情技に差し替える
-// (間に通常の技が挟まっても数える)。fired / usedPairs はターン内で共有する
-function fireSpecial(ctx, id, norm, fired, usedPairs) {
+// 必殺技: そのターンにその側で必殺技を選んだ人数で連携倍率を決め、撃った全員に掛ける。
+// 友情ペアなら2発目を友情技に差し替える(間に通常の技が挟まっても数える)。fired / usedPairs はターン内で共有する
+function fireSpecial(ctx, id, cmd, fired, usedPairs, count, extraMult) {
   const u = getUnit(ctx.state, id);
   if (!u.alive) return;
   const mine = fired[u.side];
-  const n = mine.length + 1;
-  const opts = { mult: BALANCE.combo[n - 1] };
+  const n = count[u.side];
+  const opts = { mult: BALANCE.combo[Math.min(n, BALANCE.combo.length) - 1] * extraMult };
   let partner = null, f = null;
   for (const p of mine) {
     f = FRIENDSHIPS.findIndex(fr => !usedPairs.has(u.side + fr.pair.join()) &&
       fr.pair.includes(u.friend) && fr.pair.includes(p.friend) && u.friend !== p.friend);
     if (f >= 0) { partner = p; break; }
   }
-  if (n >= 2) ctx.events.push({ type: 'combo', side: u.side, count: n, mult: opts.mult });
+  if (n >= 2) ctx.events.push({ type: 'combo', side: u.side, count: n, mult: BALANCE.combo[Math.min(n, BALANCE.combo.length) - 1] });
   if (partner) {
     const fr = FRIENDSHIPS[f];
     usedPairs.add(u.side + fr.pair.join());
@@ -71,7 +79,7 @@ function fireSpecial(ctx, id, norm, fired, usedPairs) {
     ctx.events.push({ type: 'friendship', units: [partner.id, u.id], name: fr.skill.name });
   }
   mine.push(u);
-  act(ctx, id, norm[id], opts);
+  act(ctx, id, cmd, opts);
 }
 
 export function resolveTurn(input, commands, rng) {
@@ -81,11 +89,28 @@ export function resolveTurn(input, commands, rng) {
   if (state.turn === BALANCE.lateStart + 1) ctx.events.push({ type: 'late' });   // 長期戦の始まりを知らせる
   const norm = normalizeCommands(state, commands, rng);
   const fired = { A: [], B: [] }, usedPairs = new Set();
+  const count = { A: 0, B: 0 };   // その側で必殺技を選んだ人数(連携の倍率)
+  for (const [id, c] of Object.entries(norm)) {
+    const side = getUnit(state, id).side;
+    if (c.skill === 3) count[side]++;
+    if (c.second?.skill === 3) count[side]++;
+  }
   for (const id of actionOrder(state, norm, rng)) {
-    announceFirstStrike(ctx, getUnit(state, id));
-    if (norm[id].skill === 3) fireSpecial(ctx, id, norm, fired, usedPairs);
-    else act(ctx, id, norm[id]);
+    const u = getUnit(state, id);
+    const c = norm[id];
+    const extraMult = c.anchor ? BALANCE.anchorMult : 1;
+    if (c.anchor && u.alive) announceTrait(ctx, u, 'anchor');
+    const run = cmd => {
+      if (cmd.skill === 3) fireSpecial(ctx, id, cmd, fired, usedPairs, count, extraMult);
+      else act(ctx, id, cmd, extraMult === 1 ? {} : { mult: extraMult });
+    };
+    run(c);
     if (checkWinner(ctx)) break;
+    if (c.second && u.alive) {
+      announceTrait(ctx, u, 'small');
+      run(c.second);
+      if (checkWinner(ctx)) break;
+    }
   }
   if (!state.winner) { endOfTurn(ctx); checkWinner(ctx); }
   state.turn += 1;

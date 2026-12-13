@@ -42,7 +42,9 @@ test('mod: 上がった / 下がった', () => {
 test('miss / status / poison', () => {
   assert.deepEqual(f({ type: 'miss', actor: 'A0', target: 'B0' }), { text: '相手の仮Bには効かなかった', kind: 'info' });
   assert.deepEqual(f({ type: 'status', unit: 'B0', status: 'poison', turns: 3 }), { text: '相手の仮Bは毒になった', kind: 'bad' });
-  assert.deepEqual(f({ type: 'poison', unit: 'A0', amount: 46, hp: 100 }), { text: '仮Aは毒で 46 ダメージ', kind: 'bad' });
+  assert.deepEqual(f({ type: 'dot', unit: 'A0', kind: 'poison', amount: 46, hp: 100 }), { text: '仮Aは毒で 46 ダメージ', kind: 'bad' });
+  assert.deepEqual(f({ type: 'status', unit: 'B0', status: 'burn', turns: 2 }), { text: '相手の仮Bはやけどになった', kind: 'bad' });
+  assert.deepEqual(f({ type: 'dot', unit: 'A0', kind: 'devour', amount: 9, hp: 100 }), { text: '仮Aは食撃で 9 ダメージ', kind: 'bad' });
 });
 
 test('cover / counter / stance', () => {
@@ -57,11 +59,13 @@ test('combo / friendship', () => {
   assert.deepEqual(f({ type: 'friendship', units: ['A0', 'A1'], name: '仮・友情アタック' }), { text: '友情技「仮・友情アタック」!', kind: 'friendship' });
 });
 
-test('trait 4種', () => {
+test('trait の知らせ', () => {
   assert.deepEqual(f({ type: 'trait', unit: 'A0', trait: 'reviveOnce', hp: 138 }), { text: '仮Aは立ち上がった!', kind: 'trait' });
   assert.equal(f({ type: 'trait', unit: 'B0', trait: 'poisonImmune' }).text, '相手の仮Bは毒を受けつけない');
   assert.equal(f({ type: 'trait', unit: 'B0', trait: 'counterChance' }).text, '相手の仮Bの特性:反撃');
-  assert.equal(f({ type: 'trait', unit: 'A2', trait: 'firstStrike' }).text, '仮Cの特性:先制');
+  assert.equal(f({ type: 'trait', unit: 'A2', trait: 'anchor' }).text, '仮Cの特性:アンカー(最後に全力で動く)');
+  assert.equal(f({ type: 'trait', unit: 'A2', trait: 'holyLight' }).text, '仮Cの特性:聖なる光! もう一度');
+  assert.equal(f({ type: 'trait', unit: 'A2', trait: 'small' }).text, '仮Cの特性:スモール! もう一度動く');
 });
 
 test('end は視点で変わる', () => {

@@ -29,7 +29,7 @@ test('毒無効: 毒が付かず trait イベントが出る', () => {
   const { state, events } = resolveTurn(s, { ...quiet, A0: { skill: 1, target: 'B0' } }, () => 0);
   assert.ok(traitEv(events, 'B0', 'poisonImmune'));
   assert.ok(!events.some(e => e.type === 'status' && e.unit === 'B0'));
-  assert.equal(getUnit(state, 'B0').status.poison, 0);
+  assert.deepEqual(getUnit(state, 'B0').dots, []);
 });
 
 test('確率カウンター: 当たりで反撃、外れで反撃なし', () => {
@@ -42,15 +42,6 @@ test('確率カウンター: 当たりで反撃、外れで反撃なし', () => 
   assert.ok(!miss.some(e => e.type === 'counter'));
 });
 
-test('先制: 遅くても通常フェーズで先に動き、trait イベントが出る', () => {
-  const s = battle([{ charId: 'p1-sr', stats: { spd: 10 } }, spd(90), spd(80)], [spd(95), spd(20), spd(10)]);
-  const { events } = resolveTurn(s, {}, makeRng(1));
-  const t = events.findIndex(e => e.type === 'trait' && e.unit === 'A0' && e.trait === 'firstStrike');
-  const firstAction = events.findIndex(e => e.type === 'action');
-  assert.ok(t >= 0 && t < firstAction);
-  assert.equal(events[firstAction].actor, 'A0');
-});
-
 test('カウンター同士でも反撃は1回で止まる', () => {
   const s = battle([{ charId: 'p2-ssr', stats: { spd: 100 } }, spd(90), spd(80)],
     [{ charId: 'p2-ssr', stats: { spd: 30 } }, spd(20), spd(10)]);
@@ -61,9 +52,9 @@ test('カウンター同士でも反撃は1回で止まる', () => {
 test('復活 + 毒: 毒で倒れても復活する', () => {
   const s = battle([spd(100), spd(90), spd(80)], [{ charId: 'p1-ssr', stats: { spd: 30 } }, spd(20), spd(10)]);
   const b0 = getUnit(s, 'B0');
-  b0.hp = 1; b0.status.poison = 2;
+  b0.hp = 1; b0.dots = [{ kind: 'poison', dmg: 10, turns: 2, from: 'A0' }];
   const { state, events } = resolveTurn(s, { A0: { skill: 1 }, A1: { skill: 1 }, A2: { skill: 1 }, B0: { skill: 0, target: 'A1' }, B1: { skill: 1 }, B2: { skill: 1 } }, makeRng(1));
-  assert.ok(events.some(e => e.type === 'poison' && e.unit === 'B0'));
+  assert.ok(events.some(e => e.type === 'dot' && e.unit === 'B0'));
   assert.ok(traitEv(events, 'B0', 'reviveOnce'));
   assert.equal(getUnit(state, 'B0').alive, true);
 });

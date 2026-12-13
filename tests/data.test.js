@@ -52,7 +52,7 @@ test('検出: id とキーが一致しない', () => {
 
 test('仮キャラで全特性・全技種類・全体範囲が使われている', () => {
   const list = Object.values(CHARACTERS);
-  for (const t of ['reviveOnce', 'poisonImmune', 'counterChance', 'firstStrike']) {
+  for (const t of ['reviveOnce', 'poisonImmune', 'counterChance', 'tough', 'cleanse']) {
     assert.ok(list.some(c => c.trait === t), t);
   }
   const skills = list.flatMap(c => c.skills);

@@ -5,8 +5,20 @@ export const BALANCE = {
   critMultiplier: 1.5,
   critPerFocus: 1 / 400, critMax: 0.5,   // 会心率 = min(critMax, foc × critPerFocus)
   gauge: { action: 15, hit: 10, kill: 15 },   // 技を使う(攻撃・支援・弱体…)1回 +15、被弾1回 +10、敵を倒すと +15
-  combo: [1, 1.2, 1.5],       // その側で n 発目の必殺技の倍率
-  poisonRatio: 0.1,           // 毒: 毎ターン終了時に最大HP の 10%
+  combo: [1, 1.2, 1.3],       // そのターンにその側で必殺技を撃つ人数 n のとき、撃った全員に掛ける倍率
+  // 継続ダメージ: ターンの終わりに、かけた人の(かけた時点の)攻撃 × ratio。turns ターン続き、重ねると足される
+  dots: {
+    poison: { name: '毒', ratio: 0.5, turns: 3 },
+    bruise: { name: '打撲', ratio: 0.4, turns: 2 },
+    shock: { name: '電気', ratio: 0.3, turns: 3 },
+    devour: { name: '食撃', ratio: 0.3, turns: 3 },   // 与えたぶん、かけた人が回復する
+    burn: { name: 'やけど', ratio: 0.6, turns: 2 },
+  },
+  toughRatio: 0.5,           // 特性「タフネス」: 受ける継続ダメージの倍率
+  mpRegen: 5, mpRegenTrait: 10,   // ターンの終わりの MP 回復(特性「MP回復+」は 10)
+  anchorMult: 1.5,           // 特性「アンカー」: 最後に動いたときのダメージ倍率
+  holyChance: 0.2,           // 特性「聖なる光」: 攻撃の技のあと同じ技をもう1回の確率
+  smallHp: 0.8,              // 特性「スモール」: ターンの始めに HP がこの割合以上なら2回行動
   statusChanceFocus: 1 / 200, statusChanceMin: 0.1, statusChanceMax: 0.95,
   reviveRatio: 0.3,
   counterPower: 60,

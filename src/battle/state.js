@@ -5,10 +5,10 @@ function makeUnit(f, side, i) {
   return {
     id: side + i, side, charId: f.charId, friend: t.friend, name: t.name, rank: t.rank,
     level: Number.isInteger(f.level) && f.level >= 1 ? f.level : 1,
-    trait: t.trait,
+    trait: t.trait, trait2: t.trait2 ?? null,
     stats: { ...f.stats }, hp: f.stats.hp, mp: f.stats.mp,
     gauge: 0, gaugeMax: t.gaugeMax,
-    mods: [], status: { poison: 0 }, guarding: false, countering: false,
+    mods: [], dots: [], guarding: false, countering: false,
     traitUsed: false, alive: true,
   };
 }

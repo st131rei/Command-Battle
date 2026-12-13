@@ -103,7 +103,11 @@ button.primary { background: #3d6df2; font-size: 20px; padding: 12px 32px; }
 .done { position: absolute; right: 1.5cqw; top: 58cqh; width: 20cqw; height: 9.5cqh; border-radius: 4cqw; background: #d8262f; border: .3cqw solid #ff8a8a; color: #fff; font-size: 2.1cqw; font-weight: 900; letter-spacing: .1em; box-shadow: 0 .5cqh 1.2cqw rgba(0,0,0,.45); z-index: 4; }
 .done:disabled { opacity: .45; }
 
-#battle.playing .skills, #battle.playing .done { visibility: hidden; }
+/* 特性の切り替え(アンカー)・表示(スモール): 選択完了の左 */
+.trait-ctl { position: absolute; right: 23cqw; top: 58cqh; width: 19.5cqw; height: 9.5cqh; border-radius: 4cqw; background: rgba(0,0,0,.55); border: .3cqw solid #5a6a9a; color: #cfd8f5; font-size: max(1.6cqw, 10px); font-weight: 900; z-index: 4; }
+.trait-ctl.on { background: #3a2a00; border-color: #ffd24a; color: #ffd24a; }
+.trait-ctl.small:disabled { opacity: 1; }
+#battle.playing .skills, #battle.playing .done, #battle.playing .trait-ctl { visibility: hidden; }
 
 /* 演出 */
 .fx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 8; overflow: hidden; }

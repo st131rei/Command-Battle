@@ -1,4 +1,6 @@
-export const TRAITS = ['reviveOnce', 'poisonImmune', 'counterChance', 'firstStrike', 'regen'];
+export const TRAITS = ['reviveOnce', 'poisonImmune', 'counterChance', 'regen', 'tough', 'cleanse'];
+export const TRAITS2 = ['anchor', 'holyLight', 'small', 'mpRegen'];
+export const DOTS = ['poison', 'bruise', 'shock', 'devour', 'burn'];
 export const KINDS = ['attack', 'buff', 'debuff', 'poison', 'guard', 'counter', 'gauge', 'heal'];
 export const TARGETS = ['enemy', 'enemyAll', 'ally', 'allyAll', 'self'];
 const STATS = ['hp', 'mp', 'atk', 'def', 'spd', 'foc'];
@@ -22,6 +24,7 @@ function checkSkill(s, where, errs, nested = false) {
   if ((s.kind === 'debuff' || s.kind === 'poison') && !(isNum(s.chance) && s.chance >= 0 && s.chance <= 1)) errs.push(`${where}: chance が不正`);
   if (s.kind === 'gauge' && !(isNum(s.amount) && s.amount > 0)) errs.push(`${where}: amount が不正`);
   if (s.kind === 'heal' && !(isNum(s.ratio) && s.ratio > 0 && s.ratio <= 1)) errs.push(`${where}: ratio が不正`);
+  if (s.dot !== undefined && (s.kind !== 'poison' || !DOTS.includes(s.dot))) errs.push(`${where}: dot が不正`);
   if (s.cure !== undefined && typeof s.cure !== 'boolean') errs.push(`${where}: cure が不正`);
   if (s.also !== undefined) {
     if (nested) errs.push(`${where}: 追加効果の中に追加効果は書けない`);
@@ -42,6 +45,7 @@ export function validateData(chars, friendships) {
     for (const st of STATS) if (!(isNum(c.base?.[st]) && c.base[st] > 0)) errs.push(`${key}: base.${st} が不正`);
     if (!(isNum(c.gaugeMax) && c.gaugeMax > 0)) errs.push(`${key}: gaugeMax が不正`);
     if (c.trait !== null && !TRAITS.includes(c.trait)) errs.push(`${key}: 未知の特性 ${c.trait}`);
+    if (c.trait2 != null && !TRAITS2.includes(c.trait2)) errs.push(`${key}: 未知の特性 ${c.trait2}`);
     const pct = x => isNum(x) && x >= 0 && x <= 100;
     if (c.face !== undefined && !(c.face && pct(c.face.x) && pct(c.face.y))) errs.push(`${key}: face が不正`);
     if (c.flip !== undefined && typeof c.flip !== 'boolean') errs.push(`${key}: flip が不正`);

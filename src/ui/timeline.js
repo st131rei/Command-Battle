@@ -22,10 +22,15 @@ export function scheduleBeat(ms, voice, next, timers = { set: (f, t) => setTimeo
 }
 
 const STAT_SHORT = { atk: '攻', def: '防', spd: '速', foc: '集' };
+const DOT_NAME = { poison: '毒', bruise: '打撲', shock: '電気', devour: '食撃', burn: 'やけど' };
+export const isDotBadge = b => Object.values(DOT_NAME).some(n => b.startsWith(n));
 
 export function badgesOf(unit) {
   const out = (unit.mods || []).map(m => (STAT_SHORT[m.stat] || m.stat) + (m.mult > 1 ? '↑' : '↓') + (m.turns ?? ''));
-  if (unit.status?.poison > 0) out.push(`毒${unit.status.poison}`);
+  // 継続ダメージ: 種類ごとに重なった数(1つなら名前だけ)
+  const count = {};
+  for (const d of unit.dots || []) count[d.kind] = (count[d.kind] || 0) + 1;
+  for (const [kind, n] of Object.entries(count)) out.push(DOT_NAME[kind] + (n > 1 ? `×${n}` : ''));
   return out;
 }
 
@@ -87,10 +92,10 @@ export function buildTimeline(events, state, mySide, speed = 1) {
           se: e.crit || inSpecial ? 'se-hit-strong' : 'se-hit',
         });
         break;
-      case 'poison':
+      case 'dot':
         push(e, BEAT_MS.hit, {
           fx: [{ type: 'shake', unit: e.unit }, { type: 'number', unit: e.unit, amount: e.amount, kind: 'poison' }],
-          patch: [set(e.unit, { hp: e.hp })],
+          patch: [set(e.unit, { hp: e.hp, dots: e.dots })],
           se: 'se-debuff',
         });
         break;
@@ -102,7 +107,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
         });
         break;
       case 'cure':
-        push(e, BEAT_MS.info, { patch: [set(e.unit, { status: { ...u(e.unit).status, poison: 0 } })], se: 'se-heal' });
+        push(e, BEAT_MS.info, { patch: [set(e.unit, { dots: [] })], se: 'se-heal' });
         break;
       case 'faint':
         push(e, BEAT_MS.faint, {
@@ -111,7 +116,6 @@ export function buildTimeline(events, state, mySide, speed = 1) {
         });
         break;
       case 'trait':
-        if (e.trait === 'firstStrike') break;   // 毎ターン出て邪魔なので再生しない(順番を見れば分かる)
         if (e.hp != null) {
           push(e, BEAT_MS.hit, {
             fx: [{ type: 'revive', unit: e.unit }, { type: 'number', unit: e.unit, amount: e.hp, kind: 'heal' }],
@@ -131,11 +135,14 @@ export function buildTimeline(events, state, mySide, speed = 1) {
       }
       case 'status':
         push(e, BEAT_MS.info, {
-          patch: [set(e.unit, { status: { ...u(e.unit).status, [e.status]: e.turns } })], se: 'se-debuff',
+          patch: [set(e.unit, { dots: e.dots })], se: 'se-debuff',
         });
         break;
       case 'gauge':
         beats.push({ ms: 0, line: null, fx: [], patch: [set(e.unit, { gauge: e.value })], voice: null, se: null, waitVoice: false });
+        break;
+      case 'mp':   // ターンの終わりの MP 回復(表示だけ更新)
+        beats.push({ ms: 0, line: null, fx: [], patch: [set(e.unit, { mp: e.mp })], voice: null, se: null, waitVoice: false });
         break;
       case 'end': {
         const winner = e.winner === 'draw' ? null : work.units.find(x => x.side === e.winner && x.alive);

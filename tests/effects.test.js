@@ -49,17 +49,17 @@ test('防御デバフで受けるダメージが増える', () => {
   assert.ok(d2 > d1, `${d2} > ${d1}`);
 });
 
-test('毒: ターン終了時に最大HPの10%、3ターンで切れる', () => {
+test('毒: ターン終了時にかけた人の攻撃×0.5、3ターンで切れる', () => {
   let s = battle([{ charId: 'p3-sr', stats: { spd: 100 } }, spd(90), spd(80)],
     [{ charId: 'p1-ssr', stats: { hp: 5000, spd: 30 } }, spd(20), spd(10)]);
   let r = resolveTurn(s, { A0: { skill: 1, target: 'B0' } }, () => 0.5);
   assert.ok(r.events.some(e => e.type === 'status' && e.unit === 'B0' && e.status === 'poison' && e.turns === 3));
   const ticks = [...r.events];
   for (let i = 0; i < 3; i++) { r = resolveTurn(r.state, { A0: { skill: 0, target: 'B1' } }, makeRng(i)); ticks.push(...r.events); }
-  const p = ticks.filter(e => e.type === 'poison' && e.unit === 'B0');
+  const p = ticks.filter(e => e.type === 'dot' && e.unit === 'B0');
   assert.equal(p.length, 3);
-  for (const e of p) assert.equal(e.amount, 500);
-  assert.equal(getUnit(r.state, 'B0').status.poison, 0);
+  for (const e of p) assert.equal(e.amount, Math.round(getUnit(s, 'A0').stats.atk * 0.5));
+  assert.deepEqual(getUnit(r.state, 'B0').dots, []);
 });
 
 test('身代わり: 味方への単体攻撃を身代わりが受ける', () => {
@@ -105,7 +105,7 @@ test('ゲージ技: 味方のゲージが増える(上限まで)', () => {
 test('毒で両陣営が同じターンに全滅したら draw', () => {
   const s = battle([spd(100), spd(90), spd(80)], slow);
   kill(s, 'A1', 'A2', 'B1', 'B2');
-  for (const id of ['A0', 'B0']) { getUnit(s, id).hp = 1; getUnit(s, id).status.poison = 2; }
+  for (const id of ['A0', 'B0']) { getUnit(s, id).hp = 1; getUnit(s, id).dots = [{ kind: 'poison', dmg: 10, turns: 2, from: 'A0' }]; }
   const { state, events } = resolveTurn(s, { A0: { skill: 1 }, B0: { skill: 1 } }, makeRng(1));
   assert.equal(state.winner, 'draw');
   assert.deepEqual(events.at(-1), { type: 'end', winner: 'draw' });
@@ -118,10 +118,10 @@ test('命中率は下限0.1・上限0.95に収まる', () => {
   assert.equal(statusChance(lowFoc, lowFoc, 0.5), 0.5);
 });
 
-test('poison イベントの hp', () => {
+test('継続ダメージ(dot)イベントの hp', () => {
   const s = battle([spd(100), spd(90), spd(80)], slow);
-  const b0 = getUnit(s, 'B0'); b0.status.poison = 2;
+  const b0 = getUnit(s, 'B0'); b0.dots = [{ kind: 'poison', dmg: 30, turns: 2, from: 'A0' }];
   const { events } = resolveTurn(s, { A0: { skill: 1 }, A1: { skill: 1 }, A2: { skill: 1 }, B0: { skill: 1 }, B1: { skill: 1 }, B2: { skill: 1 } }, makeRng(1));
-  const p = events.find(e => e.type === 'poison' && e.unit === 'B0');
+  const p = events.find(e => e.type === 'dot' && e.unit === 'B0');
   assert.equal(p.hp, b0.stats.hp - p.amount);
 });

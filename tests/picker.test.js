@@ -16,7 +16,7 @@ test('生存している自分の3人を順に選ぶ。倒れた味方は飛ば�
   assert.equal(currentUnit(p), 'A2');
   p = twice(s, p, 1);
   assert.equal(currentUnit(p), null);
-  assert.equal(isComplete(p), true);
+  assert.equal(isComplete(s, p), true);
 });
 
 test('MP不足の技・ゲージ不足の必殺技は enabled: false で、選んでも進まない', () => {
@@ -70,7 +70,7 @@ test('全員選ぶと isComplete、commandsOf が3件', () => {
   const s = battle();
   let p = createPicker(s, 'A');
   for (let i = 0; i < 3; i++) p = chooseTarget(s, chooseSkill(s, p, 0), 'B0');
-  assert.equal(isComplete(p), true);
+  assert.equal(isComplete(s, p), true);
   assert.equal(Object.keys(commandsOf(p)).length, 3);
 });
 
@@ -79,7 +79,7 @@ test('途中までの commandsOf は確定ぶんだけ', () => {
   let p = chooseTarget(s, chooseSkill(s, createPicker(s, 'A'), 0), 'B1');
   p = chooseSkill(s, p, 0);   // A1 は対象待ち
   assert.deepEqual(commandsOf(p), { A0: { skill: 0, target: 'B1' } });
-  assert.equal(isComplete(p), false);
+  assert.equal(isComplete(s, p), false);
 });
 
 test('B 側の Picker は B の3人だけを扱う', () => {
@@ -98,9 +98,9 @@ test('2人目→1人目の順でも選べ、全員そろうと完了', () => {
   assert.equal(currentUnit(p), 'A2');      // 後ろの未選択を優先
   p = twice(s, p, 1);
   assert.equal(currentUnit(p), 'A0');      // 後ろに無ければ先頭から
-  assert.equal(isComplete(p), false);
+  assert.equal(isComplete(s, p), false);
   p = twice(s, p, 1);
-  assert.equal(isComplete(p), true);
+  assert.equal(isComplete(s, p), true);
   assert.equal(currentUnit(p), 'A1');      // 全員そろっても、順番どおり次のキャラを見直せる
 });
 
@@ -238,7 +238,7 @@ test('次のターン: 全員引き継げたら最初から完了、先頭のキ
   let p = createPicker(s, 'A');
   for (let i = 0; i < 3; i++) p = twice(s, p, 1);   // 全員かばう
   const n = createPicker(s, 'A', p);
-  assert.equal(isComplete(n), true);
+  assert.equal(isComplete(s, n), true);
   assert.equal(currentUnit(n), 'A0');
   assert.equal(n.pendingSkill, null);
 });
@@ -274,7 +274,7 @@ test('決めたら、選び済みのキャラでも順番どおり次のキャ�
   assert.equal(currentUnit(q), 'A2');
   q = twice(s, q, 1);
   assert.equal(currentUnit(q), null);
-  assert.equal(isComplete(q), true);
+  assert.equal(isComplete(s, q), true);
 });
 
 test('次のキャラが単体技を引き継いでいれば、その対象を選び直せる状態で移る', () => {
@@ -302,12 +302,12 @@ test('前のターンから引き継いでいても、技を1回押しただけ(
   let p = createPicker(s, 'A');
   for (let i = 0; i < 3; i++) p = twice(s, p, 1);
   let n = createPicker(s, 'A', p);
-  assert.equal(isComplete(n), true);
+  assert.equal(isComplete(s, n), true);
   n = chooseSkill(s, n, 0);                          // A0 攻撃を押したが対象をまだ選んでいない
-  assert.equal(isComplete(n), false);
+  assert.equal(isComplete(s, n), false);
   assert.deepEqual(commandsOf(n).A0, { skill: 1, target: null });   // 時間切れなら引き継いだ技のまま
   n = chooseTarget(s, n, 'B0');
-  assert.equal(isComplete(n), true);
+  assert.equal(isComplete(s, n), true);
 });
 
 test('かばうを1回押しただけの間は完了にしない(2回目で完了)', () => {
@@ -318,9 +318,9 @@ test('かばうを1回押しただけの間は完了にしない(2回目で完�
   p = twice(s, p, 1);
   let n = createPicker(s, 'A', p);
   n = chooseSkill(s, n, 1);
-  assert.equal(isComplete(n), false);
+  assert.equal(isComplete(s, n), false);
   n = chooseSkill(s, n, 1);
-  assert.equal(isComplete(n), true);
+  assert.equal(isComplete(s, n), true);
 });
 
 test('味方向けの技を選び済みのキャラに移っても対象待ちにしない(味方の札のタップは切り替え)', () => {
@@ -353,4 +353,56 @@ test('ターンの最初は必ず先頭のキャラ(生きている中で一番�
   kill(s, 'A0');
   n = createPicker(s, 'A', p);
   assert.equal(currentUnit(n), 'A1');
+});
+
+// ---- 特性スモール(2回行動)・アンカー ----
+import { toggleAnchor, isSecondStage } from '../src/ui/picker.js';
+
+test('スモール: 1回目を決めると同じキャラの2回目に移り、2回目を決めると次のキャラへ', () => {
+  const s = battle();
+  getUnit(s, 'A0').trait2 = 'small';
+  let p = createPicker(s, 'A');
+  p = chooseTarget(s, chooseSkill(s, p, 0), 'B1');
+  assert.equal(currentUnit(p), 'A0');
+  assert.equal(isSecondStage(p), true);
+  p = twice(s, p, 1);
+  assert.equal(currentUnit(p), 'A1');
+  assert.equal(isSecondStage(p), false);
+  assert.deepEqual(commandsOf(p).A0, { skill: 0, target: 'B1', second: { skill: 1, target: null } });
+});
+
+test('スモール: 2回目が決まるまで完了にしない。2回目は MP を1回目のぶん引いて判定し、必殺技は1回だけ', () => {
+  const s = battle();
+  const a0 = getUnit(s, 'A0'); a0.trait2 = 'small'; a0.mp = 10; a0.gauge = a0.gaugeMax;
+  let p = createPicker(s, 'A');
+  p = chooseTarget(s, chooseSkill(s, p, 3), 'B0');          // 1回目 必殺
+  assert.deepEqual(skillOptions(s, p).map(o => o.enabled), [true, true, true, false]);
+  p = createPicker(s, 'A');
+  p = chooseTarget(s, chooseSkill(s, p, 2), 'A1');          // 1回目 まもり(MP10)
+  assert.deepEqual(skillOptions(s, p).map(o => o.enabled), [true, false, false, true]);
+  for (const id of ['A1', 'A2']) { p = focus(s, p, id); p = twice(s, p, 1); }
+  assert.equal(isComplete(s, p), false);                     // A0 の2回目がまだ
+  p = chooseTarget(s, chooseSkill(s, focus(s, p, 'A0'), 2), 'A1');
+  p = chooseTarget(s, chooseSkill(s, p, 0), 'B0');
+  assert.equal(isComplete(s, p), true);
+});
+
+test('スモール: HP が80%未満なら2回目はない(1回目で次のキャラへ)', () => {
+  const s = battle();
+  const a0 = getUnit(s, 'A0'); a0.trait2 = 'small'; a0.hp = Math.floor(a0.stats.hp * 0.5);
+  const p = twice(s, createPicker(s, 'A'), 1);
+  assert.equal(currentUnit(p), 'A1');
+});
+
+test('アンカー: 「最後に動く」の切り替えは特性を持つキャラだけ、commandsOf に anchor が付き、次のターンに引き継ぐ', () => {
+  const s = battle();
+  getUnit(s, 'A0').trait2 = 'anchor';
+  let p = createPicker(s, 'A');
+  assert.equal(toggleAnchor(s, p, 'A1'), p);
+  p = toggleAnchor(s, p, 'A0');
+  p = chooseTarget(s, chooseSkill(s, p, 0), 'B0');
+  assert.deepEqual(commandsOf(p).A0, { skill: 0, target: 'B0', anchor: true });
+  const n = createPicker(s, 'A', p);
+  assert.equal(commandsOf(n).A0.anchor, true);
+  assert.equal(commandsOf(toggleAnchor(s, n, 'A0')).A0.anchor, undefined);
 });

@@ -73,7 +73,8 @@ function addMod(ctx, unit, skill) {
   ctx.events.push({ type: 'mod', unit: unit.id, stat: skill.stat, mult: skill.mult, turns: skill.turns });
 }
 
-export const POISON_TURNS = 3;
+// 継続ダメージの一覧(表示・イベント用のコピー)
+export const dotsOf = unit => unit.dots.map(d => ({ ...d }));
 
 // HP を回復する(最大 HP まで)。倒れていれば何もしない
 export function healUnit(ctx, unit, amount) {
@@ -95,16 +96,19 @@ export function applySkill(ctx, actor, skill, targetId, opts = {}) {
         dealDamage(ctx, actor, t, skill.power, opts);
         maybeCounter(ctx, actor, t, skill, opts);
         break;
-      case 'poison':
+      case 'poison': {   // 継続ダメージ(毒・打撲・電気・食撃・やけど)。skill.dot が種類(省略時は毒)
         if (skill.power) dealDamage(ctx, actor, t, skill.power, opts);
-        if (t.alive && !blocksPoison(ctx, t)) {
+        const kind = skill.dot || 'poison';
+        if (t.alive && !(kind === 'poison' && blocksPoison(ctx, t))) {
           if (ctx.rng() < statusChance(actor, t, skill.chance)) {
-            t.status.poison = POISON_TURNS;
-            ctx.events.push({ type: 'status', unit: t.id, status: 'poison', turns: POISON_TURNS });
+            const d = BALANCE.dots[kind];
+            t.dots.push({ kind, dmg: Math.max(1, Math.round(effectiveStat(actor, 'atk') * d.ratio)), turns: d.turns, from: actor.id });
+            ctx.events.push({ type: 'status', unit: t.id, status: kind, turns: d.turns, dots: dotsOf(t) });
           } else ctx.events.push({ type: 'miss', actor: actor.id, target: t.id });
         }
         if (skill.power) maybeCounter(ctx, actor, t, skill, opts);
         break;
+      }
       case 'buff':
         addMod(ctx, t, skill);
         break;
@@ -124,8 +128,8 @@ export function applySkill(ctx, actor, skill, targetId, opts = {}) {
         addGauge(ctx, t, skill.amount);
         break;
       case 'heal':
-        if (skill.cure && t.status.poison > 0) {
-          t.status.poison = 0;
+        if (skill.cure && t.dots.length) {   // 治療: 継続ダメージをすべて消す
+          t.dots = [];
           ctx.events.push({ type: 'cure', unit: t.id });
         }
         healUnit(ctx, t, t.stats.hp * skill.ratio);
@@ -141,14 +145,30 @@ export function applySkill(ctx, actor, skill, targetId, opts = {}) {
   }
 }
 
-// ターン終了: 毒 → 毒の残り −1 → バフ/デバフの残り −1 → 構えを解く
+// ターン終了: 継続ダメージ(残り −1。浄化の味方がいればもう −1)→ 再生 → MP 回復 → バフ/デバフの残り −1 → 構えを解く
 export function endOfTurn(ctx) {
-  for (const u of ctx.state.units) {
-    if (u.alive && u.status.poison > 0) {
-      const amount = Math.max(1, Math.round(u.stats.hp * BALANCE.poisonRatio));
-      ctx.events.push({ type: 'poison', unit: u.id, amount, hp: Math.max(0, u.hp - amount) });
-      applyHpLoss(ctx, u, amount);
-      u.status.poison -= 1;
+  const { state } = ctx;
+  for (const u of state.units) {
+    if (u.alive && u.dots.length) {
+      const cleanse = aliveUnits(state, u.side).some(x => x.trait === 'cleanse') ? 1 : 0;
+      const rest = u.dots.map(d => ({ ...d, turns: d.turns - 1 - cleanse })).filter(d => d.turns > 0);
+      const mult = u.trait === 'tough' ? BALANCE.toughRatio : 1;
+      for (const d of u.dots) {
+        if (!u.alive) break;
+        const amount = Math.max(1, Math.round(d.dmg * mult));
+        ctx.events.push({ type: 'dot', unit: u.id, kind: d.kind, amount, hp: Math.max(0, u.hp - amount), dots: rest });
+        const dealt = Math.min(u.hp, amount);
+        applyHpLoss(ctx, u, amount);
+        if (d.kind === 'devour') {   // 食撃: 与えたぶん、かけた人が回復する
+          const from = state.units.find(x => x.id === d.from);
+          if (from) healUnit(ctx, from, dealt);
+        }
+      }
+      u.dots = rest;
+    }
+    if (u.alive) {
+      const mp = Math.min(u.stats.mp, u.mp + (u.trait2 === 'mpRegen' ? BALANCE.mpRegenTrait : BALANCE.mpRegen));
+      if (mp !== u.mp) { u.mp = mp; ctx.events.push({ type: 'mp', unit: u.id, mp }); }
     }
     if (u.alive && u.trait === 'regen') healUnit(ctx, u, u.stats.hp * BALANCE.regenRatio);   // 毎ターン出るので特性の行は出さない
     u.mods = u.mods.map(m => ({ ...m, turns: m.turns - 1 })).filter(m => m.turns > 0);

@@ -47,14 +47,14 @@ test('同じ側の2人が必殺技 → combo イベント、2発目のダメー�
   assert.ok(Math.abs(ratio - 1.2) < 0.02, `ratio ${ratio}`);
 });
 
-test('3人目は 1.5倍', () => {
+test('3人で連携すると 1.3倍', () => {
   const s = battle([spd(100), spd(90), spd(80)], tank);
   full(s, 'A0', 'A1', 'A2');
   const alone = resolveTurn(s, { ...bGuard, A2: { skill: 3, target: 'B1' } }, mid).events;
   const all = resolveTurn(s, { ...bGuard, A0: { skill: 3, target: 'B1' }, A1: { skill: 3, target: 'B1' }, A2: { skill: 3, target: 'B1' } }, mid).events;
-  assert.ok(all.some(e => e.type === 'combo' && e.count === 3 && e.mult === 1.5));
+  assert.ok(all.some(e => e.type === 'combo' && e.count === 3 && e.mult === 1.3));
   const ratio = dmg(all, 'A2')[0] / dmg(alone, 'A2')[0];
-  assert.ok(Math.abs(ratio - 1.5) < 0.02, `ratio ${ratio}`);
+  assert.ok(Math.abs(ratio - 1.3) < 0.02, `ratio ${ratio}`);
 });
 
 test('相手側の必殺技は連携に数えない', () => {

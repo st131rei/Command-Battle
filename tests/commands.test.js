@@ -113,14 +113,6 @@ test('同じ素早さの順番は乱数で決まる', () => {
   assert.ok(firsts.size > 1);
 });
 
-test('先制は素早さより前。必殺技でも同じ', () => {
-  const s = battle([{ charId: 'p1-sr', stats: { spd: 10 } }, spd(100), spd(80)], [spd(90), spd(60), spd(70)]);
-  assert.equal(actionOrder(s, normalizeCommands(s, {}, makeRng(1)), makeRng(1))[0], 'A0');
-  getUnit(s, 'A0').gauge = 80;
-  const n = normalizeCommands(s, { A0: { skill: 3, target: 'B0' } }, makeRng(1));
-  assert.equal(actionOrder(s, n, makeRng(1))[0], 'A0');
-});
-
 import { mergeCommands } from '../src/battle/commands.js';
 
 test('mergeCommands: 各プレイヤーは自分の側のユニットにしか命令できない', () => {

@@ -1,4 +1,7 @@
 import { getUnit } from '../battle/state.js';
+import { BALANCE } from '../data/balance.js';
+
+const dotName = kind => BALANCE.dots[kind]?.name ?? '毒';
 
 const STAT_NAMES = { atk: '攻撃力', def: '防御力', spd: '素早さ', foc: '集中力' };
 
@@ -15,7 +18,7 @@ export function formatEvent(e, state, mySide) {
     case 'damage':
       return line(`${e.crit ? '会心! ' : ''}${n(e.target)}に ${e.amount} ダメージ`, e.crit ? 'crit' : 'damage');
     case 'heal': return line(`${n(e.unit)}の HP が ${e.amount} 回復`, 'good');
-    case 'cure': return line(`${n(e.unit)}の毒が治った`, 'good');
+    case 'cure': return line(`${n(e.unit)}の継続ダメージが治った`, 'good');
     case 'late': return line('長期戦! ここからダメージが毎ターン上がっていく', 'combo');
     case 'faint': return line(`${n(e.unit)}は倒れた`, 'bad');
     case 'mod': {
@@ -23,8 +26,8 @@ export function formatEvent(e, state, mySide) {
       return line(`${n(e.unit)}の${STAT_NAMES[e.stat] || e.stat}が${up ? '上がった' : '下がった'}`, up ? 'good' : 'bad');
     }
     case 'miss': return line(`${n(e.target)}には効かなかった`, 'info');
-    case 'status': return e.status === 'poison' ? line(`${n(e.unit)}は毒になった`, 'bad') : null;
-    case 'poison': return line(`${n(e.unit)}は毒で ${e.amount} ダメージ`, 'bad');
+    case 'status': return BALANCE.dots[e.status] ? line(`${n(e.unit)}は${dotName(e.status)}になった`, 'bad') : null;
+    case 'dot': return line(`${n(e.unit)}は${dotName(e.kind)}で ${e.amount} ダメージ`, 'bad');
     case 'cover': return line(`${n(e.guard)}が${n(e.for)}をかばった`, 'info');
     case 'counter': return line(`${n(e.unit)}の反撃!`, 'action');
     case 'stance':
@@ -37,7 +40,8 @@ export function formatEvent(e, state, mySide) {
     case 'trait': {
       const t = {
         reviveOnce: '{u}は立ち上がった!', poisonImmune: '{u}は毒を受けつけない',
-        counterChance: '{u}の特性:反撃', firstStrike: '{u}の特性:先制'
+        counterChance: '{u}の特性:反撃', anchor: '{u}の特性:アンカー(最後に全力で動く)',
+        holyLight: '{u}の特性:聖なる光! もう一度', small: '{u}の特性:スモール! もう一度動く'
       }[e.trait];
       return t ? line(t.replace('{u}', n(e.unit)), 'trait') : null;
     }

@@ -80,10 +80,11 @@ test('復活(trait に hp): revive・回復の数字・heal の声・se-heal', (
   assert.equal(b.se, 'se-heal');
 });
 
-test('毒ダメージ: 揺れと毒の数字、声なしで se-debuff', () => {
-  const [b] = buildTimeline([{ type: 'poison', unit: 'B0', amount: 12, hp: 300 }], s, 'A');
+test('継続ダメージ: 揺れと毒色の数字、声なしで se-debuff、残りの継続ダメージを反映', () => {
+  const rest = [{ kind: 'burn', dmg: 12, turns: 1, from: 'A0' }];
+  const [b] = buildTimeline([{ type: 'dot', unit: 'B0', kind: 'burn', amount: 12, hp: 300, dots: rest }], s, 'A');
   assert.deepEqual(b.fx, [{ type: 'shake', unit: 'B0' }, { type: 'number', unit: 'B0', amount: 12, kind: 'poison' }]);
-  assert.deepEqual(b.patch, [{ unit: 'B0', set: { hp: 300 } }]);
+  assert.deepEqual(b.patch, [{ unit: 'B0', set: { hp: 300, dots: rest } }]);
   assert.equal(b.voice, null);
   assert.equal(b.se, 'se-debuff');
 });
@@ -101,9 +102,11 @@ test('強化は heal の声と se-buff、弱体は声なしで se-debuff、mods 
   assert.deepEqual(b[1].patch, [{ unit: 'A1', set: { mods: [{ stat: 'atk', mult: 1.2, turns: 2 }, { stat: 'def', mult: 0.7, turns: 2 }] } }]);
 });
 
-test('毒の付与: status.poison を設定、se-debuff', () => {
-  const [b] = buildTimeline([{ type: 'status', unit: 'B2', status: 'poison', turns: 3 }], s, 'A');
-  assert.deepEqual(b.patch, [{ unit: 'B2', set: { status: { poison: 3 } } }]);
+test('継続ダメージの付与: dots を設定、se-debuff。MP 回復は表示だけ更新', () => {
+  const dots = [{ kind: 'poison', dmg: 30, turns: 3, from: 'A0' }];
+  const [b, m] = buildTimeline([{ type: 'status', unit: 'B2', status: 'poison', turns: 3, dots }, { type: 'mp', unit: 'B2', mp: 20 }], s, 'A');
+  assert.deepEqual(b.patch, [{ unit: 'B2', set: { dots } }]);
+  assert.deepEqual([m.ms, m.line, m.patch], [0, null, [{ unit: 'B2', set: { mp: 20 } }]]);
   assert.equal(b.se, 'se-debuff');
 });
 
@@ -152,10 +155,11 @@ test('入力の state を書き換えない', () => {
   assert.equal(JSON.stringify(s), before);
 });
 
-test('badgesOf: 攻↑・防↓・毒に残りターン', () => {
-  assert.deepEqual(badgesOf({ mods: [{ stat: 'atk', mult: 1.2, turns: 2 }, { stat: 'def', mult: 0.7, turns: 1 }], status: { poison: 3 } }), ['攻↑2', '防↓1', '毒3']);
-  assert.deepEqual(badgesOf({ mods: [{ stat: 'spd', mult: 1.1, turns: 2 }, { stat: 'foc', mult: 0.8, turns: 2 }], status: { poison: 0 } }), ['速↑2', '集↓2']);
-  assert.deepEqual(badgesOf({ mods: [], status: { poison: 0 } }), []);
+test('badgesOf: 攻↑・防↓に残りターン、継続ダメージは種類ごとに重なった数', () => {
+  const d = kind => ({ kind, dmg: 10, turns: 2, from: 'A0' });
+  assert.deepEqual(badgesOf({ mods: [{ stat: 'atk', mult: 1.2, turns: 2 }, { stat: 'def', mult: 0.7, turns: 1 }], dots: [d('poison'), d('poison'), d('burn')] }), ['攻↑2', '防↓1', '毒×2', 'やけど']);
+  assert.deepEqual(badgesOf({ mods: [{ stat: 'spd', mult: 1.1, turns: 2 }, { stat: 'foc', mult: 0.8, turns: 2 }], dots: [] }), ['速↑2', '集↓2']);
+  assert.deepEqual(badgesOf({ mods: [], dots: [] }), []);
 });
 
 test('回復: 緑の数字・HP 更新・声 heal・効果音 se-heal、毒治しは毒を 0 に', () => {
@@ -166,8 +170,8 @@ test('回復: 緑の数字・HP 更新・声 heal・効果音 se-heal、毒治�
   assert.deepEqual(b[0].voice, { friend: 'p2', cue: 'heal' });
   assert.equal(b[0].se, 'se-heal');
   assert.equal(b[0].line.text, '仮Bの HP が 40 回復');
-  assert.equal(b[1].patch[0].set.status.poison, 0);
-  assert.equal(b[1].line.text, '仮Bの毒が治った');
+  assert.deepEqual(b[1].patch[0].set.dots, []);
+  assert.equal(b[1].line.text, '仮Bの継続ダメージが治った');
 });
 
 test('長期戦の知らせは info の長さで1行出る', () => {
@@ -238,12 +242,11 @@ test('scheduleBeat: 声が終わらなくても上限で次へ、取り消せば
   cancel(); t2.advance(10000); v.end(); assert.equal(m, 0);
 });
 
-test('先制の知らせは beat にしない、毒無効・反撃の知らせは残す', () => {
+test('特性の知らせは1行ずつ beat になる', () => {
   const b = buildTimeline([
-    { type: 'trait', unit: 'A0', trait: 'firstStrike' },
+    { type: 'trait', unit: 'A0', trait: 'anchor' },
     { type: 'trait', unit: 'B0', trait: 'poisonImmune' },
     { type: 'trait', unit: 'B0', trait: 'counterChance' },
   ], s, 'A');
-  assert.equal(b.length, 2);
-  assert.ok(b.every(x => !x.line.text.includes('先制')));
+  assert.equal(b.length, 3);
 });

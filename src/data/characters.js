@@ -8,6 +8,8 @@ const poison = (name, target, chance, mp = 0) => ({ name, kind: 'poison', target
 const guard = (name, mp = 10) => ({ name, kind: 'guard', target: 'self', mp });
 const counter = (name, mp = 10) => ({ name, kind: 'counter', target: 'self', mp });
 const gauge = (name, target, amount, mp = 0) => ({ name, kind: 'gauge', target, amount, mp });
+// 継続ダメージ(毒以外): kind は poison のまま、dot で種類を分ける(BALANCE.dots)
+const dot = (name, kind, target, chance, mp = 0) => ({ name, kind: 'poison', dot: kind, target, chance, mp });
 const char = (friend, name, rank, base, gaugeMax, trait, skills) =>
   ({ id: `${friend}-${rank.toLowerCase()}`, friend, name, rank, base, gaugeMax, trait, skills });
 const b = (hp, mp, atk, def, spd, foc) => ({ hp, mp, atk, def, spd, foc });
@@ -16,7 +18,7 @@ export const CHARACTERS = {
   'p1-sr': {
     id: 'p1-sr', friend: 'p1', name: '仮A', rank: 'SR', hidden: true,
     base: { hp: 340, mp: 50, atk: 70, def: 60, spd: 110, foc: 40 }, gaugeMax: 80,
-    trait: 'firstStrike',
+    trait: 'tough',
     skills: [
       atk('仮パンチ', 100),
       { name: '仮エール', kind: 'gauge', target: 'ally', amount: 30, mp: 10 },
@@ -71,7 +73,7 @@ export const CHARACTERS = {
   'p3-ssr': {
     id: 'p3-ssr', friend: 'p3', name: '仮C', rank: 'SSR', hidden: true,
     base: { hp: 400, mp: 50, atk: 120, def: 70, spd: 120, foc: 80 }, gaugeMax: 100,
-    trait: 'firstStrike',
+    trait: 'cleanse',
     skills: [
       atk('仮キック', 100),
       atk('仮ハイキック', 140, 'enemy', 10),
@@ -85,39 +87,39 @@ export const CHARACTERS = {
 // 必殺ゲージ: SR は 80。SSR は必殺技が強いほど多い(100〜130)
 const REAL = [
   // なかた: 守り。体力があって足が速い。コーヒー好き
-  char('nakata', 'なかた', 'SR', b(400, 50, 65, 90, 105, 40), 80, 'firstStrike', [
+  char('nakata', 'なかた', 'SR', b(400, 50, 65, 90, 105, 40), 80, 'tough', [
     atk('ショルダータックル', 100),
     guard('かばう'),
-    heal('コーヒーブレイク', 'ally', 0.25, 15),
-    atk('エスプレッソ・ショット', 200, 'enemy', 0, [buff('目が冴える', 'self', 'def', 1.3)]),
+    heal('コーヒーブレイク', 'ally', 0.25, 15, { cure: true }),
+    atk('エスプレッソ・ショット', 200, 'enemy', 0, [buff('目が冴える', 'self', 'def', 1.3), dot('熱々', 'burn', 'enemy', 0.8)]),
   ]),
   char('nakata', 'なかた', 'SSR', b(520, 60, 95, 120, 115, 50), 110, 'regen', [
     atk('ショルダータックル', 100),
     guard('かばう'),
     buff('カフェインチャージ', 'allyAll', 'spd', 1.2, 15),
-    atk('ラストオーダー', 160, 'enemyAll', 0, [buff('おかわり自由', 'allyAll', 'def', 1.3)]),
+    atk('ラストオーダー', 160, 'enemyAll', 0, [buff('おかわり自由', 'allyAll', 'def', 1.3), dot('淹れたて', 'burn', 'enemyAll', 0.6)]),
   ]),
   // おがた: タンク。大柄でよく食べる。馬が好き
   char('ogata', 'おがた', 'SR', b(520, 40, 70, 100, 45, 25), 80, 'poisonImmune', [
-    atk('体当たり', 100),
+    atk('体当たり', 100, 'enemy', 0, [dot('食らいつく', 'devour', 'enemy', 0.3)]),
     guard('かばう'),
     heal('つまみ食い', 'self', 0.3, 10),
     atk('いただきます!', 220, 'enemy', 0, [heal('ごちそうさま', 'self', 0.2)]),
   ]),
   char('ogata', 'おがた', 'SSR', b(680, 50, 95, 125, 50, 30), 120, 'reviveOnce', [
-    atk('体当たり', 100),
+    atk('体当たり', 100, 'enemy', 0, [dot('食らいつく', 'devour', 'enemy', 0.3)]),
     guard('かばう'),
     heal('おかわり', 'self', 0.35, 15, { cure: true }),
     atk('食べ放題スタンピード', 170, 'enemyAll', 0, [heal('満腹', 'self', 0.25)]),
   ]),
   // やまぐち: 支援。頭が良い天才。本を読む(速読)
-  char('yamaguchi', 'やまぐち', 'SR', b(360, 70, 60, 65, 90, 80), 80, 'firstStrike', [
+  char('yamaguchi', 'やまぐち', 'SR', b(360, 70, 60, 65, 90, 80), 80, 'cleanse', [
     atk('本の角', 90),
     gauge('速読', 'ally', 30, 10),
     debuff('弱点の分析', 'enemy', 'def', 0.8, 0.9, 15),
     atk('ひらめき', 180, 'enemy', 0, [gauge('知恵のおすそわけ', 'allyAll', 25)]),
   ]),
-  char('yamaguchi', 'やまぐち', 'SSR', b(430, 90, 80, 80, 105, 110), 100, 'firstStrike', [
+  char('yamaguchi', 'やまぐち', 'SSR', b(430, 90, 80, 80, 105, 110), 100, 'cleanse', [
     atk('本の角', 90),
     gauge('速読', 'ally', 35, 10),
     debuff('完全攻略', 'enemyAll', 'def', 0.8, 0.8, 20),
@@ -128,24 +130,24 @@ const REAL = [
     atk('フラスコ投げ', 100),
     poison('謎の薬品', 'enemy', 0.8, 10),
     debuff('慣性の法則', 'enemy', 'spd', 0.7, 0.85, 15),
-    atk('急行列車アタック', 220),
+    atk('急行列車アタック', 220, 'enemy', 0, [dot('感電', 'shock', 'enemy', 0.8)]),
   ]),
   char('usukura', 'うすくら', 'SSR', b(440, 90, 100, 75, 95, 95), 110, 'counterChance', [
     atk('フラスコ投げ', 100),
     poison('化学反応', 'enemyAll', 0.6, 20),
     counter('作用・反作用'),
-    atk('超電導リニア', 180, 'enemyAll', 0, [debuff('急ブレーキ', 'enemyAll', 'spd', 0.8, 0.8)]),
+    atk('超電導リニア', 180, 'enemyAll', 0, [debuff('急ブレーキ', 'enemyAll', 'spd', 0.8, 0.8), dot('放電', 'shock', 'enemyAll', 0.7)]),
   ]),
   // きんぱら: 攻め。格闘家で銃も使う
   char('kinpara', 'きんぱら', 'SR', b(380, 40, 100, 70, 90, 50), 80, 'counterChance', [
     atk('ジャブ', 100),
-    atk('ストレート', 150, 'enemy', 10),
+    atk('ストレート', 150, 'enemy', 10, [dot('打撲', 'bruise', 'enemy', 0.7)]),
     counter('構え'),
     atk('早撃ち', 230),
   ]),
-  char('kinpara', 'きんぱら', 'SSR', b(470, 50, 135, 85, 100, 70), 100, 'firstStrike', [
+  char('kinpara', 'きんぱら', 'SSR', b(470, 50, 135, 85, 100, 70), 100, 'tough', [
     atk('ジャブ', 100),
-    atk('連射', 85, 'enemyAll', 15),
+    atk('連射', 85, 'enemyAll', 15, [dot('打撲', 'bruise', 'enemyAll', 0.4)]),
     buff('闘気', 'self', 'atk', 1.3, 10),
     atk('零距離射撃', 250, 'enemy', 0, [debuff('風穴', 'enemy', 'def', 0.8, 1)]),
   ]),
@@ -163,13 +165,13 @@ const REAL = [
     atk('熟成ピクルス地獄', 170, 'enemyAll', 0, [poison('漬け込み', 'enemyAll', 0.9)]),
   ]),
   // すがい: 攻め。サッカーが得意。キック
-  char('sugai', 'すがい', 'SR', b(370, 40, 95, 60, 110, 55), 80, 'firstStrike', [
+  char('sugai', 'すがい', 'SR', b(370, 40, 95, 60, 110, 55), 80, 'tough', [
     atk('キック', 100),
     atk('スライディング', 130, 'enemy', 10, [debuff('転倒', 'enemy', 'spd', 0.8, 0.8)]),
     buff('声出し', 'allyAll', 'atk', 1.15, 15),
     atk('ボレーシュート', 230),
   ]),
-  char('sugai', 'すがい', 'SSR', b(450, 50, 130, 75, 125, 70), 110, 'firstStrike', [
+  char('sugai', 'すがい', 'SSR', b(450, 50, 130, 75, 125, 70), 110, 'tough', [
     atk('キック', 100),
     atk('ドリブル突破', 150, 'enemy', 10),
     buff('声出し', 'allyAll', 'atk', 1.2, 15),
@@ -191,18 +193,20 @@ const REAL = [
   // まつむら: バランサー。屈強で中国拳法。ブドウジュース好き
   char('matsumura', 'まつむら', 'SR', b(430, 50, 85, 85, 80, 50), 80, 'reviveOnce', [
     atk('掌底', 100),
-    heal('グレープジュース', 'self', 0.25, 10, { also: [buff('ポリフェノール', 'self', 'atk', 1.2)] }),
+    heal('グレープジュース', 'self', 0.25, 10, { cure: true, also: [buff('ポリフェノール', 'self', 'atk', 1.2)] }),
     counter('化勁'),
     atk('ブドウ拳', 210, 'enemy', 0, [heal('一服', 'self', 0.15)]),
   ]),
   char('matsumura', 'まつむら', 'SSR', b(520, 60, 115, 105, 90, 65), 120, 'reviveOnce', [
     atk('掌底', 100),
     counter('化勁'),
-    heal('グレープ乾杯', 'allyAll', 0.15, 20, { also: [buff('乾杯!', 'allyAll', 'atk', 1.15)] }),
+    heal('グレープ乾杯', 'allyAll', 0.15, 20, { cure: true, also: [buff('乾杯!', 'allyAll', 'atk', 1.15)] }),
     atk('紫電葡萄拳', 170, 'enemyAll', 0, [heal('ブドウの力', 'allyAll', 0.15)]),
   ]),
 ];
-for (const c of REAL) CHARACTERS[c.id] = c;
+// 友人ごとの2つ目の特性(SR・SSR 共通)
+const PERK = { ogata: 'anchor', matsumura: 'anchor', naoto: 'holyLight', kinpara: 'holyLight', usukura: 'holyLight', nakata: 'small', yamaguchi: 'small', sugai: 'mpRegen', kazuma: 'mpRegen' };
+for (const c of REAL) CHARACTERS[c.id] = { ...c, trait2: PERK[c.friend] };
 
 // 遊べるキャラ(仮キャラを除く)。ガチャ・練習の相手はここから
 export const playableIds = () => Object.values(CHARACTERS).filter(c => !c.hidden).map(c => c.id);

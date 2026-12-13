@@ -1,40 +1,75 @@
 import { getUnit, aliveUnits, enemySide, skillsOf, canUseSkill } from '../battle/state.js';
+import { smallActive } from '../battle/commands.js';
 
 // 自分の3人分のコマンド選択。すべて新しいオブジェクトを返す純粋関数
 // 確定のしかた: 単体技は技を選んでから対象をタップ、それ以外の技は同じ技をもう一度タップ
 // last: キャラごとに前回選んだ対象 { [unitId]: { enemy, ally } }(単体技のおすすめの対象に使う)
 // prev を渡すと次のターン用: 前のターンの技と対象を引き継ぐ(使えない技・倒れた対象・倒れたキャラは未選択)。
 // どのターンも先頭のキャラの技選択から始める
+// 特性スモールで2回動けるキャラは、1回目(stage 0)を決めると同じキャラの2回目(stage 1 = picks[id].second)に移る
+// 特性アンカーの「最後に動く」は anchors { [unitId]: true }(次のターンにも引き継ぐ)
 export function createPicker(state, side, prev = null) {
   const order = aliveUnits(state, side).map(u => u.id);
-  const p = { side, order, index: 0, picks: {}, pendingSkill: null, last: { ...(prev?.last || {}) } };
+  const p = { side, order, index: 0, stage: 0, picks: {}, pendingSkill: null, last: { ...(prev?.last || {}) }, anchors: { ...(prev?.anchors || {}) } };
   if (!prev) return p;
   const picks = {};
+  const valid = (u, pk, mp) => {
+    if (!pk || !usable(u, pk.skill, mp)) return false;
+    const skill = skillsOf(u)[pk.skill];
+    return !needsTarget(skill) || candidates(state, side, skill).includes(pk.target);
+  };
   for (const id of order) {
+    const u = getUnit(state, id);
     const pk = prev.picks?.[id];
-    if (!pk || !canUseSkill(getUnit(state, id), pk.skill)) continue;
-    const skill = skillsOf(getUnit(state, id))[pk.skill];
-    if (needsTarget(skill) && !candidates(state, side, skill).includes(pk.target)) continue;
-    picks[id] = { ...pk };
+    if (!valid(u, pk, u.mp)) continue;
+    const { second, ...first } = pk;
+    picks[id] = { ...first };
+    if (smallActive(u) && second && !(second.skill === 3 && first.skill === 3) && valid(u, second, u.mp - costOf(u, first.skill))) picks[id].second = { ...second };
   }
   // ターンの最初は必ず先頭のキャラから(選び済みでも)
-  return { ...p, picks, index: 0, pendingSkill: pendingOf(state, p, picks, 0) };
+  return { ...p, picks, index: 0, pendingSkill: pendingOf(state, p, picks, 0, 0) };
 }
+
+const costOf = (u, k) => (k === 1 || k === 2 ? skillsOf(u)[k].mp : 0);
+// その MP で使えるか(必殺技はゲージ)
+const usable = (u, k, mp) => (k === 1 || k === 2 ? mp >= skillsOf(u)[k].mp : canUseSkill(u, k));
+const slotOf = (p, id, stage) => (stage ? p.picks[id]?.second : p.picks[id]);
+const needsSecond = (state, id) => smallActive(getUnit(state, id));
 
 export const currentUnit = p => p.order[p.index] ?? null;
 // 技を押しただけでまだ決めていない(1回目のタップ・対象待ち)キャラがいる間は完了にしない
 const undecided = p => {
   const id = currentUnit(p);
-  return !!id && p.pendingSkill !== null && p.pendingSkill !== p.picks[id]?.skill;
+  return !!id && p.pendingSkill !== null && p.pendingSkill !== slotOf(p, id, p.stage)?.skill;
 };
-export const isComplete = p => p.order.every(id => id in p.picks) && !undecided(p);
-export const commandsOf = p => ({ ...p.picks });
+// 全員の技がそろっている(2回動くキャラは2つとも)
+export const isComplete = (state, p) =>
+  p.order.every(id => id in p.picks && (!needsSecond(state, id) || p.picks[id].second)) && !undecided(p);
+export const commandsOf = p => {
+  const out = {};
+  for (const [id, pk] of Object.entries(p.picks)) out[id] = p.anchors?.[id] ? { ...pk, anchor: true } : { ...pk };
+  return out;
+};
+export const isSecondStage = p => p.stage === 1;
+
+// 特性アンカーの「最後に動く」を切り替える(アンカーでないキャラは何もしない)
+export function toggleAnchor(state, p, unitId) {
+  if (getUnit(state, unitId)?.trait2 !== 'anchor' || !p.order.includes(unitId)) return p;
+  const anchors = { ...p.anchors };
+  if (anchors[unitId]) delete anchors[unitId]; else anchors[unitId] = true;
+  return { ...p, anchors };
+}
 
 export function skillOptions(state, p) {
   const id = currentUnit(p);
   if (!id) return [];
   const u = getUnit(state, id);
-  return skillsOf(u).map((s, index) => ({ index, name: s.name, mp: s.mp, enabled: canUseSkill(u, index) }));
+  const first = p.stage ? p.picks[id] : null;   // 2回目: 1回目の MP を引き、必殺技は2回のうち1回
+  const mp = u.mp - (first ? costOf(u, first.skill) : 0);
+  return skillsOf(u).map((s, index) => ({
+    index, name: s.name, mp: s.mp,
+    enabled: usable(u, index, mp) && !(first && index === 3 && first.skill === 3),
+  }));
 }
 
 const needsTarget = skill => skill.target === 'enemy' || skill.target === 'ally';
@@ -51,22 +86,32 @@ function nextIndex(order, picks, from) {
 
 // 選び済みで敵を対象にする技なら、相手をタップするだけで選び直せるよう対象待ちにする。
 // 味方を対象にする技は対象待ちにしない(味方の札のタップをキャラの切り替えに使うため)
-const pendingOf = (state, p, picks, i) => {
+const pendingOf = (state, p, picks, i, stage) => {
   const id = p.order[i];
-  const pk = picks[id];
+  const pk = stage ? picks[id]?.second : picks[id];
   if (!pk || !pk.target) return null;
   return skillsOf(getUnit(state, id))[pk.skill].target === 'enemy' ? pk.skill : null;
 };
 
 function confirm(state, p, id, skill, target) {
-  const picks = { ...p.picks, [id]: { skill, target } };
+  const u = getUnit(state, id);
+  let picks;
+  if (p.stage) picks = { ...p.picks, [id]: { ...p.picks[id], second: { skill, target } } };
+  else {
+    const old = p.picks[id]?.second;
+    const keep = old && !(old.skill === 3 && skill === 3) && usable(u, old.skill, u.mp - costOf(u, skill));
+    picks = { ...p.picks, [id]: keep ? { skill, target, second: old } : { skill, target } };
+  }
   let last = p.last || {};
   if (target) {
-    const kind = kindOf(skillsOf(getUnit(state, id))[skill]);
+    const kind = kindOf(skillsOf(u)[skill]);
     last = { ...last, [id]: { ...last[id], [kind]: target } };
   }
+  if (!p.stage && needsSecond(state, id)) {   // スモール: 同じキャラの2回目へ
+    return { ...p, picks, last, stage: 1, pendingSkill: pendingOf(state, p, picks, p.index, 1) };
+  }
   const index = nextIndex(p.order, picks, p.index);
-  return { ...p, picks, last, index, pendingSkill: pendingOf(state, p, picks, index) };
+  return { ...p, picks, last, index, stage: 0, pendingSkill: pendingOf(state, p, picks, index, 0) };
 }
 
 // 選ぶキャラを切り替える(選び済みでもよい。選び直すと上書き)。
@@ -74,7 +119,7 @@ function confirm(state, p, id, skill, target) {
 export function focus(state, p, unitId) {
   const i = p.order.indexOf(unitId);
   if (i < 0) return p;
-  return { ...p, index: i, pendingSkill: pendingOf(state, p, p.picks, i) };
+  return { ...p, index: i, stage: 0, pendingSkill: pendingOf(state, p, p.picks, i, 0) };
 }
 
 // キャラをタップしたとき: 対象待ちで候補なら対象に、自分の側なら切り替え

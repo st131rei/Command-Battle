@@ -104,7 +104,7 @@ test('とどめのゲージ増加量は通常の攻撃より大きい', () => {
 test('MP を消費する', () => {
   const s = battle([{ charId: 'p1-ssr', stats: { spd: 100 } }, ...fast.slice(1)], slow);
   const { state } = resolveTurn(s, { A0: { skill: 1, target: 'B0' } }, makeRng(1));
-  assert.equal(getUnit(state, 'A0').mp, getUnit(s, 'A0').mp - 10);
+  assert.equal(getUnit(state, 'A0').mp, getUnit(s, 'A0').mp - 10 + 5);   // ターンの終わりに +5
 });
 
 test('入力の state を書き換えない', () => {

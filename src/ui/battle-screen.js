@@ -1,10 +1,11 @@
 import { getUnit, skillsOf } from '../battle/state.js';
-import { buildTimeline, badgesOf, scheduleBeat } from './timeline.js';
+import { smallActive } from '../battle/commands.js';
+import { buildTimeline, badgesOf, isDotBadge, scheduleBeat } from './timeline.js';
 import { portrait } from './portrait.js';
 import { BALANCE } from '../data/balance.js';
 import { skillSummary, describeSkill, traitInfo, statLines } from './describe.js';
 import {
-  createPicker, currentUnit, skillOptions, chooseSkill, targetOptions, suggestedTarget, tapUnit, isComplete, commandsOf,
+  createPicker, currentUnit, skillOptions, chooseSkill, targetOptions, suggestedTarget, tapUnit, toggleAnchor, isSecondStage, isComplete, commandsOf,
 } from './picker.js';
 
 const LONG_PRESS_MS = 450;
@@ -40,8 +41,10 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   hero.append(heroPic, heroName);
   const skills = el('div', 'skills');
   const doneBtn = el('button', 'done', '選択完了');
+  // 選択完了の左: 特性アンカーの「最後に動く」切り替え / 特性スモールの「1回目・2回目」の表示
+  const traitBtn = el('button', 'trait-ctl');
   const fxLayer = el('div', 'fx-layer');
-  root.append(hero, enemies, allies, lineEl, top, skills, doneBtn, fxLayer);
+  root.append(hero, enemies, allies, lineEl, top, skills, traitBtn, doneBtn, fxLayer);
 
   // ---- キャラの札 ----
   const cards = {};
@@ -92,12 +95,12 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
         const pickEl = c.querySelector('.pick');
         if (!u.alive) pickEl.textContent = '戦闘不能';
         else if (pk) {
-          const sk = skillsOf(u)[pk.skill];
-          pickEl.textContent = pk.target ? `${sk.name} → ${unitName(pk.target)}` : sk.name;
+          const one = x => { const sk = skillsOf(u)[x.skill]; return x.target ? `${sk.name} → ${unitName(x.target)}` : sk.name; };
+          pickEl.textContent = (picker.anchors?.[u.id] ? '[最後] ' : '') + one(pk) + (pk.second ? ` / ${one(pk.second)}` : '');
         } else pickEl.textContent = '未選択';
         pickEl.classList.toggle('empty', !pk);
       }
-      c.querySelector('.badges').replaceChildren(...badgesOf(u).map(b => el('span', b.includes('↓') || b.startsWith('毒') ? 'down' : 'up', b)));
+      c.querySelector('.badges').replaceChildren(...badgesOf(u).map(b => el('span', b.includes('↓') || isDotBadge(b) ? 'down' : 'up', b)));
       c.classList.toggle('down', !u.alive);
       c.classList.toggle('current', u.id === cur);
       c.classList.toggle('targetable', targets.includes(u.id));
@@ -136,7 +139,8 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
         txt.append(el('span', 'nm', (sp ? '必殺 ' : '') + o.name), el('span', 'sub' + (armed ? ' again' : ''), armed ? 'もう一度タップで決定' : skillSummary(skillsOf(u)[o.index])));
         b.append(txt, el('span', 'cost', cost));
         b.disabled = !o.enabled;
-        b.classList.toggle('sel', picker.pendingSkill === o.index || (picker.pendingSkill === null && picker.picks[cur]?.skill === o.index));
+        const slot = isSecondStage(picker) ? picker.picks[cur]?.second : picker.picks[cur];
+        b.classList.toggle('sel', picker.pendingSkill === o.index || (picker.pendingSkill === null && slot?.skill === o.index));
         b.addEventListener('click', () => { audio?.playSe('se-tap'); picker = chooseSkill(shown, picker, o.index); draw(); });
         skills.append(b);
       }
@@ -147,8 +151,20 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
       setLine(phase === 'wait' ? '相手を待っています…' : '「選択完了」で決定', 'hint');
     }
     skills.hidden = phase !== 'pick' || !cur;
+    const cu = cur ? getUnit(shown, cur) : null;
+    traitBtn.hidden = !cu || !(cu.trait2 === 'anchor' || smallActive(cu));
+    if (cu?.trait2 === 'anchor') {
+      const on = !!picker.anchors?.[cur];
+      traitBtn.textContent = on ? '最後に動く: ON' : '最後に動く: OFF';
+      traitBtn.className = 'trait-ctl anchor' + (on ? ' on' : '');
+      traitBtn.disabled = false;
+    } else if (cu && smallActive(cu)) {
+      traitBtn.textContent = isSecondStage(picker) ? '2回目の技' : '1回目の技';
+      traitBtn.className = 'trait-ctl small' + (isSecondStage(picker) ? ' on' : '');
+      traitBtn.disabled = true;
+    }
     doneBtn.hidden = !(phase === 'pick' || phase === 'wait');
-    doneBtn.disabled = phase !== 'pick' || !isComplete(picker);
+    doneBtn.disabled = phase !== 'pick' || !isComplete(shown, picker);
     doneBtn.textContent = phase === 'wait' ? '待機中…' : '選択完了';
     root.classList.toggle('playing', phase === 'play');
   }
@@ -169,8 +185,15 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     picker = tapUnit(shown, picker, id);
     if (picker !== before) { audio?.playSe('se-tap'); draw(); }
   }
+  traitBtn.addEventListener('click', () => {
+    const cur = phase === 'pick' ? currentUnit(picker) : null;
+    if (!cur) return;
+    audio?.playSe('se-tap');
+    picker = toggleAnchor(shown, picker, cur);
+    draw();
+  });
   doneBtn.addEventListener('click', () => {
-    if (phase !== 'pick' || !isComplete(picker)) return;
+    if (phase !== 'pick' || !isComplete(shown, picker)) return;
     audio?.playSe('se-decide');
     phase = 'wait';
     draw();
@@ -229,10 +252,9 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
       row.append(el('span', 'k', l.label), el('b', null, String(l.now)), el('small', null, note));
       stats.append(row);
     }
-    const tr = traitInfo(u.trait);
-    const trait = tr
-      ? el('div', 'd-row', `${tr.name}: ${tr.text}${u.trait === 'reviveOnce' && u.traitUsed ? '(使用済み)' : ''}`)
-      : el('div', 'd-row', 'なし');
+    const traits = [u.trait, u.trait2].map(traitInfo).filter(Boolean)
+      .map(tr => el('div', 'd-row', `${tr.name}: ${tr.text}${tr.name === '一度だけ復活' && u.traitUsed ? '(使用済み)' : ''}`));
+    const trait = traits.length ? traits : [el('div', 'd-row', 'なし')];
     const skillRows = skillsOf(u).map((sk, i) => {
       const row = el('div', 'd-skill' + (i === 3 ? ' sp' : ''));
       const cost = i === 3 ? 'ゲージMAXで使える' : sk.mp ? `MP ${sk.mp}` : 'MP 0';
@@ -242,7 +264,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
       return row;
     });
     const states = [];
-    if (u.status?.poison > 0) states.push(`毒 あと${u.status.poison}ターン(ターンの終わりに最大HPの${Math.round(BALANCE.poisonRatio * 100)}%のダメージ)`);
+    for (const d of u.dots || []) states.push(`${BALANCE.dots[d.kind]?.name ?? d.kind} あと${d.turns}ターン(ターンの終わりに ${d.dmg} ダメージ${d.kind === 'devour' ? '・かけた相手が回復' : ''})`);
     for (const m of u.mods || []) {
       const label = statLines(u).find(l => l.key === m.stat)?.label ?? m.stat;
       states.push(`${label}×${m.mult}(${m.mult > 1 ? '強化' : '弱体'}) あと${m.turns}ターン`);
@@ -255,7 +277,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     scroll.append(
       head,
       sec('ステータス', stats),
-      sec('特性', trait),
+      sec('特性', ...trait),
       sec('技', ...skillRows),
       sec('状態', ...(states.length ? states.map(t => el('div', 'd-row', t)) : [el('div', 'd-row', 'なし')])),
     );

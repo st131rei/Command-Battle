@@ -40,10 +40,10 @@ test('回復: 倒れているキャラには効かない、満タンなら何も
 test('回復の cure で毒が治る', () => {
   const s = battle();
   const u = getUnit(s, 'A1');
-  u.status.poison = 2; u.hp = 50;
+  u.dots = [{ kind: 'poison', dmg: 10, turns: 2, from: 'B0' }, { kind: 'burn', dmg: 10, turns: 1, from: 'B0' }]; u.hp = 50;
   const ctx = ctxOf(s);
   applySkill(ctx, getUnit(s, 'A0'), heal(0.1, 'ally', { cure: true }), 'A1');
-  assert.equal(u.status.poison, 0);
+  assert.deepEqual(u.dots, []);
   assert.ok(ctx.events.some(e => e.type === 'cure' && e.unit === 'A1'));
 });
 
