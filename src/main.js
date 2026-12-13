@@ -133,6 +133,7 @@ function startPractice() {
     onSettings: updateSettings,
     onSubmit: cmds => handle(submit(session, 'A', cmds, Date.now())),
     resultNote: () => note,
+    surrenderText: owned ? undefined : '降参しますか？ 負けになります(編成なしの練習なので Lv は下がりません)',
     onSurrender: () => {
       if (session.state.winner) return;   // 決着の再生中は、もう精算済み
       clearInterval(loop);

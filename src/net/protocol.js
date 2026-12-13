@@ -42,7 +42,8 @@ export function validMessage(m) {
     case 'ready': return isNum(m.turn);
     case 'timer': return isNum(m.turn) && isNum(m.ms);
     case 'ping': case 'pong': return isNum(m.at);
-    case 'bye': case 'surrender': return true;
+    case 'bye': return true;
+    case 'surrender': return m.loser === undefined || m.loser === 'A' || m.loser === 'B';
     case 'error': return typeof m.reason === 'string';
     default: return false;
   }

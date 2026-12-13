@@ -43,8 +43,8 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
     if (ended || over) return;
     clearInterval(loop); clearInterval(draftLoop);   // 切れた後は裏でターンを進めない
     if (screen && lastState) {
-      // 途中切断は切断した側の負け。自分の回線が切れていれば負け、相手が切れたなら勝ち
-      const lost = navigator.onLine === false;
+      // 途中切断は切断した側の負け。自分の回線が切れていれば負け、相手が切れたなら勝ち(降参を送った後なら負け)
+      const lost = navigator.onLine === false || surrendering;
       const winner = lost ? (mySide === 'A' ? 'B' : 'A') : mySide;
       matchOver({ ...lastState, winner }, mySide);
       notice(`${lost ? '通信が切れました' : '相手が切断しました'}。${lost ? '負け' : '勝ち'}になります${resultNote ? `(${resultNote})` : ''}`);
@@ -54,21 +54,41 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
   }
   $('lobby-cancel').onclick = goHome;
 
-  // 降参: 自分の負けで精算して相手に知らせる / 相手の降参: 自分の勝ち
+  // 降参の勝ち負けはホストが決める(行き違いで両方負けにならないように)。
+  // ホストの降参: その場で負けにして { surrender, loser: 'A' } を送る。
+  // ゲストの降参: { surrender } を送り、ホストの返事(loser: 'B')か決着の結果を待つ。
+  //   ホストは決着した後に届いた降参は無視する(ゲストはその前に届く決着の結果で精算する)
+  let surrendering = false, surrenderTimer = null;
   function endBySurrender(winner, reason) {
     if (over) return;
-    clearInterval(loop); clearInterval(draftLoop);
+    clearInterval(loop); clearInterval(draftLoop); clearTimeout(surrenderTimer);
     matchOver({ ...lastState, winner }, mySide);
     screen?.endMatch(winner, reason);
   }
+  const other = side => (side === 'A' ? 'B' : 'A');
   const surrender = () => {
-    if (over) return;
-    try { link?.send({ t: 'surrender' }); } catch { /* 届かなくても、こちらは負けで終える(相手は切断として勝ちになる) */ }
-    endBySurrender(mySide === 'A' ? 'B' : 'A', '降参しました');
+    if (over || surrendering) return;
+    if (mySide === 'A') {
+      try { link?.send({ t: 'surrender', loser: 'A' }); } catch { /* 届かなくても相手は切断として勝ちになる */ }
+      endBySurrender('B', '降参しました');
+      return;
+    }
+    surrendering = true;
+    try { link?.send({ t: 'surrender' }); } catch { /* 返事が来なければ下の待ち時間で負けにする */ }
+    // ホストから返事が来ないまま時間が過ぎたら、こちらで負けにする
+    surrenderTimer = setTimeout(() => endBySurrender('A', '降参しました'), 8000);
   };
   const onSurrendered = msg => {
     if (msg?.t !== 'surrender') return false;
-    if (screen) endBySurrender(mySide, '相手が降参しました');
+    if (!screen || over) return true;
+    if (mySide === 'A') {
+      // ゲストの降参: まだ決着していなければホストの勝ち。返事を送る
+      try { link?.send({ t: 'surrender', loser: 'B' }); } catch { /* 無視 */ }
+      endBySurrender('A', '相手が降参しました');
+    } else {
+      const loser = msg.loser === 'B' ? 'B' : 'A';
+      endBySurrender(other(loser), loser === 'B' ? '降参しました' : '相手が降参しました');
+    }
     return true;
   };
 

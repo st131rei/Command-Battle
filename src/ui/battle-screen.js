@@ -16,7 +16,7 @@ const restart = (node, cls) => { node.classList.remove(cls); void node.offsetWid
 
 // バトル画面。shown は表示の基準、picker は自分の選択。
 // 再生中(play)は、canSkip(練習)ならタップで今のキャラの行動を飛ばす。オンライン対戦は飛ばさない
-export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = null, settings = { speed: 1, muted: false }, onSettings = () => {}, canSkip = true, resultNote = () => '', onSurrender = null }) {
+export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = null, settings = { speed: 1, muted: false }, onSettings = () => {}, canSkip = true, resultNote = () => '', onSurrender = null, surrenderText = '降参しますか？ 負けになり、出たキャラの Lv が5下がります' }) {
   let shown = state;
   let picker = createPicker(state, mySide);
   let phase = 'pick';               // pick | wait | play | over
@@ -238,7 +238,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     yes.addEventListener('click', ev => { ev.stopPropagation(); closeOverlay(ov); if (phase !== 'over') onSurrender(); });
     no.addEventListener('click', ev => { ev.stopPropagation(); closeOverlay(ov); });
     const row = el('div', 'confirm-row'); row.append(no, yes);
-    box.append(el('div', 'confirm-text', '降参しますか？ 負けになり、出たキャラの Lv が5下がります'), row);
+    box.append(el('div', 'confirm-text', surrenderText), row);
     ov.append(box);
   });
 
@@ -275,6 +275,10 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     if (!detail || !detail.ov.isConnected) { detail = null; return; }
     const { id, scroll } = detail;
     const u = getUnit(shown, id);
+    // 変わったときだけ描き直す(スクロール中に絵がちらつかないように)
+    const key = JSON.stringify([u.hp, u.mp, u.gauge, u.alive, u.mods, u.dots, u.healBlock, u.guarding, u.countering, u.traitUsed]);
+    if (key === detail.key) return;
+    detail.key = key;
     const bar = (label, cls, v, max) => {
       const row = el('div', 'd-bar');
       const b = el('div', 'bar ' + cls); const i = el('i'); i.style.width = `${Math.max(0, Math.min(100, (100 * v) / max))}%`; b.append(i);
@@ -471,9 +475,13 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     // 降参などで、ターンの計算を待たずに決着させる。再生中ならそこで止める
     endMatch(winner, reason = '') {
       if (phase === 'over') return;
-      cancelBeat?.(); cancelBeat = null; beats = [];
+      cancelBeat?.(); cancelBeat = null;
+      while (beats.length) { const b = beats.shift(); if (b.line) history.push(b.line); }   // ログを途中で切らない
       audio?.stopVoice?.();
       fxLayer.replaceChildren();
+      for (const c of Object.values(cards)) c.classList.remove('lunge', 'shake', 'revive');
+      timerEl.textContent = '';
+      setLine('');
       for (const o of root.querySelectorAll('.overlay')) o.remove();
       detail = null;
       onPlaybackEnd = null;

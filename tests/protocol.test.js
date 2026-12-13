@@ -54,7 +54,7 @@ test('validMessage: 正しい形', () => {
     { t: 'timer', turn: 3, ms: 60000 },
     { t: 'ping', at: 1 }, { t: 'pong', at: 1 },
     { t: 'bye' },
-    { t: 'surrender' },
+    { t: 'surrender' }, { t: 'surrender', loser: 'A' }, { t: 'surrender', loser: 'B' },
     { t: 'error', reason: 'version' },
   ];
   for (const m of ok) assert.equal(validMessage(m), true, JSON.stringify(m));
@@ -62,6 +62,7 @@ test('validMessage: 正しい形', () => {
 
 test('validMessage: 不正な形', () => {
   const ng = [
+    { t: 'surrender', loser: 'C' },
     null, undefined, 'cmd', 42, [], {},
     { t: 'nope' },
     { t: 'cmd', turn: '1', commands: {} },
