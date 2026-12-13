@@ -99,12 +99,13 @@ test('浄化: 残り1・2ターンの継続ダメージや重ねがけでも、�
 });
 
 test('浄化: このターンにかけられた継続ダメージも、ターンの終わりに1回は入る', () => {
-  const s = battle(tank, [{ stats: { hp: 99999 } }, { stats: { hp: 99999 } }, { stats: { hp: 99999 } }]);
-  getUnit(s, 'B2').trait = 'cleanse';
-  const r = resolveTurn(s, { A0: { skill: 2, target: 'B0' }, A1: { skill: 1 }, A2: { skill: 1 }, ...bGuard }, mid);
-  const got = r.events.filter(e => e.type === 'status' && e.unit === 'B0').length;
-  assert.ok(got > 0);
-  assert.equal(r.events.filter(e => e.type === 'dot' && e.unit === 'B0').length, got);
+  withSkill('p2-sr', 2, dotSkill('burn'), () => {   // B0 の仮キャラは毒無効なのでやけどで
+    const s = battle([{ stats: { atk: 100, spd: 100 } }, {}, {}], tank);   // 相手のかばうより先に動く
+    getUnit(s, 'B2').trait = 'cleanse';
+    const r = resolveTurn(s, { A0: { skill: 2, target: 'B0' }, A1: { skill: 1 }, A2: { skill: 1 }, ...bGuard }, mid);
+    assert.ok(r.events.some(e => e.type === 'status' && e.unit === 'B0'));
+    assert.equal(r.events.filter(e => e.type === 'dot' && e.unit === 'B0').length, 1);
+  });
 });
 
 // ---- MP の回復 ----
