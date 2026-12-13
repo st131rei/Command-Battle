@@ -10,6 +10,7 @@ import { applyOutcome, outcomeText, startMatch, settlePending } from './game/out
 import { cpuCommands } from './battle/ai.js';
 import { CPU_MAX, cpuLevel, buildCpuTeam, cpuStoneMult } from './game/cpu.js';
 import { powerOfStats } from './game/power.js';
+import { HARD_RULES, HARD_UNLOCK_LEVEL, HARD_STONE_MULT, hardRule } from './game/hard.js';
 import { aliveUnits } from './battle/state.js';
 import { openGacha } from './ui/gacha-screen.js';
 import { openRoster } from './ui/roster-screen.js';
@@ -95,9 +96,47 @@ function renderPracticeTeam() {
   $('cpu-plus').disabled = cpuLv >= CPU_MAX;
   const mine = myTotal();
   $('cpu-note').textContent = ids
-    ? `自分のチームの戦闘力 ${mine} / 相手の目安 約${Math.max(0, mine + cpuLevel(cpuLv).gap)}。勝ったときの石 ×${cpuStoneMult(cpuLv)}`
+    ? `自分のチームの戦闘力 ${mine} / 相手の目安 約${Math.max(0, mine + cpuLevel(cpuLv).gap)}。勝ったときの石 ×${Math.round(cpuStoneMult(cpuLv) * (hardOn() ? HARD_STONE_MULT : 1) * 10) / 10}`
     : 'Lv が上がるほど相手は強く、技の選び方も賢くなります(編成なしでは石は増えません)';
+  $('btn-practice').disabled = false;
+  renderHard();
+  $('btn-practice').textContent = hardOn() ? '裏モードで開始' : 'CPU戦開始';
 }
+// 裏モード: CPU Lv7 以上に勝つと出てくる。縛りを選んで戦う(選んだものは覚えておく)
+const HARD_KEY = 'cb-hard';
+let hard = (() => { try { return JSON.parse(localStorage.getItem(HARD_KEY)) || {}; } catch { return {}; } })();
+hard = { on: hard.on === true, rule: hardRule(hard.rule).id };
+const saveHard = () => { try { localStorage.setItem(HARD_KEY, JSON.stringify(hard)); } catch { /* 無視 */ } };
+const hardOn = () => !!save.hardUnlocked && hard.on;
+// 裏モードで今の編成が縛りに合っているか。合っていなければ理由
+function hardProblem() {
+  const ids = activeTeam(save);
+  if (!ids) return '裏モードは編成が必要です';
+  return hardRule(hard.rule).check(save, ids);
+}
+function renderHard() {
+  const box = $('hard-box');
+  box.hidden = !save.hardUnlocked;
+  if (box.hidden) return;
+  const r = hardRule(hard.rule);
+  $('hard-toggle').textContent = hard.on ? '裏モード ON' : '裏モード OFF';
+  $('hard-toggle').classList.toggle('on', hard.on);
+  $('hard-rule-row').hidden = !hard.on;
+  $('hard-name').textContent = `縛り: ${r.name}`;
+  $('hard-text').textContent = `${r.text}。CPU は強い組み合わせで賢く来る。勝てば石さらに ×${HARD_STONE_MULT}`;
+  const p = hard.on ? hardProblem() : '';
+  $('hard-msg').textContent = p ? `${p}。「編成」で縛りに合う3人にしてください` : '';
+  $('btn-practice').disabled = !!p;
+}
+$('hard-toggle').addEventListener('click', () => { hard.on = !hard.on; saveHard(); audio.playSe('se-tap'); renderPracticeTeam(); });
+const stepRule = d => {
+  const i = HARD_RULES.findIndex(r => r.id === hard.rule);
+  hard.rule = HARD_RULES[(i + d + HARD_RULES.length) % HARD_RULES.length].id;
+  saveHard(); audio.playSe('se-tap'); renderPracticeTeam();
+};
+$('hard-prev').addEventListener('click', () => stepRule(-1));
+$('hard-next').addEventListener('click', () => stepRule(1));
+
 const setCpuLv = n => {
   cpuLv = Math.min(CPU_MAX, Math.max(1, n));
   try { localStorage.setItem(CPU_KEY, String(cpuLv)); } catch { /* 保存できなくても遊べる */ }
@@ -129,10 +168,14 @@ function settle(ids, state, mySide, stoneMult = 1) {
 
 function startPractice() {
   // 相手は本物のキャラからランダムに3人。編成が無ければ自分もランダム(初期値)
+  const isHard = hardOn();
+  if (isHard && hardProblem()) return;   // 縛りに合っていない
   const mine = myFighters() || randomTeam(Math.random).map(fighter);
-  const level = cpuLv, lvl = cpuLevel(level);
+  const level = cpuLv;
+  // 裏モード: CPU は必ず賢く、強い組み合わせの上位から
+  const lvl = isHard ? { ...cpuLevel(level), smart: 1, meta: 1, top: Math.min(30, cpuLevel(level).top || 30) } : cpuLevel(level);
   const total = mine.reduce((a, f) => a + powerOfStats(f.charId, f.stats), 0);
-  const state = createBattle(mine, buildCpuTeam(total + lvl.gap, Math.random));
+  const state = createBattle(mine, buildCpuTeam(total + lvl.gap, Math.random, lvl));
   const owned = !!myFighters();   // 編成なし(手持ちでないランダムな3人)の練習は、勝っても負けても何も変わらない
   if (owned) setSave(startMatch(settlePending(save).save, mine.map(f => f.charId)));   // 途中で閉じたら次に開いたとき負け
   // 相手(CPU)は必殺技が撃てれば撃ち、それ以外は使える技からランダム
@@ -146,7 +189,14 @@ function startPractice() {
     if (!r.result) { session = r.session; return; }
     session = r.session;
     playing = true;
-    if (r.result.state.winner && owned) note = settle(mine.map(f => f.charId), r.result.state, 'A', cpuStoneMult(level));
+    if (r.result.state.winner && owned) {
+      note = settle(mine.map(f => f.charId), r.result.state, 'A', cpuStoneMult(level) * (isHard ? HARD_STONE_MULT : 1));
+      // CPU Lv7 以上に勝つと裏モードが出てくる
+      if (r.result.state.winner === 'A' && level >= HARD_UNLOCK_LEVEL && !save.hardUnlocked) {
+        setSave({ ...save, hardUnlocked: true });
+        note += '。CPU戦に「裏モード」が出現しました！';
+      }
+    }
     screen.showTurn(r.result, () => {
       playing = false;
       session = restartTimer(session, Date.now());

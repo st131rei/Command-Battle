@@ -6,12 +6,13 @@ import { CHARACTERS } from '../src/data/characters.js';
 import { pointsLeft } from '../src/game/growth.js';
 import { makeRng } from '../src/battle/rng.js';
 
-test('CPU の強さは Lv1〜10。Lv が上がるほど賢く、相手のチームが強くなる', () => {
+test('CPU の強さは Lv1〜10。Lv が上がるほど賢く、強い組み合わせを選ぶ', () => {
   assert.equal(CPU_LEVELS.length, CPU_MAX);
   assert.equal(CPU_MAX, 10);
   for (let i = 1; i < CPU_MAX; i++) {
-    assert.ok(CPU_LEVELS[i].gap >= CPU_LEVELS[i - 1].gap);
+    assert.ok(CPU_LEVELS[i].target < CPU_LEVELS[i - 1].target);   // 自分の勝率の目安は下がっていく
     assert.ok(CPU_LEVELS[i].smart >= CPU_LEVELS[i - 1].smart);
+    assert.ok(CPU_LEVELS[i].meta >= CPU_LEVELS[i - 1].meta);
   }
   assert.ok(CPU_LEVELS[5].target < 0.5);   // Lv6 から五分を切る
   assert.equal(cpuLevel(0), CPU_LEVELS[0]);
@@ -65,4 +66,17 @@ test('CPU戦の石: Lv1 ×0.5・Lv4 ×1・Lv10 ×2。生き残り3人なら Lv10
   const s = { ...newSave(), stones: 0 };
   assert.equal(applyOutcome(s, { ids: [], winner: 'A', mySide: 'A', alive: 3, stoneMult: cpuStoneMult(10) }).stones, 200);
   assert.equal(applyOutcome(s, { ids: [], winner: 'A', mySide: 'A', alive: 1, stoneMult: cpuStoneMult(1) }).stones, 15);
+});
+
+import { META_TEAMS } from '../src/data/meta-teams.js';
+test('強い組み合わせ: 672組すべて・同じ友人なし・edge の大きい順。高い Lv の CPU はその上位から選ぶ', () => {
+  assert.equal(META_TEAMS.length, 672);
+  for (let i = 1; i < META_TEAMS.length; i++) assert.ok(META_TEAMS[i].edge <= META_TEAMS[i - 1].edge);
+  const top = CPU_LEVELS[9].top;
+  const allowed = new Set(META_TEAMS.slice(0, top).map(m => m.team.join()));
+  const rng = makeRng(9);
+  for (let n = 0; n < 5; n++) {
+    const t = buildCpuTeam(3600, rng, CPU_LEVELS[9]);
+    assert.ok(allowed.has(t.map(f => f.charId).join()), t.map(f => f.charId).join());
+  }
 });

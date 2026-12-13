@@ -374,3 +374,13 @@ button.primary { background: #3d6df2; font-size: 20px; padding: 12px 32px; }
 .cpu-level .qbtn:disabled { opacity: .35; }
 .cpu-level b { min-width: 4em; text-align: center; font-size: 1.2em; color: #ffd24a; }
 .cpu-desc { min-width: 7em; color: #ffb4b4; }
+
+/* 裏モード */
+.hard-box { display: flex; flex-direction: column; align-items: center; gap: .4em; margin: .4em 0; }
+.hard-toggle { background: #2a1630; color: #e3b4ff; border: 1px solid #9b4dca; border-radius: .8em; padding: .3em 1.2em; font-weight: 900; }
+.hard-toggle.on { background: #6b1f8f; color: #fff; box-shadow: 0 0 .8em #b05cff; }
+.hard-rule-row { display: flex; align-items: center; gap: .6em; }
+.hard-rule-row[hidden] { display: none; }
+.hard-rule { display: flex; flex-direction: column; align-items: center; min-width: 18em; font-size: .85em; }
+.hard-rule b { color: #e3b4ff; font-size: 1.1em; }
+.hard-msg { color: #ff8a8a; font-weight: 800; font-size: .85em; min-height: 1em; margin: 0; }

@@ -25,11 +25,11 @@ const randOwn = () => {
 const mine = Array.from({ length: N }, () => pickTeam().map(id => { const o = randOwn(); return { charId: id, stats: statsOf(id, o), p: powerOf(id, o) }; }));
 
 function winRate(level, gap) {
-  const { smart } = CPU_LEVELS[level - 1];
+  const { smart, meta, top } = CPU_LEVELS[level - 1];
   let w = 0;
   for (const me of mine) {
     const total = me.reduce((a, f) => a + f.p, 0);
-    const foe = buildCpuTeam(total + gap, rng);
+    const foe = buildCpuTeam(total + gap, rng, { meta, top });
     let s = createBattle(me.map(({ charId, stats }) => ({ charId, stats })), foe), t = 0;
     while (!s.winner && t < 60) { s = resolveTurn(s, { ...cpuCommands(s, 'A', rng, { smart: 1 }), ...cpuCommands(s, 'B', rng, { smart }) }, rng).state; t++; }
     w += s.winner === 'A' ? 1 : s.winner === 'B' ? 0 : 0.5;
