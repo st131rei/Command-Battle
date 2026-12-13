@@ -18,6 +18,8 @@ export const CPU_LEVELS = [
   { smart: 1, gap: 400, target: 0.16 },
   { smart: 1, gap: 530, target: 0.08 },
 ];
+// CPU戦で勝ったときの石の倍率: Lv1 ×0.5 〜 Lv4 ×1 〜 Lv10 ×2(易しい Lv で集めるより、強い相手に勝つほうが得)
+export const cpuStoneMult = n => Math.round((0.5 + (Math.min(CPU_MAX, Math.max(1, n)) - 1) / 6) * 100) / 100;
 export const cpuLevel = n => CPU_LEVELS[Math.min(CPU_MAX, Math.max(1, Math.round(n) || 1)) - 1];
 
 // 振り方の重み(攻撃と HP を多めに)。上限まで来たら次へ

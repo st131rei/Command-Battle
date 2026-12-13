@@ -8,7 +8,7 @@ import { parseInvite } from './net/protocol.js';
 import { loadSave, writeSave, exportSave, importSave, ownedIds, SAVE_KEY } from './game/save.js';
 import { applyOutcome, outcomeText, startMatch, settlePending } from './game/outcome.js';
 import { cpuCommands } from './battle/ai.js';
-import { CPU_MAX, cpuLevel, buildCpuTeam } from './game/cpu.js';
+import { CPU_MAX, cpuLevel, buildCpuTeam, cpuStoneMult } from './game/cpu.js';
 import { powerOfStats } from './game/power.js';
 import { aliveUnits } from './battle/state.js';
 import { openGacha } from './ui/gacha-screen.js';
@@ -95,8 +95,8 @@ function renderPracticeTeam() {
   $('cpu-plus').disabled = cpuLv >= CPU_MAX;
   const mine = myTotal();
   $('cpu-note').textContent = ids
-    ? `自分のチームの戦闘力 ${mine} / 相手の目安 約${Math.max(0, mine + cpuLevel(cpuLv).gap)}。Lv が上がるほど相手は強く、技の選び方も賢くなります`
-    : 'Lv が上がるほど相手は強く、技の選び方も賢くなります';
+    ? `自分のチームの戦闘力 ${mine} / 相手の目安 約${Math.max(0, mine + cpuLevel(cpuLv).gap)}。勝ったときの石 ×${cpuStoneMult(cpuLv)}`
+    : 'Lv が上がるほど相手は強く、技の選び方も賢くなります(編成なしでは石は増えません)';
 }
 const setCpuLv = n => {
   cpuLv = Math.min(CPU_MAX, Math.max(1, n));
@@ -121,8 +121,8 @@ const myFighters = () => { const ids = activeTeam(save); return ids ? fightersOf
 
 // CPU戦: 自分 = A、相手 = B(CPU。Lv に合わせた強さのチームと賢さ)
 // 決着したときの石・レベルの増減(練習・オンライン対戦共通)。結果画面に出す1行を返す
-function settle(ids, state, mySide) {
-  const r = applyOutcome(save, { ids, winner: state.winner, mySide, alive: aliveUnits(state, mySide).length });
+function settle(ids, state, mySide, stoneMult = 1) {
+  const r = applyOutcome(save, { ids, winner: state.winner, mySide, alive: aliveUnits(state, mySide).length, stoneMult });
   setSave(r.save);
   return outcomeText(r);
 }
@@ -130,7 +130,7 @@ function settle(ids, state, mySide) {
 function startPractice() {
   // 相手は本物のキャラからランダムに3人。編成が無ければ自分もランダム(初期値)
   const mine = myFighters() || randomTeam(Math.random).map(fighter);
-  const lvl = cpuLevel(cpuLv);
+  const level = cpuLv, lvl = cpuLevel(level);
   const total = mine.reduce((a, f) => a + powerOfStats(f.charId, f.stats), 0);
   const state = createBattle(mine, buildCpuTeam(total + lvl.gap, Math.random));
   const owned = !!myFighters();   // 編成なし(手持ちでないランダムな3人)の練習は、勝っても負けても何も変わらない
@@ -146,7 +146,7 @@ function startPractice() {
     if (!r.result) { session = r.session; return; }
     session = r.session;
     playing = true;
-    if (r.result.state.winner && owned) note = settle(mine.map(f => f.charId), r.result.state, 'A');
+    if (r.result.state.winner && owned) note = settle(mine.map(f => f.charId), r.result.state, 'A', cpuStoneMult(level));
     screen.showTurn(r.result, () => {
       playing = false;
       session = restartTimer(session, Date.now());

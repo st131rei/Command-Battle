@@ -52,3 +52,17 @@ test('賢い CPU: 必殺技が撃てれば撃ち、単体攻撃は一番 HP の�
     if (sk.target === 'enemy') assert.equal(c[id].target, 'A1');
   }
 });
+
+import { cpuStoneMult } from '../src/game/cpu.js';
+import { applyOutcome } from '../src/game/outcome.js';
+import { newSave } from '../src/game/save.js';
+
+test('CPU戦の石: Lv1 ×0.5・Lv4 ×1・Lv10 ×2。生き残り3人なら Lv10 で 200', () => {
+  assert.equal(cpuStoneMult(1), 0.5);
+  assert.equal(cpuStoneMult(4), 1);
+  assert.equal(cpuStoneMult(10), 2);
+  for (let n = 2; n <= 10; n++) assert.ok(cpuStoneMult(n) > cpuStoneMult(n - 1));
+  const s = { ...newSave(), stones: 0 };
+  assert.equal(applyOutcome(s, { ids: [], winner: 'A', mySide: 'A', alive: 3, stoneMult: cpuStoneMult(10) }).stones, 200);
+  assert.equal(applyOutcome(s, { ids: [], winner: 'A', mySide: 'A', alive: 1, stoneMult: cpuStoneMult(1) }).stones, 15);
+});

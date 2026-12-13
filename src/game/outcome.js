@@ -6,12 +6,13 @@ import { levelDown } from './growth.js';
 export const WIN_STONES = { 3: 100, 2: 65, 1: 30 };
 export const LOSE_LEVELS = 5;
 
-// ids: 自分の側で出たキャラ(手持ちの id)。alive: 自分の側で生き残った人数
-export function applyOutcome(save0, { ids, winner, mySide, alive }) {
+// ids: 自分の側で出たキャラ(手持ちの id)。alive: 自分の側で生き残った人数。
+// stoneMult: 石の倍率(CPU戦は CPU の Lv で変わる。オンライン対戦は 1)
+export function applyOutcome(save0, { ids, winner, mySide, alive, stoneMult = 1 }) {
   const save = clearMatch(save0);   // 決着したので「対戦中」の印を消す
   if (winner === 'draw' || !winner) return { save, stones: 0, levelDown: 0 };
   if (winner === mySide) {
-    const stones = WIN_STONES[alive] ?? 0;
+    const stones = Math.round((WIN_STONES[alive] ?? 0) * stoneMult);
     return { save: addStones(save, stones), stones, levelDown: 0 };
   }
   let next = save;
