@@ -11,21 +11,25 @@ const LABEL = { hp: 'HP', mp: 'MP', atk: '攻撃', def: '防御', spd: '素早�
 const sorted = save => ownedIds(save).sort((a, b) =>
   (CHARACTERS[b].rank === 'SSR') - (CHARACTERS[a].rank === 'SSR') || CHARACTERS[a].name.localeCompare(CHARACTERS[b].name, 'ja'));
 
-// 押している間くり返す(最初は 400ms 待ち、だんだん速く)。click は使わない
+// 押している間くり返す(最初は 400ms 待ち、だんだん速く)。click は使わない。
+// fn が false を返す(もう変わらない)・指を離す(画面のどこでも)・描き直しで、くり返しを止める
+let holdTimer = null;
+const stopHold = () => { clearTimeout(holdTimer); holdTimer = null; };
+for (const ev of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(ev, stopHold);
 function holdRepeat(btn, fn) {
-  let t = null;
-  const stop = () => { clearTimeout(t); t = null; };
   btn.addEventListener('pointerdown', e => {
     if (btn.disabled) return;
     e.preventDefault();
-    stop();
-    fn();
+    stopHold();
+    if (!fn()) return;
     let n = 0;
-    const loop = () => { n++; fn(); t = setTimeout(loop, Math.max(30, 180 - n * 15)); };
-    t = setTimeout(loop, 400);
+    const loop = () => { n++; holdTimer = fn() ? setTimeout(loop, Math.max(30, 180 - n * 15)) : null; };
+    holdTimer = setTimeout(loop, 400);
   });
-  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) btn.addEventListener(ev, stop);
+  btn.addEventListener('pointerleave', stopHold);
   btn.addEventListener('contextmenu', e => e.preventDefault());
+  // キーボード(Enter / Space)では1回ずつ
+  btn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } });
 }
 
 const unitOf = id => ({ ...CHARACTERS[id], charId: id });
@@ -104,8 +108,8 @@ export function openRoster({ show, getSave, setSave, audio }) {
       plus.disabled = all.disabled = qty >= max;
       give.disabled = qty <= 0;
     };
-    holdRepeat(minus, () => { if (qty > 1) { qty--; update(); } });
-    holdRepeat(plus, () => { if (qty < max) { qty++; update(); } });
+    holdRepeat(minus, () => { if (qty <= 1) return false; qty--; update(); return qty > 1; });
+    holdRepeat(plus, () => { if (qty >= max) return false; qty++; update(); return qty < max; });
     all.onclick = () => { qty = max; update(); };
     give.onclick = () => {
       const next = feedCandy(getSave(), current, qty);
@@ -125,6 +129,7 @@ export function openRoster({ show, getSave, setSave, audio }) {
   }
 
   function render() {
+    stopHold();
     const save = getSave();
     if (current && !save.roster[current]) current = sorted(save)[0] || null;
     renderList(save);

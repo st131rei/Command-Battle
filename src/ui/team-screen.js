@@ -2,11 +2,10 @@ import { CHARACTERS } from '../data/characters.js';
 import { ownedIds } from '../game/save.js';
 import { levelOf } from '../game/growth.js';
 import { portrait } from './portrait.js';
-
-const unitOf = id => ({ ...CHARACTERS[id], charId: id });
 import { TEAM_SLOTS, teamsOf, teamError, setTeam, setActive, activeSlot } from '../game/teams.js';
 
 const $ = id => document.getElementById(id);
+const unitOf = id => ({ ...CHARACTERS[id], charId: id });
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
 // 編成画面。3つの枠のうち1つを編集し、3人そろって正しければその場で保存する

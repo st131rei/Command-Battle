@@ -29,7 +29,7 @@ export function badgesOf(unit) {
   const out = (unit.mods || []).map(m => (STAT_SHORT[m.stat] || m.stat) + (m.mult > 1 ? '↑' : '↓') + (m.turns ?? ''));
   // 継続ダメージ: 種類ごとに重なった数(1つなら名前だけ)
   const count = {};
-  for (const d of unit.dots || []) count[d.kind] = (count[d.kind] || 0) + 1;
+  for (const d of unit.alive === false ? [] : unit.dots || []) count[d.kind] = (count[d.kind] || 0) + 1;
   for (const [kind, n] of Object.entries(count)) out.push(DOT_NAME[kind] + (n > 1 ? `×${n}` : ''));
   return out;
 }

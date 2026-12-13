@@ -168,7 +168,10 @@ export function endOfTurn(ctx) {
     }
     if (u.alive) {
       const mp = Math.min(u.stats.mp, u.mp + (u.trait2 === 'mpRegen' ? BALANCE.mpRegenTrait : BALANCE.mpRegen));
-      if (mp !== u.mp) { u.mp = mp; ctx.events.push({ type: 'mp', unit: u.id, mp }); }
+      if (mp !== u.mp) {
+        if (u.trait2 === 'mpRegen') ctx.events.push({ type: 'trait', unit: u.id, trait: 'mpRegen' });
+        u.mp = mp; ctx.events.push({ type: 'mp', unit: u.id, mp });
+      }
     }
     if (u.alive && u.trait === 'regen') healUnit(ctx, u, u.stats.hp * BALANCE.regenRatio);   // 毎ターン出るので特性の行は出さない
     u.mods = u.mods.map(m => ({ ...m, turns: m.turns - 1 })).filter(m => m.turns > 0);

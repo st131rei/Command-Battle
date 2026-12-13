@@ -1,5 +1,5 @@
 // 通信の決めごと: メッセージの形・部屋コード・招待リンク(PeerJS には触れない)
-export const PROTOCOL = 1;
+export const PROTOCOL = 2;   // 2: 継続ダメージ(dots)・MP回復・特性2(2026-12-13)
 export const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 export function makeRoomCode(rng = Math.random) {

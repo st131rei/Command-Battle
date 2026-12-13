@@ -179,3 +179,12 @@ test('スモールでないキャラの second は捨てる', () => {
   const n = normalizeCommands(s, { A0: { skill: 0, target: 'B0', second: { skill: 0, target: 'B1' } } }, mid);
   assert.equal(n.A0.second, undefined);
 });
+
+test('MP回復+: ターンの終わりに特性の知らせを出してから MP を回復する', () => {
+  const s = battle();
+  const u = getUnit(s, 'A0'); u.trait2 = 'mpRegen'; u.mp = 0;
+  const ev = resolveTurn(s, {}, mid).events;
+  const i = ev.findIndex(e => e.type === 'trait' && e.trait === 'mpRegen' && e.unit === 'A0');
+  assert.ok(i >= 0);
+  assert.deepEqual(ev[i + 1], { type: 'mp', unit: 'A0', mp: 10 });
+});

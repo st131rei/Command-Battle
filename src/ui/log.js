@@ -41,7 +41,8 @@ export function formatEvent(e, state, mySide) {
       const t = {
         reviveOnce: '{u}は立ち上がった!', poisonImmune: '{u}は毒を受けつけない',
         counterChance: '{u}の特性:反撃', anchor: '{u}の特性:アンカー(最後に全力で動く)',
-        holyLight: '{u}の特性:聖なる光! もう一度', small: '{u}の特性:スモール! もう一度動く'
+        holyLight: '{u}の特性:聖なる光! もう一度', small: '{u}の特性:スモール! もう一度動く',
+        mpRegen: '{u}の特性:MP回復+'
       }[e.trait];
       return t ? line(t.replace('{u}', n(e.unit)), 'trait') : null;
     }
