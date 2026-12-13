@@ -136,7 +136,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
         b.addEventListener('click', () => { audio?.playSe('se-tap'); picker = chooseSkill(shown, picker, o.index); draw(); });
         skills.append(b);
       }
-      setLine(picker.pendingSkill === null ? '' : '対象をタップ', 'hint');
+      setLine('', 'hint');
       if (lastSelect !== cur) { lastSelect = cur; audio?.playVoice(u.friend, 'select'); }
     } else if (phase === 'pick' || phase === 'wait') {
       lastSelect = null;
