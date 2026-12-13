@@ -41,7 +41,7 @@ test('describeSkill', () => {
 test('traitInfo', () => {
   assert.deepEqual(traitInfo('reviveOnce'), { name: '一度だけ復活', text: '一度だけ、倒れてもHP30%で立ち上がる' });
   assert.equal(traitInfo('counterChance').text, '単体攻撃を受けると20%の確率で反撃する');
-  assert.equal(traitInfo('regen').text, 'ターンの終わりにHPを最大の5%回復する');
+  assert.equal(traitInfo('regen').text, 'ターンの終わりにHPを最大の4%回復する');
   assert.ok(traitInfo('tough').text && traitInfo('poisonImmune').text);
   assert.equal(traitInfo(null), null);
 });

@@ -99,11 +99,11 @@ const REAL = [
     heal('コーヒーブレイク', 'ally', 0.25, 15, { cure: true }),
     atk('エスプレッソ・ショット', 200, 'enemy', 0, [buff('目が冴える', 'self', 'def', 1.3), dot('熱々', 'burn', 'enemy', 0.8)]),
   ]),
-  char('nakata', 'なかた', 'SSR', b(520, 60, 95, 120, 115, 50), 110, 'regen', [
+  char('nakata', 'なかた', 'SSR', b(520, 60, 95, 105, 100, 50), 110, 'regen', [
     atk('ショルダータックル', 100),
     { ...guard('かばう'), first: true, takeMult: 1.3 },
     dot('カフェインチャージ', 'burn', 'enemy', 1, 15, { sure: true, turns: 3, also: [buff('カフェイン', 'allyAll', 'atk', 1.2)] }),
-    atk('ラストオーダー', 160, 'enemyAll', 0, [buff('おかわり自由', 'allyAll', 'def', 1.3), dot('淹れたて', 'burn', 'enemyAll', 0.6)]),
+    atk('ラストオーダー', 160, 'enemyAll', 0, [buff('おかわり自由', 'allyAll', 'def', 1.3), dot('淹れたて', 'burn', 'enemyAll', 0.3)]),
   ]),
   // おがた: タンク。大柄でよく食べる。馬が好き
   char('ogata', 'おがた', 'SR', b(520, 40, 70, 100, 45, 25), 80, 'poisonImmune', [
@@ -125,7 +125,7 @@ const REAL = [
     debuff('弱点の分析', 'enemy', 'def', 0.8, 0.9, 15),
     atk('ひらめき', 180, 'enemy', 0, [gauge('知恵のおすそわけ', 'allyAll', 25)]),
   ]),
-  char('yamaguchi', 'やまぐち', 'SSR', b(430, 90, 80, 80, 105, 110), 100, 'cleanse', [
+  char('yamaguchi', 'やまぐち', 'SSR', b(430, 90, 80, 80, 105, 110), 110, 'cleanse', [
     atk('本の角', 90),
     buff('速読', 'allyAll', 'gauge', 1.2, 10, 3),
     { ...debuff('完全攻略', 'enemyAll', 'def', 0.8, 0.8, 20), also: [buff('攻略法', 'allyAll', 'atk', 1.2)] },
@@ -184,11 +184,11 @@ const REAL = [
     atk('ハットトリック', 190, 'enemyAll'),
   ]),
   // かずま: 支援。医者。たまに変なことを言う。治癒
-  char('kazuma', 'かずま', 'SR', b(380, 80, 60, 75, 75, 60), 80, 'regen', [
+  char('kazuma', 'かずま', 'SR', b(350, 80, 60, 75, 75, 60), 80, 'regen', [
     atk('メス', 90),
     heal('応急処置', 'ally', 0.3, 20, { cure: true }),
     debuff('謎の名言', 'enemy', 'atk', 0.8, 0.8, 15),
-    heal('集中治療', 'allyAll', 0.35, 0, { cure: true }),
+    heal('集中治療', 'allyAll', 0.25, 0, { cure: true }),
   ]),
   char('kazuma', 'かずま', 'SSR', b(450, 100, 75, 90, 85, 80), 130, 'regen', [
     atk('メス', 90),

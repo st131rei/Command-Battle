@@ -86,13 +86,13 @@ test('友情技の追加効果も働く', () => {
   } finally { FRIENDSHIPS[0].skill = saved; }
 });
 
-test('特性「再生」: ターン終了時に最大 HP の 5% 回復', () => {
+test('特性「再生」: ターン終了時に最大 HP の 4% 回復', () => {
   const s = battle();
   const u = getUnit(s, 'A0');
   u.trait = 'regen'; u.hp = 100;
   const ctx = ctxOf(s);
   endOfTurn(ctx);
-  const amt = Math.round(u.stats.hp * 0.05);
+  const amt = Math.round(u.stats.hp * 0.04);
   assert.equal(u.hp, 100 + amt);
   assert.ok(ctx.events.some(e => e.type === 'heal' && e.unit === 'A0' && e.amount === amt));
 });

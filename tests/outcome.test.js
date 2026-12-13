@@ -40,3 +40,21 @@ test('負け: 振ったポイントが足りなくなったら全部振り直し
   assert.equal(r.save.roster['p2-sr'].points.atk, 3);
   assert.ok(pointsLeft(r.save.roster['p1-sr']) >= 0);
 });
+
+import { startMatch, settlePending } from '../src/game/outcome.js';
+import { normalize } from '../src/game/save.js';
+
+test('途中切断は負け: 対戦中の印が残ったまま開き直すと、出たキャラ Lv −5。決着すれば印は消える', () => {
+  const started = startMatch(base(), ids);
+  assert.deepEqual(normalize(started).pendingMatch, { ids });   // 保存しても消えない
+  const p = settlePending(started);
+  assert.equal(levelOf(p.save.roster['p1-sr'].exp).level, 7);
+  assert.equal('pendingMatch' in p.save, false);
+  assert.match(p.note, /負け/);
+  // 決着していれば何もしない
+  const done = applyOutcome(started, { ids, winner: 'A', mySide: 'A', alive: 3 }).save;
+  assert.equal('pendingMatch' in done, false);
+  const q = settlePending(done);
+  assert.equal(q.save, done);
+  assert.equal(q.note, '');
+});

@@ -16,13 +16,14 @@ const REASONS = {
 };
 
 // 部屋を作る / 入る → 対戦 → 終了・切断 までの流れ。DOM と通信をつなぐだけで、進行の判断は host.js / guest.js
-export function startOnline(mode, { show, team, turn, audio, getSettings, onSettings, onMatchEnd, initialCode = '' }) {
+export function startOnline(mode, { show, team, turn, audio, getSettings, onSettings, onMatchStart, onMatchEnd, initialCode = '' }) {
   let link = null, screen = null, loop = null, draftLoop = null;
   let ended = false, over = false;
 
   const status = t => { $('lobby-status').textContent = t; };
   // 決着の結果を受け取ったら1試合に1回だけ知らせる(石・レベルの増減)。結果画面に出す1行を受け取る
   let resultNote = '';
+  let lastState = null, mySide = null;   // 途中切断の勝ち負けに使う
   const matchOver = (state, side) => { if (over) return; over = true; resultNote = onMatchEnd?.(state, side) || ''; };
   function cleanup() {
     ended = true;
@@ -41,15 +42,25 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
   function onClose(why) {
     if (ended || over) return;
     clearInterval(loop); clearInterval(draftLoop);   // 切れた後は裏でターンを進めない
+    if (screen && lastState) {
+      // 途中切断は切断した側の負け。自分の回線が切れていれば負け、相手が切れたなら勝ち
+      const lost = navigator.onLine === false;
+      const winner = lost ? (mySide === 'A' ? 'B' : 'A') : mySide;
+      matchOver({ ...lastState, winner }, mySide);
+      notice(`${lost ? '通信が切れました' : '相手が切断しました'}。${lost ? '負け' : '勝ち'}になります${resultNote ? `(${resultNote})` : ''}`);
+      return;
+    }
     notice(screen ? '切断されました' : (REASONS[why] || '接続できませんでした'));
   }
   $('lobby-cancel').onclick = goHome;
 
-  function mount(state, mySide, onSubmit) {
+  function mount(state, side, onSubmit) {
+    lastState = state; mySide = side;
+    onMatchStart?.();
     show('battle');
     audio.playBgm('bgm-battle');
     screen = mountBattle($('battle'), {
-      state, mySide, onSubmit, audio, settings: getSettings(), onSettings,
+      state, mySide: side, onSubmit, audio, settings: getSettings(), onSettings,
       onLeave: goHome,
       resultNote: () => resultNote,
       canSkip: false,   // オンライン対戦は再生を飛ばさない(相手と見ている場面がずれないように)
@@ -81,6 +92,7 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
         }, 250);
       }
       if (r.result) {
+        lastState = r.result.state;
         if (r.result.state.winner) matchOver(r.result.state, 'A');
         screen.showTurn(r.result, () => apply(onHostReady(match, Date.now())));
       }
@@ -131,6 +143,7 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
                 if (d.out) link.send(d.out);
               }, 1000);
             } else if (r.show.type === 'result' && screen) {
+              lastState = r.show.result.state;
               if (r.show.result.state.winner) matchOver(r.show.result.state, 'B');
               screen.showTurn(r.show.result, () => link.send(guestReady(view)));
             } else if (r.show.type === 'error') {

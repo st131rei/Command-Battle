@@ -6,7 +6,7 @@ import { createAudio, loadSettings, saveSettings } from './ui/audio.js';
 import { startOnline } from './ui/lobby.js';
 import { parseInvite } from './net/protocol.js';
 import { loadSave, writeSave, exportSave, importSave, ownedIds, SAVE_KEY } from './game/save.js';
-import { applyOutcome, outcomeText } from './game/outcome.js';
+import { applyOutcome, outcomeText, startMatch, settlePending } from './game/outcome.js';
 import { cpuCommands } from './battle/ai.js';
 import { aliveUnits } from './battle/state.js';
 import { openGacha } from './ui/gacha-screen.js';
@@ -107,6 +107,7 @@ function startPractice() {
   // 相手は本物のキャラからランダムに3人。編成が無ければ自分もランダム(初期値)
   const mine = myFighters() || randomTeam(Math.random).map(fighter);
   const state = createBattle(mine, randomTeam(Math.random).map(fighter));
+  setSave(startMatch(save, mine.map(f => f.charId)));   // 途中で閉じたら次に開いたとき負け
   // 相手(CPU)は必殺技が撃てれば撃ち、それ以外は使える技からランダム
   const cpu = s => submit(s, 'B', cpuCommands(s.state, 'B', Math.random), Date.now()).session;
   let session = cpu(createSession(state, Date.now()));
@@ -173,6 +174,7 @@ function online(mode, initialCode = '') {
     turn: loadTurn,
     getSettings: () => settings,
     onSettings: updateSettings,
+    onMatchStart: () => setSave(startMatch(save, team.map(f => f.charId))),
     onMatchEnd: (state, side) => settle(team.map(f => f.charId), state, side),
   });
 }
@@ -255,3 +257,8 @@ for (const b of document.querySelectorAll('.panel .back')) b.addEventListener('c
 const installed = ['fullscreen', 'standalone'].some(m => window.matchMedia?.(`(display-mode: ${m})`).matches) || navigator.standalone === true;
 $('install-hint').hidden = installed;
 show('home');
+// 前回の対戦が途中で終わっていたら負けにする(途中切断は負け)
+{
+  const p = settlePending(save);
+  if (p.note) { setSave(p.save); renderHomeTeam(p.note); }
+}

@@ -37,7 +37,7 @@ export function dealDamage(ctx, actor, target, power, opts = {}) {
     target.takenSingle += amount;
     if (target.trait === 'decoy' && actor.alive) {
       announceTrait(ctx, target, 'decoy');
-      addDot(ctx, target, actor, 'burn', BALANCE.decoyBurnTurns);
+      addDot(ctx, target, actor, 'burn', BALANCE.decoyBurnTurns, BALANCE.decoyBurnRatio);
     }
   }
   const killed = applyHpLoss(ctx, target, amount);
@@ -76,11 +76,11 @@ function coverTarget(ctx, actor, skill, target) {
   return guard;
 }
 
-// 継続ダメージを付ける(かけた人の攻撃 × 倍率)。turns を省くと種類ごとの既定
-function addDot(ctx, from, t, kind, turns) {
+// 継続ダメージを付ける(かけた人の攻撃 × 倍率)。turns・ratio を省くと種類ごとの既定
+function addDot(ctx, from, t, kind, turns, ratio) {
   const d = BALANCE.dots[kind];
   const n = turns ?? d.turns;
-  t.dots.push({ kind, dmg: Math.max(1, Math.round(effectiveStat(from, 'atk') * d.ratio)), turns: n, from: from.id });
+  t.dots.push({ kind, dmg: Math.max(1, Math.round(effectiveStat(from, 'atk') * (ratio ?? d.ratio))), turns: n, from: from.id });
   ctx.events.push({ type: 'status', unit: t.id, status: kind, turns: n, dots: dotsOf(t) });
 }
 
