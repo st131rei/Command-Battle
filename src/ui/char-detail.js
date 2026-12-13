@@ -10,10 +10,18 @@ const LABEL = { hp: 'HP', mp: 'MP', atk: '攻撃', def: '防御', spd: '素早�
 export const LONG_PRESS_MS = 450;
 
 // 長押しで onLong。長押しのあとに来る click は止める(選択などが動かないように)
+// 指が少し動いた・画面がスクロールしたら長押しにしない(スクロールのつもりで詳細が出ないように)
+export const MOVE_TOLERANCE = 10;
 export function onLongPress(node, onLong) {
-  let t = null, long = false;
-  const clear = () => { clearTimeout(t); t = null; };
-  node.addEventListener('pointerdown', () => { long = false; clear(); t = setTimeout(() => { long = true; onLong(); }, LONG_PRESS_MS); });
+  let t = null, long = false, x0 = 0, y0 = 0;
+  const clear = () => { clearTimeout(t); t = null; window.removeEventListener('scroll', clear, true); };
+  node.addEventListener('pointerdown', e => {
+    long = false; clear();
+    x0 = e.clientX; y0 = e.clientY;
+    window.addEventListener('scroll', clear, true);   // どこかがスクロールしたら取り消す
+    t = setTimeout(() => { clear(); long = true; onLong(); }, LONG_PRESS_MS);
+  });
+  node.addEventListener('pointermove', e => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > MOVE_TOLERANCE) clear(); });
   for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) node.addEventListener(ev, clear);
   node.addEventListener('click', e => { if (long) { e.stopImmediatePropagation(); e.preventDefault(); long = false; } }, true);
   node.addEventListener('contextmenu', e => e.preventDefault());

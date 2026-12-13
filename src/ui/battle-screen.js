@@ -69,9 +69,10 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
 
   // 長押しで詳細。長押しの後の click は捨てる
   function bindPress(node, onClick, onLong) {
-    let t = null, long = false;
+    let t = null, long = false, x0 = 0, y0 = 0;
     const clear = () => { clearTimeout(t); t = null; };
-    node.addEventListener('pointerdown', () => { long = false; clear(); t = setTimeout(() => { long = true; afterLong = true; onLong(); }, LONG_PRESS_MS); });
+    node.addEventListener('pointerdown', e => { long = false; clear(); x0 = e.clientX; y0 = e.clientY; t = setTimeout(() => { long = true; afterLong = true; onLong(); }, LONG_PRESS_MS); });
+    node.addEventListener('pointermove', e => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) clear(); });   // 指がずれたら長押しにしない
     for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) node.addEventListener(ev, clear);
     node.addEventListener('contextmenu', e => e.preventDefault());
     node.addEventListener('click', () => { if (long) { long = false; return; } onClick(); });
