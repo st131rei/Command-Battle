@@ -1,17 +1,15 @@
 import { CHARACTERS } from '../data/characters.js';
-import { ownedIds } from '../game/save.js';
 import { STAT_KEYS, GROWTH, levelOf, pointsLeft, statsOf, feedCandy, candyToMax, assign, resetPoints } from '../game/growth.js';
 import { portrait } from './portrait.js';
 import { onLongPress, showCharDetail } from './char-detail.js';
-import { powerOf } from '../game/power.js';
+import { powerOf, byPower } from '../game/power.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const LABEL = { hp: 'HP', mp: 'MP', atk: '攻撃', def: '防御', spd: '素早さ', foc: '集中' };
 
-// SSR → SR、同じランクは名前順
-const sorted = save => ownedIds(save).sort((a, b) =>
-  (CHARACTERS[b].rank === 'SSR') - (CHARACTERS[a].rank === 'SSR') || CHARACTERS[a].name.localeCompare(CHARACTERS[b].name, 'ja'));
+// 戦闘力の高い順
+const sorted = byPower;
 
 // 押している間くり返す(最初は 400ms 待ち、だんだん速く)。click は使わない。
 // fn が false を返す(もう変わらない)・指を離す(画面のどこでも)・描き直しで、くり返しを止める

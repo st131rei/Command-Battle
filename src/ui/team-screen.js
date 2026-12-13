@@ -1,9 +1,8 @@
 import { CHARACTERS } from '../data/characters.js';
-import { ownedIds } from '../game/save.js';
 import { levelOf } from '../game/growth.js';
 import { portrait } from './portrait.js';
 import { onLongPress, showCharDetail } from './char-detail.js';
-import { powerOf } from '../game/power.js';
+import { powerOf, byPower } from '../game/power.js';
 import { TEAM_SLOTS, teamsOf, teamError, setTeam, setActive, activeSlot } from '../game/teams.js';
 
 const $ = id => document.getElementById(id);
@@ -54,7 +53,7 @@ export function openTeams({ show, getSave, setSave, audio }) {
     $('teams-use').textContent = activeSlot(save) === slot && valid ? '使っている編成' : 'この編成を使う';
     const total = draft.reduce((a, id) => a + (save.roster[id] ? powerOf(id, save.roster[id]) : 0), 0);
     $('teams-msg').textContent = msg || (draft.length < 3 ? `下から ${3 - draft.length} 人選んでください(同じ友人の SR と SSR は一緒に入れられません)` : `チームの戦闘力 ${total}`);
-    const ids = ownedIds(save);
+    const ids = byPower(save);   // 戦闘力の高い順
     $('teams-pool').replaceChildren(...(ids.length ? ids.map(id => {
       const c = CHARACTERS[id];
       const b = el('button', 'pool-item' + (draft.includes(id) ? ' in' : ''));

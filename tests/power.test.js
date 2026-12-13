@@ -28,3 +28,16 @@ test('戦闘力: バトルのステータスからも同じ値。勝つ見込み
   assert.equal(winChance(3000, 3000), 0.5);
   assert.ok(Math.abs(winChance(3400, 3000) - 10 / 11) < 1e-9);
 });
+
+import { byPower } from '../src/game/power.js';
+import { newSave, newOwned } from '../src/game/save.js';
+
+test('手持ちは戦闘力の高い順に並ぶ(同じなら SSR → SR、名前順)', () => {
+  const s = newSave();
+  s.roster = { 'sugai-sr': newOwned(), 'kazuma-ssr': newOwned(), 'nakata-sr': { ...newOwned(), exp: expAt(40), points: { atk: 60 } } };
+  const order = byPower(s);
+  const p = order.map(id => powerOf(id, s.roster[id]));
+  assert.deepEqual([...p].sort((a, b) => b - a), p);
+  assert.equal(order[0], 'kazuma-ssr');
+  assert.equal(order.at(-1), 'sugai-sr');
+});
