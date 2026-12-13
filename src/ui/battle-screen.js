@@ -16,7 +16,7 @@ const restart = (node, cls) => { node.classList.remove(cls); void node.offsetWid
 
 // バトル画面。shown は表示の基準、picker は自分の選択。
 // 再生中(play)は、canSkip(練習)ならタップで今のキャラの行動を飛ばす。オンライン対戦は飛ばさない
-export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = null, settings = { speed: 1, muted: false }, onSettings = () => {}, canSkip = true, resultNote = () => '', onSurrender = null, surrenderText = '降参しますか？ 負けになり、出たキャラの Lv が5下がります' }) {
+export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = null, settings = { speed: 1, muted: false }, onSettings = () => {}, canSkip = true, resultNote = () => '', onSurrender = null, surrenderText = '降参しますか？ 負けになります' }) {
   let shown = state;
   let picker = createPicker(state, mySide);
   let phase = 'pick';               // pick | wait | play | over
@@ -428,7 +428,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     const home = el('button', 'primary', 'ホームに戻る');
     home.addEventListener('click', () => onLeave());
     if (reason) r.append(el('div', 'result-note', reason));
-    const note = resultNote();   // 石 +100 / Lv −5
+    const note = resultNote();   // 石 +100 など
     if (note) r.append(el('div', 'result-note', note));
     r.append(home);
     root.append(r);

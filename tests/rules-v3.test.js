@@ -54,11 +54,11 @@ test('速読: 味方全体の必殺ゲージの上昇量が1.2倍(3ターン)', 
   assert.equal(a1.gauge, 18);
 });
 
-test('完全攻略: 敵全体の防御0.8倍と味方全体の攻撃1.1倍(攻撃の強化は半分)', () => {
+test('完全攻略: 敵全体の防御0.8倍と味方全体の攻撃1.2倍', () => {
   const s = battle([{ charId: 'yamaguchi-ssr' }, {}, {}]);
   applySkill(ctxOf(s, () => 0), getUnit(s, 'A0'), CHARACTERS['yamaguchi-ssr'].skills[2], null);
   assert.ok(getUnit(s, 'B2').mods.some(m => m.stat === 'def' && m.mult === 0.8));
-  assert.ok(getUnit(s, 'A2').mods.some(m => m.stat === 'atk' && m.mult === 1.1));
+  assert.ok(getUnit(s, 'A2').mods.some(m => m.stat === 'atk' && m.mult === 1.2));
 });
 
 test('身代わり(うすくら): 30%で味方への単体攻撃を代わりに受け、攻撃した相手をやけど3ターン', () => {
@@ -94,13 +94,13 @@ test('かばう(なかた SSR): 誰よりも先に動き、代わりに受ける
   for (let i = 0; i < 3; i++) assert.ok(Math.abs(covered[i].amount - base[i] * 1.3) <= 1, `${covered[i].amount} vs ${base[i]}`);
 });
 
-test('カフェインチャージ: 選んだ敵をやけど3ターン(必ず)、味方全体の攻撃1.1倍(攻撃の強化は半分)', () => {
+test('カフェインチャージ: 選んだ敵をやけど3ターン(必ず)、味方全体の攻撃1.2倍', () => {
   const s = battle([{ charId: 'nakata-ssr' }, {}, {}], [{ stats: { foc: 999 } }, {}, {}]);
   applySkill(ctxOf(s, () => 0.99), getUnit(s, 'A0'), CHARACTERS['nakata-ssr'].skills[2], 'B0');
   const d = getUnit(s, 'B0').dots;
   assert.equal(d.length, 1);
   assert.deepEqual([d[0].kind, d[0].turns], ['burn', 3]);
-  assert.ok(getUnit(s, 'A1').mods.some(m => m.stat === 'atk' && m.mult === 1.1));
+  assert.ok(getUnit(s, 'A1').mods.some(m => m.stat === 'atk' && m.mult === 1.2));
 });
 
 test('作用・反作用: 必ず最後に動き、このターン受けた単体攻撃のダメージ×1.2を与える', () => {
@@ -162,13 +162,8 @@ test('聖なる光: 威力のある毒の技でも発動する', () => {
   } finally { BALANCE.holyChance = old; }
 });
 
-test('攻撃の強化: 上がり幅は半分(1.2 → 1.1)、重ねても強化の分は ×1.5 まで', async () => {
-  const { CHARACTERS } = await import('../src/data/characters.js');
+test('攻撃の強化: 上がり幅はそのまま(1.2)、重ねがけに上限なし(2026-12-13 元に戻した)', async () => {
   const { effectiveStat } = await import('../src/battle/damage.js');
-  const koe = CHARACTERS['sugai-ssr'].skills.find(sk => sk.kind === 'buff' && sk.stat === 'atk') ?? CHARACTERS['matsumura-ssr'].skills.flatMap(sk => sk.also || []).find(a => a.stat === 'atk');
-  assert.ok(koe.mult <= 1.15);
-  const u = { stats: { atk: 100 }, mods: Array.from({ length: 8 }, () => ({ stat: 'atk', mult: 1.1, turns: 2 })) };
-  assert.equal(effectiveStat(u, 'atk'), 150);
-  u.mods.push({ stat: 'atk', mult: 0.8, turns: 2 });
-  assert.equal(Math.round(effectiveStat(u, 'atk')), 120);
+  const u = { stats: { atk: 100 }, mods: Array.from({ length: 3 }, () => ({ stat: 'atk', mult: 1.2, turns: 2 })) };
+  assert.equal(Math.round(effectiveStat(u, 'atk')), 173);
 });

@@ -23,32 +23,23 @@ test('引き分けは何も変わらない', () => {
   assert.equal(outcomeText(r), '');
 });
 
-test('負け: 出た3人とも Lv −5(Lv1 未満にならない)、経験値はそのレベルの始まり', () => {
-  const r = applyOutcome(base(), { ids, winner: 'B', mySide: 'A', alive: 0 });
-  assert.equal(r.save.stones, 0);
-  assert.equal(levelOf(r.save.roster['p1-sr'].exp).level, 7);
-  assert.equal(r.save.roster['p1-sr'].exp, expAt(7));
-  assert.equal(levelOf(r.save.roster['p2-sr'].exp).level, 1);
-  assert.equal(r.save.roster['p3-sr'].exp, 0);
-  assert.equal(outcomeText(r), '出たキャラの Lv −5');
-});
-
-test('負け: 振ったポイントが足りなくなったら全部振り直しに戻る。足りていれば残す', () => {
-  const s = { ...base(), roster: { 'p1-sr': own(expAt(12), { atk: 30 }), 'p2-sr': own(expAt(12), { atk: 3 }), 'p3-sr': own(0) } };
+test('負け: Lv は下がらない・石も増えない(2026-12-13 Lv を下げるのをやめた)', () => {
+  const s = base();
   const r = applyOutcome(s, { ids, winner: 'B', mySide: 'A', alive: 0 });
-  assert.equal(r.save.roster['p1-sr'].points.atk, 0);   // Lv7 は18ポイント → 30 は多すぎ
-  assert.equal(r.save.roster['p2-sr'].points.atk, 3);
-  assert.ok(pointsLeft(r.save.roster['p1-sr']) >= 0);
+  assert.equal(r.save.stones, s.stones);
+  assert.deepEqual(r.save.roster, s.roster);
+  assert.equal(r.levelDown, 0);
+  assert.equal(outcomeText(r), '');
 });
 
 import { startMatch, settlePending } from '../src/game/outcome.js';
 import { normalize } from '../src/game/save.js';
 
-test('途中切断は負け: 対戦中の印が残ったまま開き直すと、出たキャラ Lv −5。決着すれば印は消える', () => {
+test('途中切断は負け: 対戦中の印が残ったまま開き直すと負け(Lv は下がらない)。決着すれば印は消える', () => {
   const started = startMatch(base(), ids);
   assert.deepEqual(normalize(started).pendingMatch, { ids });   // 保存しても消えない
   const p = settlePending(started);
-  assert.equal(levelOf(p.save.roster['p1-sr'].exp).level, 7);
+  assert.equal(levelOf(p.save.roster['p1-sr'].exp).level, 12);
   assert.equal('pendingMatch' in p.save, false);
   assert.match(p.note, /負け/);
   // 決着していれば何もしない

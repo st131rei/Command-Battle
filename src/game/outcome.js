@@ -2,9 +2,9 @@ import { addStones } from './save.js';
 import { levelDown } from './growth.js';
 
 // バトルの勝ち負け(練習・オンライン対戦共通)
-// 勝ち: 生き残った人数で石。負け: 出たキャラ全員の Lv を下げる。引き分け: 何もなし
+// 勝ち: 生き残った人数で石。負け: 何もなし(LOSE_LEVELS が 0 より大きければ出たキャラの Lv を下げる)。引き分け: 何もなし
 export const WIN_STONES = { 3: 100, 2: 65, 1: 30 };
-export const LOSE_LEVELS = 5;
+export const LOSE_LEVELS = 0;   // 負けて下がる Lv。2026-12-13 ユーザーの指示でやめた(前は 5)
 
 // ids: 自分の側で出たキャラ(手持ちの id)。alive: 自分の側で生き残った人数。
 // stoneMult: 石の倍率(CPU戦は CPU の Lv で変わる。オンライン対戦は 1)
@@ -15,6 +15,7 @@ export function applyOutcome(save0, { ids, winner, mySide, alive, stoneMult = 1 
     const stones = Math.round((WIN_STONES[alive] ?? 0) * stoneMult);
     return { save: addStones(save, stones), stones, levelDown: 0 };
   }
+  if (!LOSE_LEVELS) return { save, stones: 0, levelDown: 0 };
   let next = save;
   for (const id of ids) next = levelDown(next, id, LOSE_LEVELS);
   return { save: next, stones: 0, levelDown: LOSE_LEVELS };
@@ -33,7 +34,8 @@ export function settlePending(save) {
   if (!p) return { save, note: '' };
   const ids = Array.isArray(p.ids) ? p.ids.filter(x => typeof x === 'string') : [];
   const r = applyOutcome(save, { ids, winner: 'B', mySide: 'A', alive: 0 });
-  return { save: r.save, note: `前回の対戦が途中で終わったので負けになりました(${outcomeText(r)})` };
+  const t = outcomeText(r);
+  return { save: r.save, note: `前回の対戦が途中で終わったので負けになりました${t ? `(${t})` : ''}` };
 }
 
 // 結果画面に出す1行

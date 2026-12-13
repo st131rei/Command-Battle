@@ -245,7 +245,7 @@ button.primary { background: #3d6df2; font-size: 20px; padding: 12px 32px; }
 .roster-detail { flex: 1; display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow-y: auto; }
 .roster-detail h2 { margin: 0; font-size: 20px; }
 .rd-line { font-size: 14px; color: #cfd8f5; display: flex; gap: 14px; flex-wrap: wrap; }
-.rd-bar { height: 6px; background: #2a3350; border-radius: 3px; overflow: hidden; }
+.rd-bar { flex: none; height: 6px; background: #2a3350; border-radius: 3px; overflow: hidden; }
 .rd-bar i { display: block; height: 100%; background: #7dffa8; }
 .rd-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 10px; }
 .rd-stat { display: flex; align-items: center; justify-content: space-between; gap: 4px; background: #141a2e; border-radius: 6px; padding: 2px 4px 2px 8px; font-size: 14px; }
@@ -307,6 +307,7 @@ button.primary { background: #3d6df2; font-size: 20px; padding: 12px 32px; }
 .rd-pic .portrait { width: 100%; height: 100%; }
 .rd-pic .portrait .pic { background-position: 50% 15%; }
 .rd-main { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow-y: auto; }
+.rd-main > * { flex: none; }   /* 縦にはみ出しても縮めない(ゲージが潰れて消えないように) */
 .rd-candy { background: #141a2e; border: 1px solid #2a3350; border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; gap: 6px; }
 .qrow { display: flex; align-items: center; gap: 8px; }
 .qlabel { font-size: 14px; color: #ffd8f0; min-width: 6em; }

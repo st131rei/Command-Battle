@@ -57,37 +57,62 @@ export function openRoster({ show, getSave, setSave, audio }) {
     const box = $('roster-detail');
     if (!current || !save.roster[current]) { box.replaceChildren(el('p', 'empty', 'まだキャラがいません。ガチャで仲間を集めましょう')); return; }
     const c = CHARACTERS[current], own = save.roster[current];
-    const lv = levelOf(own.exp), left = pointsLeft(own), st = statsOf(current, own);
+    const lv = levelOf(own.exp);
     const h = el('h2');
     h.append(el('span', 'rk ' + c.rank.toLowerCase(), c.rank + ' '), document.createTextNode(c.name));
     const line = el('div', 'rd-line');
+    const pwEl = el('span', 'pw'), leftEl = el('span');
     line.append(
       el('span', null, `Lv ${lv.level}${lv.need ? `(${lv.into}/${lv.need})` : '(最大)'}`),
       el('span', null, `覚醒 ${own.awaken}`),
-      el('span', 'pw', `戦闘力 ${powerOf(current, own)}`),
-      el('span', null, `残りポイント ${left}`),
+      pwEl, leftEl,
     );
-    const bar = el('div', 'rd-bar'), fill = el('i');
-    fill.style.width = lv.need ? `${(100 * lv.into) / lv.need}%` : '100%';
-    bar.append(fill);
+    // 経験値のゲージ: 最大 Lv では出さない、それ以外は常に出す
+    let bar = null;
+    if (lv.need) {
+      bar = el('div', 'rd-bar');
+      const fill = el('i');
+      fill.style.width = `${(100 * lv.into) / lv.need}%`;
+      bar.append(fill);
+    }
     const stats = el('div', 'rd-stats');
+    const rows = [];
+    const reset = el('button', null, '振り直し');
+    // ポイントの −/+ は長押しで連続。押している間は画面を作り直さず、数字とボタンだけ書き換える
+    const refresh = () => {
+      const sv = getSave(), o = sv.roster[current], stt = statsOf(current, o);
+      pwEl.textContent = `戦闘力 ${powerOf(current, o)}`;
+      leftEl.textContent = `残りポイント ${pointsLeft(o)}`;
+      for (const { k, minus, plus, val } of rows) {
+        val.textContent = stt[k];
+        minus.disabled = !(o.points?.[k] > 0);
+        plus.disabled = assign(sv, current, k, 1) === sv;   // 残りポイントが無い・上限
+      }
+      reset.disabled = STAT_KEYS.every(k => !o.points?.[k]);
+    };
+    const step = (k, d) => {
+      const sv = getSave(), next = assign(sv, current, k, d);
+      if (next === sv) return false;
+      setSave(next);
+      audio?.playSe('se-tap');
+      refresh();
+      return assign(next, current, k, d) !== next;   // まだ続けられるか
+    };
     for (const k of STAT_KEYS) {
       const row = el('div', 'rd-stat');
-      const minus = el('button', null, '−'), plus = el('button', null, '+');
-      minus.disabled = !(own.points?.[k] > 0);
-      plus.disabled = assign(save, current, k, 1) === save;   // 残りポイントが無い・上限
-      minus.onclick = () => change(assign(getSave(), current, k, -1));
-      plus.onclick = () => change(assign(getSave(), current, k, 1));
-      row.append(el('span', null, LABEL[k]), minus, el('b', null, st[k]), plus);
+      const minus = el('button', null, '−'), plus = el('button', null, '+'), val = el('b');
+      holdRepeat(minus, () => step(k, -1));
+      holdRepeat(plus, () => step(k, 1));
+      rows.push({ k, minus, plus, val });
+      row.append(el('span', null, LABEL[k]), minus, val, plus);
       stats.append(row);
     }
     const acts = el('div', 'rd-actions');
-    const reset = el('button', null, '振り直し');
-    reset.disabled = STAT_KEYS.every(k => !own.points?.[k]);
+    refresh();
     reset.onclick = () => change(resetPoints(getSave(), current));
     acts.append(reset);
     const main = el('div', 'rd-main');
-    main.append(h, line, bar, candyBox(save, own), stats, acts);
+    main.append(...[h, line, bar, candyBox(save, own), stats, acts].filter(Boolean));
     const pic = el('div', 'rd-pic');
     pic.append(portrait(unitOf(current), 'bust'));
     const id = current;
