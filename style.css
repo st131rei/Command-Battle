@@ -38,14 +38,14 @@ button.primary { background: #3d6df2; font-size: 20px; padding: 12px 32px; }
 .unit .portrait .pic, .unit .portrait .ph { width: 100%; height: 100%; background-repeat: no-repeat; background-size: cover; background-position: 50% 20%; }
 .portrait .ph { display: flex; align-items: center; justify-content: center; font-weight: 900; color: #fff; text-align: center; font-size: 2.2cqw; text-shadow: 0 .2cqw 0 #0006; }
 .unit .info { min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
-.unit .nm { font-size: 1.35cqw; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.unit .nm { font-size: max(1.35cqw, 9px); font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .unit.enemy .nm { color: #ffb4b4; }
-.unit .nm small { color: #ffd24a; font-size: 1.1cqw; margin-left: .5cqw; }
+.unit .nm small { color: #ffd24a; font-size: max(1.1cqw, 8px); margin-left: .5cqw; }
 .unit .badges { display: flex; flex-wrap: wrap; gap: .3cqw; min-height: 2cqh; pointer-events: none; }
-.unit .pick { font-size: 1.1cqw; font-weight: 800; background: rgba(0,0,0,.55); border-radius: .5cqw; padding: 0 .5cqw; min-height: 3.2cqh; line-height: 3.2cqh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.unit .pick { font-size: max(1.1cqw, 8px); font-weight: 800; background: rgba(0,0,0,.55); border-radius: .5cqw; padding: 0 .5cqw; min-height: 3.2cqh; line-height: 3.2cqh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .unit .pick.empty { opacity: .55; }
 .unit .pick.none { visibility: hidden; }
-.unit .num { font-size: 1.25cqw; }
+.unit .num { font-size: max(1.25cqw, 8.5px); }
 .unit .mp-num { color: #9bd3ff; }
 .unit .bar { margin: .2cqh 0 .3cqh; }
 .num { font-weight: 900; font-size: 1.6cqw; line-height: 1.1; text-shadow: 0 .2cqw 0 #000; font-variant-numeric: tabular-nums; }
@@ -54,7 +54,7 @@ button.primary { background: #3d6df2; font-size: 20px; padding: 12px 32px; }
 .bar.mp > i { background: #59b6ff; }
 .bar.gauge > i { background: #b98a00; }
 .bar.gauge.full > i { background: #ffb800; box-shadow: 0 0 1cqw #ffb800; }
-.badges span { font-size: 1.05cqw; font-weight: 900; padding: 0 .5cqw; border-radius: .6cqw; background: #1d6b35; }
+.badges span { font-size: max(1.05cqw, 8px); font-weight: 900; padding: 0 .5cqw; border-radius: .6cqw; background: #1d6b35; }
 .badges span.down { background: #8b2335; }
 .unit.current { border-color: #ffd24a; box-shadow: 0 0 1.5cqw #ffd24a88; }
 .unit.targetable { border-color: #ff5a5a; box-shadow: 0 0 1.5cqw #ff5a5a; cursor: pointer; animation: pulse 1s infinite alternate; }
@@ -92,15 +92,15 @@ button.primary { background: #3d6df2; font-size: 20px; padding: 12px 32px; }
 .skill .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .skill .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .skill .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
-.skill .sub { font-size: 1.3cqw; font-weight: 700; color: #cfd8f5; }
+.skill .sub { font-size: max(1.3cqw, 9px); font-weight: 700; color: #cfd8f5; }
 .skill .sub.again { color: #ffd24a; }
 .skill .cost { font-size: 2cqw; font-weight: 900; color: #8fd0ff; }
 .skill.sp { background: linear-gradient(90deg, #6b1500, #e05a00); border-color: #ffb35a; }
 .skill.sp .cost { color: #ffe7a0; font-size: 1.5cqw; }
 .skill.sel { border-color: #ffd24a; box-shadow: 0 0 1.5cqw #ffd24a; }
 .skill:disabled { opacity: .4; }
-/* 選択完了 = 確定ボタン: 技ボタンより小さい赤地に白字 */
-.done { position: absolute; right: 1.5cqw; top: 58cqh; width: 20cqw; height: 8.5cqh; border-radius: 4cqw; background: #d8262f; border: .3cqw solid #ff8a8a; color: #fff; font-size: 2.1cqw; font-weight: 900; letter-spacing: .1em; box-shadow: 0 .5cqh 1.2cqw rgba(0,0,0,.45); z-index: 4; }
+/* 選択完了 = 確定ボタン: 技ボタンより小さい赤地に白字。カードの小さい文字は狭い画面(iPhone SE 横など)でも 8px 以上 */
+.done { position: absolute; right: 1.5cqw; top: 58cqh; width: 20cqw; height: 9.5cqh; border-radius: 4cqw; background: #d8262f; border: .3cqw solid #ff8a8a; color: #fff; font-size: 2.1cqw; font-weight: 900; letter-spacing: .1em; box-shadow: 0 .5cqh 1.2cqw rgba(0,0,0,.45); z-index: 4; }
 .done:disabled { opacity: .45; }
 
 #battle.playing .skills, #battle.playing .done { visibility: hidden; }
