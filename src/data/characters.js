@@ -4,7 +4,9 @@ import { BALANCE } from './balance.js';
 const atk = (name, power, target = 'enemy', mp = 0, also) => ({ name, kind: 'attack', target, power, mp, ...(also ? { also } : {}) });
 // 回復量は BALANCE.healScale を掛けた値(2026-12-13 回復を一律 0.7 倍)
 const heal = (name, target, ratio, mp = 0, more = {}) => ({ name, kind: 'heal', target, ratio: Math.round(ratio * BALANCE.healScale * 100) / 100, mp, ...more });
-const buff = (name, target, stat, mult, mp = 0, turns = 2) => ({ name, kind: 'buff', target, stat, mult, turns, mp });
+// 攻撃の強化は上がり幅を BALANCE.atkBuffScale 倍にする(1.2 → 1.1)
+const buff = (name, target, stat, mult, mp = 0, turns = 2) => ({ name, kind: 'buff', target, stat,
+  mult: stat === 'atk' && mult > 1 ? Math.round((1 + (mult - 1) * BALANCE.atkBuffScale) * 1000) / 1000 : mult, turns, mp });
 const debuff = (name, target, stat, mult, chance, mp = 0, turns = 2) => ({ name, kind: 'debuff', target, stat, mult, turns, chance, mp });
 const poison = (name, target, chance, mp = 0) => ({ name, kind: 'poison', target, chance, mp });
 const guard = (name, mp = 10) => ({ name, kind: 'guard', target: 'self', mp });
@@ -228,7 +230,7 @@ export const FRIENDSHIPS = [
   { pair: ['matsumura', 'ogata'], skill: atk('食い倒れ拳法', 240, 'enemyAll', 0, [heal('腹ごしらえ', 'allyAll', 0.15)]), synergy: { text: '味方全体の防御 ×1.3', also: [buff('相乗・満腹', 'allyAll', 'def', 1.3)] } },
   { pair: ['matsumura', 'kinpara'], skill: atk('双龍拳', 280, 'enemy', 0, [debuff('骨砕き', 'enemy', 'def', 0.7, 1)]), synergy: { text: 'ダメージ ×1.4', mult: 1.4 } },
   { pair: ['matsumura', 'kazuma'], skill: heal('ポリフェノール療法', 'allyAll', 0.3, 0, { cure: true, also: [buff('血行促進', 'allyAll', 'def', 1.2)] }), synergy: { text: '味方全体の MP +20', also: [mpGain('相乗・血行', 'allyAll', 20)] } },
-  { pair: ['kazuma', 'yamaguchi'], skill: heal('臨床研究', 'allyAll', 0.4, 0, { cure: true, also: [buff('論文どおり', 'allyAll', 'foc', 1.3)] }), synergy: { text: '味方全体の攻撃 ×1.2', also: [buff('相乗・処方', 'allyAll', 'atk', 1.2)] } },
+  { pair: ['kazuma', 'yamaguchi'], skill: heal('臨床研究', 'allyAll', 0.4, 0, { cure: true, also: [buff('論文どおり', 'allyAll', 'foc', 1.3)] }), synergy: { text: '味方全体の攻撃 ×1.1', also: [buff('相乗・処方', 'allyAll', 'atk', 1.2)] } },
   { pair: ['usukura', 'naoto'], skill: { ...poison('酢酸の化学反応', 'enemyAll', 1, 0), also: [debuff('ただれ', 'enemyAll', 'def', 0.75, 1)] }, synergy: { text: '敵全体を電気3ターン', also: [dot('相乗・電解', 'shock', 'enemyAll', 1, 0, { sure: true, turns: 3 })] } },
   { pair: ['sugai', 'kinpara'], skill: atk('シュート&ショット', 230, 'enemyAll'), synergy: { text: '敵全体の速さ ×0.7', also: [sure(debuff('相乗・翻弄', 'enemyAll', 'spd', 0.7, 1))] } },
   { pair: ['ogata', 'nakata'], skill: heal('食後のコーヒー', 'allyAll', 0.35, 0, { also: [buff('腹八分目', 'allyAll', 'def', 1.25)] }), synergy: { text: '味方全体の必殺ゲージ +20', also: [gauge('相乗・食後', 'allyAll', 20)] } },

@@ -3,31 +3,31 @@
 export const POWER_BASE = 1000;
 // キャラの強さ(Lv1・振りなし。18体の平均が 0)
 export const CHAR_RATING = {
-  "nakata-sr": -179,
-  "nakata-ssr": 201,
-  "ogata-sr": -158,
-  "ogata-ssr": 70,
-  "yamaguchi-sr": -196,
-  "yamaguchi-ssr": 198,
-  "usukura-sr": -187,
-  "usukura-ssr": 220,
-  "kinpara-sr": -208,
-  "kinpara-ssr": 152,
-  "naoto-sr": -123,
-  "naoto-ssr": 212,
-  "sugai-sr": -226,
-  "sugai-ssr": 22,
-  "kazuma-sr": -28,
-  "kazuma-ssr": 237,
-  "matsumura-sr": -191,
-  "matsumura-ssr": 184
+  "nakata-sr": -170,
+  "nakata-ssr": 192,
+  "ogata-sr": -156,
+  "ogata-ssr": 81,
+  "yamaguchi-sr": -197,
+  "yamaguchi-ssr": 182,
+  "usukura-sr": -180,
+  "usukura-ssr": 211,
+  "kinpara-sr": -218,
+  "kinpara-ssr": 137,
+  "naoto-sr": -114,
+  "naoto-ssr": 223,
+  "sugai-sr": -256,
+  "sugai-ssr": -2,
+  "kazuma-sr": 3,
+  "kazuma-ssr": 275,
+  "matsumura-sr": -193,
+  "matsumura-ssr": 183
 };
 // ステータス1あたりの値
 export const STAT_VALUE = {
-  "hp": 0.316,
-  "mp": 0.053,
-  "atk": 1.547,
-  "def": 0.549,
-  "spd": 0.072,
-  "foc": 0.728
+  "hp": 0.327,
+  "mp": 0.048,
+  "atk": 1.544,
+  "def": 0.571,
+  "spd": 0.145,
+  "foc": 0.745
 };

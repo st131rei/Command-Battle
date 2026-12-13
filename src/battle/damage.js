@@ -1,9 +1,10 @@
 import { BALANCE } from '../data/balance.js';
 
 export function effectiveStat(unit, stat) {
-  let v = unit.stats[stat];
-  for (const m of unit.mods) if (m.stat === stat) v *= m.mult;
-  return v;
+  let up = 1, down = 1;
+  for (const m of unit.mods) if (m.stat === stat) { if (m.mult > 1) up *= m.mult; else down *= m.mult; }
+  if (stat === 'atk') up = Math.min(up, BALANCE.atkBuffCap);   // 攻撃の強化は重ねても上限まで
+  return unit.stats[stat] * up * down;
 }
 
 // 乱数の消費順は「会心判定 → 乱数幅」の2回で固定
