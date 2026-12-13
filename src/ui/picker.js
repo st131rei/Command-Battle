@@ -21,7 +21,12 @@ export function createPicker(state, side, prev = null) {
 }
 
 export const currentUnit = p => p.order[p.index] ?? null;
-export const isComplete = p => p.order.every(id => id in p.picks);
+// 技を押しただけでまだ決めていない(1回目のタップ・対象待ち)キャラがいる間は完了にしない
+const undecided = p => {
+  const id = currentUnit(p);
+  return !!id && p.pendingSkill !== null && p.pendingSkill !== p.picks[id]?.skill;
+};
+export const isComplete = p => p.order.every(id => id in p.picks) && !undecided(p);
 export const commandsOf = p => ({ ...p.picks });
 
 export function skillOptions(state, p) {
@@ -43,10 +48,13 @@ function nextIndex(order, picks, from) {
   return n;
 }
 
-// 選び済みで対象のある技なら、対象を選び直せるよう対象待ちにする
-const pendingOf = (p, picks, i) => {
-  const pk = picks[p.order[i]];
-  return pk && pk.target ? pk.skill : null;
+// 選び済みで敵を対象にする技なら、相手をタップするだけで選び直せるよう対象待ちにする。
+// 味方を対象にする技は対象待ちにしない(味方の札のタップをキャラの切り替えに使うため)
+const pendingOf = (state, p, picks, i) => {
+  const id = p.order[i];
+  const pk = picks[id];
+  if (!pk || !pk.target) return null;
+  return skillsOf(getUnit(state, id))[pk.skill].target === 'enemy' ? pk.skill : null;
 };
 
 function confirm(state, p, id, skill, target) {
@@ -57,7 +65,7 @@ function confirm(state, p, id, skill, target) {
     last = { ...last, [id]: { ...last[id], [kind]: target } };
   }
   const index = nextIndex(p.order, picks, p.index);
-  return { ...p, picks, last, index, pendingSkill: pendingOf(p, picks, index) };
+  return { ...p, picks, last, index, pendingSkill: pendingOf(state, p, picks, index) };
 }
 
 // 選ぶキャラを切り替える(選び済みでもよい。選び直すと上書き)。
@@ -65,7 +73,7 @@ function confirm(state, p, id, skill, target) {
 export function focus(state, p, unitId) {
   const i = p.order.indexOf(unitId);
   if (i < 0) return p;
-  return { ...p, index: i, pendingSkill: pendingOf(p, p.picks, i) };
+  return { ...p, index: i, pendingSkill: pendingOf(state, p, p.picks, i) };
 }
 
 // キャラをタップしたとき: 対象待ちで候補なら対象に、自分の側なら切り替え

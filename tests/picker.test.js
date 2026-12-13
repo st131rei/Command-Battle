@@ -311,3 +311,48 @@ test('最後のキャラを決めたとき、未選択のキャラがいれば�
   p = twice(s, p, 1);
   assert.equal(currentUnit(p), 'A0');
 });
+
+test('前のターンから引き継いでいても、技を1回押しただけ(決めていない)の間は完了にしない', () => {
+  const s = battle();
+  let p = createPicker(s, 'A');
+  for (let i = 0; i < 3; i++) p = twice(s, p, 1);
+  let n = createPicker(s, 'A', p);
+  assert.equal(isComplete(n), true);
+  n = chooseSkill(s, n, 0);                          // A0 攻撃を押したが対象をまだ選んでいない
+  assert.equal(isComplete(n), false);
+  assert.deepEqual(commandsOf(n).A0, { skill: 1, target: null });   // 時間切れなら引き継いだ技のまま
+  n = chooseTarget(s, n, 'B0');
+  assert.equal(isComplete(n), true);
+});
+
+test('かばうを1回押しただけの間は完了にしない(2回目で完了)', () => {
+  const s = battle();
+  let p = createPicker(s, 'A');
+  p = chooseTarget(s, chooseSkill(s, p, 0), 'B1');
+  p = twice(s, p, 1);
+  p = twice(s, p, 1);
+  let n = createPicker(s, 'A', p);
+  n = chooseSkill(s, n, 1);
+  assert.equal(isComplete(n), false);
+  n = chooseSkill(s, n, 1);
+  assert.equal(isComplete(n), true);
+});
+
+test('味方向けの技を選び済みのキャラに移っても対象待ちにしない(味方の札のタップは切り替え)', () => {
+  const s = battle();
+  let p = createPicker(s, 'A');
+  p = chooseTarget(s, chooseSkill(s, p, 2), 'A0');   // A0 まもり → A0
+  p = twice(s, p, 1);
+  p = twice(s, p, 1);
+  const n = createPicker(s, 'A', p);
+  let q = focus(s, n, 'A0');
+  assert.equal(q.pendingSkill, null);
+  q = tapUnit(s, q, 'A2');
+  assert.equal(currentUnit(q), 'A2');
+  assert.deepEqual(commandsOf(q).A0, { skill: 2, target: 'A0' });
+  const r = twice(s, n, 1);                           // A0 を決め直す → A1 へ
+  assert.equal(currentUnit(r), 'A1');
+  // 味方の技を選び直すときは技をもう一度押してから味方をタップ
+  const t = tapUnit(s, chooseSkill(s, focus(s, n, 'A0'), 2), 'A2');
+  assert.deepEqual(commandsOf(t).A0, { skill: 2, target: 'A2' });
+});
