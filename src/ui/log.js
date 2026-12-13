@@ -5,6 +5,17 @@ const dotName = kind => BALANCE.dots[kind]?.name ?? '毒';
 
 const STAT_NAMES = { atk: '攻撃力', def: '防御力', spd: '素早さ', foc: '集中力', gauge: '必殺ゲージの上昇量' };
 
+// サドンデスの見出し
+export const lateTitle = e => (e.first ? 'サドンデス！' : e.last ? '最終ターン！' : '');
+// 20ターンの判定の文(自分から見た数)
+export function judgeText(e, mySide) {
+  const [me, them] = mySide === 'B' ? [e.b, e.a] : [e.a, e.b];
+  const head = `${BALANCE.lastTurn}ターン終了！`;
+  if (e.by === 'down') return `${head}倒した数で判定(自分 ${me} 対 相手 ${them})`;
+  if (e.by === 'hp') return `${head}倒した数が同じなので、残りの体力の合計で判定(自分 ${me} 対 相手 ${them})`;
+  return `${head}倒した数も残りの体力も同じ。引き分け`;
+}
+
 // イベント1件 → ログ1行。表示しないイベント・未知のイベントは null
 export function formatEvent(e, state, mySide) {
   const n = id => {
@@ -19,7 +30,8 @@ export function formatEvent(e, state, mySide) {
       return line(`${e.crit ? '会心! ' : ''}${n(e.target)}に ${e.amount} ダメージ`, e.crit ? 'crit' : 'damage');
     case 'heal': return line(`${n(e.unit)}の HP が ${e.amount} 回復`, 'good');
     case 'cure': return line(`${n(e.unit)}の継続ダメージが治った`, 'good');
-    case 'late': return line('長期戦! ここからダメージが毎ターン上がっていく', 'combo');
+    case 'late': return line(`${lateTitle(e)}ダメージ量が${e.mult}倍になる！`, 'combo');
+    case 'judge': return line(judgeText(e, mySide), 'combo');
     case 'faint': return line(`${n(e.unit)}は倒れた`, 'bad');
     case 'mod': {
       const up = e.mult > 1;

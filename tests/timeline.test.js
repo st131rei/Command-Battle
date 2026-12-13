@@ -9,7 +9,7 @@ const act = (actor, skillIndex = 1, mp = 40) => ({ type: 'action', actor, skillI
 const dmg = (target, amount = 30, crit = false, hp = 390) => ({ type: 'damage', actor: 'A0', target, amount, crit, elem: 1, hp });
 
 test('BEAT_MS の値', () => {
-  assert.deepEqual(BEAT_MS, { lunge: 800, cutin: 1500, hit: 900, faint: 600, info: 700, end: 800 });
+  assert.deepEqual(BEAT_MS, { lunge: 800, cutin: 1500, hit: 900, faint: 600, info: 700, end: 800, banner: 1800 });
 });
 
 test('通常の技: 踏み込み 800ms + 被弾 900ms、声は攻撃側の attack1 だけ(被弾の声は重ねない)', () => {
@@ -174,10 +174,12 @@ test('回復: 緑の数字・HP 更新・声 heal・効果音 se-heal、毒治�
   assert.equal(b[1].line.text, '仮Bの継続ダメージが治った');
 });
 
-test('長期戦の知らせは info の長さで1行出る', () => {
-  const b = buildTimeline([{ type: 'late' }], s, 'A');
-  assert.deepEqual(b.map(x => x.ms), [BEAT_MS.info]);
-  assert.equal(b[0].line.text, '長期戦! ここからダメージが毎ターン上がっていく');
+test('サドンデスの知らせと判定は、画面の真ん中に大きく出る(banner)', () => {
+  const b = buildTimeline([{ type: 'late', mult: 1.5, first: true }, { type: 'judge', by: 'down', winner: 'A', a: 1, b: 0 }], s, 'A');
+  assert.deepEqual(b.map(x => x.ms), [BEAT_MS.banner, BEAT_MS.banner]);
+  assert.equal(b[0].line.text, 'サドンデス！ダメージ量が1.5倍になる！');
+  assert.deepEqual(b[0].fx, [{ type: 'banner', text: 'サドンデス！', sub: 'ダメージ量が1.5倍になる！' }]);
+  assert.equal(b[1].fx[0].type, 'banner');
 });
 
 test('攻撃の声が無い被弾(反撃・行動前の被弾)は damage の声を鳴らす', () => {

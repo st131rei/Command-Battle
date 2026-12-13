@@ -23,9 +23,11 @@ export function applyHpLoss(ctx, unit, amount) {
   return true;
 }
 
-// 長期戦: lateStart ターンを過ぎると1ターンごとにダメージ +lateStep(再生・回復で終わらない対戦を防ぐ)
+// サドンデス: suddenStart ターン目から 1.5倍、suddenEvery ターンごとに +0.5(10〜14: 1.5、15〜19: 2、20: 2.5)
 export function lateMultiplier(turn) {
-  return 1 + Math.max(0, turn - BALANCE.lateStart) * BALANCE.lateStep;
+  const { suddenStart, suddenEvery, suddenFirst, suddenStep } = BALANCE;
+  if (turn < suddenStart) return 1;
+  return suddenFirst + Math.floor((turn - suddenStart) / suddenEvery) * suddenStep;
 }
 
 // opts.single: 敵からの単体攻撃(作用・反作用の記録と、特性「身代わり」のやけどに使う)

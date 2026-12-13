@@ -138,7 +138,8 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   }
 
   function drawControls() {
-    turnEl.textContent = `TURN ${shown.turn}`;
+    turnEl.textContent = `TURN ${Math.min(shown.turn, BALANCE.lastTurn)}/${BALANCE.lastTurn}`;   // 20ターンで判定
+    turnEl.classList.toggle("sudden", shown.turn >= BALANCE.suddenStart);
     speedBtn.textContent = opts.speed === 2 ? '×2' : '×1';
     muteBtn.textContent = opts.muted ? '音 OFF' : '音 ON';
     skills.replaceChildren();
@@ -376,6 +377,14 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
         ci.style.setProperty('--ci-ms', `${ms}ms`);
         fxLayer.append(ci);
         setTimeout(() => ci.remove(), ms);
+        break;
+      }
+      case 'banner': {   // サドンデス・判定: 真ん中に大きく
+        const bn = el('div', 'banner');
+        bn.append(el('div', 'bn-text', f.text), el('div', 'bn-sub', f.sub || ''));
+        bn.style.setProperty('--bn-ms', `${ms}ms`);
+        fxLayer.append(bn);
+        setTimeout(() => bn.remove(), ms);
         break;
       }
       default: break;

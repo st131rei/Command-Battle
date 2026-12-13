@@ -29,6 +29,8 @@ export const BALANCE = {
   healScale: 0.7,
   atkBuffCap: Infinity,       // 攻撃の強化を重ねたときの上限(強化の分だけ)。2026-12-13 一度 1.5 にしたが元に戻した(上限なし)
   atkBuffScale: 1,            // 攻撃の強化技の上がり幅に掛ける。2026-12-13 一度 0.5 にしたが元に戻した            // 回復技の回復量の倍率(データを作るときに掛ける)   // 特性「確率カウンター」
-  lateStart: 30, lateStep: 0.1,   // 長期戦: 31ターン目からダメージ 1.1倍、1.2倍…
+  // サドンデス(2026-12-13 ユーザーの指示): suddenStart ターン目からダメージ 1.5倍、suddenEvery ターンごとに +suddenStep。
+  // lastTurn ターン目の終わりに決着していなければ、倒した数 → 残りの体力の合計 で判定(それでも同じなら引き分け)
+  suddenStart: 10, suddenEvery: 5, suddenFirst: 1.5, suddenStep: 0.5, lastTurn: 20,
   regenRatio: 0.04,          // 特性「再生」: ターン終了時に最大HP の 4%(2026-12-13 5% から下げた)
 };

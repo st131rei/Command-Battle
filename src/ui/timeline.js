@@ -1,8 +1,8 @@
 import { getUnit } from '../battle/state.js';
-import { formatEvent } from './log.js';
+import { formatEvent, lateTitle } from './log.js';
 
 // イベント列 → 時間つきの手順(beat)の列。画面はこれを順に再生するだけ
-export const BEAT_MS = { lunge: 800, cutin: 1500, hit: 900, faint: 600, info: 700, end: 800 };
+export const BEAT_MS = { lunge: 800, cutin: 1500, hit: 900, faint: 600, info: 700, end: 800, banner: 1800 };
 // waitVoice の beat で声を待つ上限(beat の始まりから)。声が終わらない・届かないときの保険
 export const VOICE_WAIT_MAX_MS = 6000;
 // ×1 は声のある beat をすべて、×2 は必殺・倒れる・勝利だけ、声が鳴り終わるまで次へ進まない
@@ -68,7 +68,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
 
   for (const e of events) {
     const lead = e.type === 'combo' || e.type === 'friendship' || e.type === 'synergy' || (e.type === 'trait' && LEAD_IN_TRAITS.has(e.trait));
-    const starts = lead || e.type === 'action' || e.type === 'late' || e.type === 'end' || (e.type === 'dot' && prevType !== 'dot');
+    const starts = lead || e.type === 'action' || e.type === 'late' || e.type === 'judge' || e.type === 'end' || (e.type === 'dot' && prevType !== 'dot');
     if (starts && !leadIn) pendingHead = true;
     leadIn = lead;
     prevType = e.type;
@@ -178,7 +178,18 @@ export function buildTimeline(events, state, mySide, speed = 1) {
         voiced = false;
         push(e, BEAT_MS.info, { fx: [{ type: 'lunge', unit: e.unit }] });
         break;
-      case 'miss': case 'cover': case 'stance': case 'late':
+      case 'late': {   // サドンデス: 画面の真ん中に大きく
+        const title = lateTitle(e);
+        push(e, BEAT_MS.banner, { fx: [{ type: 'banner', text: title || `ダメージ ${e.mult}倍！`, sub: `ダメージ量が${e.mult}倍になる！` }], se: 'se-cutin' });
+        break;
+      }
+      case 'judge': {
+        const [me, them] = mySide === 'B' ? [e.b, e.a] : [e.a, e.b];
+        const sub = e.by === 'down' ? `倒した数 ${me} 対 ${them}` : e.by === 'hp' ? `残りの体力 ${me} 対 ${them}` : '引き分け';
+        push(e, BEAT_MS.banner, { fx: [{ type: 'banner', text: '判定！', sub }], se: 'se-cutin' });
+        break;
+      }
+      case 'miss': case 'cover': case 'stance':
         push(e, BEAT_MS.info, {});
         break;
       default: break;

@@ -1,6 +1,6 @@
 import { getUnit, aliveUnits, skillsOf } from './state.js';
 import { normalizeCommands, actionOrder, resolveTarget } from './commands.js';
-import { applySkill, endOfTurn, addGauge } from './effects.js';
+import { applySkill, endOfTurn, addGauge, lateMultiplier } from './effects.js';
 import { announceTrait } from './traits.js';
 import { pick } from './rng.js';
 import { FRIENDSHIPS } from '../data/characters.js';
@@ -14,6 +14,16 @@ function checkWinner(ctx) {
   state.winner = !a && !b ? 'draw' : a ? 'A' : 'B';
   ctx.events.push({ type: 'end', winner: state.winner });
   return true;
+}
+
+// 最終ターンで決着していないときの判定: 倒した敵の数 → 残りの体力の合計 → 引き分け。{ by, winner, a, b } を返す
+export function judge(state) {
+  const down = side => state.units.filter(u => u.side !== side && !u.alive).length;   // side が倒した数
+  const hp = side => state.units.filter(u => u.side === side && u.alive).reduce((t, u) => t + u.hp, 0);
+  const pick = (by, a, b) => ({ by, winner: a > b ? 'A' : 'B', a, b });
+  if (down('A') !== down('B')) return pick('down', down('A'), down('B'));
+  if (hp('A') !== hp('B')) return pick('hp', hp('A'), hp('B'));
+  return { by: 'draw', winner: 'draw', a: hp('A'), b: hp('B') };
 }
 
 // 1体の行動。対象が倒れていたら同じ側の生存ユニットに移す
@@ -94,7 +104,14 @@ export function resolveTurn(input, commands, rng) {
   if (input.winner) return { state: input, events: [] };
   const state = structuredClone(input);
   const ctx = { state, events: [], rng };
-  if (state.turn === BALANCE.lateStart + 1) ctx.events.push({ type: 'late' });   // 長期戦の始まりを知らせる
+  // サドンデス: ダメージが上がるターンの最初に知らせる
+  const t = state.turn, { suddenStart, suddenEvery, lastTurn } = BALANCE;
+  if (t >= suddenStart && t <= lastTurn && (t - suddenStart) % suddenEvery === 0) {
+    const ev = { type: 'late', mult: lateMultiplier(t) };
+    if (t === suddenStart) ev.first = true;
+    if (t === lastTurn) ev.last = true;
+    ctx.events.push(ev);
+  }
   const norm = normalizeCommands(state, commands, rng);
   const fired = { A: [], B: [] }, usedPairs = new Set();
   const count = { A: 0, B: 0 };   // その側で必殺技を選んだ人数(連携の倍率)
@@ -139,6 +156,12 @@ export function resolveTurn(input, commands, rng) {
     }
   }
   if (!state.winner) { endOfTurn(ctx); checkWinner(ctx); }
+  if (!state.winner && state.turn >= lastTurn) {
+    const j = judge(state);
+    ctx.events.push({ type: 'judge', ...j });
+    state.winner = j.winner;
+    ctx.events.push({ type: 'end', winner: state.winner });
+  }
   state.turn += 1;
   return { state, events: ctx.events };
 }

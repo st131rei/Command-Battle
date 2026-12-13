@@ -105,18 +105,15 @@ test('属性は無い: element が違ってもダメージは同じ', () => {
   assert.equal(d1, d2);
 });
 
-test('長期戦: 30ターンを過ぎるとダメージが1ターンごとに 10% ずつ増える', async () => {
+test('サドンデス: 10ターン目から1.5倍、15ターン目から2倍、20ターン目は2.5倍', async () => {
   const { lateMultiplier } = await import('../src/battle/effects.js');
-  assert.equal(lateMultiplier(1), 1);
-  assert.equal(lateMultiplier(30), 1);
-  assert.ok(Math.abs(lateMultiplier(31) - 1.1) < 1e-9);
-  assert.ok(Math.abs(lateMultiplier(40) - 2.0) < 1e-9);
+  assert.deepEqual([1, 9, 10, 14, 15, 19, 20].map(lateMultiplier), [1, 1, 1.5, 1.5, 2, 2, 2.5]);
   const s = battle();
   const hi = () => 0.99;
   const d = turn => { const st = structuredClone(s); st.turn = turn; const ctx = ctxOf(st, hi);
     applySkill(ctx, getUnit(st, 'A0'), { name: 'x', kind: 'attack', target: 'enemy', power: 100, mp: 0 }, 'B0');
     return ctx.events.find(e => e.type === 'damage').amount; };
-  assert.ok(d(40) > d(10) * 1.9, `${d(40)} vs ${d(10)}`);
+  assert.ok(d(15) > d(9) * 1.9, `${d(15)} vs ${d(9)}`);
 });
 
 test('再生持ちで硬いキャラどうしでも決着する(SSR なかた × 3 の鏡合わせ)', () => {
@@ -139,18 +136,47 @@ test('追加効果: 身代わりが受けたら、単体の追加効果も身代
   assert.equal(ctx.events.filter(e => e.type === 'cover').length, 1);   // 追加効果で2回かばわない
 });
 
-test('長期戦: 31ターン目の最初に1回だけ late イベント、ログは「長期戦!」', async () => {
+test('サドンデスの知らせ: 10・15・20ターン目の最初に1回ずつ。ログの文', async () => {
   const { formatEvent } = await import('../src/ui/log.js');
   const s = battle();
-  s.turn = 30;
-  const r30 = resolveTurn(s, {}, () => 0.5);
-  assert.ok(!r30.events.some(e => e.type === 'late'));
-  const r31 = resolveTurn(r30.state, {}, () => 0.5);
-  assert.equal(r31.events[0].type, 'late');
-  assert.equal(r31.events.filter(e => e.type === 'late').length, 1);
-  const r32 = resolveTurn(r31.state, {}, () => 0.5);
-  assert.ok(!r32.events.some(e => e.type === 'late'));
-  assert.equal(formatEvent({ type: 'late' }, s, 'A').text, '長期戦! ここからダメージが毎ターン上がっていく');
+  s.turn = 9;
+  const r9 = resolveTurn(s, {}, () => 0.5);
+  assert.ok(!r9.events.some(e => e.type === 'late'));
+  const r10 = resolveTurn(r9.state, {}, () => 0.5);
+  assert.deepEqual(r10.events[0], { type: 'late', mult: 1.5, first: true });
+  const r11 = resolveTurn(r10.state, {}, () => 0.5);
+  assert.ok(!r11.events.some(e => e.type === 'late'));
+  const s15 = structuredClone(s); s15.turn = 15;
+  assert.deepEqual(resolveTurn(s15, {}, () => 0.5).events[0], { type: 'late', mult: 2 });
+  assert.equal(formatEvent({ type: 'late', mult: 1.5, first: true }, s, 'A').text, 'サドンデス！ダメージ量が1.5倍になる！');
+  assert.equal(formatEvent({ type: 'late', mult: 2 }, s, 'A').text, 'ダメージ量が2倍になる！');
+  assert.equal(formatEvent({ type: 'late', mult: 2.5, last: true }, s, 'A').text, '最終ターン！ダメージ量が2.5倍になる！');
+});
+
+test('20ターンで決着しなければ判定: 倒した数 → 残りの体力の合計 → 引き分け', async () => {
+  const { formatEvent } = await import('../src/ui/log.js');
+  const { judge } = await import('../src/battle/turn.js');
+  const full = edit => { const s = battle(); for (const u of s.units) u.hp = u.stats.hp; edit(s); return s; };
+  const kill = (s, id) => { const u = getUnit(s, id); u.alive = false; u.hp = 0; };
+  // 倒した数: A が B を1人倒している(体力は A の方が少なくても A の勝ち)
+  let j = judge(full(s => { kill(s, 'B2'); getUnit(s, 'A0').hp = 1; }));
+  assert.deepEqual(j, { by: 'down', winner: 'A', a: 1, b: 0 });
+  assert.equal(formatEvent({ type: 'judge', ...j }, battle(), 'A').text, '20ターン終了！倒した数で判定(自分 1 対 相手 0)');
+  assert.equal(formatEvent({ type: 'judge', ...j }, battle(), 'B').text, '20ターン終了！倒した数で判定(自分 0 対 相手 1)');
+  // 倒した数が同じ → 残りの体力の合計
+  j = judge(full(s => { getUnit(s, 'A0').hp = 10; }));
+  assert.equal(j.by, 'hp'); assert.equal(j.winner, 'B'); assert.ok(j.b > j.a);
+  assert.match(formatEvent({ type: 'judge', ...j }, battle(), 'A').text, /^20ターン終了！倒した数が同じなので、残りの体力の合計で判定\(自分 \d+ 対 相手 \d+\)$/);
+  // まったく同じ → 引き分け
+  j = judge(full(s => { for (const u of s.units) u.hp = 100; }));
+  assert.equal(j.by, 'draw'); assert.equal(j.winner, 'draw');
+  // 20ターン目の終わりに判定して決着、19ターン目ではしない
+  const s19 = battle(); s19.turn = 19;
+  assert.ok(!resolveTurn(s19, {}, () => 0.5).state.winner);
+  const s20 = battle(); s20.turn = 20;
+  const r = resolveTurn(s20, {}, () => 0.5);
+  assert.ok(r.state.winner);
+  if (r.events.some(e => e.type === 'judge')) assert.deepEqual(r.events.slice(-2).map(e => e.type), ['judge', 'end']);
 });
 
 test('再生: 特性の行は出さず、回復の行だけ', () => {
