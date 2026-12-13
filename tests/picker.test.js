@@ -116,7 +116,7 @@ test('2人目→1人目の順でも選べ、全員そろうと完了', () => {
   assert.equal(isComplete(p), false);
   p = twice(s, p, 1);
   assert.equal(isComplete(p), true);
-  assert.equal(currentUnit(p), null);
+  assert.equal(currentUnit(p), 'A1');      // 全員そろっても、順番どおり次のキャラを見直せる
 });
 
 test('選び終えたキャラを focus して選び直すと上書きされ、他の選択は残る', () => {
@@ -129,7 +129,7 @@ test('選び終えたキャラを focus して選び直すと上書きされ、�
   assert.deepEqual(commandsOf(p).A0, { skill: 1, target: null });
   p = chooseTarget(s, chooseSkill(s, p, 0), 'B2');
   assert.deepEqual(commandsOf(p), { A0: { skill: 0, target: 'B2' }, A1: { skill: 0, target: 'B0' } });
-  assert.equal(currentUnit(p), 'A2');
+  assert.equal(currentUnit(p), 'A1');      // 選び済みでも順番どおり次のキャラへ
 });
 
 test('focus は対象待ちを取り消し、自分の側にいないキャラなら何もしない', () => {
@@ -275,4 +275,39 @@ test('選び済みの対象なし技のキャラを focus しても、1回のタ
   assert.equal(currentUnit(p), 'A0');
   p = chooseSkill(s, p, 1);
   assert.equal(currentUnit(p), 'A1');
+});
+
+test('決めたら、選び済みのキャラでも順番どおり次のキャラの技選択に移る(最後のキャラの後は未選択のキャラ、全員済みなら完了)', () => {
+  const s = battle();
+  let p = createPicker(s, 'A');
+  for (let i = 0; i < 3; i++) p = twice(s, p, 1);   // 全員かばう
+  const n = createPicker(s, 'A', p);                // 次のターン: 全員引き継ぎ、A0 から
+  let q = chooseTarget(s, chooseSkill(s, n, 0), 'B1');
+  assert.equal(currentUnit(q), 'A1');
+  assert.equal(q.pendingSkill, null);
+  q = twice(s, q, 1);
+  assert.equal(currentUnit(q), 'A2');
+  q = twice(s, q, 1);
+  assert.equal(currentUnit(q), null);
+  assert.equal(isComplete(q), true);
+});
+
+test('次のキャラが単体技を引き継いでいれば、その対象を選び直せる状態で移る', () => {
+  const s = battle();
+  let p = createPicker(s, 'A');
+  p = twice(s, p, 1);
+  p = chooseTarget(s, chooseSkill(s, p, 0), 'B2');
+  p = twice(s, p, 1);
+  const n = createPicker(s, 'A', p);
+  const q = twice(s, n, 1);                         // A0 を決め直す
+  assert.equal(currentUnit(q), 'A1');
+  assert.equal(q.pendingSkill, 0);
+  assert.equal(suggestedTarget(s, q), 'B2');
+});
+
+test('最後のキャラを決めたとき、未選択のキャラがいればそこへ戻る', () => {
+  const s = battle();
+  let p = focus(s, createPicker(s, 'A'), 'A2');
+  p = twice(s, p, 1);
+  assert.equal(currentUnit(p), 'A0');
 });

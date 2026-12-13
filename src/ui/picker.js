@@ -35,16 +35,19 @@ const needsTarget = skill => skill.target === 'enemy' || skill.target === 'ally'
 const kindOf = skill => (skill.target === 'enemy' ? 'enemy' : 'ally');
 const candidates = (state, side, skill) => aliveUnits(state, skill.target === 'enemy' ? enemySide(side) : side).map(u => u.id);
 
-// 次に選ぶキャラ: 今より後ろの未選択、無ければ先頭からの未選択、全員済みなら order.length
+// 次に選ぶキャラ: 順番どおり次のキャラ(選び済みでも)。最後のキャラの後は先頭からの未選択、全員済みなら order.length
 function nextIndex(order, picks, from) {
   const n = order.length;
-  for (let k = 1; k <= n; k++) {
-    const i = from + k;
-    if (i < n && !(order[i] in picks)) return i;
-  }
+  if (from + 1 < n) return from + 1;
   for (let i = 0; i < n; i++) if (!(order[i] in picks)) return i;
   return n;
 }
+
+// 選び済みで対象のある技なら、対象を選び直せるよう対象待ちにする
+const pendingOf = (p, picks, i) => {
+  const pk = picks[p.order[i]];
+  return pk && pk.target ? pk.skill : null;
+};
 
 function confirm(state, p, id, skill, target) {
   const picks = { ...p.picks, [id]: { skill, target } };
@@ -53,7 +56,8 @@ function confirm(state, p, id, skill, target) {
     const kind = kindOf(skillsOf(getUnit(state, id))[skill]);
     last = { ...last, [id]: { ...last[id], [kind]: target } };
   }
-  return { ...p, picks, last, index: nextIndex(p.order, picks, p.index), pendingSkill: null };
+  const index = nextIndex(p.order, picks, p.index);
+  return { ...p, picks, last, index, pendingSkill: pendingOf(p, picks, index) };
 }
 
 // 選ぶキャラを切り替える(選び済みでもよい。選び直すと上書き)。
@@ -61,9 +65,7 @@ function confirm(state, p, id, skill, target) {
 export function focus(state, p, unitId) {
   const i = p.order.indexOf(unitId);
   if (i < 0) return p;
-  const pk = p.picks[unitId];
-  const pending = pk && pk.target ? pk.skill : null;
-  return { ...p, index: i, pendingSkill: pending };
+  return { ...p, index: i, pendingSkill: pendingOf(p, p.picks, i) };
 }
 
 // キャラをタップしたとき: 対象待ちで候補なら対象に、自分の側なら切り替え
