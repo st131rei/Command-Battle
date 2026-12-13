@@ -41,6 +41,11 @@ export function buildTimeline(events, state, mySide, speed = 1) {
   let variant = 'special';    // 次の必殺 action のカットインの種類
   let inSpecial = false;      // 直前の action が必殺か(被弾の効果音を強くする)
   let voiced = false;         // 直前の行動で攻撃側が声を出したか(出したなら被弾の声は重ねない)
+  let lastActor = null;       // 最後に行動したキャラ(勝利の声に使う)
+  // head: キャラ1人の行動(またはターンの終わりの継続ダメージ・決着)の始まりの beat。
+  // 練習のタップでは、今の行動の残りを飛ばして次の head から再生する
+  let pendingHead = false, leadIn = false, prevType = null;
+  const LEAD_IN_TRAITS = new Set(['anchor', 'small']);   // 行動の前に出る特性の知らせ
 
   const u = id => getUnit(work, id);
   const voice = (id, cue) => ({ friend: u(id).friend, cue });
@@ -55,11 +60,19 @@ export function buildTimeline(events, state, mySide, speed = 1) {
       ms: Math.round(ms / speed), line: formatEvent(e, work, mySide),
       fx: [], patch: [], voice: null, se: null, ...rest,
     };
+    if (pendingHead) { b.head = true; pendingHead = false; }
     b.waitVoice = !!b.voice && (speed === 1 || WAIT_CUES.has(b.voice.cue));
     beats.push(b);
   };
 
   for (const e of events) {
+    const lead = e.type === 'combo' || e.type === 'friendship' || (e.type === 'trait' && LEAD_IN_TRAITS.has(e.trait));
+    const starts = lead || e.type === 'action' || e.type === 'late' || e.type === 'end' || (e.type === 'dot' && prevType !== 'dot');
+    if (starts && !leadIn) pendingHead = true;
+    leadIn = lead;
+    prevType = e.type;
+    if (e.type === 'action') lastActor = e.actor;
+    if (e.type === 'counter') lastActor = e.unit;
     switch (e.type) {
       case 'combo': if (variant !== 'friendship') variant = 'combo'; break;
       case 'friendship': variant = 'friendship'; break;
@@ -145,7 +158,11 @@ export function buildTimeline(events, state, mySide, speed = 1) {
         beats.push({ ms: 0, line: null, fx: [], patch: [set(e.unit, { mp: e.mp })], voice: null, se: null, waitVoice: false });
         break;
       case 'end': {
-        const winner = e.winner === 'draw' ? null : work.units.find(x => x.side === e.winner && x.alive);
+        // 勝利の声: 最後に行動したキャラ(勝った側で生きていれば)。それ以外は勝った側で生き残っている先頭
+        const last = lastActor && u(lastActor);
+        const winner = e.winner === 'draw' ? null
+          : last && last.side === e.winner && last.alive ? last
+          : work.units.find(x => x.side === e.winner && x.alive);
         push(e, BEAT_MS.end, { voice: winner ? voice(winner.id, 'victory') : null });
         break;
       }

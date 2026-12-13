@@ -13,8 +13,9 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const fmtTime = ms => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const restart = (node, cls) => { node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); };
 
-// バトル画面。shown は表示の基準、picker は自分の選択。再生中(play)は入力の代わりにタップで飛ばす
-export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = null, settings = { speed: 1, muted: false }, onSettings = () => {} }) {
+// バトル画面。shown は表示の基準、picker は自分の選択。
+// 再生中(play)は、canSkip(練習)ならタップで今のキャラの行動を飛ばす。オンライン対戦は飛ばさない
+export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = null, settings = { speed: 1, muted: false }, onSettings = () => {}, canSkip = true }) {
   let shown = state;
   let picker = createPicker(state, mySide);
   let phase = 'pick';               // pick | wait | play | over
@@ -379,13 +380,23 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     done?.();
   }
 
-  // 再生中は画面のどこかを短くタップすると最後まで飛ばす(指を離したとき)。
+  // 今のキャラの行動の残りを飛ばし(表示だけ反映)、次のキャラの行動(head の beat)から再生を続ける
+  function skipAction() {
+    cancelBeat?.(); cancelBeat = null;
+    audio?.stopVoice?.();
+    fxLayer.replaceChildren();
+    for (const c of Object.values(cards)) c.classList.remove('lunge', 'shake', 'revive');
+    while (beats.length && !beats[0].head) applyBeat(beats.shift(), false);
+    step();
+  }
+
+  // 練習の再生中は画面のどこかを短くタップすると今のキャラの行動を飛ばす(指を離したとき)。
   // 長押し(キャラの詳細)・上のボタン・重ねた画面の中では飛ばさない。飛ばしたタップはキャラの選択にしない
   const onSkipTap = e => {
-    if (phase !== 'play' || e.target.closest('.top, .overlay')) return;
+    if (!canSkip || phase !== 'play' || paused || e.target.closest('.top, .overlay')) return;
     if (afterLong) return;
     e.stopPropagation(); e.preventDefault();
-    finishPlayback();
+    skipAction();
   };
   root.addEventListener('click', onSkipTap, true);
   const onPointerDown = () => { afterLong = false; };   // 新しいタップの始まり(長押しの名残りを消す)

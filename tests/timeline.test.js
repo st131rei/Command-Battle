@@ -250,3 +250,26 @@ test('特性の知らせは1行ずつ beat になる', () => {
   ], s, 'A');
   assert.equal(b.length, 3);
 });
+
+test('決着: 勝利の声は最後に行動したキャラ(勝った側で生きていれば)', () => {
+  const b = buildTimeline([act('A2'), dmg('B0'), { type: 'faint', unit: 'B0' }, { type: 'end', winner: 'A' }], s, 'A');
+  assert.deepEqual(b.at(-1).voice, { friend: 'p3', cue: 'victory' });
+  // 最後の行動が負けた側なら(継続ダメージで決着など)、勝った側で生き残っている先頭
+  const c = buildTimeline([act('B0'), dmg('A0'), { type: 'end', winner: 'A' }], s, 'A');
+  assert.deepEqual(c.at(-1).voice, { friend: 'p1', cue: 'victory' });
+});
+
+const spAct = actor => ({ type: 'action', actor, skillIndex: 3, name: '必殺', mp: 0 });
+
+test('head: 行動の始まり(連携・特性の知らせが前にあればそこ)・ターン終わりの継続ダメージ・決着に付く', () => {
+  const b = buildTimeline([
+    act('A0'), dmg('B0'),
+    { type: 'trait', unit: 'A1', trait: 'anchor' }, act('A1'), dmg('B0'),
+    { type: 'trait', unit: 'A1', trait: 'holyLight' }, dmg('B0'),
+    { type: 'combo', side: 'A', count: 2, mult: 1.2 }, spAct('A2'), dmg('B0'),
+    { type: 'dot', unit: 'B0', kind: 'poison', amount: 5, hp: 10, dots: [] },
+    { type: 'dot', unit: 'B1', kind: 'poison', amount: 5, hp: 10, dots: [] },
+    { type: 'end', winner: 'A' },
+  ], s, 'A');
+  assert.deepEqual(b.map(x => !!x.head), [true, false, true, false, false, false, false, true, false, true, false, true]);
+});

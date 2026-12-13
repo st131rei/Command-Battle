@@ -50,6 +50,7 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
     screen = mountBattle($('battle'), {
       state, mySide, onSubmit, audio, settings: getSettings(), onSettings,
       onLeave: goHome,
+      canSkip: false,   // オンライン対戦は再生を飛ばさない(相手と見ている場面がずれないように)
     });
   }
 
