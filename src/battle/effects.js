@@ -31,7 +31,7 @@ export function dealDamage(ctx, actor, target, power, opts = {}) {
   const { amount, crit } = calcDamage(actor, target, power, ctx.rng, { ...opts, mult });
   ctx.events.push({ type: 'damage', actor: actor.id, target: target.id, amount, crit, hp: Math.max(0, target.hp - amount) });
   const killed = applyHpLoss(ctx, target, amount);
-  addGauge(ctx, actor, killed ? BALANCE.gauge.kill : BALANCE.gauge.attack);
+  if (killed) addGauge(ctx, actor, BALANCE.gauge.kill);
   addGauge(ctx, target, BALANCE.gauge.hit);
   return killed;
 }

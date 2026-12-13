@@ -84,11 +84,11 @@ test('友情ペアでない2人は友情技にならない(連携のみ)', () =>
   assert.ok(events.some(e => e.type === 'combo'));
 });
 
-test('必殺技を撃つとゲージが0に戻る(その攻撃のぶんだけ溜まる)', () => {
+test('必殺技を撃つとゲージが0に戻る(その行動のぶん +15 だけ溜まる)', () => {
   const s = battle([spd(100), spd(90), spd(80)], tank);
   full(s, 'A0');
   const { state } = resolveTurn(s, { ...bGuard, A0: { skill: 3, target: 'B1' }, A1: { skill: 1 }, A2: { skill: 1 } }, mid);
-  assert.equal(getUnit(state, 'A0').gauge, 20);
+  assert.equal(getUnit(state, 'A0').gauge, 15);
 });
 
 import { FRIENDSHIPS } from '../src/data/characters.js';

@@ -82,6 +82,7 @@ export const CHARACTERS = {
 };
 
 // ── 友人9人(SR は支援寄り、SSR は強い。数値はたたき台) ──
+// 必殺ゲージ: SR は 80。SSR は必殺技が強いほど多い(100〜130)
 const REAL = [
   // なかた: 守り。体力があって足が速い。コーヒー好き
   char('nakata', 'なかた', 'SR', b(400, 50, 65, 90, 105, 40), 80, 'firstStrike', [
@@ -90,7 +91,7 @@ const REAL = [
     heal('コーヒーブレイク', 'ally', 0.25, 15),
     atk('エスプレッソ・ショット', 200, 'enemy', 0, [buff('目が冴える', 'self', 'def', 1.3)]),
   ]),
-  char('nakata', 'なかた', 'SSR', b(520, 60, 95, 120, 115, 50), 100, 'regen', [
+  char('nakata', 'なかた', 'SSR', b(520, 60, 95, 120, 115, 50), 110, 'regen', [
     atk('ショルダータックル', 100),
     guard('かばう'),
     buff('カフェインチャージ', 'allyAll', 'spd', 1.2, 15),
@@ -103,7 +104,7 @@ const REAL = [
     heal('つまみ食い', 'self', 0.3, 10),
     atk('いただきます!', 220, 'enemy', 0, [heal('ごちそうさま', 'self', 0.2)]),
   ]),
-  char('ogata', 'おがた', 'SSR', b(680, 50, 95, 125, 50, 30), 100, 'reviveOnce', [
+  char('ogata', 'おがた', 'SSR', b(680, 50, 95, 125, 50, 30), 120, 'reviveOnce', [
     atk('体当たり', 100),
     guard('かばう'),
     heal('おかわり', 'self', 0.35, 15, { cure: true }),
@@ -129,7 +130,7 @@ const REAL = [
     debuff('慣性の法則', 'enemy', 'spd', 0.7, 0.85, 15),
     atk('急行列車アタック', 220),
   ]),
-  char('usukura', 'うすくら', 'SSR', b(440, 90, 100, 75, 95, 95), 100, 'counterChance', [
+  char('usukura', 'うすくら', 'SSR', b(440, 90, 100, 75, 95, 95), 110, 'counterChance', [
     atk('フラスコ投げ', 100),
     poison('化学反応', 'enemyAll', 0.6, 20),
     counter('作用・反作用'),
@@ -155,7 +156,7 @@ const REAL = [
     debuff('高みの見物', 'enemy', 'atk', 0.8, 0.85, 15),
     atk('特製ピクルス', 150, 'enemyAll', 0, [poison('漬け込み', 'enemyAll', 0.7)]),
   ]),
-  char('naoto', 'なおと', 'SSR', b(460, 80, 90, 85, 90, 80), 100, 'poisonImmune', [
+  char('naoto', 'なおと', 'SSR', b(460, 80, 90, 85, 90, 80), 120, 'poisonImmune', [
     atk('ピクルスはたき', 90, 'enemy', 0, [poison('酸っぱい', 'enemy', 0.3)]),
     poison('酢の霧', 'enemyAll', 0.7, 20),
     atk('長い腕', 140, 'enemy', 10),
@@ -168,7 +169,7 @@ const REAL = [
     buff('声出し', 'allyAll', 'atk', 1.15, 15),
     atk('ボレーシュート', 230),
   ]),
-  char('sugai', 'すがい', 'SSR', b(450, 50, 130, 75, 125, 70), 100, 'firstStrike', [
+  char('sugai', 'すがい', 'SSR', b(450, 50, 130, 75, 125, 70), 110, 'firstStrike', [
     atk('キック', 100),
     atk('ドリブル突破', 150, 'enemy', 10),
     buff('声出し', 'allyAll', 'atk', 1.2, 15),
@@ -181,7 +182,7 @@ const REAL = [
     debuff('謎の名言', 'enemy', 'atk', 0.8, 0.8, 15),
     heal('集中治療', 'allyAll', 0.35, 0, { cure: true }),
   ]),
-  char('kazuma', 'かずま', 'SSR', b(450, 100, 75, 90, 85, 80), 100, 'regen', [
+  char('kazuma', 'かずま', 'SSR', b(450, 100, 75, 90, 85, 80), 130, 'regen', [
     atk('メス', 90),
     heal('手術', 'ally', 0.45, 15, { cure: true }),
     heal('往診', 'allyAll', 0.2, 25),
@@ -194,7 +195,7 @@ const REAL = [
     counter('化勁'),
     atk('ブドウ拳', 210, 'enemy', 0, [heal('一服', 'self', 0.15)]),
   ]),
-  char('matsumura', 'まつむら', 'SSR', b(520, 60, 115, 105, 90, 65), 100, 'reviveOnce', [
+  char('matsumura', 'まつむら', 'SSR', b(520, 60, 115, 105, 90, 65), 120, 'reviveOnce', [
     atk('掌底', 100),
     counter('化勁'),
     heal('グレープ乾杯', 'allyAll', 0.15, 20, { also: [buff('乾杯!', 'allyAll', 'atk', 1.15)] }),

@@ -1,6 +1,6 @@
 import { getUnit, aliveUnits, skillsOf } from './state.js';
 import { normalizeCommands, actionOrder, resolveTarget } from './commands.js';
-import { applySkill, endOfTurn } from './effects.js';
+import { applySkill, endOfTurn, addGauge } from './effects.js';
 import { announceFirstStrike } from './traits.js';
 import { pick } from './rng.js';
 import { FRIENDSHIPS } from '../data/characters.js';
@@ -46,6 +46,7 @@ function act(ctx, id, cmd, opts = {}) {
     events.push({ type: 'gauge', unit: id, value: 0 });
   }
   applySkill(ctx, u, skill, target, opts);
+  addGauge(ctx, u, BALANCE.gauge.action);   // 技を使ったら(攻撃に限らず)+15
 }
 
 // 必殺技: そのターンに側ごとに撃った数で連携倍率、友情ペアなら2発目を友情技に差し替える

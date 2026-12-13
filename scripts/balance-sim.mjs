@@ -6,12 +6,12 @@ const { createBattle, aliveUnits, enemySide, skillsOf, canUseSkill } = await imp
 const { resolveTurn } = await import(R + 'battle/turn.js');
 const { makeRng } = await import(R + 'battle/rng.js');
 const ids = Object.keys(CHARACTERS).filter(k => !CHARACTERS[k].hidden);
-const rng = makeRng(12345);
+export function runSim(N, seed = 12345) {
+const rng = makeRng(seed);
 const pickTeam = () => { const t = []; const fr = new Set(); while (t.length < 3) { const id = ids[Math.floor(rng() * ids.length)]; if (fr.has(CHARACTERS[id].friend)) continue; fr.add(CHARACTERS[id].friend); t.push(id); } return t; };
 const f = id => ({ charId: id, stats: { ...CHARACTERS[id].base } });
 const stat = {}; for (const id of ids) stat[id] = { g: 0, w: 0 };
 const traitStat = {}; let turnsSum = 0, games = 0;
-const N = +process.argv[2] || 4000;
 for (let g = 0; g < N; g++) {
   const A = pickTeam(), B = pickTeam();
   let s = createBattle(A.map(f), B.map(f));
@@ -31,8 +31,15 @@ for (let g = 0; g < N; g++) {
   for (const id of A) { stat[id].g++; if (s.winner === 'A') stat[id].w++; }
   for (const id of B) { stat[id].g++; if (s.winner === 'B') stat[id].w++; }
 }
-console.log('平均ターン', (turnsSum / games).toFixed(1));
-const rows = ids.map(id => [id, CHARACTERS[id].trait, (100 * stat[id].w / stat[id].g).toFixed(1)]).sort((a, b) => b[2] - a[2]);
-for (const r of rows) console.log(r.join('\t'));
-const tr = {}; for (const [id, t, w] of rows) (tr[t] ||= []).push(+w);
-for (const [t, ws] of Object.entries(tr)) console.log('特性', t, ws.length, (ws.reduce((a, b) => a + b) / ws.length).toFixed(1));
+const win = {}; for (const id of ids) win[id] = +(100 * stat[id].w / stat[id].g).toFixed(1);
+return { avgTurns: +(turnsSum / games).toFixed(1), win };
+}
+
+if (import.meta.url === new URL(process.argv[1], 'file:').href || process.argv[1]?.endsWith('balance-sim.mjs')) {
+  const { avgTurns, win } = runSim(+process.argv[2] || 4000);
+  console.log('平均ターン', avgTurns);
+  const rows = ids.map(id => [id, CHARACTERS[id].trait, win[id]]).sort((a, b) => b[2] - a[2]);
+  for (const r of rows) console.log(r.join('\t'));
+  const tr = {}; for (const [, t, w] of rows) (tr[t] ||= []).push(w);
+  for (const [t, ws] of Object.entries(tr)) console.log('特性', t, ws.length, (ws.reduce((a, b) => a + b) / ws.length).toFixed(1));
+}
