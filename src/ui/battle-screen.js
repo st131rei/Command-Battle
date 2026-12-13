@@ -18,6 +18,8 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   let picker = createPicker(state, mySide);
   let phase = 'pick';               // pick | wait | play | over
   let beats = [], cancelBeat = null, resolved = null, onPlaybackEnd = null;
+  let paused = false;               // 再生中に詳細・ログを開いている間は止める
+  let longAt = -Infinity;           // 最後に長押しが成立した時刻(その後の click で再生を飛ばさない)
   let opts = { ...settings };
   let heroId = null, heroEnemy = false;
   let lastSelect = null;
@@ -62,7 +64,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   function bindPress(node, onClick, onLong) {
     let t = null, long = false;
     const clear = () => { clearTimeout(t); t = null; };
-    node.addEventListener('pointerdown', () => { long = false; clear(); t = setTimeout(() => { long = true; onLong(); }, LONG_PRESS_MS); });
+    node.addEventListener('pointerdown', () => { long = false; clear(); t = setTimeout(() => { long = true; longAt = Date.now(); onLong(); }, LONG_PRESS_MS); });
     for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) node.addEventListener(ev, clear);
     node.addEventListener('contextmenu', e => e.preventDefault());
     node.addEventListener('click', () => { if (long) { long = false; return; } onClick(); });
@@ -179,12 +181,18 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     list.scrollTop = list.scrollHeight;
   });
 
+  // 重ねて出す画面。再生中に開いたら再生を止め、閉じたら続きから
   function overlay(cls) {
     const ov = el('div', 'overlay ' + cls);
-    ov.addEventListener('click', e => { e.stopPropagation(); ov.remove(); });
+    ov.addEventListener('click', e => { e.stopPropagation(); closeOverlay(ov); });
     ov.addEventListener('pointerdown', e => e.stopPropagation());
+    if (phase === 'play' && cancelBeat) { cancelBeat(); cancelBeat = null; paused = true; }
     root.append(ov);
     return ov;
+  }
+  function closeOverlay(ov) {
+    ov.remove();
+    if (paused && phase === 'play' && !root.querySelector('.overlay')) { paused = false; step(); }
   }
 
   // 長押し: キャラクター状況(敵味方どちらも。相手の選んだ技は出さない)
@@ -246,7 +254,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
       sec('状態', ...(states.length ? states.map(t => el('div', 'd-row', t)) : [el('div', 'd-row', 'なし')])),
     );
     const close = el('button', 'd-close', '閉じる');
-    close.addEventListener('click', e => { e.stopPropagation(); ov.remove(); });
+    close.addEventListener('click', e => { e.stopPropagation(); closeOverlay(ov); });
     box.append(el('div', 'd-caption', 'キャラクター状況'), scroll, close);
     ov.append(box);
   }
@@ -318,7 +326,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   }
 
   function finishPlayback() {
-    cancelBeat?.(); cancelBeat = null;
+    cancelBeat?.(); cancelBeat = null; paused = false;
     while (beats.length) { const b = beats.shift(); if (b.line) history.push(b.line); }
     fxLayer.replaceChildren();
     for (const c of Object.values(cards)) c.classList.remove('lunge', 'shake', 'revive');
@@ -343,18 +351,15 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     done?.();
   }
 
-  // 再生中は画面のどこをタップしても最後まで飛ばす
-  // 飛ばしたタップが、指の下のキャラの選択や長押しにならないよう、その後の click も捨てる
-  let skippedAt = -Infinity;
+  // 再生中は画面のどこかを短くタップすると最後まで飛ばす(指を離したとき)。
+  // 長押し(キャラの詳細)・上のボタン・重ねた画面の中では飛ばさない。飛ばしたタップはキャラの選択にしない
   const onSkipTap = e => {
-    if (phase !== 'play' || e.target.closest('.top')) return;
-    e.stopPropagation();
-    skippedAt = Date.now();
+    if (phase !== 'play' || e.target.closest('.top, .overlay')) return;
+    if (Date.now() - longAt < 1500) return;
+    e.stopPropagation(); e.preventDefault();
     finishPlayback();
   };
-  const onClickAfterSkip = e => { if (Date.now() - skippedAt < 800) { e.stopPropagation(); e.preventDefault(); skippedAt = -Infinity; } };
-  root.addEventListener('pointerdown', onSkipTap, true);
-  root.addEventListener('click', onClickAfterSkip, true);
+  root.addEventListener('click', onSkipTap, true);
 
   history.push({ text: `— ターン ${state.turn} —`, kind: 'info' });
   draw();
@@ -377,6 +382,6 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     currentCommands() { return phase === 'pick' ? commandsOf(picker) : {}; },
     setRemaining(ms) { timerEl.textContent = phase === 'pick' || phase === 'wait' ? fmtTime(ms) : ''; },
     setSettings(s) { opts = { ...s }; drawControls(); },
-    destroy() { cancelBeat?.(); cancelBeat = null; root.removeEventListener('pointerdown', onSkipTap, true); root.removeEventListener('click', onClickAfterSkip, true); root.classList.remove('playing'); root.replaceChildren(); },
+    destroy() { cancelBeat?.(); cancelBeat = null; root.removeEventListener('click', onSkipTap, true); root.classList.remove('playing'); root.replaceChildren(); },
   };
 }
