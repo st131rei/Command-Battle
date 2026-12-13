@@ -3,7 +3,8 @@ import { getUnit, aliveUnits, enemySide, skillsOf, canUseSkill } from '../battle
 // 自分の3人分のコマンド選択。すべて新しいオブジェクトを返す純粋関数
 // 確定のしかた: 単体技は技を選んでから対象をタップ、それ以外の技は同じ技をもう一度タップ
 // last: キャラごとに前回選んだ対象 { [unitId]: { enemy, ally } }(単体技のおすすめの対象に使う)
-// prev を渡すと次のターン用: 前のターンの技と対象を引き継ぐ(使えない技・倒れた対象・倒れたキャラは未選択)
+// prev を渡すと次のターン用: 前のターンの技と対象を引き継ぐ(使えない技・倒れた対象・倒れたキャラは未選択)。
+// どのターンも先頭のキャラの技選択から始める
 export function createPicker(state, side, prev = null) {
   const order = aliveUnits(state, side).map(u => u.id);
   const p = { side, order, index: 0, picks: {}, pendingSkill: null, last: { ...(prev?.last || {}) } };
@@ -16,8 +17,8 @@ export function createPicker(state, side, prev = null) {
     if (needsTarget(skill) && !candidates(state, side, skill).includes(pk.target)) continue;
     picks[id] = { ...pk };
   }
-  const first = order.findIndex(id => !(id in picks));
-  return { ...p, picks, index: first < 0 ? 0 : first };
+  // ターンの最初は必ず先頭のキャラから(選び済みでも)
+  return { ...p, picks, index: 0, pendingSkill: pendingOf(state, p, picks, 0) };
 }
 
 export const currentUnit = p => p.order[p.index] ?? null;

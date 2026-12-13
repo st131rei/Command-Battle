@@ -224,8 +224,8 @@ test('次のターン: 前のターンの技と対象を引き継ぐ。使えな
   kill(s, 'B2');
   const n = createPicker(s, 'A', p);
   assert.deepEqual(commandsOf(n), { A0: { skill: 0, target: 'B1' } });
-  assert.equal(currentUnit(n), 'A1');
-  assert.equal(n.pendingSkill, null);
+  assert.equal(currentUnit(n), 'A0');      // 未選択のキャラがいても、ターンの最初は先頭のキャラから
+  assert.equal(n.pendingSkill, 0);         // 引き継いだ単体技は相手をタップすれば選び直せる
   assert.equal(suggestedTarget(s, chooseSkill(s, focus(s, n, 'A0'), 1)), null);
   assert.equal(suggestedTarget(s, chooseSkill(s, focus(s, n, 'A0'), 0)), 'B1');   // 前回の対象も覚えている
   kill(s, 'A0');
@@ -340,4 +340,17 @@ test('味方向けの技を選び済みのキャラに移っても対象待ち�
   // 味方の技を選び直すときは技をもう一度押してから味方をタップ
   const t = tapUnit(s, chooseSkill(s, focus(s, n, 'A0'), 2), 'A2');
   assert.deepEqual(commandsOf(t).A0, { skill: 2, target: 'A2' });
+});
+
+test('ターンの最初は必ず先頭のキャラ(生きている中で一番前)の技選択から。単体技を引き継いでいれば相手を選び直せる状態', () => {
+  const s = battle();
+  let p = createPicker(s, 'A');
+  p = chooseTarget(s, chooseSkill(s, p, 0), 'B1');
+  p = twice(s, p, 1);
+  let n = createPicker(s, 'A', p);                  // A2 は未選択
+  assert.equal(currentUnit(n), 'A0');
+  assert.equal(n.pendingSkill, 0);
+  kill(s, 'A0');
+  n = createPicker(s, 'A', p);
+  assert.equal(currentUnit(n), 'A1');
 });
