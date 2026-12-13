@@ -345,7 +345,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
       audio?.playBgm(shown.winner === 'draw' || !win ? 'bgm-lose' : 'bgm-win', { loop: false });
     } else {
       phase = 'pick';
-      picker = createPicker(shown, mySide);
+      picker = createPicker(shown, mySide, picker);   // 前のターンの技と対象を引き継ぐ
       history.push({ text: `— ターン ${shown.turn} —`, kind: 'info' });
     }
     draw();

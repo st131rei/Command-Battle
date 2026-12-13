@@ -159,3 +159,86 @@ test('対象選択中でなければ味方タップは focus、相手タップ�
   assert.deepEqual(commandsOf(tapUnit(s, p1, 'B1')).A0, { skill: 0, target: 'B1' });
   assert.equal(currentUnit(tapUnit(s, p1, 'A1')), 'A1'); // 敵対象待ちで味方タップ → 切り替え
 });
+
+// ---- 前回の対象・前のターンの選択の引き継ぎ ----
+test('単体技: そのキャラが前回選んだ対象が生きていれば自動で入り、次のキャラへ進む', () => {
+  const s = battle();
+  let p = chooseTarget(s, chooseSkill(s, createPicker(s, 'A'), 0), 'B2');   // A0 → B2
+  p = focus(s, p, 'A0');
+  p = chooseSkill(s, p, 0);
+  assert.deepEqual(commandsOf(p).A0, { skill: 0, target: 'B2' });
+  assert.equal(currentUnit(p), 'A1');
+});
+
+test('前回の対象はキャラごと。別のキャラには効かない', () => {
+  const s = battle();
+  let p = chooseTarget(s, chooseSkill(s, createPicker(s, 'A'), 0), 'B2');   // A0 → B2
+  p = chooseSkill(s, p, 0);                                                 // A1 は覚えていない
+  assert.equal(currentUnit(p), 'A1');
+  assert.equal(p.pendingSkill, 0);
+});
+
+test('候補が1人だけなら、その1人が自動で入る', () => {
+  const s = battle();
+  kill(s, 'B0'); kill(s, 'B1');
+  const p = chooseSkill(s, createPicker(s, 'A'), 0);
+  assert.deepEqual(commandsOf(p).A0, { skill: 0, target: 'B2' });
+  assert.equal(currentUnit(p), 'A1');
+});
+
+test('前回の対象が倒れていて候補が複数なら、今までどおり対象待ち', () => {
+  const s = battle();
+  let p = chooseTarget(s, chooseSkill(s, createPicker(s, 'A'), 0), 'B2');
+  kill(s, 'B2');
+  p = chooseSkill(s, focus(s, p, 'A0'), 0);
+  assert.equal(p.pendingSkill, 0);
+  assert.deepEqual(targetOptions(s, p), ['B0', 'B1']);
+});
+
+test('敵への対象と味方への対象は別々に覚える', () => {
+  const s = battle();
+  let p = chooseTarget(s, chooseSkill(s, createPicker(s, 'A'), 0), 'B1');   // A0 敵 → B1
+  p = focus(s, p, 'A0');
+  p = chooseTarget(s, chooseSkill(s, p, 2), 'A2');                          // A0 味方 → A2
+  p = chooseSkill(s, focus(s, p, 'A0'), 0);
+  assert.deepEqual(commandsOf(p).A0, { skill: 0, target: 'B1' });
+  p = chooseSkill(s, focus(s, p, 'A0'), 2);
+  assert.deepEqual(commandsOf(p).A0, { skill: 2, target: 'A2' });
+});
+
+test('選び済みで対象のあるキャラを focus すると対象を選び直せる', () => {
+  const s = battle();
+  let p = chooseTarget(s, chooseSkill(s, createPicker(s, 'A'), 0), 'B0');
+  p = focus(s, p, 'A0');
+  assert.equal(p.pendingSkill, 0);
+  p = tapUnit(s, p, 'B2');
+  assert.deepEqual(commandsOf(p).A0, { skill: 0, target: 'B2' });
+});
+
+test('次のターン: 前のターンの技と対象を引き継ぐ。使えない技・倒れた対象・倒れたキャラは未選択に', () => {
+  const s = battle();
+  let p = createPicker(s, 'A');
+  p = chooseTarget(s, chooseSkill(s, p, 0), 'B1');   // A0 タックル → B1
+  p = chooseSkill(s, p, 1);                          // A1 かばう(MP5)
+  p = chooseTarget(s, chooseSkill(s, p, 0), 'B2');   // A2 タックル → B2
+  getUnit(s, 'A1').mp = 0;
+  kill(s, 'B2');
+  const n = createPicker(s, 'A', p);
+  assert.deepEqual(commandsOf(n), { A0: { skill: 0, target: 'B1' } });
+  assert.equal(currentUnit(n), 'A1');
+  assert.equal(n.pendingSkill, null);
+  assert.equal(chooseSkill(s, focus(s, n, 'A0'), 0).picks.A0.target, 'B1');   // 前回の対象も覚えている
+  kill(s, 'A0');
+  assert.deepEqual(createPicker(s, 'A', p).order, ['A1', 'A2']);
+  assert.equal('A0' in createPicker(s, 'A', p).picks, false);
+});
+
+test('次のターン: 全員引き継げたら最初から完了、先頭のキャラを選んだ状態', () => {
+  const s = battle();
+  let p = createPicker(s, 'A');
+  for (let i = 0; i < 3; i++) p = chooseSkill(s, p, 1);   // 全員かばう
+  const n = createPicker(s, 'A', p);
+  assert.equal(isComplete(n), true);
+  assert.equal(currentUnit(n), 'A0');
+  assert.equal(n.pendingSkill, null);
+});
