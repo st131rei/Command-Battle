@@ -9,16 +9,16 @@ import { META_TEAMS } from '../data/meta-teams.js';
 export const CPU_MAX = 10;
 export const CPU_LEVELS = [
   // target は賢く動く自分の勝率の目安(Lv6 から五分を切る)
-  { smart: 0, gap: -230, target: 0.95, meta: 0, top: 0 },
-  { smart: 0.2, gap: -180, target: 0.9, meta: 0, top: 0 },
-  { smart: 0.4, gap: -160, target: 0.85, meta: 0, top: 0 },
+  { smart: 0, gap: -310, target: 0.95, meta: 0, top: 0 },
+  { smart: 0.2, gap: -230, target: 0.9, meta: 0, top: 0 },
+  { smart: 0.4, gap: -200, target: 0.85, meta: 0, top: 0 },
   { smart: 0.6, gap: -160, target: 0.75, meta: 0.3, top: 150 },
-  { smart: 0.8, gap: -140, target: 0.62, meta: 0.6, top: 100 },
-  { smart: 1, gap: -140, target: 0.45, meta: 1, top: 60 },
+  { smart: 0.8, gap: -160, target: 0.62, meta: 0.6, top: 100 },
+  { smart: 1, gap: -160, target: 0.45, meta: 1, top: 60 },
   { smart: 1, gap: -70, target: 0.35, meta: 1, top: 30 },
-  { smart: 1, gap: 70, target: 0.25, meta: 1, top: 15 },
-  { smart: 1, gap: 290, target: 0.16, meta: 1, top: 8 },
-  { smart: 1, gap: 500, target: 0.08, meta: 1, top: 4 },
+  { smart: 1, gap: -10, target: 0.25, meta: 1, top: 15 },
+  { smart: 1, gap: 120, target: 0.16, meta: 1, top: 8 },
+  { smart: 1, gap: 530, target: 0.08, meta: 1, top: 4 },
 ];
 // CPU戦で勝ったときの石の倍率: Lv1 ×0.5 〜 Lv4 ×1 〜 Lv10 ×2(易しい Lv で集めるより、強い相手に勝つほうが得)
 export const cpuStoneMult = n => Math.round((0.5 + (Math.min(CPU_MAX, Math.max(1, n)) - 1) / 6) * 100) / 100;

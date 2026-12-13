@@ -17,7 +17,7 @@ test('回復技は一律0.7倍、かずま SR の応急処置は MP20', () => {
   const k = CHARACTERS['kazuma-sr'].skills[1];
   assert.equal(k.mp, 20);
   assert.equal(k.ratio, 0.21);   // 0.3 × 0.7
-  assert.equal(CHARACTERS['kazuma-ssr'].skills[3].ratio, 0.35);   // 0.5 × 0.7
+  assert.equal(CHARACTERS['kazuma-ssr'].skills[3].ratio, 0.29);   // 0.42 × 0.7(2026-12-13 0.5 から下げた)
 });
 
 test('回復無効化: 回復技・再生を止め、ターンの終わりに1ずつ減る', () => {

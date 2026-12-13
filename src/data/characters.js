@@ -101,11 +101,11 @@ const REAL = [
     heal('コーヒーブレイク', 'ally', 0.25, 15, { cure: true }),
     atk('エスプレッソ・ショット', 200, 'enemy', 0, [buff('目が冴える', 'self', 'def', 1.3), dot('熱々', 'burn', 'enemy', 0.8)]),
   ]),
-  char('nakata', 'なかた', 'SSR', b(520, 60, 95, 105, 100, 50), 110, 'regen', [
+  char('nakata', 'なかた', 'SSR', b(540, 60, 110, 105, 100, 50), 110, 'regen', [
     atk('ショルダータックル', 100),
     { ...guard('かばう'), first: true, takeMult: 1.3 },
     dot('カフェインチャージ', 'burn', 'enemy', 1, 15, { sure: true, turns: 3, also: [buff('カフェイン', 'allyAll', 'atk', 1.2)] }),
-    atk('ラストオーダー', 160, 'enemyAll', 0, [buff('おかわり自由', 'allyAll', 'def', 1.3), dot('淹れたて', 'burn', 'enemyAll', 0.3)]),
+    atk('ラストオーダー', 180, 'enemyAll', 0, [buff('おかわり自由', 'allyAll', 'def', 1.3), dot('淹れたて', 'burn', 'enemyAll', 0.3)]),
   ]),
   // おがた: タンク。大柄でよく食べる。馬が好き
   char('ogata', 'おがた', 'SR', b(520, 40, 70, 100, 45, 25), 80, 'poisonImmune', [
@@ -194,9 +194,9 @@ const REAL = [
   ]),
   char('kazuma', 'かずま', 'SSR', b(450, 100, 75, 90, 85, 80), 130, 'regen', [
     atk('メス', 90),
-    heal('手術', 'ally', 0.45, 15, { cure: true }),
-    heal('往診', 'allyAll', 0.2, 25),
-    heal('ゴッドハンド', 'allyAll', 0.5, 0, { cure: true, also: [buff('健康第一', 'allyAll', 'def', 1.2)] }),
+    heal('手術', 'ally', 0.38, 15, { cure: true }),
+    heal('往診', 'allyAll', 0.16, 25),
+    heal('ゴッドハンド', 'allyAll', 0.42, 0, { cure: true, also: [buff('健康第一', 'allyAll', 'def', 1.2)] }),
   ]),
   // まつむら: バランサー。屈強で中国拳法。ブドウジュース好き
   char('matsumura', 'まつむら', 'SR', b(430, 50, 85, 85, 80, 50), 80, 'reviveOnce', [
@@ -208,8 +208,8 @@ const REAL = [
   char('matsumura', 'まつむら', 'SSR', b(520, 60, 115, 105, 90, 65), 120, 'reviveOnce', [
     atk('掌底', 100),
     counter('化勁'),
-    heal('グレープ乾杯', 'allyAll', 0.15, 20, { cure: true, also: [buff('乾杯!', 'allyAll', 'atk', 1.15)] }),
-    atk('紫電葡萄拳', 170, 'enemyAll', 0, [heal('ブドウの力', 'allyAll', 0.15)]),
+    heal('グレープ乾杯', 'allyAll', 0.12, 20, { cure: true, also: [buff('乾杯!', 'allyAll', 'atk', 1.15)] }),
+    atk('紫電葡萄拳', 170, 'enemyAll', 0, [heal('ブドウの力', 'allyAll', 0.1)]),
   ]),
 ];
 // 友人ごとの2つ目の特性(SR・SSR 共通)
