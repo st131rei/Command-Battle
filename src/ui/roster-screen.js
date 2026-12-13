@@ -63,17 +63,19 @@ export function openRoster({ show, getSave, setSave, audio }) {
     const line = el('div', 'rd-line');
     const pwEl = el('span', 'pw'), leftEl = el('span');
     line.append(
-      el('span', null, `Lv ${lv.level}${lv.need ? `(${lv.into}/${lv.need})` : '(最大)'}`),
+      el('span', null, `Lv ${lv.level}${lv.need ? '' : '(最大)'}`),
       el('span', null, `覚醒 ${own.awaken}`),
       pwEl, leftEl,
     );
     // 経験値のゲージ: 最大 Lv では出さない、それ以外は常に出す
+    // 「次の Lv まで [ゲージ] 10/250」を1行で出す(ゲージだけだと空いた隙間に見えるので、文字と並べる)
     let bar = null;
     if (lv.need) {
-      bar = el('div', 'rd-bar');
-      const fill = el('i');
-      fill.style.width = `${(100 * lv.into) / lv.need}%`;
-      bar.append(fill);
+      bar = el('div', 'rd-exp');
+      const track = el('div', 'rd-bar'), fill = el('i');
+      fill.style.width = `${Math.max(2, (100 * lv.into) / lv.need)}%`;
+      track.append(fill);
+      bar.append(el('span', null, `次の Lv${lv.level + 1} まで`), track, el('span', null, `${lv.into}/${lv.need}`));
     }
     const stats = el('div', 'rd-stats');
     const rows = [];
