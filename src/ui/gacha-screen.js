@@ -2,6 +2,7 @@ import { CHARACTERS } from '../data/characters.js';
 import { pull } from '../game/gacha.js';
 import { PULL_COST, ownedIds } from '../game/save.js';
 import { portrait } from './portrait.js';
+import { onLongPress, showCharDetail } from './char-detail.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -19,12 +20,15 @@ function card(r, i) {
   const info = el('div', 'gc-info');
   info.append(el('div', 'rk', ch.rank), el('div', 'nm', ch.name), el('div', 'tag', tag));
   c.append(portrait({ ...ch, charId: r.charId }, 'bust'), info);
+  onLongPress(c, () => showCharDetail(r.charId, cardSave?.()?.roster[r.charId]));
   c.style.animationDelay = `${i * 80}ms`;
   return c;
 }
 
 // ガチャ画面。getSave / setSave でセーブを読み書きする
+let cardSave = null;   // 札の長押しで、育成後のステータスを出すため
 export function openGacha({ show, getSave, setSave, audio }) {
+  cardSave = getSave;
   const render = () => {
     const s = getSave();
     $('gacha-stones').textContent = s.stones;

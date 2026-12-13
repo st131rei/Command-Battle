@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  SAVE_KEY, PULL_COST, START_STONES, BATTLE_REWARD,
+  SAVE_KEY, PULL_COST, START_STONES,
   newSave, newOwned, normalize, loadSave, writeSave, exportSave, importSave, addStones, ownedIds,
 } from '../src/game/save.js';
 
@@ -11,7 +11,6 @@ test('定数と初期データ', () => {
   assert.equal(SAVE_KEY, 'cb-save2');
   assert.equal(PULL_COST, 10);
   assert.equal(START_STONES, 1000);
-  assert.equal(BATTLE_REWARD, 100);
   assert.deepEqual(newSave(), { v: 1, stones: 1000, candy: 0, roster: {}, teams: [] });
 });
 
@@ -75,7 +74,7 @@ test('読み込み: 壊れたテキストは ok:false', () => {
 
 test('addStones', () => {
   const s = newSave();
-  const t = addStones(s, BATTLE_REWARD);
+  const t = addStones(s, 100);
   assert.equal(t.stones, 1100);
   assert.equal(s.stones, 1000);
 });

@@ -5,7 +5,10 @@ import { mountBattle } from './ui/battle-screen.js';
 import { createAudio, loadSettings, saveSettings } from './ui/audio.js';
 import { startOnline } from './ui/lobby.js';
 import { parseInvite } from './net/protocol.js';
-import { loadSave, writeSave, exportSave, importSave, addStones, ownedIds, BATTLE_REWARD, SAVE_KEY } from './game/save.js';
+import { loadSave, writeSave, exportSave, importSave, ownedIds, SAVE_KEY } from './game/save.js';
+import { applyOutcome, outcomeText } from './game/outcome.js';
+import { cpuCommands } from './battle/ai.js';
+import { aliveUnits } from './battle/state.js';
 import { openGacha } from './ui/gacha-screen.js';
 import { openRoster } from './ui/roster-screen.js';
 import { openTeams } from './ui/team-screen.js';
@@ -93,11 +96,21 @@ function renderHomeTeam(warn = '') {
 const myFighters = () => { const ids = activeTeam(save); return ids ? fightersOf(save, ids) : null; };
 
 // 練習: 自分 = A、相手 = B(毎ターン何も選ばない → 全員 技1・ランダム対象)
+// 決着したときの石・レベルの増減(練習・オンライン対戦共通)。結果画面に出す1行を返す
+function settle(ids, state, mySide) {
+  const r = applyOutcome(save, { ids, winner: state.winner, mySide, alive: aliveUnits(state, mySide).length });
+  setSave(r.save);
+  return outcomeText(r);
+}
+
 function startPractice() {
   // 相手は本物のキャラからランダムに3人。編成が無ければ自分もランダム(初期値)
-  const state = createBattle(myFighters() || randomTeam(Math.random).map(fighter), randomTeam(Math.random).map(fighter));
-  let session = submit(createSession(state, Date.now()), 'B', {}, Date.now()).session;
-  let playing = false;
+  const mine = myFighters() || randomTeam(Math.random).map(fighter);
+  const state = createBattle(mine, randomTeam(Math.random).map(fighter));
+  // 相手(CPU)は必殺技が撃てれば撃ち、それ以外は使える技からランダム
+  const cpu = s => submit(s, 'B', cpuCommands(s.state, 'B', Math.random), Date.now()).session;
+  let session = cpu(createSession(state, Date.now()));
+  let playing = false, note = '';
   show('battle');
   audio.playBgm('bgm-battle');
 
@@ -105,10 +118,11 @@ function startPractice() {
     if (!r.result) { session = r.session; return; }
     session = r.session;
     playing = true;
+    if (r.result.state.winner) note = settle(mine.map(f => f.charId), r.result.state, 'A');
     screen.showTurn(r.result, () => {
       playing = false;
       session = restartTimer(session, Date.now());
-      if (!session.state.winner) session = submit(session, 'B', {}, Date.now()).session;
+      if (!session.state.winner) session = cpu(session);
     });
   };
 
@@ -116,6 +130,7 @@ function startPractice() {
     state, mySide: 'A', audio, settings,
     onSettings: updateSettings,
     onSubmit: cmds => handle(submit(session, 'A', cmds, Date.now())),
+    resultNote: () => note,
     onLeave: () => { clearInterval(loop); screen.destroy(); show('practice'); audio.playBgm('bgm-home'); },
   });
   const loop = setInterval(() => {
@@ -158,7 +173,7 @@ function online(mode, initialCode = '') {
     turn: loadTurn,
     getSettings: () => settings,
     onSettings: updateSettings,
-    onMatchEnd: () => setSave(addStones(save, BATTLE_REWARD)),
+    onMatchEnd: (state, side) => settle(team.map(f => f.charId), state, side),
   });
 }
 

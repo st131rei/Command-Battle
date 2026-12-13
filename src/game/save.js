@@ -5,7 +5,6 @@ export const SAVE_KEY = 'cb-save2';   // 2026-12-13 仮キャラのデータを�
 export const SAVE_VERSION = 1;
 export const PULL_COST = 10;        // 1回 = 10 石
 export const START_STONES = 1000;   // 100連分
-export const BATTLE_REWARD = 100;   // 対戦1回で10連分
 const PREFIX = 'CB1:';
 
 export const newSave = () => ({ v: 1, stones: START_STONES, candy: 0, roster: {}, teams: [] });

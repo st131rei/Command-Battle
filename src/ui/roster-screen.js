@@ -2,6 +2,7 @@ import { CHARACTERS } from '../data/characters.js';
 import { ownedIds } from '../game/save.js';
 import { STAT_KEYS, GROWTH, levelOf, pointsLeft, statsOf, feedCandy, candyToMax, assign, resetPoints } from '../game/growth.js';
 import { portrait } from './portrait.js';
+import { onLongPress, showCharDetail } from './char-detail.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -48,6 +49,7 @@ export function openRoster({ show, getSave, setSave, audio }) {
       left.append(el('span', 'rk ' + c.rank.toLowerCase(), c.rank), el('span', null, c.name));
       b.append(portrait(unitOf(id), 'face'), left, el('span', 'sub', `Lv${levelOf(own.exp).level}${own.awaken ? ` 覚醒${own.awaken}` : ''}`));
       b.onclick = () => { if (current !== id) qty = 1; current = id; render(); };
+      onLongPress(b, () => showCharDetail(id, getSave().roster[id]));
       return b;
     }));
   }
@@ -88,6 +90,8 @@ export function openRoster({ show, getSave, setSave, audio }) {
     main.append(h, line, bar, candyBox(save, own), stats, acts);
     const pic = el('div', 'rd-pic');
     pic.append(portrait(unitOf(current), 'bust'));
+    const id = current;
+    onLongPress(pic, () => showCharDetail(id, getSave().roster[id]));
     box.replaceChildren(pic, main);
   }
 

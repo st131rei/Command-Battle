@@ -4,7 +4,9 @@ import { effectiveStat } from '../battle/damage.js';
 // 技・特性・ステータスの説明文。データから作るので、数値を直しても説明はずれない
 export const TARGET_LABEL = { enemy: '敵1体', enemyAll: '敵全体', ally: '味方1体', allyAll: '味方全体', self: '自分' };
 const STAT_LABEL = { atk: '攻撃', def: '防御', spd: '速さ', foc: '集中' };
-const ALSO_LABEL = { attack: '攻撃', heal: '回復', buff: '強化', debuff: '弱体', poison: '毒', gauge: 'ゲージ', guard: 'かばう', counter: '反撃' };
+// 強化・弱体の項目名(必殺ゲージの上昇量を含む)
+const MOD_LABEL = { ...STAT_LABEL, gauge: '必殺ゲージの上昇量' };
+const ALSO_LABEL = { attack: '攻撃', heal: '回復', buff: '強化', debuff: '弱体', poison: '毒', gauge: 'ゲージ', guard: 'かばう', counter: '反撃', mp: 'MP', healBlock: '回復無効', reaction: '反作用' };
 // 継続ダメージの名前(毒・打撲・電気・食撃・やけど)
 export const dotName = kind => BALANCE.dots[kind || 'poison']?.name ?? '毒';
 const alsoLabel = a => (a.kind === 'poison' ? dotName(a.dot) : ALSO_LABEL[a.kind]);
@@ -20,12 +22,15 @@ export function skillSummary(sk) {
   switch (sk.kind) {
     case 'attack': s = `${t}・威力${sk.power}`; break;
     case 'heal': s = `${t}・HP${pct(sk.ratio)}回復${sk.cure ? '・治療' : ''}`; break;
-    case 'buff': s = `${t}・${STAT_LABEL[sk.stat]}×${sk.mult}`; break;
-    case 'debuff': s = `${t}・${STAT_LABEL[sk.stat]}×${sk.mult}・${pct(clampChance(sk.chance))}`; break;
-    case 'poison': s = `${t}・${sk.power ? `威力${sk.power}・` : ''}${dotName(sk.dot)}${pct(clampChance(sk.chance))}`; break;
-    case 'guard': s = '味方をかばう'; break;
+    case 'buff': s = `${t}・${sk.stat === 'gauge' ? 'ゲージ上昇' : STAT_LABEL[sk.stat]}×${sk.mult}`; break;
+    case 'debuff': s = `${t}・${STAT_LABEL[sk.stat]}×${sk.mult}${sk.sure ? '' : `・${pct(clampChance(sk.chance))}`}`; break;
+    case 'poison': s = `${t}・${sk.power ? `威力${sk.power}・` : ''}${dotName(sk.dot)}${sk.sure ? '' : pct(clampChance(sk.chance))}`; break;
+    case 'guard': s = sk.first ? '最初に動いて味方をかばう' : '味方をかばう'; break;
     case 'counter': s = '反撃の構え'; break;
     case 'gauge': s = `${t}・ゲージ+${sk.amount}`; break;
+    case 'mp': s = `${t}・MP+${sk.amount}`; break;
+    case 'healBlock': s = `${t}・回復無効${sk.turns}T`; break;
+    case 'reaction': s = `最後に・受けたダメージ×${sk.ratio}`; break;
     default: s = t;
   }
   const extra = [...new Set((sk.also || []).map(alsoLabel).filter(Boolean))];
@@ -39,21 +44,29 @@ export function describeSkill(sk) {
   switch (sk.kind) {
     case 'attack': s = `${t}に威力${sk.power}の攻撃`; break;
     case 'heal': s = `${t}のHPを最大の${pct(sk.ratio)}回復${sk.cure ? 'し、継続ダメージ(毒・やけどなど)を治す' : ''}`; break;
-    case 'buff': s = `${t}の${STAT_LABEL[sk.stat]}を${sk.mult}倍にする(${sk.turns}ターン)`; break;
-    case 'debuff': s = `${t}の${STAT_LABEL[sk.stat]}を${sk.mult}倍にする(${sk.turns}ターン・${chanceNote(sk.chance)})`; break;
+    case 'buff': s = `${t}の${MOD_LABEL[sk.stat]}を${sk.mult}倍にする(${sk.turns}ターン)`; break;
+    case 'debuff': s = `${t}の${MOD_LABEL[sk.stat]}を${sk.mult}倍にする(${sk.turns}ターン・${sk.sure ? '必ず効く' : chanceNote(sk.chance)})`; break;
     case 'poison': {
       const d = BALANCE.dots[sk.dot || 'poison'];
       const extra = sk.dot === 'devour' ? '。与えたぶん自分が回復' : '';
-      const p = `${d.name}にする(${d.turns}ターン、毎ターンかけた人の攻撃×${d.ratio}のダメージ・重ねがけできる${extra}・${chanceNote(sk.chance)})`;
+      const p = `${d.name}にする(${sk.turns ?? d.turns}ターン、毎ターンかけた人の攻撃×${d.ratio}のダメージ・重ねがけできる${extra}・${sk.sure ? '必ず効く' : chanceNote(sk.chance)})`;
       s = sk.power ? `${t}に威力${sk.power}の攻撃。${p}` : `${t}を${p}`;
       break;
     }
-    case 'guard': s = 'このターン、他の味方への単体攻撃(毒などの技も)を代わりに受ける'; break;
+    case 'guard': s = `このターン、他の味方への単体攻撃(毒などの技も)を代わりに受ける${sk.takeMult && sk.takeMult !== 1 ? `。受けるダメージは${sk.takeMult}倍` : ''}${sk.first ? '。この技は誰よりも先に動く' : ''}`; break;
     case 'counter': s = `このターン、単体攻撃を受けたら威力${BALANCE.counterPower}で反撃`; break;
     case 'gauge': s = `${t}の必殺ゲージを${sk.amount}増やす`; break;
+    case 'mp': s = `${t}のMPを${sk.amount}回復`; break;
+    case 'healBlock': s = `${t}に回復無効化(${sk.turns}ターン、HP が回復しなくなる。必ず効く)`; break;
+    case 'reaction': s = `必ず最後に動き、このターン自分が受けた単体攻撃のダメージの${pct(sk.ratio)}を${t}に与える(防御無視)。受けていなければ何も起きない`; break;
     default: s = t;
   }
   return [s, ...(sk.also || []).map(describeSkill)].join('。');
+}
+
+// 友情技の相乗効果の説明(無ければ null)
+export function synergyText(fr) {
+  return fr.synergy ? `相乗効果: ${fr.synergy.text}` : null;
 }
 
 export function traitInfo(trait) {
@@ -67,6 +80,7 @@ export function traitInfo(trait) {
     case 'anchor': return { name: 'アンカー', text: `技を選ぶとき「最後に動く」にすると、全員の後に動いてダメージが${BALANCE.anchorMult}倍` };
     case 'holyLight': return { name: '聖なる光', text: `攻撃の技(必殺技を除く)のあと、${pct(BALANCE.holyChance)}の確率で同じ技をもう1回` };
     case 'small': return { name: 'スモール', text: `ターンの始めにHPが最大の${pct(BALANCE.smallHp)}以上なら、技を2つ選んで続けて2回動く` };
+    case 'decoy': return { name: '身代わり', text: `味方への単体攻撃を${pct(BALANCE.decoyChance)}の確率で代わりに受ける。単体攻撃のダメージを受けるたび、相手を「やけど」${BALANCE.decoyBurnTurns}ターンにする` };
     case 'mpRegen': return { name: 'MP回復+', text: `ターンの終わりのMP回復が${BALANCE.mpRegenTrait}(ふつうは${BALANCE.mpRegen})` };
     default: return null;
   }

@@ -1,7 +1,9 @@
+import { BALANCE } from './balance.js';
 // キャラのデータ。p1〜p3 は自動テスト用の仮キャラ(hidden: ガチャ・練習の相手に出ない)
 // skills[0] = 技1(MP 消費なし)、skills[1..2] = 技2・技3、skills[3] = 必殺技
 const atk = (name, power, target = 'enemy', mp = 0, also) => ({ name, kind: 'attack', target, power, mp, ...(also ? { also } : {}) });
-const heal = (name, target, ratio, mp = 0, more = {}) => ({ name, kind: 'heal', target, ratio, mp, ...more });
+// 回復量は BALANCE.healScale を掛けた値(2026-12-13 回復を一律 0.7 倍)
+const heal = (name, target, ratio, mp = 0, more = {}) => ({ name, kind: 'heal', target, ratio: Math.round(ratio * BALANCE.healScale * 100) / 100, mp, ...more });
 const buff = (name, target, stat, mult, mp = 0, turns = 2) => ({ name, kind: 'buff', target, stat, mult, turns, mp });
 const debuff = (name, target, stat, mult, chance, mp = 0, turns = 2) => ({ name, kind: 'debuff', target, stat, mult, turns, chance, mp });
 const poison = (name, target, chance, mp = 0) => ({ name, kind: 'poison', target, chance, mp });
@@ -9,7 +11,11 @@ const guard = (name, mp = 10) => ({ name, kind: 'guard', target: 'self', mp });
 const counter = (name, mp = 10) => ({ name, kind: 'counter', target: 'self', mp });
 const gauge = (name, target, amount, mp = 0) => ({ name, kind: 'gauge', target, amount, mp });
 // 継続ダメージ(毒以外): kind は poison のまま、dot で種類を分ける(BALANCE.dots)
-const dot = (name, kind, target, chance, mp = 0) => ({ name, kind: 'poison', dot: kind, target, chance, mp });
+const dot = (name, kind, target, chance, mp = 0, more = {}) => ({ name, kind: 'poison', dot: kind, target, chance, mp, ...more });
+// 必ず付く(確率の判定なし)
+const sure = s => ({ ...s, sure: true });
+const healBlock = (name, target, turns, mp = 0) => ({ name, kind: 'healBlock', target, turns, mp });
+const mpGain = (name, target, amount, mp = 0) => ({ name, kind: 'mp', target, amount, mp });
 const char = (friend, name, rank, base, gaugeMax, trait, skills) =>
   ({ id: `${friend}-${rank.toLowerCase()}`, friend, name, rank, base, gaugeMax, trait, skills });
 const b = (hp, mp, atk, def, spd, foc) => ({ hp, mp, atk, def, spd, foc });
@@ -95,8 +101,8 @@ const REAL = [
   ]),
   char('nakata', 'なかた', 'SSR', b(520, 60, 95, 120, 115, 50), 110, 'regen', [
     atk('ショルダータックル', 100),
-    guard('かばう'),
-    buff('カフェインチャージ', 'allyAll', 'spd', 1.2, 15),
+    { ...guard('かばう'), first: true, takeMult: 1.3 },
+    dot('カフェインチャージ', 'burn', 'enemy', 1, 15, { sure: true, turns: 3, also: [buff('カフェイン', 'allyAll', 'atk', 1.2)] }),
     atk('ラストオーダー', 160, 'enemyAll', 0, [buff('おかわり自由', 'allyAll', 'def', 1.3), dot('淹れたて', 'burn', 'enemyAll', 0.6)]),
   ]),
   // おがた: タンク。大柄でよく食べる。馬が好き
@@ -108,7 +114,7 @@ const REAL = [
   ]),
   char('ogata', 'おがた', 'SSR', b(680, 50, 95, 125, 50, 30), 120, 'reviveOnce', [
     atk('体当たり', 100, 'enemy', 0, [dot('食らいつく', 'devour', 'enemy', 0.3)]),
-    guard('かばう'),
+    { ...guard('かばう'), first: true, takeMult: 1.3 },
     heal('おかわり', 'self', 0.35, 15, { cure: true }),
     atk('食べ放題スタンピード', 170, 'enemyAll', 0, [heal('満腹', 'self', 0.25)]),
   ]),
@@ -121,21 +127,21 @@ const REAL = [
   ]),
   char('yamaguchi', 'やまぐち', 'SSR', b(430, 90, 80, 80, 105, 110), 100, 'cleanse', [
     atk('本の角', 90),
-    gauge('速読', 'ally', 35, 10),
-    debuff('完全攻略', 'enemyAll', 'def', 0.8, 0.8, 20),
-    atk('天才の方程式', 160, 'enemyAll', 0, [buff('冴えわたる', 'allyAll', 'foc', 1.3)]),
+    buff('速読', 'allyAll', 'gauge', 1.2, 10, 3),
+    { ...debuff('完全攻略', 'enemyAll', 'def', 0.8, 0.8, 20), also: [buff('攻略法', 'allyAll', 'atk', 1.2)] },
+    atk('天才の方程式', 160, 'enemyAll', 0, [healBlock('論破', 'enemyAll', 3), buff('冴えわたる', 'allyAll', 'foc', 1.5)]),
   ]),
   // うすくら: トリッキー。物知りで電車好き。科学・物理を使う
-  char('usukura', 'うすくら', 'SR', b(360, 70, 75, 60, 85, 70), 80, 'counterChance', [
+  char('usukura', 'うすくら', 'SR', b(360, 70, 75, 60, 85, 70), 80, 'decoy', [
     atk('フラスコ投げ', 100),
     poison('謎の薬品', 'enemy', 0.8, 10),
     debuff('慣性の法則', 'enemy', 'spd', 0.7, 0.85, 15),
     atk('急行列車アタック', 220, 'enemy', 0, [dot('感電', 'shock', 'enemy', 0.8)]),
   ]),
-  char('usukura', 'うすくら', 'SSR', b(440, 90, 100, 75, 95, 95), 110, 'counterChance', [
+  char('usukura', 'うすくら', 'SSR', b(440, 90, 100, 75, 95, 95), 110, 'decoy', [
     atk('フラスコ投げ', 100),
     poison('化学反応', 'enemyAll', 0.6, 20),
-    counter('作用・反作用'),
+    { name: '作用・反作用', kind: 'reaction', target: 'enemy', ratio: 1.2, mp: 10, last: true },
     atk('超電導リニア', 180, 'enemyAll', 0, [debuff('急ブレーキ', 'enemyAll', 'spd', 0.8, 0.8), dot('放電', 'shock', 'enemyAll', 0.7)]),
   ]),
   // きんぱら: 攻め。格闘家で銃も使う
@@ -180,7 +186,7 @@ const REAL = [
   // かずま: 支援。医者。たまに変なことを言う。治癒
   char('kazuma', 'かずま', 'SR', b(380, 80, 60, 75, 75, 60), 80, 'regen', [
     atk('メス', 90),
-    heal('応急処置', 'ally', 0.3, 10, { cure: true }),
+    heal('応急処置', 'ally', 0.3, 20, { cure: true }),
     debuff('謎の名言', 'enemy', 'atk', 0.8, 0.8, 15),
     heal('集中治療', 'allyAll', 0.35, 0, { cure: true }),
   ]),
@@ -214,17 +220,17 @@ export const playableIds = () => Object.values(CHARACTERS).filter(c => !c.hidden
 // 特定の2人(friend 単位)が同じターンに必殺技を撃つと、2発目がこの技に変わる
 export const FRIENDSHIPS = [
   { pair: ['p1', 'p2'], skill: atk('仮・友情アタック', 220, 'enemyAll') },   // テスト用(先頭に置く)
-  { pair: ['nakata', 'yamaguchi'], skill: atk('朝カフェ勉強会', 200, 'enemyAll', 0, [buff('冴えた頭', 'allyAll', 'spd', 1.2), gauge('予習済み', 'allyAll', 20)]) },
-  { pair: ['ogata', 'usukura'], skill: atk('満腹エネルギー変換', 230, 'enemyAll', 0, [heal('カロリー還元', 'allyAll', 0.2)]) },
-  { pair: ['kinpara', 'kazuma'], skill: atk('殴って治す', 260, 'enemy', 0, [heal('アフターケア', 'allyAll', 0.25, 0, { cure: true })]) },
-  { pair: ['naoto', 'sugai'], skill: atk('ピクルス・シュート', 220, 'enemyAll', 0, [poison('酢まみれ', 'enemyAll', 0.9)]) },
-  { pair: ['matsumura', 'nakata'], skill: atk('グレープ&コーヒー', 200, 'enemyAll', 0, [buff('目覚めの一杯', 'allyAll', 'atk', 1.2)]) },
-  { pair: ['matsumura', 'ogata'], skill: atk('食い倒れ拳法', 240, 'enemyAll', 0, [heal('腹ごしらえ', 'allyAll', 0.15)]) },
-  { pair: ['matsumura', 'kinpara'], skill: atk('双龍拳', 280, 'enemy', 0, [debuff('骨砕き', 'enemy', 'def', 0.7, 1)]) },
-  { pair: ['matsumura', 'kazuma'], skill: heal('ポリフェノール療法', 'allyAll', 0.3, 0, { cure: true, also: [buff('血行促進', 'allyAll', 'def', 1.2)] }) },
-  { pair: ['kazuma', 'yamaguchi'], skill: heal('臨床研究', 'allyAll', 0.4, 0, { cure: true, also: [buff('論文どおり', 'allyAll', 'foc', 1.3)] }) },
-  { pair: ['usukura', 'naoto'], skill: { ...poison('酢酸の化学反応', 'enemyAll', 1, 0), also: [debuff('ただれ', 'enemyAll', 'def', 0.75, 1)] } },
-  { pair: ['sugai', 'kinpara'], skill: atk('シュート&ショット', 230, 'enemyAll') },
-  { pair: ['ogata', 'nakata'], skill: heal('食後のコーヒー', 'allyAll', 0.35, 0, { also: [buff('腹八分目', 'allyAll', 'def', 1.25)] }) },
-  { pair: ['yamaguchi', 'usukura'], skill: atk('理論と実験', 230, 'enemyAll', 0, [debuff('想定外', 'enemyAll', 'spd', 0.8, 0.9)]) },
+  { pair: ['nakata', 'yamaguchi'], skill: atk('朝カフェ勉強会', 200, 'enemyAll', 0, [buff('冴えた頭', 'allyAll', 'spd', 1.2), gauge('予習済み', 'allyAll', 20)]), synergy: { text: '味方全体の必殺ゲージ +30', also: [gauge('相乗・予習', 'allyAll', 30)] } },
+  { pair: ['ogata', 'usukura'], skill: atk('満腹エネルギー変換', 230, 'enemyAll', 0, [heal('カロリー還元', 'allyAll', 0.2)]), synergy: { text: '敵全体をやけど3ターン', also: [dot('相乗・燃焼', 'burn', 'enemyAll', 1, 0, { sure: true, turns: 3 })] } },
+  { pair: ['kinpara', 'kazuma'], skill: atk('殴って治す', 260, 'enemy', 0, [heal('アフターケア', 'allyAll', 0.25, 0, { cure: true })]), synergy: { text: '敵1体の防御 ×0.7', also: [sure(debuff('相乗・急所', 'enemy', 'def', 0.7, 1))] } },
+  { pair: ['naoto', 'sugai'], skill: atk('ピクルス・シュート', 220, 'enemyAll', 0, [poison('酢まみれ', 'enemyAll', 0.9)]), synergy: { text: '敵全体の攻撃 ×0.8', also: [sure(debuff('相乗・すっぱい', 'enemyAll', 'atk', 0.8, 1))] } },
+  { pair: ['matsumura', 'nakata'], skill: atk('グレープ&コーヒー', 200, 'enemyAll', 0, [buff('目覚めの一杯', 'allyAll', 'atk', 1.2)]), synergy: { text: 'ダメージ ×1.3', mult: 1.3 } },
+  { pair: ['matsumura', 'ogata'], skill: atk('食い倒れ拳法', 240, 'enemyAll', 0, [heal('腹ごしらえ', 'allyAll', 0.15)]), synergy: { text: '味方全体の防御 ×1.3', also: [buff('相乗・満腹', 'allyAll', 'def', 1.3)] } },
+  { pair: ['matsumura', 'kinpara'], skill: atk('双龍拳', 280, 'enemy', 0, [debuff('骨砕き', 'enemy', 'def', 0.7, 1)]), synergy: { text: 'ダメージ ×1.4', mult: 1.4 } },
+  { pair: ['matsumura', 'kazuma'], skill: heal('ポリフェノール療法', 'allyAll', 0.3, 0, { cure: true, also: [buff('血行促進', 'allyAll', 'def', 1.2)] }), synergy: { text: '味方全体の MP +20', also: [mpGain('相乗・血行', 'allyAll', 20)] } },
+  { pair: ['kazuma', 'yamaguchi'], skill: heal('臨床研究', 'allyAll', 0.4, 0, { cure: true, also: [buff('論文どおり', 'allyAll', 'foc', 1.3)] }), synergy: { text: '味方全体の攻撃 ×1.2', also: [buff('相乗・処方', 'allyAll', 'atk', 1.2)] } },
+  { pair: ['usukura', 'naoto'], skill: { ...poison('酢酸の化学反応', 'enemyAll', 1, 0), also: [debuff('ただれ', 'enemyAll', 'def', 0.75, 1)] }, synergy: { text: '敵全体を電気3ターン', also: [dot('相乗・電解', 'shock', 'enemyAll', 1, 0, { sure: true, turns: 3 })] } },
+  { pair: ['sugai', 'kinpara'], skill: atk('シュート&ショット', 230, 'enemyAll'), synergy: { text: '敵全体の速さ ×0.7', also: [sure(debuff('相乗・翻弄', 'enemyAll', 'spd', 0.7, 1))] } },
+  { pair: ['ogata', 'nakata'], skill: heal('食後のコーヒー', 'allyAll', 0.35, 0, { also: [buff('腹八分目', 'allyAll', 'def', 1.25)] }), synergy: { text: '味方全体の必殺ゲージ +20', also: [gauge('相乗・食後', 'allyAll', 20)] } },
+  { pair: ['yamaguchi', 'usukura'], skill: atk('理論と実験', 230, 'enemyAll', 0, [debuff('想定外', 'enemyAll', 'spd', 0.8, 0.9)]), synergy: { text: '敵全体に回復無効化2ターン', also: [healBlock('相乗・論証', 'enemyAll', 2)] } },
 ];

@@ -1,0 +1,26 @@
+import { addStones } from './save.js';
+import { levelDown } from './growth.js';
+
+// バトルの勝ち負け(練習・オンライン対戦共通)
+// 勝ち: 生き残った人数で石。負け: 出たキャラ全員の Lv を下げる。引き分け: 何もなし
+export const WIN_STONES = { 3: 100, 2: 65, 1: 30 };
+export const LOSE_LEVELS = 5;
+
+// ids: 自分の側で出たキャラ(手持ちの id)。alive: 自分の側で生き残った人数
+export function applyOutcome(save, { ids, winner, mySide, alive }) {
+  if (winner === 'draw' || !winner) return { save, stones: 0, levelDown: 0 };
+  if (winner === mySide) {
+    const stones = WIN_STONES[alive] ?? 0;
+    return { save: addStones(save, stones), stones, levelDown: 0 };
+  }
+  let next = save;
+  for (const id of ids) next = levelDown(next, id, LOSE_LEVELS);
+  return { save: next, stones: 0, levelDown: LOSE_LEVELS };
+}
+
+// 結果画面に出す1行
+export function outcomeText(r) {
+  if (r.stones) return `石 +${r.stones}`;
+  if (r.levelDown) return `出たキャラの Lv −${r.levelDown}`;
+  return '';
+}

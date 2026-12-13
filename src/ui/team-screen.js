@@ -2,6 +2,7 @@ import { CHARACTERS } from '../data/characters.js';
 import { ownedIds } from '../game/save.js';
 import { levelOf } from '../game/growth.js';
 import { portrait } from './portrait.js';
+import { onLongPress, showCharDetail } from './char-detail.js';
 import { TEAM_SLOTS, teamsOf, teamError, setTeam, setActive, activeSlot } from '../game/teams.js';
 
 const $ = id => document.getElementById(id);
@@ -43,6 +44,7 @@ export function openTeams({ show, getSave, setSave, audio }) {
       if (id) {
         b.append(portrait(unitOf(id), 'face'), el('span', 'ts-name', `${CHARACTERS[id].rank} ${CHARACTERS[id].name}`));
         b.onclick = () => toggle(id);
+        onLongPress(b, () => showCharDetail(id, getSave().roster[id]));
       } else b.textContent = '空き';
       return b;
     }));
@@ -58,6 +60,7 @@ export function openTeams({ show, getSave, setSave, audio }) {
       nm.append(el('span', 'rk ' + c.rank.toLowerCase(), c.rank + ' '), document.createTextNode(`${c.name} Lv${levelOf(save.roster[id].exp).level}`));
       b.append(portrait(unitOf(id), 'face'), nm);
       b.onclick = () => toggle(id);
+      onLongPress(b, () => showCharDetail(id, getSave().roster[id]));
       return b;
     }) : [el('p', 'empty', 'まだキャラがいません。ガチャで仲間を集めましょう')]));
   }

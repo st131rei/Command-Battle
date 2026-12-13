@@ -2,9 +2,10 @@
 // 自動対戦: ランダム編成(同じ友人なし)、各キャラは「使える技からランダム、必殺が撃てれば撃つ」
 const R = new URL('../src/', import.meta.url).href;
 const { CHARACTERS } = await import(R + 'data/characters.js');
-const { createBattle, aliveUnits, enemySide, skillsOf, canUseSkill } = await import(R + 'battle/state.js');
+const { createBattle } = await import(R + 'battle/state.js');
 const { resolveTurn } = await import(R + 'battle/turn.js');
 const { makeRng } = await import(R + 'battle/rng.js');
+const { cpuCommands } = await import(R + 'battle/ai.js');
 const ids = Object.keys(CHARACTERS).filter(k => !CHARACTERS[k].hidden);
 export function runSim(N, seed = 12345) {
 const rng = makeRng(seed);
@@ -17,14 +18,7 @@ for (let g = 0; g < N; g++) {
   let s = createBattle(A.map(f), B.map(f));
   let t = 0;
   while (!s.winner && t < 60) {
-    const cmds = {};
-    for (const side of ['A', 'B']) for (const u of aliveUnits(s, side)) {
-      const sk = skillsOf(u);
-      let i = canUseSkill(u, 3) ? 3 : [0, 1, 2].filter(k => canUseSkill(u, k))[Math.floor(rng() * 3)] ?? 0;
-      if (!canUseSkill(u, i)) i = 0;
-      const tg = sk[i].target === 'enemy' ? aliveUnits(s, enemySide(side)) : sk[i].target === 'ally' ? aliveUnits(s, side) : [];
-      cmds[u.id] = { skill: i, target: tg.length ? tg[Math.floor(rng() * tg.length)].id : null };
-    }
+    const cmds = { ...cpuCommands(s, 'A', rng), ...cpuCommands(s, 'B', rng) };
     s = resolveTurn(s, cmds, rng).state; t++;
   }
   turnsSum += t; games++;

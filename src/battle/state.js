@@ -9,6 +9,7 @@ function makeUnit(f, side, i) {
     stats: { ...f.stats }, hp: f.stats.hp, mp: f.stats.mp,
     gauge: 0, gaugeMax: t.gaugeMax,
     mods: [], dots: [], guarding: false, countering: false,
+    healBlock: 0, takenSingle: 0, guardMult: 1,
     traitUsed: false, alive: true,
   };
 }

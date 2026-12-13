@@ -23,7 +23,7 @@ export function scheduleBeat(ms, voice, next, timers = { set: (f, t) => setTimeo
 
 const STAT_SHORT = { atk: '攻', def: '防', spd: '速', foc: '集' };
 const DOT_NAME = { poison: '毒', bruise: '打撲', shock: '電気', devour: '食撃', burn: 'やけど' };
-export const isDotBadge = b => Object.values(DOT_NAME).some(n => b.startsWith(n));
+export const isDotBadge = b => b.startsWith('回復×') || Object.values(DOT_NAME).some(n => b.startsWith(n));
 
 export function badgesOf(unit) {
   const out = (unit.mods || []).map(m => (STAT_SHORT[m.stat] || m.stat) + (m.mult > 1 ? '↑' : '↓') + (m.turns ?? ''));
@@ -31,6 +31,7 @@ export function badgesOf(unit) {
   const count = {};
   for (const d of unit.alive === false ? [] : unit.dots || []) count[d.kind] = (count[d.kind] || 0) + 1;
   for (const [kind, n] of Object.entries(count)) out.push(DOT_NAME[kind] + (n > 1 ? `×${n}` : ''));
+  if (unit.alive !== false && unit.healBlock > 0) out.push(`回復×${unit.healBlock}`);
   return out;
 }
 
@@ -66,7 +67,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
   };
 
   for (const e of events) {
-    const lead = e.type === 'combo' || e.type === 'friendship' || (e.type === 'trait' && LEAD_IN_TRAITS.has(e.trait));
+    const lead = e.type === 'combo' || e.type === 'friendship' || e.type === 'synergy' || (e.type === 'trait' && LEAD_IN_TRAITS.has(e.trait));
     const starts = lead || e.type === 'action' || e.type === 'late' || e.type === 'end' || (e.type === 'dot' && prevType !== 'dot');
     if (starts && !leadIn) pendingHead = true;
     leadIn = lead;
@@ -148,14 +149,21 @@ export function buildTimeline(events, state, mySide, speed = 1) {
       }
       case 'status':
         push(e, BEAT_MS.info, {
-          patch: [set(e.unit, { dots: e.dots })], se: 'se-debuff',
+          patch: [set(e.unit, e.status === 'healBlock' ? { healBlock: e.turns } : { dots: e.dots })], se: 'se-debuff',
         });
         break;
       case 'gauge':
         beats.push({ ms: 0, line: null, fx: [], patch: [set(e.unit, { gauge: e.value })], voice: null, se: null, waitVoice: false });
         break;
-      case 'mp':   // ターンの終わりの MP 回復(表示だけ更新)
-        beats.push({ ms: 0, line: null, fx: [], patch: [set(e.unit, { mp: e.mp })], voice: null, se: null, waitVoice: false });
+      case 'mp':   // MP 回復。ターンの終わりの回復は表示だけ更新、技(相乗効果)の回復は1行出す
+        if (e.gain) push(e, BEAT_MS.info, { patch: [set(e.unit, { mp: e.mp })], se: 'se-heal' });
+        else beats.push({ ms: 0, line: null, fx: [], patch: [set(e.unit, { mp: e.mp })], voice: null, se: null, waitVoice: false });
+        break;
+      case 'synergy':
+        push(e, BEAT_MS.info, { se: 'se-combo' });
+        break;
+      case 'healBlocked': case 'noEffect':
+        push(e, BEAT_MS.info, {});
         break;
       case 'end': {
         // 勝利の声: 最後に行動したキャラ(勝った側で生きていれば)。それ以外は勝った側で生き残っている先頭

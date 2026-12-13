@@ -46,11 +46,15 @@ function smallSecond(state, u, first, c, rng) {
 }
 
 // 行動順: 必殺技も通常の技も区別せず実効素早さの降順(同値は乱数)。アンカーで「最後に動く」を選んだキャラは全員の後
+// 行動の順: 最初に動く技(かばう SSR)→ 速さの高い順 → 最後に動く(アンカー・作用・反作用)
 export function actionOrder(state, normalized, rng) {
   return Object.keys(normalized).map(id => {
     const u = getUnit(state, id);
-    return { id, last: normalized[id].anchor ? 1 : 0, spd: effectiveStat(u, 'spd'), tie: rng() };
-  }).sort((a, b) => (a.last - b.last) || b.spd - a.spd || b.tie - a.tie).map(k => k.id);
+    const c = normalized[id];
+    const sk = skillsOf(u)[c.skill];
+    const band = sk?.first ? -1 : c.anchor || sk?.last ? 1 : 0;
+    return { id, band, spd: effectiveStat(u, 'spd'), tie: rng() };
+  }).sort((a, b) => (a.band - b.band) || b.spd - a.spd || b.tie - a.tie).map(k => k.id);
 }
 
 // ホストとゲストのコマンドを1つにまとめる。各プレイヤーは自分の側(A=ホスト、B=ゲスト)だけ

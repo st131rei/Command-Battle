@@ -1,10 +1,11 @@
-export const TRAITS = ['reviveOnce', 'poisonImmune', 'counterChance', 'regen', 'tough', 'cleanse'];
+export const TRAITS = ['reviveOnce', 'poisonImmune', 'counterChance', 'regen', 'tough', 'cleanse', 'decoy'];
 export const TRAITS2 = ['anchor', 'holyLight', 'small', 'mpRegen'];
 export const DOTS = ['poison', 'bruise', 'shock', 'devour', 'burn'];
-export const KINDS = ['attack', 'buff', 'debuff', 'poison', 'guard', 'counter', 'gauge', 'heal'];
+export const KINDS = ['attack', 'buff', 'debuff', 'poison', 'guard', 'counter', 'gauge', 'heal', 'mp', 'healBlock', 'reaction'];
 export const TARGETS = ['enemy', 'enemyAll', 'ally', 'allyAll', 'self'];
 const STATS = ['hp', 'mp', 'atk', 'def', 'spd', 'foc'];
 const MOD_STATS = ['atk', 'def', 'spd', 'foc'];
+const BUFF_STATS = [...MOD_STATS, 'gauge'];   // gauge: 必殺ゲージの上昇量(強化だけ)
 
 const isNum = x => typeof x === 'number' && Number.isFinite(x);
 
@@ -17,12 +18,17 @@ function checkSkill(s, where, errs, nested = false) {
   if (s.kind === 'attack' && !(isNum(s.power) && s.power > 0)) errs.push(`${where}: attack に power がない`);
   if (s.kind === 'poison' && s.power !== undefined && !(isNum(s.power) && s.power > 0)) errs.push(`${where}: power が不正`);
   if (s.kind === 'buff' || s.kind === 'debuff') {
-    if (!MOD_STATS.includes(s.stat)) errs.push(`${where}: stat が不正`);
+    if (!(s.kind === 'buff' ? BUFF_STATS : MOD_STATS).includes(s.stat)) errs.push(`${where}: stat が不正`);
     if (!(isNum(s.mult) && s.mult > 0)) errs.push(`${where}: mult が不正`);
     if (!(Number.isInteger(s.turns) && s.turns > 0)) errs.push(`${where}: turns が不正`);
   }
   if ((s.kind === 'debuff' || s.kind === 'poison') && !(isNum(s.chance) && s.chance >= 0 && s.chance <= 1)) errs.push(`${where}: chance が不正`);
-  if (s.kind === 'gauge' && !(isNum(s.amount) && s.amount > 0)) errs.push(`${where}: amount が不正`);
+  if ((s.kind === 'gauge' || s.kind === 'mp') && !(isNum(s.amount) && s.amount > 0)) errs.push(`${where}: amount が不正`);
+  if (s.kind === 'healBlock' && !(Number.isInteger(s.turns) && s.turns > 0)) errs.push(`${where}: turns が不正`);
+  if (s.kind === 'reaction' && !(isNum(s.ratio) && s.ratio > 0)) errs.push(`${where}: ratio が不正`);
+  if (s.kind === 'poison' && s.turns !== undefined && !(Number.isInteger(s.turns) && s.turns > 0)) errs.push(`${where}: turns が不正`);
+  for (const f of ['sure', 'first', 'last']) if (s[f] !== undefined && typeof s[f] !== 'boolean') errs.push(`${where}: ${f} が不正`);
+  if (s.takeMult !== undefined && !(isNum(s.takeMult) && s.takeMult > 0)) errs.push(`${where}: takeMult が不正`);
   if (s.kind === 'heal' && !(isNum(s.ratio) && s.ratio > 0 && s.ratio <= 1)) errs.push(`${where}: ratio が不正`);
   if (s.dot !== undefined && (s.kind !== 'poison' || !DOTS.includes(s.dot))) errs.push(`${where}: dot が不正`);
   if (s.cure !== undefined && typeof s.cure !== 'boolean') errs.push(`${where}: cure が不正`);
@@ -58,6 +64,12 @@ export function validateData(chars, friendships) {
     if (!Array.isArray(f.pair) || f.pair.length !== 2) { errs.push(`友情技[${i}]: pair が不正`); return; }
     for (const p of f.pair) if (!friends.has(p)) errs.push(`友情技[${i}]: 存在しない friend ${p}`);
     checkSkill(f.skill, `友情技[${i}]`, errs);
+    if (f.synergy !== undefined) {
+      const sy = f.synergy;
+      if (typeof sy.text !== 'string' || !sy.text) errs.push(`友情技[${i}]: 相乗効果の text がない`);
+      if (sy.mult !== undefined && !(isNum(sy.mult) && sy.mult > 0)) errs.push(`友情技[${i}]: 相乗効果の mult が不正`);
+      (sy.also || []).forEach((x, j) => checkSkill(x, `友情技[${i}].synergy[${j}]`, errs, true));
+    }
   });
   return errs;
 }

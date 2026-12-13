@@ -26,7 +26,13 @@ export function formatEvent(e, state, mySide) {
       return line(`${n(e.unit)}の${STAT_NAMES[e.stat] || e.stat}が${up ? '上がった' : '下がった'}`, up ? 'good' : 'bad');
     }
     case 'miss': return line(`${n(e.target)}には効かなかった`, 'info');
-    case 'status': return BALANCE.dots[e.status] ? line(`${n(e.unit)}は${dotName(e.status)}になった`, 'bad') : null;
+    case 'status':
+      if (e.status === 'healBlock') return line(`${n(e.unit)}は回復できなくなった(${e.turns}ターン)`, 'bad');
+      return BALANCE.dots[e.status] ? line(`${n(e.unit)}は${dotName(e.status)}になった`, 'bad') : null;
+    case 'healBlocked': return line(`${n(e.unit)}は回復できない`, 'info');
+    case 'noEffect': return line('しかし何も起きなかった', 'info');
+    case 'synergy': return line(`${e.side === mySide ? '' : '相手の'}相乗効果! ${e.text}`, 'friendship');
+    case 'mp': return e.gain ? line(`${n(e.unit)}の MP が回復した`, 'good') : null;
     case 'dot': return line(`${n(e.unit)}は${dotName(e.kind)}で ${e.amount} ダメージ`, 'bad');
     case 'cover': return line(`${n(e.guard)}が${n(e.for)}をかばった`, 'info');
     case 'counter': return line(`${n(e.unit)}の反撃!`, 'action');
@@ -42,7 +48,7 @@ export function formatEvent(e, state, mySide) {
         reviveOnce: '{u}は立ち上がった!', poisonImmune: '{u}は毒を受けつけない',
         counterChance: '{u}の特性:反撃', anchor: '{u}の特性:アンカー(最後に全力で動く)',
         holyLight: '{u}の特性:聖なる光! もう一度', small: '{u}の特性:スモール! もう一度動く',
-        mpRegen: '{u}の特性:MP回復+'
+        mpRegen: '{u}の特性:MP回復+', decoy: '{u}の特性:身代わり'
       }[e.trait];
       return t ? line(t.replace('{u}', n(e.unit)), 'trait') : null;
     }

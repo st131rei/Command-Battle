@@ -15,7 +15,7 @@ const restart = (node, cls) => { node.classList.remove(cls); void node.offsetWid
 
 // バトル画面。shown は表示の基準、picker は自分の選択。
 // 再生中(play)は、canSkip(練習)ならタップで今のキャラの行動を飛ばす。オンライン対戦は飛ばさない
-export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = null, settings = { speed: 1, muted: false }, onSettings = () => {}, canSkip = true }) {
+export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = null, settings = { speed: 1, muted: false }, onSettings = () => {}, canSkip = true, resultNote = () => '' }) {
   let shown = state;
   let picker = createPicker(state, mySide);
   let phase = 'pick';               // pick | wait | play | over
@@ -367,6 +367,8 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
         shown.winner === 'draw' ? '引き分け' : win ? '勝利!' : '敗北…');
       const home = el('button', 'primary', 'ホームに戻る');
       home.addEventListener('click', () => onLeave());
+      const note = resultNote();   // 石 +100 / Lv −5
+      if (note) r.append(el('div', 'result-note', note));
       r.append(home);
       root.append(r);
       audio?.playBgm(shown.winner === 'draw' || !win ? 'bgm-lose' : 'bgm-win', { loop: false });

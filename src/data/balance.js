@@ -22,7 +22,10 @@ export const BALANCE = {
   statusChanceFocus: 1 / 200, statusChanceMin: 0.1, statusChanceMax: 0.95,
   reviveRatio: 0.3,
   counterPower: 60,
-  counterTraitChance: 0.2,   // 特性「確率カウンター」
+  counterTraitChance: 0.2,
+  decoyChance: 0.3,          // 特性「身代わり」: 味方への単体攻撃を代わりに受ける確率
+  decoyBurnTurns: 3,         // 特性「身代わり」: 単体攻撃を受けたら相手をやけどにするターン数
+  healScale: 0.7,            // 回復技の回復量の倍率(データを作るときに掛ける)   // 特性「確率カウンター」
   lateStart: 30, lateStep: 0.1,   // 長期戦: 31ターン目からダメージ 1.1倍、1.2倍…
   regenRatio: 0.05,          // 特性「再生」: ターン終了時に最大HP の 5%
 };

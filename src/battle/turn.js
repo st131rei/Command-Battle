@@ -77,6 +77,13 @@ function fireSpecial(ctx, id, cmd, fired, usedPairs, count, extraMult) {
     usedPairs.add(u.side + fr.pair.join());
     opts.skill = fr.skill;
     ctx.events.push({ type: 'friendship', units: [partner.id, u.id], name: fr.skill.name });
+    // 相乗効果: 組ごとの追加効果・ダメージ倍率
+    const syn = fr.synergy;
+    if (syn) {
+      if (syn.also) opts.skill = { ...fr.skill, also: [...(fr.skill.also || []), ...syn.also] };
+      if (syn.mult) opts.mult *= syn.mult;
+      ctx.events.push({ type: 'synergy', side: u.side, text: syn.text });
+    }
   }
   mine.push(u);
   act(ctx, id, cmd, opts);

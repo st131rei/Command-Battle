@@ -23,12 +23,23 @@ export const pointsTotal = exp => (levelOf(exp).level - 1) * GROWTH.pointsPerLev
 const spent = own => STAT_KEYS.reduce((a, k) => a + (own.points?.[k] || 0), 0);
 export const pointsLeft = own => pointsTotal(own.exp) - spent(own);
 
-// Lv50 までの残り経験値
-export const expToMax = exp => {
+// Lv L の始まりの累計経験値
+export const expAt = L => {
   let total = 0;
-  for (let l = 1; l < GROWTH.maxLevel; l++) total += GROWTH.expToNext(l);
-  return Math.max(0, total - exp);
+  for (let l = 1; l < Math.min(L, GROWTH.maxLevel); l++) total += GROWTH.expToNext(l);
+  return total;
 };
+// Lv50 までの残り経験値
+export const expToMax = exp => Math.max(0, expAt(GROWTH.maxLevel) - exp);
+
+// レベルを n 下げる(Lv1 未満にはならない)。経験値は下がったレベルの始まり。
+// 振ったポイントが足りなくなったら全部振り直しに戻す
+export const levelDown = (save, id, n) => update(save, id, own => {
+  const L = levelOf(own.exp).level;
+  if (L <= 1) return own;
+  const next = { ...own, exp: expAt(Math.max(1, L - n)) };
+  return pointsLeft(next) < 0 ? { ...next, points: zeroPoints() } : next;
+});
 // Lv50 にするのに必要な飴の数(これより多くは使えない)
 export const candyToMax = own => Math.ceil(expToMax(own.exp) / GROWTH.expPerCandy);
 

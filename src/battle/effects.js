@@ -1,11 +1,13 @@
 import { BALANCE } from '../data/balance.js';
 import { aliveUnits, enemySide } from './state.js';
 import { calcDamage, effectiveStat } from './damage.js';
-import { tryRevive, blocksPoison, rollCounterTrait } from './traits.js';
+import { tryRevive, blocksPoison, rollCounterTrait, announceTrait } from './traits.js';
 
 export function addGauge(ctx, unit, amount) {
   if (!unit.alive) return;
-  const v = Math.min(unit.gaugeMax, unit.gauge + amount);
+  // 速読など: 必殺ゲージの上昇量の倍率(mods の stat 'gauge')
+  const boost = unit.mods.filter(m => m.stat === 'gauge').reduce((a, m) => a * m.mult, 1);
+  const v = Math.min(unit.gaugeMax, unit.gauge + Math.round(amount * boost));
   if (v === unit.gauge) return;
   unit.gauge = v;
   ctx.events.push({ type: 'gauge', unit: unit.id, value: v });
@@ -26,10 +28,18 @@ export function lateMultiplier(turn) {
   return 1 + Math.max(0, turn - BALANCE.lateStart) * BALANCE.lateStep;
 }
 
+// opts.single: 敵からの単体攻撃(作用・反作用の記録と、特性「身代わり」のやけどに使う)
 export function dealDamage(ctx, actor, target, power, opts = {}) {
-  const mult = (opts.mult ?? 1) * lateMultiplier(ctx.state.turn);
+  const mult = (opts.mult ?? 1) * (opts.takeMult ?? 1) * lateMultiplier(ctx.state.turn);
   const { amount, crit } = calcDamage(actor, target, power, ctx.rng, { ...opts, mult });
   ctx.events.push({ type: 'damage', actor: actor.id, target: target.id, amount, crit, hp: Math.max(0, target.hp - amount) });
+  if (opts.single && !opts.isCounter) {
+    target.takenSingle += amount;
+    if (target.trait === 'decoy' && actor.alive) {
+      announceTrait(ctx, target, 'decoy');
+      addDot(ctx, target, actor, 'burn', BALANCE.decoyBurnTurns);
+    }
+  }
   const killed = applyHpLoss(ctx, target, amount);
   if (killed) addGauge(ctx, actor, BALANCE.gauge.kill);
   addGauge(ctx, target, BALANCE.gauge.hit);
@@ -51,13 +61,27 @@ function targetsOf(ctx, actor, skill, targetId) {
   }
 }
 
-// 単体の攻撃(attack / poison)は、相手側に身代わりがいればそちらが受ける
+// 単体の攻撃(attack / poison)は、相手側に身代わりがいればそちらが受ける。
+// かばうの構えが優先。いなければ特性「身代わり」のキャラが確率で受ける
 function coverTarget(ctx, actor, skill, target) {
   if (skill.target !== 'enemy' || (skill.kind !== 'attack' && skill.kind !== 'poison')) return target;
-  const guard = aliveUnits(ctx.state, target.side).find(u => u.guarding && u.id !== target.id);
+  const mates = aliveUnits(ctx.state, target.side).filter(u => u.id !== target.id);
+  let guard = mates.find(u => u.guarding);
+  if (!guard) {
+    const decoy = mates.find(u => u.trait === 'decoy');
+    if (decoy && ctx.rng() < BALANCE.decoyChance) { guard = decoy; announceTrait(ctx, decoy, 'decoy'); }
+  }
   if (!guard) return target;
   ctx.events.push({ type: 'cover', guard: guard.id, for: target.id });
   return guard;
+}
+
+// 継続ダメージを付ける(かけた人の攻撃 × 倍率)。turns を省くと種類ごとの既定
+function addDot(ctx, from, t, kind, turns) {
+  const d = BALANCE.dots[kind];
+  const n = turns ?? d.turns;
+  t.dots.push({ kind, dmg: Math.max(1, Math.round(effectiveStat(from, 'atk') * d.ratio)), turns: n, from: from.id });
+  ctx.events.push({ type: 'status', unit: t.id, status: kind, turns: n, dots: dotsOf(t) });
 }
 
 // 単体攻撃を受けて生きていれば反撃する。反撃は反撃を呼ばない
@@ -79,6 +103,7 @@ export const dotsOf = unit => unit.dots.map(d => ({ ...d }));
 // HP を回復する(最大 HP まで)。倒れていれば何もしない
 export function healUnit(ctx, unit, amount) {
   if (!unit.alive) return;
+  if (unit.healBlock > 0) { ctx.events.push({ type: 'healBlocked', unit: unit.id }); return; }   // 回復無効化
   const v = Math.min(unit.stats.hp, unit.hp + Math.max(0, Math.round(amount)));
   if (v === unit.hp) return;
   ctx.events.push({ type: 'heal', unit: unit.id, amount: v - unit.hp, hp: v });
@@ -91,20 +116,19 @@ export function applySkill(ctx, actor, skill, targetId, opts = {}) {
     if (!t0.alive || !actor.alive) continue;
     const t = opts.noCover ? t0 : coverTarget(ctx, actor, skill, t0);
     if (skill.target === 'enemy' || skill.target === 'ally') hitId = t.id;
+    // 敵への単体攻撃。かばった相手が受けるダメージの倍率(かばう SSR は 1.3)
+    const hit = skill.target === 'enemy' ? { ...opts, single: true, takeMult: t !== t0 ? t.guardMult : 1 } : opts;
     switch (skill.kind) {
       case 'attack':
-        dealDamage(ctx, actor, t, skill.power, opts);
+        dealDamage(ctx, actor, t, skill.power, hit);
         maybeCounter(ctx, actor, t, skill, opts);
         break;
       case 'poison': {   // 継続ダメージ(毒・打撲・電気・食撃・やけど)。skill.dot が種類(省略時は毒)
-        if (skill.power) dealDamage(ctx, actor, t, skill.power, opts);
+        if (skill.power) dealDamage(ctx, actor, t, skill.power, hit);
         const kind = skill.dot || 'poison';
         if (t.alive && !(kind === 'poison' && blocksPoison(ctx, t))) {
-          if (ctx.rng() < statusChance(actor, t, skill.chance)) {
-            const d = BALANCE.dots[kind];
-            t.dots.push({ kind, dmg: Math.max(1, Math.round(effectiveStat(actor, 'atk') * d.ratio)), turns: d.turns, from: actor.id });
-            ctx.events.push({ type: 'status', unit: t.id, status: kind, turns: d.turns, dots: dotsOf(t) });
-          } else ctx.events.push({ type: 'miss', actor: actor.id, target: t.id });
+          if (skill.sure || ctx.rng() < statusChance(actor, t, skill.chance)) addDot(ctx, actor, t, kind, skill.turns);
+          else ctx.events.push({ type: 'miss', actor: actor.id, target: t.id });
         }
         if (skill.power) maybeCounter(ctx, actor, t, skill, opts);
         break;
@@ -113,11 +137,12 @@ export function applySkill(ctx, actor, skill, targetId, opts = {}) {
         addMod(ctx, t, skill);
         break;
       case 'debuff':
-        if (ctx.rng() < statusChance(actor, t, skill.chance)) addMod(ctx, t, skill);
+        if (skill.sure || ctx.rng() < statusChance(actor, t, skill.chance)) addMod(ctx, t, skill);
         else ctx.events.push({ type: 'miss', actor: actor.id, target: t.id });
         break;
       case 'guard':
         t.guarding = true;
+        t.guardMult = skill.takeMult ?? 1;
         ctx.events.push({ type: 'stance', unit: t.id, stance: 'guard' });
         break;
       case 'counter':
@@ -127,6 +152,23 @@ export function applySkill(ctx, actor, skill, targetId, opts = {}) {
       case 'gauge':
         addGauge(ctx, t, skill.amount);
         break;
+      case 'mp': {   // MP を回復する
+        const v = Math.min(t.stats.mp, t.mp + skill.amount);
+        if (v !== t.mp) { t.mp = v; ctx.events.push({ type: 'mp', unit: t.id, mp: v, gain: true }); }
+        break;
+      }
+      case 'healBlock':   // 回復無効化(必ず付く。長いほうを残す)
+        t.healBlock = Math.max(t.healBlock, skill.turns);
+        ctx.events.push({ type: 'status', unit: t.id, status: 'healBlock', turns: t.healBlock });
+        break;
+      case 'reaction': {   // 作用・反作用: このターン受けた単体攻撃のダメージ × ratio(防御無視・会心なし)
+        const amount = Math.round(actor.takenSingle * skill.ratio);
+        if (amount <= 0) { ctx.events.push({ type: 'noEffect', actor: actor.id }); break; }
+        ctx.events.push({ type: 'damage', actor: actor.id, target: t.id, amount, crit: false, hp: Math.max(0, t.hp - amount) });
+        if (applyHpLoss(ctx, t, amount)) addGauge(ctx, actor, BALANCE.gauge.kill);
+        addGauge(ctx, t, BALANCE.gauge.hit);
+        break;
+      }
       case 'heal':
         if (skill.cure && t.dots.length) {   // 治療: 継続ダメージをすべて消す
           t.dots = [];
@@ -175,7 +217,10 @@ export function endOfTurn(ctx) {
     }
     if (u.alive && u.trait === 'regen') healUnit(ctx, u, u.stats.hp * BALANCE.regenRatio);   // 毎ターン出るので特性の行は出さない
     u.mods = u.mods.map(m => ({ ...m, turns: m.turns - 1 })).filter(m => m.turns > 0);
+    if (u.healBlock > 0) u.healBlock -= 1;
     u.guarding = false;
+    u.guardMult = 1;
     u.countering = false;
+    u.takenSingle = 0;
   }
 }

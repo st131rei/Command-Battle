@@ -21,8 +21,9 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
   let ended = false, over = false;
 
   const status = t => { $('lobby-status').textContent = t; };
-  // 決着の結果を受け取ったら1試合に1回だけ知らせる(石の付与)
-  const matchOver = () => { if (over) return; over = true; onMatchEnd?.(); };
+  // 決着の結果を受け取ったら1試合に1回だけ知らせる(石・レベルの増減)。結果画面に出す1行を受け取る
+  let resultNote = '';
+  const matchOver = (state, side) => { if (over) return; over = true; resultNote = onMatchEnd?.(state, side) || ''; };
   function cleanup() {
     ended = true;
     clearInterval(loop); clearInterval(draftLoop);
@@ -50,6 +51,7 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
     screen = mountBattle($('battle'), {
       state, mySide, onSubmit, audio, settings: getSettings(), onSettings,
       onLeave: goHome,
+      resultNote: () => resultNote,
       canSkip: false,   // オンライン対戦は再生を飛ばさない(相手と見ている場面がずれないように)
     });
   }
@@ -79,7 +81,7 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
         }, 250);
       }
       if (r.result) {
-        if (r.result.state.winner) matchOver();
+        if (r.result.state.winner) matchOver(r.result.state, 'A');
         screen.showTurn(r.result, () => apply(onHostReady(match, Date.now())));
       }
     };
@@ -129,7 +131,7 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
                 if (d.out) link.send(d.out);
               }, 1000);
             } else if (r.show.type === 'result' && screen) {
-              if (r.show.result.state.winner) matchOver();
+              if (r.show.result.state.winner) matchOver(r.show.result.state, 'B');
               screen.showTurn(r.show.result, () => link.send(guestReady(view)));
             } else if (r.show.type === 'error') {
               notice(REASONS[r.show.reason] || '接続できませんでした');

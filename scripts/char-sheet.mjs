@@ -28,6 +28,8 @@ L.push(`- **必殺ゲージ**: 技を使う(攻撃・支援・弱体など)1回 
 L.push(`- **連携**: 同じターン・同じ側で2人が必殺技を撃つと全員 ×${BALANCE.combo[1]}、3人なら全員 ×${BALANCE.combo[2]}`);
 L.push(`- **MP**: ターンの終わりに +${BALANCE.mpRegen}(特性 MP回復+ は +${BALANCE.mpRegenTrait})`);
 L.push(`- **継続ダメージ**: ターン終わりに「かけた人の攻撃 × 倍率」(防御無視・重ねがけ可)。${Object.values(BALANCE.dots).map(d => `${d.name} ×${d.ratio}・${d.turns}ターン`).join(' / ')}。食撃は与えたぶんかけた人が回復`);
+L.push(`- **回復**: 回復技の回復量は一律 ×${BALANCE.healScale}(表の%は掛けたあとの値)。回復無効化の間は HP が回復しない`);
+L.push(`- **勝ち負け**: 勝つと石(生き残り3人 100・2人 65・1人 30)、負けると出たキャラ全員 Lv −5`);
 L.push(`- **反撃の威力** ${BALANCE.counterPower}。長期戦: ${BALANCE.lateStart + 1}ターン目からダメージ ×1.1、×1.2…`);
 L.push('- **行動順**: 速さの高い順(必殺技も同じ)。アンカーで「最後に動く」を選んだキャラは最後', '');
 L.push('## 特性', '');
@@ -55,8 +57,8 @@ for (const id of ids) {
   L.push('');
 }
 L.push('## 友情技(ペアの2人が同じターンに必殺技を撃つと、2発目がこれに変わる)', '');
-L.push('| ペア | 友情技 | 効果 |', '|---|---|---|');
-for (const f of FRIENDSHIPS.filter(f => !f.pair.includes('p1'))) L.push(`| ${name(f.pair[0])} + ${name(f.pair[1])} | ${f.skill.name} | ${describeSkill(f.skill).replace(/\|/g, '/')} |`);
+L.push('| ペア | 友情技 | 効果 | 相乗効果 |', '|---|---|---|---|');
+for (const f of FRIENDSHIPS.filter(f => !f.pair.includes('p1'))) L.push(`| ${name(f.pair[0])} + ${name(f.pair[1])} | ${f.skill.name} | ${describeSkill(f.skill).replace(/\|/g, '/')} | ${f.synergy?.text ?? '—'} |`);
 L.push('');
 L.push('## 修正したいこと(ここに書く)', '', '- ', '');
 process.stdout.write(L.join('\n'));
