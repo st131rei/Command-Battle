@@ -85,6 +85,28 @@ test('浄化: 生きていれば、味方の継続ダメージが1ターン早�
   assert.deepEqual(getUnit(r.state, 'B0').dots.map(d => d.turns), [1]);
 });
 
+test('浄化: 残り1・2ターンの継続ダメージや重ねがけでも、消える前に必ず1回はダメージが入る(浄化の味方が2人でも)', () => {
+  const s = battle(tank, [{ stats: { hp: 99999 } }, { stats: { hp: 99999 } }, { stats: { hp: 99999 } }]);
+  getUnit(s, 'B1').trait = 'cleanse'; getUnit(s, 'B2').trait = 'cleanse';
+  getUnit(s, 'B0').dots = [
+    { kind: 'poison', dmg: 10, turns: 1, from: 'A0' },
+    { kind: 'poison', dmg: 10, turns: 2, from: 'A0' },   // 重ねがけ
+    { kind: 'burn', dmg: 7, turns: 2, from: 'A1' },
+  ];
+  const r = resolveTurn(s, { ...aGuard, ...bGuard }, mid);
+  assert.deepEqual(r.events.filter(e => e.type === 'dot' && e.unit === 'B0').map(e => e.amount), [10, 10, 7]);
+  assert.deepEqual(getUnit(r.state, 'B0').dots, []);
+});
+
+test('浄化: このターンにかけられた継続ダメージも、ターンの終わりに1回は入る', () => {
+  const s = battle(tank, [{ stats: { hp: 99999 } }, { stats: { hp: 99999 } }, { stats: { hp: 99999 } }]);
+  getUnit(s, 'B2').trait = 'cleanse';
+  const r = resolveTurn(s, { A0: { skill: 2, target: 'B0' }, A1: { skill: 1 }, A2: { skill: 1 }, ...bGuard }, mid);
+  const got = r.events.filter(e => e.type === 'status' && e.unit === 'B0').length;
+  assert.ok(got > 0);
+  assert.equal(r.events.filter(e => e.type === 'dot' && e.unit === 'B0').length, got);
+});
+
 // ---- MP の回復 ----
 test('ターンの終わりに MP +5(最大まで)、MP回復+ は +10', () => {
   const s = battle(tank, tank);
