@@ -10,7 +10,11 @@ service cloud.firestore {
       allow get: if signedIn();   // 一覧で全員を読み出すこと(list)はできない
       allow create, update: if signedIn() && me() == uid
         && request.resource.data.name is string && request.resource.data.name.size() <= 12
-        && request.resource.data.code is string && request.resource.data.code.size() == 8;
+        && request.resource.data.code is string && request.resource.data.code.size() == 8
+        // 公開プロフィール(アイコン・一言 20文字まで・ランク・勝敗)
+        && (!('pub' in request.resource.data) || (request.resource.data.pub is map
+            && (!('comment' in request.resource.data.pub) || (request.resource.data.pub.comment is string && request.resource.data.pub.comment.size() <= 20))
+            && (!('icon' in request.resource.data.pub) || (request.resource.data.pub.icon is string && request.resource.data.pub.icon.size() <= 32))));
       allow delete: if false;
 
       // フレンド一覧。本人が読む。登録・解除は本人か相手

@@ -1,5 +1,6 @@
 import { addStones } from './save.js';
 import { levelDown } from './growth.js';
+import { recordBattle } from './profile.js';
 
 // バトルの勝ち負け(練習・オンライン対戦共通)
 // 勝ち: 生き残った人数で石。負け: 何もなし(LOSE_LEVELS が 0 より大きければ出たキャラの Lv を下げる)。引き分け: 何もなし
@@ -22,7 +23,8 @@ export function applyOutcome(save0, { ids, winner, mySide, alive, stoneMult = 1 
 }
 
 // 途中切断は負け: 対戦を始めたら印を付け、決着で消す。印が残ったまま次に開いたら負けにする
-export const startMatch = (save, ids) => ({ ...save, pendingMatch: { ids: [...ids] } });
+// mode: 勝敗の記録の種類(profile.js の MODES)。途中で終わったらその種類の負けにする(経験値なし)
+export const startMatch = (save, ids, mode = '') => ({ ...save, pendingMatch: { ids: [...ids], ...(mode ? { mode } : {}) } });
 export function clearMatch(save) {
   if (!('pendingMatch' in save)) return save;
   const { pendingMatch, ...rest } = save;
@@ -35,6 +37,7 @@ export function settlePending(save) {
   const ids = Array.isArray(p.ids) ? p.ids.filter(x => typeof x === 'string') : [];
   const r = applyOutcome(save, { ids, winner: 'B', mySide: 'A', alive: 0 });
   const t = outcomeText(r);
+  if (typeof p.mode === 'string') r.save = recordBattle(r.save, p.mode, 'lose', { surrendered: true }).save;
   return { save: r.save, note: `前回の対戦が途中で終わったので負けになりました${t ? `(${t})` : ''}` };
 }
 

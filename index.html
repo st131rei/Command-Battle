@@ -17,6 +17,7 @@
 <body>
   <div id="app">
     <section id="home" class="screen">
+      <button id="home-profile" class="home-profile" aria-label="プロフィール"></button>
       <h1>Command-Battle</h1>
       <div class="home-row">
         <button id="btn-host" class="primary">部屋を作る</button>
@@ -60,6 +61,7 @@
     </section>
     <section id="menu" class="screen panel" hidden>
       <h2>メニュー</h2>
+      <button id="btn-profile" class="menu-item">プロフィール</button>
       <button id="btn-items" class="menu-item">持ち物</button>
       <button id="btn-rules" class="menu-item">ルールブック</button>
       <button id="btn-settings" class="menu-item">設定</button>
@@ -76,6 +78,10 @@
       <label>通信 アプリ名 <input type="text" id="turn-app" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
       <label>通信 API キー <input type="text" id="turn-key" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
       <button class="back">もどる</button>
+    </section>
+    <section id="profile" class="screen" hidden>
+      <div class="pf-side"><h2>プロフィール</h2><div id="pf-card" class="pf-card"></div><button class="back">もどる</button></div>
+      <div id="pf-edit" class="pf-edit"></div>
     </section>
     <section id="items" class="screen" hidden>
       <div class="it-side"><h2>持ち物</h2><div id="it-main" class="it-main"></div><button class="back">もどる</button></div>

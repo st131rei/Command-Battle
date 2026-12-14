@@ -1,5 +1,7 @@
 import * as fb from '../net/firebase.js';
 import { CHARACTERS } from '../data/characters.js';
+import { rankOf, MODES } from '../game/profile.js';
+import { profileBadge } from './profile-screen.js';
 import { makeFriendCode, normalizeFriendCode, formatCode, cleanName, pairId, isOnline, defenseOf, validDefense, tally, recordText, inviteFresh, HEARTBEAT_MS, NAME_MAX } from '../game/friends.js';
 
 // フレンド画面と、裏で動く部分(最後に開いた時刻・防衛編成の送信、申し込みの受け取り)。2026-12-14
@@ -16,7 +18,7 @@ const ERR = e => {
   return 'うまくいきませんでした' + (c ? `(${c})` : '');
 };
 
-export function createFriends({ show, getSave, audio, storage, canPopup, onTeamBattle, onRealtime, onAccept }) {
+export function createFriends({ show, getSave, setSave, audio, storage, canPopup, onTeamBattle, onRealtime, onAccept }) {
   let uid = null, google = false, profile = null, booted = null;
   let beat = null, unwatch = null, lastDefense = '';
   let list = [];   // [{ uid, name, seen, defense, record }]
@@ -27,9 +29,12 @@ export function createFriends({ show, getSave, audio, storage, canPopup, onTeamB
   // ---- 裏で動く部分 ----
   async function heartbeat() {
     if (!profile || document.hidden) return;
-    const d = defenseOf(getSave());
+    const s = getSave(), d = defenseOf(s);
     const key = JSON.stringify(d);
-    const data = { seen: Date.now() };
+    // プロフィール(アイコン・一言・ランク・勝敗)もフレンドに見せる
+    const pub = { icon: s.profile.icon, comment: s.profile.comment, rank: rankOf(s.playerExp).rank, records: Object.fromEntries(MODES.map(m => [m, s.records[m]])) };
+    const data = { seen: Date.now(), pub };
+    if (s.profile.name && s.profile.name !== profile.name) { data.name = s.profile.name; profile = { ...profile, name: s.profile.name }; }
     if (key !== lastDefense) data.defense = d;
     try { await fb.saveProfile(data); if (data.defense !== undefined) lastDefense = key; } catch { /* 次の回にやり直す */ }
   }
@@ -79,7 +84,7 @@ export function createFriends({ show, getSave, audio, storage, canPopup, onTeamB
     const box = $('fr-me');
     if (!profile) {
       const inp = el('input', 'fr-name-in');
-      inp.maxLength = NAME_MAX; inp.placeholder = `名前(${NAME_MAX}文字まで)`;
+      inp.maxLength = NAME_MAX; inp.placeholder = `名前(${NAME_MAX}文字まで)`; inp.value = getSave().profile.name;
       const go = el('button', 'primary', 'はじめる');
       go.onclick = () => createProfile(inp.value);
       box.replaceChildren(el('div', 'fr-lead', 'フレンドに表示する名前を決めてください'), inp, go);
@@ -108,6 +113,7 @@ export function createFriends({ show, getSave, audio, storage, canPopup, onTeamB
       for (let i = 0; i < 5 && !code; i++) { const c = makeFriendCode(Math.random); if (await fb.claimCode(c)) code = c; }
       if (!code) { msg('コードを作れませんでした。もう一度押してください'); return; }
       profile = { name, code, seen: Date.now(), defense: defenseOf(getSave()) };
+      if (!getSave().profile.name) setSave({ ...getSave(), profile: { ...getSave().profile, name } });
       await fb.saveProfile(profile);
       lastDefense = JSON.stringify(profile.defense);
       await startBackground();
@@ -124,7 +130,11 @@ export function createFriends({ show, getSave, audio, storage, canPopup, onTeamB
     ok.onclick = async () => {
       const name = cleanName(inp.value);
       if (!name) { msg('名前を入れてください'); return; }
-      try { await fb.saveProfile({ name }); profile = { ...profile, name }; msg('名前を変えました'); } catch (e) { msg(ERR(e)); }
+      try {
+        await fb.saveProfile({ name }); profile = { ...profile, name };
+        setSave({ ...getSave(), profile: { ...getSave().profile, name } });   // プロフィールの名前と同じにする
+        msg('名前を変えました');
+      } catch (e) { msg(ERR(e)); }
       renderMe();
     };
     const cancel = el('button', 'fr-small', 'やめる');
@@ -169,7 +179,7 @@ export function createFriends({ show, getSave, audio, storage, canPopup, onTeamB
     const ids = await fb.friendIds();
     list = await Promise.all(ids.map(async fid => {
       const [p, rs] = await Promise.all([fb.getProfile(fid).catch(() => null), fb.results(pairId(uid, fid)).catch(() => [])]);
-      return { uid: fid, name: p?.name || '(名前なし)', seen: p?.seen, defense: validDefense(p?.defense) ? p.defense : null, record: tally(rs, uid) };
+      return { uid: fid, name: p?.name || '(名前なし)', seen: p?.seen, pub: p?.pub || {}, defense: validDefense(p?.defense) ? p.defense : null, record: tally(rs, uid) };
     }));
     list.sort((a, b) => (b.seen || 0) - (a.seen || 0));
     renderList();
@@ -184,7 +194,10 @@ export function createFriends({ show, getSave, audio, storage, canPopup, onTeamB
       const on = isOnline(f.seen, now);
       const row = el('div', 'fr-row');
       const head = el('div', 'fr-head');
-      head.append(el('span', 'fr-dot' + (on ? ' on' : ''), ''), el('b', null, f.name), el('span', 'fr-on', on ? 'オンライン' : 'オフライン'));
+      const pub = f.pub;
+      const badge = profileBadge({ name: f.name, icon: typeof pub.icon === 'string' && CHARACTERS[pub.icon] ? pub.icon : '' }, Number.isInteger(pub.rank) ? pub.rank : 1);
+      head.append(el('span', 'fr-dot' + (on ? ' on' : ''), ''), badge, el('span', 'fr-on', on ? 'オンライン' : 'オフライン'));
+      if (typeof pub.comment === 'string' && pub.comment) head.append(el('span', 'fr-cm', `「${pub.comment.slice(0, 20)}」`));
       const team = el('div', 'fr-team', f.defense
         ? `編成: ${f.defense.fighters.map(x => CHARACTERS[x.charId].name + (CHARACTERS[x.charId].rank === 'SSR' ? '(SSR)' : '')).join('・')}  戦闘力 ${f.defense.power}`
         : '編成: まだありません');
@@ -234,6 +247,7 @@ export function createFriends({ show, getSave, audio, storage, canPopup, onTeamB
     },
     reopen() { show('friends'); if (profile) { renderMe(); loadList().catch(() => {}); } },
     myName: () => profile?.name || '',
+    myCode: () => profile?.code || '',
     heartbeat,
   };
 }

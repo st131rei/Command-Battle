@@ -11,6 +11,8 @@ import { cpuCommands } from './battle/ai.js';
 import { CPU_MAX, cpuLevel, buildCpuTeam, cpuStoneMult, HARD_BAND } from './game/cpu.js';
 import { powerOfStats } from './game/power.js';
 import { rulebook } from './ui/rulebook.js';
+import { recordBattle, resultOf, rankText, rankOf } from './game/profile.js';
+import { openProfile, profileBadge } from './ui/profile-screen.js';
 import { createFriends } from './ui/friends-screen.js';
 import { addResult, sendInvite, watchInvite, dropInvite } from './net/firebase.js';
 import { pairId, winnerUid, INVITE_MS } from './game/friends.js';
@@ -61,6 +63,7 @@ function show(id) {
   $('tabbar').hidden = !tabbed;
   $('menu-btn').hidden = !tabbed;
   for (const b of $('tabbar').querySelectorAll('button')) b.classList.toggle('on', b.dataset.tab === id);
+  if (id === 'home') renderHomeProfile();
   if (id === 'home') renderHomeTeam();
   if (id === 'practice') renderPracticeTeam();
 }
@@ -165,10 +168,18 @@ const myFighters = () => { const ids = activeTeam(save); return ids ? fightersOf
 
 // CPU戦: 自分 = A、相手 = B(CPU。Lv に合わせた強さのチームと賢さ)
 // 決着したときの石・レベルの増減(練習・オンライン対戦共通)。結果画面に出す1行を返す
-function settle(ids, state, mySide, stoneMult = 1) {
+// mode: 勝敗の記録の種類。surrendered: 降参(ランク経験値なし)
+function settle(ids, state, mySide, stoneMult = 1, mode = 'cpu', surrendered = false) {
   const r = applyOutcome(save, { ids, winner: state.winner, mySide, alive: aliveUnits(state, mySide).length, stoneMult });
-  setSave(r.save);
-  return outcomeText(r);
+  const k = recordBattle(r.save, mode, resultOf(state.winner, mySide), { surrendered });
+  setSave(k.save);
+  return [outcomeText(r), rankText(k)].filter(Boolean).join('・');
+}
+// フレンド戦: 石は変わらず、勝敗とランク経験値だけ
+function settleFriend(state, mySide, mode, surrendered = false) {
+  const k = recordBattle(save, mode, resultOf(state.winner, mySide), { surrendered });
+  setSave(k.save);
+  return rankText(k);
 }
 
 function startPractice() {
@@ -182,7 +193,7 @@ function startPractice() {
   const total = mine.reduce((a, f) => a + powerOfStats(f.charId, f.stats), 0);
   const state = createBattle(mine, buildCpuTeam(total + lvl.gap, Math.random, lvl));
   const owned = !!myFighters();   // 編成なし(手持ちでないランダムな3人)の練習は、勝っても負けても何も変わらない
-  if (owned) setSave(startMatch(settlePending(save).save, mine.map(f => f.charId)));   // 途中で閉じたら次に開いたとき負け
+  if (owned) setSave(startMatch(settlePending(save).save, mine.map(f => f.charId), 'cpu'));   // 途中で閉じたら次に開いたとき負け
   runCpuBattle({
     state, smart: lvl.smart, back: 'practice',
     onEnd: st => {
@@ -195,7 +206,7 @@ function startPractice() {
       }
       return note;
     },
-    onSurrender: st => (owned ? settle(mine.map(f => f.charId), st, 'A') : ''),
+    onSurrender: st => (owned ? settle(mine.map(f => f.charId), st, 'A', 1, 'cpu', true) : ''),
   });
 }
 
@@ -274,8 +285,8 @@ function online(mode, initialCode = '', extra = {}) {
     turn: loadTurn,
     getSettings: () => settings,
     onSettings: updateSettings,
-    onMatchStart: () => setSave(startMatch(settlePending(save).save, team.map(f => f.charId))),   // 前の印が残っていれば先に負けにする
-    onMatchEnd: (state, side) => settle(team.map(f => f.charId), state, side),
+    onMatchStart: () => setSave(startMatch(settlePending(save).save, team.map(f => f.charId), 'online')),   // 前の印が残っていれば先に負けにする
+    onMatchEnd: (state, side) => settle(team.map(f => f.charId), state, side, 1, 'online'),
     ...friendMatch(extra.friend),
     ...extra,
   });
@@ -288,16 +299,17 @@ function friendMatch(friend) {
   return {
     onMatchStart: () => {},
     onMatchEnd: (state, side) => {
-      if (side !== 'A') return 'フレンド戦の記録に入りました';
+      const note = ['フレンド戦の記録に入りました', settleFriend(state, side, 'friendRt')].filter(Boolean).join('・');
+      if (side !== 'A') return note;
       addResult(pairId(friend.me, friend.uid), { mode: 'rt', winner: winnerUid(state.winner, { A: friend.me, B: friend.uid }) })
         .catch(() => {});
-      return 'フレンド戦の記録に入りました';
+      return note;
     },
   };
 }
 const teamFirst = () => { friends.reopen(); $('fr-msg').textContent = '先に「編成」で3人選んでください'; };
 const friends = createFriends({
-  show, getSave, audio, storage,
+  show, getSave, setSave, audio, storage,
   canPopup: () => onTabScreen() || !$('friends').hidden,
   onRealtime: f => {
     if (!myFighters()) { teamFirst(); return; }
@@ -330,11 +342,11 @@ const friends = createFriends({
   onTeamBattle: f => {
     const mine = myFighters();
     if (!mine) { teamFirst(); return; }
-    const record = st => {
+    const record = surrendered => st => {
       addResult(pairId(f.me, f.uid), { mode: 'team', winner: winnerUid(st.winner, { A: f.me, B: f.uid }) }).catch(() => {});
-      return `${f.name}さんとの編成戦の記録に入りました`;
+      return [`${f.name}さんとの編成戦の記録に入りました`, settleFriend(st, 'A', 'friendTeam', surrendered)].filter(Boolean).join('・');
     };
-    runCpuBattle({ state: createBattle(mine, f.defense.fighters), smart: 1, back: 'friends', onEnd: record, onSurrender: record });
+    runCpuBattle({ state: createBattle(mine, f.defense.fighters), smart: 1, back: 'friends', onEnd: record(false), onSurrender: record(true) });
   },
 });
 const openFriendsTab = () => friends.reopen();
@@ -406,6 +418,12 @@ for (const id of ['turn-app', 'turn-key']) {
 }
 
 // ---- クレジット ----
+// プロフィール(2026-12-14)。ID はフレンドコード
+const openMyProfile = () => openProfile({ show, getSave, setSave, audio, code: () => friends.myCode() });
+$('btn-profile').addEventListener('click', openMyProfile);
+$('home-profile').addEventListener('click', () => { audio.playSe('se-tap'); openMyProfile(); });
+function renderHomeProfile() { $('home-profile').replaceChildren(profileBadge(save.profile, rankOf(save.playerExp).rank)); }
+
 // 持ち物(2026-12-14): 石・飴・聖晶と、キャラごとの覚醒石
 $('btn-items').addEventListener('click', () => {
   const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -451,7 +469,7 @@ $('btn-credits').addEventListener('click', async () => {
   } catch { box.textContent = 'なし'; }
 });
 
-for (const b of document.querySelectorAll('.panel .back, #rules .back, #items .back')) b.addEventListener('click', () => show('menu'));
+for (const b of document.querySelectorAll('.panel .back, #rules .back, #items .back, #profile .back')) b.addEventListener('click', () => show('menu'));
 
 // ---- ホーム画面に追加の案内(ブラウザで開いているときだけ) ----
 const installed = ['fullscreen', 'standalone'].some(m => window.matchMedia?.(`(display-mode: ${m})`).matches) || navigator.standalone === true;
