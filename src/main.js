@@ -403,7 +403,7 @@ const friends = createFriends({
 });
 const openFriendsTab = () => friends.reopen();
 // サーバーのルールを入れて2人で通しの確認が済むまで、フレンドのボタンは出さない(2026-12-14)
-const FRIENDS_READY = false;
+const FRIENDS_READY = true;
 $('btn-friends').hidden = !FRIENDS_READY;
 $('btn-friends').addEventListener('click', () => { audio.playSe('se-tap'); friends.open(); });
 if (FRIENDS_READY) friends.init();
