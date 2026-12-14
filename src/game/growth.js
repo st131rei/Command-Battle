@@ -8,9 +8,11 @@ export const GROWTH = {
   pointsPerLevel: 3,
   perPoint: { hp: 8, mp: 2, atk: 2, def: 2, spd: 2, foc: 2 },
   capRate: { SR: 1.8, SSR: 2.0 },
-  awakenBonus: 0.04,
+  awakenBonus: 0.065,   // 覚醒1段階ごとに全ステータス +6.5%(2026-12-14 0.04 から。覚醒5の SR が覚醒0の SSR に少し勝つくらい)
 };
 export const STAT_KEYS = ['hp', 'mp', 'atk', 'def', 'spd', 'foc'];
+// 理論値: Lv50・覚醒5 で、そのステータスにポイントを上限まで振ったときの値(ステータスごとの最大。全部同時には届かない)
+export const maxStatsOf = charId => Object.fromEntries(STAT_KEYS.map(k => [k, Math.round(capOf(charId, k) * (1 + GROWTH.awakenBonus * 5))]));
 
 export function levelOf(exp) {
   let level = 1, rest = exp;

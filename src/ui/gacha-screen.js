@@ -1,6 +1,8 @@
 import { CHARACTERS } from '../data/characters.js';
-import { pull } from '../game/gacha.js';
+import { pull, banners, rateTable, RATES, PICKUP_SHARE, PICKUP_DAYS } from '../game/gacha.js';
+import { SHARD_PER_STONE } from '../game/awaken.js';
 import { PULL_COST, ownedIds } from '../game/save.js';
+import { traitInfo } from './describe.js';
 import { portrait } from './portrait.js';
 import { onLongPress, showCharDetail } from './char-detail.js';
 
@@ -16,7 +18,7 @@ function card(r, i) {
   }
   const ch = CHARACTERS[r.charId];
   const c = el('div', `gacha-card ${ch.rank.toLowerCase()} ${r.kind}`);
-  const tag = r.kind === 'new' ? 'NEW' : r.kind === 'awaken' ? `覚醒 ${r.awaken}` : `経験値 +${r.exp}`;
+  const tag = r.kind === 'new' ? 'NEW' : r.kind === 'stone' ? '覚醒石 +1' : r.kind === 'awaken' ? `覚醒 ${r.awaken}` : `経験値 +${r.exp}`;
   const info = el('div', 'gc-info');
   info.append(el('div', 'rk', ch.rank), el('div', 'nm', ch.name), el('div', 'tag', tag));
   c.append(portrait({ ...ch, charId: r.charId }, 'bust'), info);
@@ -27,8 +29,89 @@ function card(r, i) {
 
 // ガチャ画面。getSave / setSave でセーブを読み書きする
 let cardSave = null;   // 札の長押しで、育成後のステータスを出すため
+const pct = x => `${x >= 1 ? x.toFixed(2) : x.toFixed(3)}%`;
+const fmtUntil = d => `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} まで`;
+
+// ガチャ詳細: 「ガチャ説明」と「提供割合」の2つのタブ
+function showRates(b) {
+  const ov = el('div', 'cd-overlay');
+  const box = el('div', 'cd-box gd-box');
+  const tabs = el('div', 'gd-tabs'), body = el('div', 'gd-body');
+  const pk = b.pickup ? CHARACTERS[b.pickup] : null;
+  const explain = () => {
+    const lines = [
+      `「${b.name}」は、SSR・SR のキャラクターと飴が出るガチャです。`,
+      ...(pk ? [`SSR が出たとき、${PICKUP_SHARE * 100}% の確率でピックアップの「${pk.name}(SSR)」になります。`,
+        `ピックアップのキャラクターは ${PICKUP_DAYS} 日ごとに入れ替わります(${fmtUntil(b.until)})。`] : ['すべてのキャラクターが同じ確率で出ます。']),
+      '1回引くは石 10、10回引くは石 100 です。',
+      '「10回引く」の10回目は、SR 以上のキャラクターが必ず出ます。',
+      '持っていないキャラクターが出たら、手持ちに加わります。',
+      'すでに持っているキャラクターが出たら、そのキャラクターの「覚醒石」が1個もらえます(自動では覚醒しません)。',
+      'キャラ画面で、覚醒石を使って覚醒する(1段階ごとに全ステータスが上がる)か、砕いて「聖晶」にできます。',
+      `聖晶は覚醒石1個で SR ${SHARD_PER_STONE.SR}・SSR ${SHARD_PER_STONE.SSR}。聖晶 50 で SR、200 で SSR の、持っているキャラクターの覚醒石と交換できます。`,
+      '飴は1〜10個まとめて出ます。キャラ画面で、1個で経験値 +100 になります。',
+    ];
+    body.replaceChildren(el('div', 'gd-h', 'ガチャ概要'), ...lines.map(t => el('p', 'gd-p', '・' + t)));
+  };
+  const rates = () => {
+    const t = rateTable(b.pickup);
+    const head = (title, x) => {
+      const d = el('div', 'gd-sum');
+      d.append(el('span', null, `SSR ${pct(x.SSR)}`), el('span', null, `SR ${pct(x.SR)}`), ...(x.candy ? [el('span', null, `飴 ${pct(x.candy)}`)] : []));
+      return [el('div', 'gd-h', title), d];
+    };
+    const list = x => x.chars.map(c => {
+      const ch = CHARACTERS[c.id], row = el('div', 'gd-row' + (c.id === b.pickup ? ' pk' : ''));
+      row.append(el('span', 'rk ' + ch.rank.toLowerCase(), ch.rank), el('span', 'gd-nm', ch.name + (c.id === b.pickup ? '(ピックアップ)' : '')), el('span', 'gd-rate', pct(c.rate)));
+      return row;
+    });
+    body.replaceChildren(...head('「1回引く」と「10回引く」の1〜9回目', t.normal), ...head('「10回引く」の10回目', t.tenth),
+      el('div', 'gd-h', 'キャラクターごと(1回引く・10回引くの1〜9回目)'), ...list(t.normal),
+      el('div', 'gd-h', 'キャラクターごと(10回引くの10回目)'), ...list(t.tenth));
+  };
+  const tab = (name, fn) => {
+    const bt = el('button', 'gd-tab', name);
+    bt.onclick = () => { for (const x of tabs.children) x.classList.toggle('on', x === bt); fn(); body.scrollTop = 0; };
+    return bt;
+  };
+  const t1 = tab('ガチャ説明', explain), t2 = tab('提供割合', rates);
+  tabs.append(el('div', 'gd-title', 'ガチャ詳細'), t1, t2);
+  t1.click();
+  const close = el('button', 'cd-close', '閉じる');
+  const done = () => ov.remove();
+  close.onclick = done;
+  ov.addEventListener('click', e => { if (e.target === ov) done(); });
+  box.append(tabs, body, close);
+  ov.append(box);
+  document.getElementById('app').append(ov);
+}
+
 export function openGacha({ show, getSave, setSave, audio }) {
   cardSave = getSave;
+  let list = banners(), cur = list[0];
+  const drawBanner = () => {
+    list = banners();
+    cur = list.find(b => b.id === cur.id) || list[0];
+    $('gacha-banners').replaceChildren(...list.map(b => {
+      const bt = el('button', 'gb-item' + (b.id === cur.id ? ' on' : '') + ' ' + b.id);
+      const pic = el('div', 'gb-pic');
+      pic.append(portrait({ ...CHARACTERS[b.main], charId: b.main }, 'bust'));
+      bt.append(pic, el('div', 'gb-name', b.name), el('div', 'gb-until', b.until ? fmtUntil(b.until) : 'いつでも'));
+      bt.onclick = () => { cur = b; audio?.playSe('se-tap'); drawBanner(); };
+      return bt;
+    }));
+    const c = CHARACTERS[cur.main];
+    $('gs-pic').replaceChildren(portrait({ ...c, charId: cur.main }, 'bust'));
+    $('gs-banner').textContent = cur.name;
+    $('gs-banner').className = 'gs-banner ' + cur.id;
+    $('gs-until').textContent = cur.until ? fmtUntil(cur.until) : '';
+    const ch = $('gs-char');
+    ch.replaceChildren(el('span', 'rk ' + c.rank.toLowerCase(), c.rank), el('b', null, c.name));
+    const tr = traitInfo(c.trait);
+    $('gs-desc').textContent = cur.pickup
+      ? `SSR「${c.name}」の出る確率アップ！ SSR が出たら ${PICKUP_SHARE * 100}% で${c.name}。${tr ? `特性「${tr.name}」。` : ''}`
+      : `SSR ${RATES.SSR * 100}%・SR ${RATES.SR * 100}%。すべてのキャラクターが同じ確率で出ます。`;
+  };
   const render = () => {
     const s = getSave();
     $('gacha-stones').textContent = s.stones;
@@ -38,18 +121,24 @@ export function openGacha({ show, getSave, setSave, audio }) {
     $('gacha-10').disabled = s.stones < PULL_COST * 10;
   };
   const go = times => {
-    const r = pull(getSave(), times, Math.random);
+    const r = pull(getSave(), times, Math.random, { pickup: cur.pickup });
     if (!r.results) return;
     setSave(r.save);
-    const box = $('gacha-results');
-    box.replaceChildren(...r.results.map(card));
+    $('gacha-results').replaceChildren(...r.results.map(card));
+    $('gacha-results').classList.toggle('one', times === 1);
+    $('gacha-result-ov').hidden = false;
     const best = r.results.some(x => x.kind !== 'candy' && CHARACTERS[x.charId].rank === 'SSR') ? 'se-cutin' : 'se-tap';
     audio?.playSe(best);
     render();
   };
   $('gacha-1').onclick = () => go(1);
   $('gacha-10').onclick = () => go(10);
+  $('gacha-result-close').onclick = () => { $('gacha-result-ov').hidden = true; };
+  $('gs-get').onclick = () => showCharDetail(cur.main, null, { max: true, title: '獲得詳細' });
+  $('gs-rates').onclick = () => showRates(cur);
+  $('gacha-result-ov').hidden = true;
   $('gacha-results').replaceChildren();
+  drawBanner();
   render();
   show('gacha');
 }

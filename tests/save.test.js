@@ -11,14 +11,14 @@ test('定数と初期データ', () => {
   assert.equal(SAVE_KEY, 'cb-save2');
   assert.equal(PULL_COST, 10);
   assert.equal(START_STONES, 1000);
-  assert.deepEqual(newSave(), { v: 1, stones: 1000, candy: 0, roster: {}, teams: [] });
+  assert.deepEqual(newSave(), { v: 1, stones: 1000, candy: 0, roster: {}, teams: [], mpRefunded: true, awakenStones: {}, shards: 0, awakenRefunded: true });
 });
 
 test('normalize: 知らないキャラ・負の石・小数・文字列を直す', () => {
   const s = normalize({
     v: 1, stones: -5, candy: 2.5,
     roster: { 'nakata-sr': { awaken: 9, exp: -1 }, zz: { awaken: 1 }, toString: {}, 'ogata-ssr': { awaken: 2, exp: 30, affection: 150, points: { hp: 0, mp: 0, atk: 0, def: 0, spd: 0, foc: 0 } } },
-    teams: 'x',
+    teams: 'x', awakenRefunded: true, awakenStones: { 'nakata-sr': 2, x: -1, y: 1.5 }, shards: -3,
   });
   assert.equal(s.stones, START_STONES);
   assert.equal(s.candy, 0);
@@ -27,14 +27,27 @@ test('normalize: 知らないキャラ・負の石・小数・文字列を直す
   assert.deepEqual(s.roster['ogata-ssr'], { awaken: 2, exp: 30, points: { hp: 0, mp: 0, atk: 0, def: 0, spd: 0, foc: 0 } });
   assert.deepEqual(s.roster.zz, { awaken: 1, exp: 0, points: { hp: 0, mp: 0, atk: 0, def: 0, spd: 0, foc: 0 } });
   assert.deepEqual(s.teams, []);
+  assert.deepEqual(s.awakenStones, { 'nakata-sr': 2 });
+  assert.equal(s.shards, 0);
   assert.equal(normalize(null), null);
   assert.equal(normalize([]), null);
   assert.equal(normalize('x'), null);
 });
 
 test('normalize: 正しい値はそのまま', () => {
-  const s = { v: 1, stones: 30, candy: 7, roster: { 'nakata-sr': { awaken: 1, exp: 100, points: { hp: 0, mp: 0, atk: 0, def: 0, spd: 0, foc: 0 } } }, teams: [] };
+  const s = { v: 1, stones: 30, candy: 7, roster: { 'nakata-sr': { awaken: 1, exp: 100, points: { hp: 0, mp: 0, atk: 0, def: 0, spd: 0, foc: 0 } } }, teams: [], mpRefunded: true, awakenStones: { 'nakata-sr': 3 }, shards: 40, awakenRefunded: true };
   assert.deepEqual(normalize(s), s);
+});
+
+test('MP を半分にしたとき(2026-12-14): MP に振ったポイントだけ1度返す。他のポイント・Lv・覚醒はそのまま', () => {
+  const own = { awaken: 2, exp: 5000, points: { hp: 3, mp: 7, atk: 4, def: 0, spd: 0, foc: 1 } };
+  const old = { v: 1, stones: 30, candy: 7, roster: { 'nakata-sr': own }, teams: [], awakenRefunded: true };
+  const n = normalize(old);
+  assert.deepEqual(n.roster['nakata-sr'], { ...own, points: { ...own.points, mp: 0 } });
+  assert.equal(n.mpRefunded, true);
+  // 返したあとで振り直した MP は、次に読み込んでも消えない
+  const again = { ...n, roster: { 'nakata-sr': { ...n.roster['nakata-sr'], points: { ...n.roster['nakata-sr'].points, mp: 5 } } } };
+  assert.equal(normalize(again).roster['nakata-sr'].points.mp, 5);
 });
 
 test('loadSave: 保存領域が無い・壊れている・例外でも初期データ', () => {

@@ -109,14 +109,14 @@ test('浄化: このターンにかけられた継続ダメージも、ターン
 });
 
 // ---- MP の回復 ----
-test('ターンの終わりに MP +5(最大まで)、MP回復+ は +10', () => {
+test('ターンの終わりに MP +10(最大まで)、MP回復+ は +15', () => {
   const s = battle(tank, tank);
   getUnit(s, 'A0').mp = 0;
   getUnit(s, 'A1').mp = 0; getUnit(s, 'A1').trait2 = 'mpRegen';
   getUnit(s, 'A2').mp = getUnit(s, 'A2').stats.mp - 2;
   const r = resolveTurn(s, { A0: { skill: 0, target: 'B0' }, A1: { skill: 0, target: 'B0' }, A2: { skill: 0, target: 'B0' }, ...bGuard }, mid);
-  assert.equal(getUnit(r.state, 'A0').mp, 5);
-  assert.equal(getUnit(r.state, 'A1').mp, 10);
+  assert.equal(getUnit(r.state, 'A0').mp, 10);
+  assert.equal(getUnit(r.state, 'A1').mp, 15);
   assert.equal(getUnit(r.state, 'A2').mp, getUnit(r.state, 'A2').stats.mp);
 });
 
@@ -209,5 +209,5 @@ test('MP回復+: ターンの終わりに特性の知らせを出してから MP
   const ev = resolveTurn(s, {}, mid).events;
   const i = ev.findIndex(e => e.type === 'trait' && e.trait === 'mpRegen' && e.unit === 'A0');
   assert.ok(i >= 0);
-  assert.deepEqual(ev[i + 1], { type: 'mp', unit: 'A0', mp: 10 });
+  assert.deepEqual(ev[i + 1], { type: 'mp', unit: 'A0', mp: 15 });
 });

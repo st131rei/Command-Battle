@@ -71,12 +71,12 @@ test('倒れる: down・alive=false・faint の声', () => {
   assert.equal(b.se, 'se-faint');
 });
 
-test('復活(trait に hp): revive・回復の数字・heal の声・se-heal', () => {
+test('復活(trait に hp): revive・回復の数字・声なし・se-heal', () => {
   const b = buildTimeline([{ type: 'faint', unit: 'A0' }, { type: 'trait', unit: 'A0', trait: 'reviveOnce', hp: 120 }], s, 'A')[1];
   assert.equal(b.ms, BEAT_MS.hit);
   assert.deepEqual(b.fx, [{ type: 'revive', unit: 'A0' }, { type: 'number', unit: 'A0', amount: 120, kind: 'heal' }]);
   assert.deepEqual(b.patch, [{ unit: 'A0', set: { hp: 120, alive: true } }]);
-  assert.deepEqual(b.voice, { friend: 'p1', cue: 'heal' });
+  assert.equal(b.voice, null);
   assert.equal(b.se, 'se-heal');
 });
 
@@ -89,14 +89,16 @@ test('継続ダメージ: 揺れと毒色の数字、声なしで se-debuff、�
   assert.equal(b.se, 'se-debuff');
 });
 
-test('強化は heal の声と se-buff、弱体は声なしで se-debuff、mods に積まれる', () => {
+test('強化・弱体は声なし。強化は赤い線が上がる(aura up)と se-buff、弱体は aura down と se-debuff、mods に積まれる', () => {
   const b = buildTimeline([
     { type: 'mod', unit: 'A1', stat: 'atk', mult: 1.2, turns: 2 },
     { type: 'mod', unit: 'A1', stat: 'def', mult: 0.7, turns: 2 },
   ], s, 'A');
   assert.deepEqual(b.map(x => x.ms), [BEAT_MS.info, BEAT_MS.info]);
-  assert.deepEqual(b[0].voice, { friend: 'p2', cue: 'heal' });
+  assert.equal(b[0].voice, null);
   assert.equal(b[0].se, 'se-buff');
+  assert.deepEqual(b[0].fx, [{ type: 'aura', unit: 'A1', dir: 'up' }]);
+  assert.deepEqual(b[1].fx, [{ type: 'aura', unit: 'A1', dir: 'down' }]);
   assert.equal(b[1].voice, null);
   assert.equal(b[1].se, 'se-debuff');
   assert.deepEqual(b[1].patch, [{ unit: 'A1', set: { mods: [{ stat: 'atk', mult: 1.2, turns: 2 }, { stat: 'def', mult: 0.7, turns: 2 }] } }]);
@@ -162,12 +164,12 @@ test('badgesOf: 攻↑・防↓に残りターン、継続ダメージは種類�
   assert.deepEqual(badgesOf({ mods: [], dots: [] }), []);
 });
 
-test('回復: 緑の数字・HP 更新・声 heal・効果音 se-heal、毒治しは毒を 0 に', () => {
+test('回復: 緑の数字・HP 更新・声なし・効果音 se-heal、毒治しは毒を 0 に', () => {
   const b = buildTimeline([{ type: 'heal', unit: 'A1', amount: 40, hp: 300 }, { type: 'cure', unit: 'A1' }], s, 'A');
   assert.deepEqual(b.map(x => x.ms), [BEAT_MS.hit, BEAT_MS.info]);
   assert.deepEqual(b[0].fx, [{ type: 'number', unit: 'A1', amount: 40, kind: 'heal' }]);
   assert.deepEqual(b[0].patch, [{ unit: 'A1', set: { hp: 300 } }]);
-  assert.deepEqual(b[0].voice, { friend: 'p2', cue: 'heal' });
+  assert.equal(b[0].voice, null);
   assert.equal(b[0].se, 'se-heal');
   assert.equal(b[0].line.text, '仮Bの HP が 40 回復');
   assert.deepEqual(b[1].patch[0].set.dots, []);
@@ -182,9 +184,38 @@ test('サドンデスの知らせと判定は、画面の真ん中に大きく�
   assert.equal(b[1].fx[0].type, 'banner');
 });
 
-test('攻撃の声が無い被弾(反撃・行動前の被弾)は damage の声を鳴らす', () => {
+test('喋るのは行動したキャラだけ: 被弾は声なし、反撃は反撃したキャラの attack の声', () => {
   const b = buildTimeline([dmg('B0'), act('A0'), dmg('B0'), { type: 'counter', unit: 'B0', target: 'A0' }, dmg('A0')], s, 'A');
-  assert.deepEqual(b.map(x => x.voice?.cue ?? null), ['damage1', 'attack1', null, null, 'damage1']);
+  assert.deepEqual(b.map(x => x.voice?.cue ?? null), [null, 'attack1', null, 'attack1', null]);
+  assert.equal(b[3].voice.friend, 'p2');
+});
+
+test('全体攻撃: 3人への被弾は1コマで同時(揺れ・数字が3人ぶん、声なし)。倒れるはその後ろ', () => {
+  const ev = [act('A0'), dmg('B0', 30), { type: 'gauge', unit: 'B0', value: 10 }, dmg('B1', 40), { type: 'faint', unit: 'B1' }, dmg('B2', 50, true)];
+  const b = buildTimeline(ev, s, 'A');
+  assert.equal(b.length, 4);   // 行動・まとめた被弾・ゲージ・倒れる
+  const g = b[1];
+  assert.equal(g.ms, BEAT_MS.hit);
+  assert.deepEqual(g.fx.filter(f => f.type === 'shake').map(f => f.unit), ['B0', 'B1', 'B2']);
+  assert.deepEqual(g.fx.filter(f => f.type === 'number').map(f => f.amount), [30, 40, 50]);
+  assert.equal(g.voice, null);
+  assert.equal(g.se, 'se-hit-strong');   // 会心が1人でもいれば強い音
+  assert.equal(g.line.text, '会心! 相手の3人に 30・40・50 ダメージ');
+  assert.equal(g.history.length, 3);
+  assert.deepEqual([b[2].ms, b[3].fx[0].type], [0, 'down']);
+});
+
+test('全体回復・全体強化も1コマにまとめる。種類が違う・同じ人に2回はまとめない', () => {
+  const heal = (unit, amount) => ({ type: 'heal', unit, amount, hp: 300 });
+  const mod = (unit, stat = 'atk', mult = 1.2) => ({ type: 'mod', unit, stat, mult, turns: 2 });
+  let b = buildTimeline([heal('A0', 10), heal('A1', 20), heal('A2', 30), mod('A0'), mod('A1'), mod('A2')], s, 'A');
+  assert.equal(b.length, 2);
+  assert.equal(b[0].line.text, '味方3人の HP が回復');
+  assert.equal(b[0].se, 'se-heal');
+  assert.equal(b[1].line.text, '味方3人の攻撃力が上がった');
+  assert.deepEqual(b[1].fx, ['A0', 'A1', 'A2'].map(unit => ({ type: 'aura', unit, dir: 'up' })));
+  b = buildTimeline([mod('A0'), mod('A0', 'def'), mod('A1', 'atk', 0.8), dmg('B0'), dmg('B0')], s, 'A');
+  assert.equal(b.length, 5);
 });
 
 test('×1 は声のあるコマをすべて待つ、×2 は必殺・倒れる・勝利だけ', () => {

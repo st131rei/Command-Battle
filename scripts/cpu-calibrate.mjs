@@ -25,11 +25,11 @@ const randOwn = () => {
 const mine = Array.from({ length: N }, () => pickTeam().map(id => { const o = randOwn(); return { charId: id, stats: statsOf(id, o), p: powerOf(id, o) }; }));
 
 function winRate(level, gap) {
-  const { smart, meta, top } = CPU_LEVELS[level - 1];
+  const { smart, band } = CPU_LEVELS[level - 1];
   let w = 0;
   for (const me of mine) {
     const total = me.reduce((a, f) => a + f.p, 0);
-    const foe = buildCpuTeam(total + gap, rng, { meta, top });
+    const foe = buildCpuTeam(total + gap, rng, { band });
     let s = createBattle(me.map(({ charId, stats }) => ({ charId, stats })), foe), t = 0;
     while (!s.winner && t < 60) { s = resolveTurn(s, { ...cpuCommands(s, 'A', rng, { smart: 1 }), ...cpuCommands(s, 'B', rng, { smart }) }, rng).state; t++; }
     w += s.winner === 'A' ? 1 : s.winner === 'B' ? 0 : 0.5;
@@ -40,12 +40,13 @@ function winRate(level, gap) {
 const out = [];
 for (let L = 1; L <= CPU_LEVELS.length; L++) {
   const { target } = CPU_LEVELS[L - 1];
-  let lo = -1200, hi = 1200;
+  // Lv の順に強くするため、gap は前の Lv より 20 以上大きい範囲で探す
+  let lo = out.length ? out.at(-1) + 20 : -1200, hi = Math.max(lo + 100, 1500);
   for (let it = 0; it < 7; it++) {
     const mid = (lo + hi) / 2;
     if (winRate(L, mid) > target) lo = mid; else hi = mid;
   }
-  const gap = Math.round((lo + hi) / 2 / 10) * 10;
+  const gap = Math.max(out.length ? out.at(-1) + 20 : -Infinity, Math.round((lo + hi) / 2 / 10) * 10);
   const check = winRate(L, gap);
   out.push(gap);
   console.error(`Lv${L} smart ${CPU_LEVELS[L - 1].smart} gap ${gap} → 自分の勝率 ${(100 * check).toFixed(0)}% (目安 ${(100 * target).toFixed(0)}%)`);

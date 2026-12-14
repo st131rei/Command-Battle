@@ -3,6 +3,7 @@ import { STAT_KEYS, GROWTH, levelOf, pointsLeft, statsOf, feedCandy, candyToMax,
 import { portrait } from './portrait.js';
 import { onLongPress, showCharDetail } from './char-detail.js';
 import { powerOf, byPower } from '../game/power.js';
+import { MAX_AWAKEN, SHARD_PER_STONE, SHARD_PRICE, awaken, awakenCost, crush, exchange, stonesOf } from '../game/awaken.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -41,6 +42,7 @@ export function openRoster({ show, getSave, setSave, audio }) {
 
   function renderList(save) {
     $('roster-candy').textContent = save.candy;
+    $('roster-shards').textContent = save.shards || 0;
     $('roster-items').replaceChildren(...sorted(save).map(id => {
       const c = CHARACTERS[id], own = save.roster[id];
       const b = el('button', 'roster-item' + (id === current ? ' on' : ''));
@@ -64,7 +66,7 @@ export function openRoster({ show, getSave, setSave, audio }) {
     const pwEl = el('span', 'pw'), leftEl = el('span');
     line.append(
       el('span', null, `Lv ${lv.level}${lv.need ? '' : '(最大)'}`),
-      el('span', null, `覚醒 ${own.awaken}`),
+      el('span', null, `覚醒 ${own.awaken}/${MAX_AWAKEN}`),
       pwEl, leftEl,
     );
     // 経験値のゲージ: 最大 Lv では出さない、それ以外は常に出す
@@ -114,12 +116,30 @@ export function openRoster({ show, getSave, setSave, audio }) {
     reset.onclick = () => change(resetPoints(getSave(), current));
     acts.append(reset);
     const main = el('div', 'rd-main');
-    main.append(...[h, line, bar, candyBox(save, own), stats, acts].filter(Boolean));
+    main.append(...[h, line, bar, candyBox(save, own), stats, awakenBox(save, own), acts].filter(Boolean));
     const pic = el('div', 'rd-pic');
     pic.append(portrait(unitOf(current), 'bust'));
     const id = current;
     onLongPress(pic, () => showCharDetail(id, getSave().roster[id]));
     box.replaceChildren(pic, main);
+  }
+
+  // 覚醒: 覚醒石で覚醒する / 石を砕いて聖晶にする / 聖晶で石と交換する
+  function awakenBox(save, own) {
+    const c = CHARACTERS[current], have = stonesOf(save, current), cost = awakenCost(own);
+    const wrap = el('div', 'rd-awaken');
+    const info = el('span', 'aw-info', `覚醒石 ${have}個`);
+    const up = el('button', 'primary', cost == null ? '覚醒 最大' : `覚醒する(石 ${cost}個)`);
+    up.disabled = cost == null || have < cost;
+    up.onclick = () => { const next = awaken(getSave(), current); if (next !== getSave()) { setSave(next); audio?.playSe('se-buff'); render(); } };
+    const br = el('button', null, `砕く → 聖晶 ${SHARD_PER_STONE[c.rank]}`);
+    br.disabled = have < 1;
+    br.onclick = () => { if (confirm(`${c.name}(${c.rank})の覚醒石を1個砕いて、聖晶 ${SHARD_PER_STONE[c.rank]} にしますか？ 元には戻せません`)) change(crush(getSave(), current, 1)); };
+    const ex = el('button', null, `聖晶 ${SHARD_PRICE[c.rank]} で石と交換`);
+    ex.disabled = (save.shards || 0) < SHARD_PRICE[c.rank];
+    ex.onclick = () => change(exchange(getSave(), current));
+    wrap.append(info, up, br, ex);
+    return wrap;
   }
 
   // 飴: 使う数を −/+(長押しで連続)・最大で選び、「あげる」で決定。決める前に上がり先を出す

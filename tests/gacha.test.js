@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { RATES, DUP_EXP, MAX_AWAKEN, rollOne, pull } from '../src/game/gacha.js';
+import { RATES, MAX_AWAKEN, rollOne, pull } from '../src/game/gacha.js';
 import { newSave } from '../src/game/save.js';
 import { makeRng } from '../src/battle/rng.js';
 import { CHARACTERS } from '../src/data/characters.js';
@@ -10,7 +10,6 @@ const rankOf = id => CHARACTERS[id].rank;
 
 test('定数', () => {
   assert.deepEqual(RATES, { SSR: 0.03, SR: 0.10 });
-  assert.deepEqual(DUP_EXP, { SR: 100, SSR: 300 });
   assert.equal(MAX_AWAKEN, 5);
 });
 
@@ -51,7 +50,7 @@ test('1回か10回しか引けない', () => {
   assert.equal(pull(newSave(), 3, makeRng(1)).results, null);
 });
 
-test('新規 → 覚醒1〜5 → 経験値', () => {
+test('新規 → ダブるたびに覚醒石(自動では覚醒しない)', () => {
   // 0.05 → SR、次の 0 → SR の先頭キャラ
   let s = newSave();
   const kinds = [];
@@ -63,17 +62,18 @@ test('新規 → 覚醒1〜5 → 経験値', () => {
   const id = kinds[0].charId;
   assert.equal(rankOf(id), 'SR');
   assert.deepEqual(kinds[0], { kind: 'new', charId: id });
-  for (let a = 1; a <= 5; a++) assert.deepEqual(kinds[a], { kind: 'awaken', charId: id, awaken: a });
-  assert.deepEqual(kinds[6], { kind: 'exp', charId: id, exp: 100 });
-  assert.deepEqual(s.roster[id], { awaken: 5, exp: 200, points: { hp: 0, mp: 0, atk: 0, def: 0, spd: 0, foc: 0 } });
+  for (let a = 1; a < 8; a++) assert.deepEqual(kinds[a], { kind: 'stone', charId: id });
+  assert.deepEqual(s.roster[id], { awaken: 0, exp: 0, points: { hp: 0, mp: 0, atk: 0, def: 0, spd: 0, foc: 0 } });
+  assert.equal(s.awakenStones[id], 7);
 });
 
-test('SSR の重複の経験値は 300', () => {
+test('覚醒5の SSR がダブっても覚醒石', () => {
   let s = { ...newSave(), roster: {} };
   const ssr = Object.values(CHARACTERS).find(c => c.rank === 'SSR' && !c.hidden).id;
   s.roster[ssr] = { awaken: 5, exp: 0 };
   const r = pull(s, 1, seq(0.01, 0));
-  assert.deepEqual(r.results[0], { kind: 'exp', charId: ssr, exp: 300 });
+  assert.deepEqual(r.results[0], { kind: 'stone', charId: ssr });
+  assert.equal(r.save.awakenStones[ssr], 1);
 });
 
 test('10連の中の重複は順に処理され、飴は加算される', () => {
@@ -82,8 +82,7 @@ test('10連の中の重複は順に処理され、飴は加算される', () => 
   const r = pull(newSave(), 10, rng);
   assert.equal(r.results[0].kind, 'new');
   assert.deepEqual(r.results[1], { kind: 'candy', count: 3 });
-  assert.equal(r.results[2].kind, 'awaken');
-  assert.equal(r.results[2].awaken, 1);
+  assert.deepEqual(r.results[2], { kind: 'stone', charId: r.results[0].charId });
   assert.deepEqual(r.results[3], { kind: 'candy', count: 10 });
   const candy = r.results.filter(x => x.kind === 'candy').reduce((a, x) => a + x.count, 0);
   assert.equal(r.save.candy, candy);
@@ -101,4 +100,43 @@ test('ガチャから仮キャラは出ない', () => {
     const r = rollOne(rng);
     if (r.kind === 'char') assert.ok(!CHARACTERS[r.charId].hidden, r.charId);
   }
+});
+
+import { banners, rateTable, PICKUP_SHARE, pickupOrder } from '../src/game/gacha.js';
+test('10回引くの10回目は SR 以上確定(SSR 3%・SR 97%)。1〜9回目と1回引くは今までどおり', () => {
+  const rng = makeRng(7);
+  let s = { ...newSave(), stones: 10 ** 9 };
+  for (let n = 0; n < 300; n++) {
+    const r = pull(s, 10, rng);
+    s = r.save;
+    assert.notEqual(r.results[9].kind, 'candy');
+  }
+  assert.equal(rollOne(seq(0.5, 0), { sure: true }).kind, 'char');
+  assert.equal(rankOf(rollOne(seq(0.0299, 0), { sure: true }).charId), 'SSR');
+  assert.equal(rankOf(rollOne(seq(0.03, 0), { sure: true }).charId), 'SR');
+  assert.equal(rollOne(seq(0.5, 0)).kind, 'candy');
+});
+
+test('ピックアップ: SSR が出たら半分はピックアップの SSR。提供割合の合計は100%', () => {
+  const b = banners(new Date(2026, 11, 14, 12).getTime());
+  assert.deepEqual(b.map(x => x.id), ['pickup', 'standard']);
+  const pk = b[0].pickup;
+  assert.equal(CHARACTERS[pk].rank, 'SSR');
+  assert.deepEqual(rollOne(seq(0.01, PICKUP_SHARE - 0.01), { pickup: pk }), { kind: 'char', charId: pk });
+  assert.notEqual(rollOne(seq(0.01, PICKUP_SHARE + 0.01, 0.99), { pickup: pk }).charId, pk);
+  const t = rateTable(pk);
+  const sum = x => x.chars.reduce((a, c) => a + c.rate, 0) + x.candy;
+  assert.ok(Math.abs(sum(t.normal) - 100) < 1e-9 && Math.abs(sum(t.tenth) - 100) < 1e-9);
+  assert.ok(Math.abs(t.normal.chars.find(c => c.id === pk).rate - 1.5) < 1e-9);
+  assert.ok(Math.abs(rateTable().normal.chars.find(c => c.id === pk).rate - 3 / 9) < 1e-9);
+});
+
+test('ピックアップは3日ごとに次の SSR へ。期限は3日目の 23:59', () => {
+  const at = (d, h = 12) => banners(new Date(2026, 11, d, h).getTime())[0];
+  assert.equal(at(14).pickup, at(16).pickup);
+  assert.notEqual(at(16).pickup, at(17).pickup);
+  assert.equal(at(17).pickup, pickupOrder()[1]);
+  const u = at(14).until;
+  assert.deepEqual([u.getMonth(), u.getDate(), u.getHours(), u.getMinutes()], [11, 16, 23, 59]);
+  assert.equal(banners(new Date(2026, 11, 14).getTime() + 27 * 86400000)[0].pickup, pickupOrder()[0]);   // 9人で一巡
 });

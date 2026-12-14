@@ -113,11 +113,11 @@ test('結果から 30 秒経てば ready がそろわなくても timer を送�
 test('時間切れ: ゲストの下書きとホストの選びかけが使われる', () => {
   let m = started(0);
   m = onGuest(m, { t: 'draft', turn: 1, commands: { B0: { skill: 1, target: null } } }, 100).match;
-  const r = onTick(m, TURN_MS, { A0: { skill: 1, target: 'B1' } });
+  const r = onTick(m, TURN_MS, { A0: { skill: 2, target: 'B1' }   /* MP 10 の技(開始時の MP は最大の半分) */ });
   assert.ok(r.result);
   const acts = r.result.events.filter(e => e.type === 'action');
   assert.equal(acts.find(e => e.actor === 'B0').skillIndex, 1);
-  assert.equal(acts.find(e => e.actor === 'A0').skillIndex, 1);
+  assert.equal(acts.find(e => e.actor === 'A0').skillIndex, 2);
   assert.equal(r.out[0].t, 'result');
 });
 

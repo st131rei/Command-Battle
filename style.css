@@ -41,8 +41,6 @@ button.primary { background: #3d6df2; font-size: 20px; padding: 12px 32px; }
 .unit .nm { font-size: max(1.35cqw, 9px); font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .unit.enemy .nm { color: #ffb4b4; }
 .unit .nm small { color: #ffd24a; font-size: max(1.1cqw, 8px); margin-left: .5cqw; }
-.unit .badges { display: flex; flex-wrap: nowrap; gap: .3cqw; min-height: 2cqh; overflow: hidden; pointer-events: none; }
-.unit .badges span { flex: none; white-space: nowrap; }
 .unit .pick { font-size: max(1.1cqw, 8px); font-weight: 800; background: rgba(0,0,0,.55); border-radius: .5cqw; padding: 0 .5cqw; min-height: 3.2cqh; line-height: 3.2cqh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .unit .pick.empty { opacity: .55; }
 .unit .pick.none { visibility: hidden; }
@@ -205,15 +203,68 @@ button.primary { background: #3d6df2; font-size: 20px; padding: 12px 32px; }
 .notice-box p { margin: 0; font-size: 20px; font-weight: 800; }
 
 /* ===== ガチャ ===== */
-#gacha:not([hidden]) { display: flex; gap: 16px; padding: 12px 16px; height: 100%; box-sizing: border-box; }
-.gacha-side { display: flex; flex-direction: column; gap: 8px; width: 30%; min-width: 200px; justify-content: center; }
-.gacha-side h2 { margin: 0; font-size: 22px; }
-.gacha-stones { font-size: 20px; }
-.gacha-stones b { font-size: 28px; color: #9fd0ff; }
-.gacha-own { font-size: 14px; color: #cfd8f5; }
-.gacha-side button { min-height: 44px; }
-.gacha-side .note { margin: 0; font-size: 12px; }
-.gacha-results { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-rows: minmax(70px, 42%); gap: 8px; align-content: center; max-height: 100%; }
+#gacha:not([hidden]) { position: relative; display: flex; gap: 10px; padding: 8px 10px; height: 100%; box-sizing: border-box; }
+/* 左: ガチャの一覧 */
+.gacha-list { width: 24%; min-width: 150px; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.gacha-list h2 { margin: 0; font-size: 18px; letter-spacing: .1em; background: linear-gradient(90deg, #7a1f2a, transparent); padding: 2px 10px; border-radius: 4px; }
+.gacha-banners { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; min-height: 0; padding: 2px; }
+.gb-item { position: relative; display: block; padding: 0; height: 74px; flex: none; overflow: hidden; border: 2px solid #3a4670; border-radius: 8px; background: #141a2e; text-align: left; }
+.gb-item.on { border-color: #ffd24a; box-shadow: 0 0 10px #ffd24a88; }
+.gb-pic { position: absolute; right: -6%; top: -30%; width: 62%; height: 190%; opacity: .9; }
+.gb-pic .portrait { width: 100%; height: 100%; }
+.gb-item::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #0c1020 35%, transparent 80%); }
+.gb-item.pickup::after { background: linear-gradient(90deg, #4a0f1a 35%, transparent 85%); }
+.gb-name, .gb-until { position: relative; z-index: 1; padding: 0 8px; }
+.gb-name { font-weight: 900; font-size: 14px; margin-top: 14px; color: #fff; text-shadow: 0 1px 2px #000; }
+.gb-item.pickup .gb-name { color: #ffd76a; }
+.gb-until { font-size: 11px; color: #e8dcc0; }
+/* 右: メインキャラの絵と、引くボタン */
+.gacha-stage { position: relative; flex: 1; min-width: 0; border-radius: 12px; overflow: hidden; background: radial-gradient(ellipse at 30% 40%, #5a1a2a, #1a0c14 60%, #0b0e1a); }
+.gs-pic { position: absolute; left: -4%; top: -6%; width: 58%; height: 140%; }
+.gs-pic .portrait { width: 100%; height: 100%; }
+.gs-pic .portrait .pic { background-size: cover; background-position: 50% 12%; -webkit-mask-image: linear-gradient(90deg, #000 60%, transparent); mask-image: linear-gradient(90deg, #000 60%, transparent); }
+.gs-wallet { position: absolute; right: 10px; top: 8px; z-index: 2; display: flex; gap: 12px; align-items: baseline; background: #000a; border: 1px solid #3a4670; border-radius: 16px; padding: 3px 12px; font-size: 13px; }
+.gs-wallet > b { font-size: 18px; color: #9fd0ff; }
+.gs-wallet span { color: #cfd8f5; font-size: 12px; }
+.gs-panel { position: absolute; right: 10px; top: 42px; bottom: 10px; width: 52%; display: flex; flex-direction: column; gap: 5px; z-index: 2; }
+.gs-banner { align-self: flex-end; font-size: 22px; font-weight: 900; letter-spacing: .05em; color: #fff; padding: 2px 14px; border-radius: 6px;
+  background: linear-gradient(90deg, #2a3350, #4a5a8a); border: 2px solid #9fb0d8; text-shadow: 0 2px 0 #0008; }
+.gs-banner.pickup { background: linear-gradient(90deg, #8a1a2a, #e0485a); border-color: #ffd76a; color: #fff6d0; box-shadow: 0 0 14px #ff4a5a88; }
+.gs-until { align-self: flex-end; font-size: 12px; color: #ffe0a0; min-height: 1em; }
+.gs-char { display: flex; align-items: baseline; gap: 8px; font-size: 24px; font-weight: 900; text-shadow: 0 2px 4px #000; }
+.gs-char .rk { font-size: 20px; }
+.gs-desc { margin: 0; font-size: 12px; line-height: 1.5; background: #000a; border-radius: 6px; padding: 5px 8px; color: #f0e6d0; }
+.gs-info { display: flex; gap: 8px; justify-content: flex-end; }
+.gs-info button { background: #2a3350; border: 1px solid #9fb0d8; font-weight: 800; font-size: 13px; padding: 5px 12px; }
+.gs-pull { margin-top: auto; display: flex; gap: 10px; align-items: flex-end; justify-content: flex-end; }
+.gs-ten { display: flex; flex-direction: column; align-items: stretch; gap: 2px; }
+.gs-sure { text-align: center; font-size: 11px; font-weight: 900; color: #3a2a00; background: linear-gradient(90deg, #d8b030, #ffe27a); border-radius: 3px; }
+.gs-btn { display: flex; flex-direction: column; align-items: center; min-width: 120px; padding: 6px 14px; font-size: 17px; font-weight: 900; color: #fff;
+  background: linear-gradient(180deg, #e8564a, #a8202a); border: 2px solid #ffc0a0; border-radius: 10px; box-shadow: 0 3px 0 #5a0f14; }
+.gs-btn small { font-size: 12px; background: #0008; border-radius: 4px; padding: 0 10px; margin-top: 2px; }
+.gs-btn:disabled { filter: grayscale(.8); opacity: .6; }
+/* 結果 */
+.gacha-result-ov { position: absolute; inset: 0; z-index: 30; background: rgba(0,0,0,.8); display: flex; align-items: center; justify-content: center; padding: 50px 14px 14px; box-sizing: border-box; }
+.gacha-result-ov[hidden] { display: none; }
+.gacha-results { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-rows: minmax(70px, 48%); gap: 8px; align-content: center; }
+.gacha-results.one { grid-template-columns: minmax(0, 180px); justify-content: center; grid-auto-rows: 90%; }
+/* ガチャ詳細 */
+.gd-box { gap: 12px; }
+.gd-tabs { width: 22%; flex: none; display: flex; flex-direction: column; gap: 8px; }
+.gd-title { font-size: 18px; font-weight: 900; color: #ffe0a0; margin-bottom: 4px; }
+.gd-tab { background: #2a3350; border: 2px solid #3a4670; font-weight: 800; min-height: 40px; }
+.gd-tab.on { background: #6b5a1a; border-color: #ffd24a; color: #fff6d0; }
+.gd-body { flex: 1; min-width: 0; overflow-y: auto; padding-right: 64px; font-size: 13px; }
+.gd-h { margin: 8px 0 4px; padding: 2px 8px; font-weight: 900; background: linear-gradient(90deg, #7a1f2a, transparent); border-radius: 3px; }
+.gd-p { margin: 3px 0; line-height: 1.5; }
+.gd-sum { display: flex; gap: 18px; padding: 4px 10px; background: #141a2e; border-radius: 6px; font-weight: 800; }
+.gd-row { display: flex; gap: 10px; padding: 3px 10px; border-bottom: 1px solid #222a44; }
+.gd-row.pk { background: #3a1a22; }
+.gd-row .rk { width: 3em; font-weight: 900; }
+.gd-nm { flex: 1; }
+.gd-rate { font-variant-numeric: tabular-nums; }
+.cd-head { font-size: 16px; font-weight: 900; color: #ffe0a0; margin-bottom: 2px; }
+.cd-note { font-size: 11px; color: #9fb0d8; margin: 4px 0; }
 .gacha-card { border-radius: 10px; padding: 8px 6px; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 4px; border: 2px solid #3a4670; background: #141a2e; min-height: 70px; animation: gacha-in .35s ease-out both; }
 .gacha-card .rk { font-weight: 900; font-size: 14px; }
 .gacha-card .nm { font-weight: 800; font-size: 17px; }
@@ -288,7 +339,7 @@ button.primary { background: #3d6df2; font-size: 20px; padding: 12px 32px; }
 #menu .back-like { min-width: 140px; min-height: 44px; }
 
 /* 練習タブ */
-#practice:not([hidden]) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+#practice:not([hidden]) { display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 8px; overflow-y: auto; padding: 8px 0 12px; box-sizing: border-box; }   /* 裏モードの欄が出ても、はみ出したらスクロールで開始ボタンまで届く */
 #practice h2 { margin: 0; font-size: 22px; }
 .practice-team { display: flex; gap: 14px; }
 .pt-member { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; }
@@ -401,3 +452,52 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
 .banner .bn-sub { font-size: 3.2cqw; font-weight: 800; color: #fff; text-shadow: 0 .3cqw .6cqw #000; }
 @keyframes bn-in { 0% { opacity: 0; transform: scale(1.4); } 12% { opacity: 1; transform: scale(1); } 85% { opacity: 1; } 100% { opacity: 0; } }
 #battle .turn.sudden { color: #ff6a5a; font-weight: 900; }   /* サドンデス中 */
+
+/* 状態マーク: 札の上に丸で4つまで(多いときは2秒ごとに切り替え) */
+.unit .icons { position: absolute; right: .4cqw; top: -1.7cqw; display: flex; gap: .35cqw; z-index: 4; pointer-events: none; }
+.unit .icons.paged { animation: ic-page 2s infinite; }
+@keyframes ic-page { 0%, 100% { opacity: .6; } 10%, 90% { opacity: 1; } }
+.ic { position: relative; width: 3cqw; height: 3cqw; min-width: 20px; min-height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  border: .25cqw solid rgba(255,255,255,.85); box-shadow: 0 .2cqw .5cqw #000a; font-weight: 900; color: #fff; text-shadow: 0 .15cqw 0 #0008; }
+.ic b { font-size: max(1.35cqw, 9px); line-height: 1; }
+.ic i { position: absolute; top: -.2cqw; right: -.3cqw; font-style: normal; font-size: max(.95cqw, 7px); }
+.ic em { position: absolute; bottom: -.5cqw; right: -.6cqw; font-style: normal; font-size: max(.9cqw, 7px); background: #000c; border-radius: 1cqw; padding: 0 .3cqw; line-height: 1.3; }
+.ic.up { background: radial-gradient(circle at 35% 30%, #ff8a7a, #c8202a); }
+.ic.up i { color: #ffe0a0; }
+.ic.down { background: radial-gradient(circle at 35% 30%, #7ab4ff, #2443b8); }
+.ic.down i { color: #b8d4ff; }
+.ic.dot.poison { background: radial-gradient(circle at 35% 30%, #c58aff, #6a1fb0); }
+.ic.dot.burn { background: radial-gradient(circle at 35% 30%, #ffb36a, #d2420f); }
+.ic.dot.shock { background: radial-gradient(circle at 35% 30%, #fff27a, #b89400); color: #222; text-shadow: none; }
+.ic.dot.bruise { background: radial-gradient(circle at 35% 30%, #c9a07a, #6b4423); }
+.ic.dot.devour { background: radial-gradient(circle at 35% 30%, #ff9ac0, #a01f55); }
+.ic.block { background: radial-gradient(circle at 35% 30%, #9aa3b8, #3b4256); }
+.ic.block i { color: #ff6a6a; }
+
+/* 状態変化の線: up は赤い線が下から上へ、down は青い線が上から下へ */
+.aura { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; z-index: 3; }
+.aura.up { background: linear-gradient(0deg, rgba(255,60,60,.35), transparent 70%); animation: au-fade var(--au-ms, 700ms) forwards; }
+.aura.down { background: linear-gradient(180deg, rgba(60,120,255,.35), transparent 70%); animation: au-fade var(--au-ms, 700ms) forwards; }
+.aura i { position: absolute; width: .35cqw; min-width: 2px; height: 45%; border-radius: 1cqw; }
+.aura.up i { bottom: -45%; background: linear-gradient(0deg, transparent, #ff3b3b, #ffd0d0); box-shadow: 0 0 .6cqw #ff3b3b; animation: au-up var(--au-ms, 700ms) ease-out forwards; }
+.aura.down i { top: -45%; background: linear-gradient(180deg, transparent, #3b7bff, #d0e0ff); box-shadow: 0 0 .6cqw #3b7bff; animation: au-down var(--au-ms, 700ms) ease-in forwards; }
+@keyframes au-up { to { transform: translateY(-330%); } }
+@keyframes au-down { to { transform: translateY(330%); } }
+@keyframes au-fade { 0% { opacity: 0; } 15% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
+
+/* CPU戦の画面を詰める(裏モードの欄が出ても1画面に収まるように) */
+#practice .cpu-level { margin: 0; }
+#practice .note { margin: 0; }
+.hard-box { margin: 0; gap: .25em; }
+.hard-rule-row { gap: .4em; }
+.hard-rule { font-size: .8em; min-width: 0; max-width: 34em; }
+.hard-toggle { padding: .2em 1em; }
+#practice.with-hard h2 { display: none; }
+#practice.with-hard .pt-member .portrait { width: 56px; height: 56px; }
+#practice.with-hard .practice-team { gap: 10px; }
+
+/* 覚醒(キャラ画面) */
+.rd-awaken { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; background: #1a1430; border: 1px solid #4a3a7a; border-radius: 8px; padding: 5px 8px; font-size: 13px; }
+.rd-awaken .aw-info { color: #e3c4ff; font-weight: 800; min-width: 6em; }
+.rd-awaken button { padding: 6px 10px; font-size: 13px; }
+.gacha-card.stone .tag { color: #e3b4ff; font-weight: 800; }

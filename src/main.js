@@ -8,7 +8,7 @@ import { parseInvite } from './net/protocol.js';
 import { loadSave, writeSave, exportSave, importSave, ownedIds, SAVE_KEY } from './game/save.js';
 import { applyOutcome, outcomeText, startMatch, settlePending } from './game/outcome.js';
 import { cpuCommands } from './battle/ai.js';
-import { CPU_MAX, cpuLevel, buildCpuTeam, cpuStoneMult } from './game/cpu.js';
+import { CPU_MAX, cpuLevel, buildCpuTeam, cpuStoneMult, HARD_BAND } from './game/cpu.js';
 import { powerOfStats } from './game/power.js';
 import { HARD_RULES, HARD_UNLOCK_LEVEL, HARD_STONE_MULT, hardRule } from './game/hard.js';
 import { aliveUnits } from './battle/state.js';
@@ -117,6 +117,7 @@ function hardProblem() {
 function renderHard() {
   const box = $('hard-box');
   box.hidden = !save.hardUnlocked;
+  $('practice').classList.toggle('with-hard', !box.hidden);   // 裏モードの欄があるときは詰めて表示
   if (box.hidden) return;
   const r = hardRule(hard.rule);
   $('hard-toggle').textContent = hard.on ? '裏モード ON' : '裏モード OFF';
@@ -173,7 +174,7 @@ function startPractice() {
   const mine = myFighters() || randomTeam(Math.random).map(fighter);
   const level = cpuLv;
   // 裏モード: CPU は必ず賢く、強い組み合わせの上位から
-  const lvl = isHard ? { ...cpuLevel(level), smart: 1, meta: 1, top: Math.min(30, cpuLevel(level).top || 30) } : cpuLevel(level);
+  const lvl = isHard ? { ...cpuLevel(level), smart: 1, band: HARD_BAND } : cpuLevel(level);
   const total = mine.reduce((a, f) => a + powerOfStats(f.charId, f.stats), 0);
   const state = createBattle(mine, buildCpuTeam(total + lvl.gap, Math.random, lvl));
   const owned = !!myFighters();   // 編成なし(手持ちでないランダムな3人)の練習は、勝っても負けても何も変わらない

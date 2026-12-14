@@ -42,10 +42,10 @@ test('上限: 基本値 × 倍率(SR 1.8 / SSR 2.0)', () => {
 });
 
 test('statsOf: 振りと覚醒が掛かる(愛情度はない)', () => {
-  // 振り atk 5 → 70+10=80、覚醒 2 → ×1.08 = 86.4 → 86
+  // 振り atk 5 → 70+10=80、覚醒 2 → ×1.13 = 90.4 → 90
   const s = statsOf('p1-sr', own({ exp: expFor(50), awaken: 2, points: { hp: 1, mp: 0, atk: 5, def: 0, spd: 0, foc: 0 } }));
-  assert.equal(s.atk, 86);
-  assert.equal(s.hp, Math.round(348 * 1.08));
+  assert.equal(s.atk, 90);
+  assert.equal(s.hp, Math.round(348 * 1.13));
   assert.equal(statsOf('p1-sr', own()).atk, 70);
   // 古いセーブの愛情度が残っていても効かない
   assert.equal(statsOf('p1-sr', own({ affection: 0 })).atk, 70);

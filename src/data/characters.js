@@ -20,7 +20,8 @@ const healBlock = (name, target, turns, mp = 0) => ({ name, kind: 'healBlock', t
 const mpGain = (name, target, amount, mp = 0) => ({ name, kind: 'mp', target, amount, mp });
 const char = (friend, name, rank, base, gaugeMax, trait, skills) =>
   ({ id: `${friend}-${rank.toLowerCase()}`, friend, name, rank, base, gaugeMax, trait, skills });
-const b = (hp, mp, atk, def, spd, foc) => ({ hp, mp, atk, def, spd, foc });
+// MP は BALANCE.mpScale を掛けた値(2026-12-14 半分に)
+const b = (hp, mp, atk, def, spd, foc) => ({ hp, mp: Math.round(mp * BALANCE.mpScale), atk, def, spd, foc });
 
 export const CHARACTERS = {
   'p1-sr': {

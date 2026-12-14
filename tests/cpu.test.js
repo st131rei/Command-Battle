@@ -1,18 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CPU_LEVELS, CPU_MAX, cpuLevel, buildCpuTeam, autoOwn } from '../src/game/cpu.js';
+import { CPU_LEVELS, CPU_MAX, cpuLevel, buildCpuTeam, autoOwn, bandPool, HARD_BAND } from '../src/game/cpu.js';
 import { powerOfStats, powerOf } from '../src/game/power.js';
 import { CHARACTERS } from '../src/data/characters.js';
 import { pointsLeft } from '../src/game/growth.js';
 import { makeRng } from '../src/battle/rng.js';
 
-test('CPU の強さは Lv1〜10。Lv が上がるほど賢く、強い組み合わせを選ぶ', () => {
+test('CPU の強さは Lv1〜10。Lv が上がるほど、賢さ・組み合わせの順位・戦闘力の差のどれも下がらない', () => {
   assert.equal(CPU_LEVELS.length, CPU_MAX);
   assert.equal(CPU_MAX, 10);
   for (let i = 1; i < CPU_MAX; i++) {
     assert.ok(CPU_LEVELS[i].target < CPU_LEVELS[i - 1].target);   // 自分の勝率の目安は下がっていく
     assert.ok(CPU_LEVELS[i].smart >= CPU_LEVELS[i - 1].smart);
-    assert.ok(CPU_LEVELS[i].meta >= CPU_LEVELS[i - 1].meta);
+    assert.ok(CPU_LEVELS[i].gap > CPU_LEVELS[i - 1].gap, `gap Lv${i + 1}`);
+    assert.ok(CPU_LEVELS[i].band[0] <= CPU_LEVELS[i - 1].band[0] && CPU_LEVELS[i].band[1] <= CPU_LEVELS[i - 1].band[1], `band Lv${i + 1}`);
   }
   assert.ok(CPU_LEVELS[5].target < 0.5);   // Lv6 から五分を切る
   assert.equal(cpuLevel(0), CPU_LEVELS[0]);
@@ -72,11 +73,13 @@ import { META_TEAMS } from '../src/data/meta-teams.js';
 test('強い組み合わせ: 672組すべて・同じ友人なし・edge の大きい順。高い Lv の CPU はその上位から選ぶ', () => {
   assert.equal(META_TEAMS.length, 672);
   for (let i = 1; i < META_TEAMS.length; i++) assert.ok(META_TEAMS[i].edge <= META_TEAMS[i - 1].edge);
-  const top = CPU_LEVELS[9].top;
-  const allowed = new Set(META_TEAMS.slice(0, top).map(m => m.team.join()));
   const rng = makeRng(9);
-  for (let n = 0; n < 5; n++) {
-    const t = buildCpuTeam(3600, rng, CPU_LEVELS[9]);
-    assert.ok(allowed.has(t.map(f => f.charId).join()), t.map(f => f.charId).join());
+  for (const lv of [CPU_LEVELS[0], CPU_LEVELS[5], CPU_LEVELS[9], { band: HARD_BAND }]) {
+    const allowed = new Set(bandPool(lv.band).map(t => t.join()));
+    for (const want of [2400, 3600, 6000]) {   // 合わせられない戦闘力でも、範囲の外の組は選ばない
+      const t = buildCpuTeam(want, rng, lv);
+      assert.ok(allowed.has(t.map(f => f.charId).join()), t.map(f => f.charId).join());
+    }
   }
+  assert.equal(bandPool(CPU_LEVELS[9].band).length, Math.ceil(0.02 * 672));
 });

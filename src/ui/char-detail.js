@@ -1,5 +1,5 @@
 import { CHARACTERS, FRIENDSHIPS } from '../data/characters.js';
-import { levelOf, statsOf, STAT_KEYS } from '../game/growth.js';
+import { levelOf, statsOf, STAT_KEYS, maxStatsOf, GROWTH } from '../game/growth.js';
 import { describeSkill, traitInfo, synergyText } from './describe.js';
 import { powerOfStats } from '../game/power.js';
 import { portrait } from './portrait.js';
@@ -30,10 +30,11 @@ export function onLongPress(node, onLong) {
 const friendName = f => Object.values(CHARACTERS).find(c => c.friend === f)?.name ?? f;
 
 // own: 手持ちのデータ(育成後のステータスで出す)。無ければ Lv1 の基本値
-export function showCharDetail(charId, own = null) {
+// opts.max: ガチャの「獲得詳細」。Lv50・覚醒5 の理論値で出す
+export function showCharDetail(charId, own = null, opts = {}) {
   const c = CHARACTERS[charId];
   if (!c) return;
-  const st = own ? statsOf(charId, own) : { ...c.base };
+  const st = opts.max ? maxStatsOf(charId) : own ? statsOf(charId, own) : { ...c.base };
   const ov = el('div', 'cd-overlay');
   const box = el('div', 'cd-box');
   const pic = el('div', 'cd-pic');
@@ -41,9 +42,9 @@ export function showCharDetail(charId, own = null) {
   const main = el('div', 'cd-main');
   const h = el('h3');
   h.append(el('span', 'rk ' + c.rank.toLowerCase(), c.rank + ' '), document.createTextNode(c.name),
-    el('small', null, `  Lv${own ? levelOf(own.exp).level : 1}${own?.awaken ? ` 覚醒${own.awaken}` : ''}  必殺ゲージ ${c.gaugeMax}`));
+    el('small', null, opts.max ? `  Lv${GROWTH.maxLevel}/${GROWTH.maxLevel}  覚醒5/5  必殺ゲージ ${c.gaugeMax}` : `  Lv${own ? levelOf(own.exp).level : 1}${own?.awaken ? ` 覚醒${own.awaken}` : ''}  必殺ゲージ ${c.gaugeMax}`));
   const power = el('div', 'cd-power');
-  power.append(el('span', null, '戦闘力'), el('b', null, String(powerOfStats(charId, st))));
+  power.append(el('span', null, opts.max ? '戦闘力(理論値)' : '戦闘力'), el('b', null, String(powerOfStats(charId, st))));
   const stats = el('div', 'cd-stats');
   for (const k of STAT_KEYS) { const r = el('div'); r.append(el('span', null, LABEL[k]), el('b', null, String(st[k]))); stats.append(r); }
   const sec = (title, rows) => { const d = el('div', 'cd-sec'); d.append(el('div', 'cd-title', title), ...rows); return d; };
@@ -59,7 +60,9 @@ export function showCharDetail(charId, own = null) {
     const other = f.pair.find(p => p !== c.friend);
     return el('div', 'cd-row', `${friendName(other)}と: 「${f.skill.name}」${synergyText(f) ? '・' + synergyText(f) : ''}`);
   });
-  main.append(h, power, stats, sec('特性', traits.length ? traits : [el('div', 'cd-row', 'なし')]), sec('技', skills),
+  const note = opts.max ? [el('div', 'cd-note', '※ Lv50・覚醒5 で、それぞれのステータスにポイントを上限まで振ったときの値です(ポイントの合計には上限があるので、全部同時には届きません)')] : [];
+  if (opts.title) box.classList.add('titled');
+  main.append(...(opts.title ? [el('div', 'cd-head', opts.title)] : []), h, power, stats, ...note, sec('特性', traits.length ? traits : [el('div', 'cd-row', 'なし')]), sec('技', skills),
     sec('友情技(相方と同じターンに必殺技)', fr.length ? fr : [el('div', 'cd-row', 'なし')]));
   const close = el('button', 'cd-close', '閉じる');
   const done = () => ov.remove();

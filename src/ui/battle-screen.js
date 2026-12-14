@@ -1,7 +1,7 @@
 import { powerOfStats } from '../game/power.js';
 import { getUnit, skillsOf } from '../battle/state.js';
 import { smallActive } from '../battle/commands.js';
-import { buildTimeline, badgesOf, isDotBadge, scheduleBeat } from './timeline.js';
+import { buildTimeline, iconsOf, iconPage, scheduleBeat } from './timeline.js';
 import { portrait } from './portrait.js';
 import { BALANCE } from '../data/balance.js';
 import { skillSummary, describeSkill, traitInfo, statLines } from './describe.js';
@@ -56,12 +56,12 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     const mine = u.side === mySide;
     const card = el('div', 'unit ' + (mine ? 'ally' : 'enemy'));
     const info = el('div', 'info');
-    // 右の列: 名前と Lv / 状態マーク / 選んだ技(相手は空。相手の選択は出さない) / HP / MP / 必殺ゲージ
+    // 右の列: 名前と Lv / 選んだ技(相手は空。相手の選択は出さない) / HP / MP / 必殺ゲージ。状態マークは札の上に丸で並べる
     const nm = el('div', 'nm');
     nm.append(el('span', null, u.name), el('small', null, `Lv${u.level ?? 1}`));
-    info.append(nm, el('div', 'badges'), el('div', 'pick' + (mine ? '' : ' none')), el('div', 'num hp-num'), el('div', 'bar hp'), el('div', 'num mp-num'), el('div', 'bar mp'), el('div', 'bar gauge'));
+    info.append(nm, el('div', 'pick' + (mine ? '' : ' none')), el('div', 'num hp-num'), el('div', 'bar hp'), el('div', 'num mp-num'), el('div', 'bar mp'), el('div', 'bar gauge'));
     for (const b of info.querySelectorAll('.bar')) b.append(el('i'));
-    card.append(portrait(u, 'face'), info);
+    card.append(portrait(u, 'face'), info, el('div', 'icons'));
     bindPress(card, () => onTap(u.id), () => showDetail(u.id));
     (mine ? allies : enemies).append(card);
     cards[u.id] = card;
@@ -105,7 +105,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
         } else pickEl.textContent = '未選択';
         pickEl.classList.toggle('empty', !pk);
       }
-      fitBadges(c.querySelector('.badges'), badgesOf(u));
+      drawIcons(c, u);
       c.classList.toggle('down', !u.alive);
       c.classList.toggle('current', u.id === cur);
       c.classList.toggle('targetable', targets.includes(u.id));
@@ -115,15 +115,26 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   }
 
   // 状態マークは1行だけ。入りきらない分は「+N」にまとめる(HP・MP が隠れないように。全部は長押しの詳細で見られる)
-  function fitBadges(box, list) {
-    const chip = b => el('span', b.includes('↓') || isDotBadge(b) ? 'down' : 'up', b);
-    box.replaceChildren(...list.map(chip));
-    if (box.scrollWidth <= box.clientWidth + 1) return;
-    for (let k = list.length - 1; k >= 0; k--) {
-      box.replaceChildren(...list.slice(0, k).map(chip), el('span', 'more', `+${list.length - k}`));
-      if (box.scrollWidth <= box.clientWidth + 1) return;
-    }
+  // 状態マーク: 丸を4つまで。多いときは2秒ごとに次の4つへ(中身が変わったときだけ描き直す)
+  let iconTick = 0;
+  function drawIcons(card, u) {
+    const box = card.querySelector('.icons'), all = iconsOf(u), list = iconPage(all, iconTick);
+    const key = JSON.stringify(list) + (all.length > list.length ? `/${all.length}` : '');
+    if (box.dataset.key === key) return;
+    box.dataset.key = key;
+    box.replaceChildren(...list.map(ic => {
+      const c = el('span', 'ic ' + ic.cls);
+      c.append(el('b', null, ic.label));
+      if (ic.arrow) c.append(el('i', null, ic.arrow));
+      if (ic.sub !== '') c.append(el('em', null, String(ic.sub)));
+      return c;
+    }));
+    box.classList.toggle('paged', all.length > list.length);
   }
+  const iconTimer = setInterval(() => {
+    iconTick++;
+    for (const u of shown.units) if (iconsOf(u).length > 4) drawIcons(cards[u.id], u);
+  }, 2000);
 
   function setHero(id, enemy = false) {
     if (id === heroId && enemy === heroEnemy) return;
@@ -379,6 +390,14 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
         setTimeout(() => ci.remove(), ms);
         break;
       }
+      case 'aura': {   // 状態変化: 良い変化は赤い線が上がる、悪い変化は青い線が下がる
+        const a = el('div', `aura ${f.dir}`);
+        for (let i = 0; i < 6; i++) { const ln = el('i'); ln.style.left = `${8 + i * 16}%`; ln.style.animationDelay = `${(i % 3) * 90}ms`; a.append(ln); }
+        a.style.setProperty('--au-ms', `${Math.max(400, ms)}ms`);
+        c.append(a);
+        setTimeout(() => a.remove(), Math.max(400, ms));
+        break;
+      }
       case 'banner': {   // サドンデス・判定: 真ん中に大きく
         const bn = el('div', 'banner');
         bn.append(el('div', 'bn-text', f.text), el('div', 'bn-sub', f.sub || ''));
@@ -392,7 +411,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   }
 
   function applyBeat(b, withFx) {
-    if (b.line) { history.push(b.line); setLine(b.line.text, b.line.kind); }
+    if (b.line) { history.push(...(b.history || [b.line])); setLine(b.line.text, b.line.kind); }   // まとめたコマは履歴に1人ずつ
     for (const p of b.patch) Object.assign(getUnit(shown, p.unit), structuredClone(p.set));
     drawUnits();
     if (!withFx) return;
@@ -412,7 +431,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
 
   function finishPlayback() {
     cancelBeat?.(); cancelBeat = null;
-    while (beats.length) { const b = beats.shift(); if (b.line) history.push(b.line); }
+    while (beats.length) { const b = beats.shift(); if (b.line) history.push(...(b.history || [b.line])); }
     fxLayer.replaceChildren();
     for (const c of Object.values(cards)) c.classList.remove('lunge', 'shake', 'revive');
     shown = resolved.state;
@@ -486,7 +505,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     endMatch(winner, reason = '') {
       if (phase === 'over') return;
       cancelBeat?.(); cancelBeat = null;
-      while (beats.length) { const b = beats.shift(); if (b.line) history.push(b.line); }   // ログを途中で切らない
+      while (beats.length) { const b = beats.shift(); if (b.line) history.push(...(b.history || [b.line])); }   // ログを途中で切らない
       audio?.stopVoice?.();
       fxLayer.replaceChildren();
       for (const c of Object.values(cards)) c.classList.remove('lunge', 'shake', 'revive');
@@ -502,6 +521,6 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     currentCommands() { return phase === 'pick' ? commandsOf(picker) : {}; },
     setRemaining(ms) { timerEl.textContent = phase === 'pick' || phase === 'wait' ? fmtTime(ms) : ''; },
     setSettings(s) { opts = { ...s }; drawControls(); },
-    destroy() { cancelBeat?.(); cancelBeat = null; root.removeEventListener('click', onSkipTap, true); root.removeEventListener('pointerdown', onPointerDown, true); root.classList.remove('playing'); root.replaceChildren(); },
+    destroy() { clearInterval(iconTimer); cancelBeat?.(); cancelBeat = null; root.removeEventListener('click', onSkipTap, true); root.removeEventListener('pointerdown', onPointerDown, true); root.classList.remove('playing'); root.replaceChildren(); },
   };
 }

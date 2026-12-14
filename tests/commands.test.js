@@ -5,14 +5,14 @@ import { normalizeCommands, actionOrder } from '../src/battle/commands.js';
 import { makeRng } from '../src/battle/rng.js';
 import { battle, spd } from './helpers.js';
 
-test('createBattle: ID・満タン・ゲージ0・winner null', () => {
+test('createBattle: ID・HP 満タン・MP は最大の半分・ゲージ0・winner null', () => {
   const s = battle();
   assert.deepEqual(s.units.map(u => u.id), ['A0', 'A1', 'A2', 'B0', 'B1', 'B2']);
   assert.equal(s.turn, 1);
   assert.equal(s.winner, null);
   for (const u of s.units) {
     assert.equal(u.hp, u.stats.hp);
-    assert.equal(u.mp, u.stats.mp);
+    assert.equal(u.mp, Math.floor(u.stats.mp / 2));
     assert.equal(u.gauge, 0);
     assert.equal(u.gaugeMax, 80);
     assert.equal(u.alive, true);

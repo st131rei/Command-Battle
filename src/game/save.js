@@ -1,4 +1,5 @@
 import { CHARACTERS } from '../data/characters.js';
+import { stonesSpent } from './awaken.js';
 
 // セーブデータ: 形・端末への保存・書き出し/読み込み(DOM に触れない)
 export const SAVE_KEY = 'cb-save2';   // 2026-12-13 仮キャラのデータを消すため cb-save から変更
@@ -7,7 +8,7 @@ export const PULL_COST = 10;        // 1回 = 10 石
 export const START_STONES = 1000;   // 100連分
 const PREFIX = 'CB1:';
 
-export const newSave = () => ({ v: 1, stones: START_STONES, candy: 0, roster: {}, teams: [] });
+export const newSave = () => ({ v: 1, stones: START_STONES, candy: 0, roster: {}, teams: [], mpRefunded: true, awakenStones: {}, shards: 0, awakenRefunded: true });
 
 const isObj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const intIn = (x, lo, hi, dflt) => (Number.isInteger(x) && x >= lo && x <= hi ? x : dflt);
@@ -38,6 +39,17 @@ export function normalize(raw) {
   if (isObj(raw.roster)) {
     for (const [id, o] of Object.entries(raw.roster)) if (id !== '__proto__' && !CHARACTERS[id]?.hidden) roster[id] = normalizeOwned(o);   // 仮キャラは消す
   }
+  // 2026-12-14 MP を半分にした: それまでに MP へ振ったポイントは1度だけ返す(未振りに戻す)
+  if (raw.mpRefunded !== true) for (const o of Object.values(roster)) o.points = { ...o.points, mp: 0 };
+  // 覚醒石(キャラごと)。知らないキャラの分も消さない
+  const awakenStones = {};
+  if (isObj(raw.awakenStones)) for (const [id, n] of Object.entries(raw.awakenStones)) if (id !== '__proto__' && Number.isInteger(n) && n > 0) awakenStones[id] = n;
+  // 2026-12-14 覚醒を手動にした: それまでに自動で覚醒していたキャラは覚醒0に戻し、使った分の覚醒石を1度だけ返す
+  if (raw.awakenRefunded !== true) {
+    for (const [id, o] of Object.entries(roster)) {
+      if (o.awaken > 0) { awakenStones[id] = (awakenStones[id] || 0) + stonesSpent(o.awaken); o.awaken = 0; }
+    }
+  }
   return {
     ...raw,
     v: Number.isInteger(raw.v) && raw.v > SAVE_VERSION ? raw.v : SAVE_VERSION,
@@ -45,6 +57,10 @@ export function normalize(raw) {
     candy: intIn(raw.candy, 0, Number.MAX_SAFE_INTEGER, 0),
     roster,
     teams: Array.isArray(raw.teams) ? raw.teams : [],
+    mpRefunded: true,
+    awakenStones,
+    shards: intIn(raw.shards, 0, Number.MAX_SAFE_INTEGER, 0),
+    awakenRefunded: true,
   };
 }
 

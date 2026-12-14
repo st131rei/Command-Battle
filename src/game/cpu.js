@@ -3,23 +3,26 @@ import { GROWTH, STAT_KEYS, expAt, statsOf, capOf, levelOf } from './growth.js';
 import { powerOf } from './power.js';
 import { META_TEAMS } from '../data/meta-teams.js';
 
-// CPU戦: Lv1〜10。Lv が上がるほど相手は賢く(smart)、チームの戦闘力が自分より高くなる(gap: 相手の合計 − 自分の合計)。
-// meta の確率で「強い組み合わせ」の上位 top 組(src/data/meta-teams.js)から3人を選ぶ。外れたらランダムな3人
-// gap は scripts/cpu-calibrate.mjs で「賢く動く自分」の勝率が target になるよう測った値(2026-12-13、700試合×Lv。強い組み合わせは同じ戦闘力でも強いので、gap がマイナスでも手ごわい)
+// CPU戦: Lv1〜10。Lv が上がるほど、どの点でも強くなる(2026-12-14 Lv の順に強くならないと言われたので作り直し):
+//  smart: 技の選び方の賢さ / band: 強い組み合わせの順位(src/data/meta-teams.js、上から何割目)のどの範囲から選ぶか /
+//  gap: 相手の戦闘力の合計 − 自分の合計(Lv が上がるほど大きい)
+// gap は scripts/cpu-calibrate.mjs で「賢く動く自分」の勝率が target 付近になるよう、前の Lv 以上の範囲で測った値
 export const CPU_MAX = 10;
 export const CPU_LEVELS = [
   // target は賢く動く自分の勝率の目安(Lv6 から五分を切る)
-  { smart: 0, gap: -250, target: 0.95, meta: 0, top: 0 },
-  { smart: 0.2, gap: -220, target: 0.9, meta: 0, top: 0 },
-  { smart: 0.4, gap: -160, target: 0.85, meta: 0, top: 0 },
-  { smart: 0.6, gap: -160, target: 0.75, meta: 0.3, top: 150 },
-  { smart: 0.8, gap: -140, target: 0.62, meta: 0.6, top: 100 },
-  { smart: 1, gap: -180, target: 0.45, meta: 1, top: 60 },
-  { smart: 1, gap: -70, target: 0.35, meta: 1, top: 30 },
-  { smart: 1, gap: -10, target: 0.25, meta: 1, top: 15 },
-  { smart: 1, gap: 330, target: 0.16, meta: 1, top: 8 },
-  { smart: 1, gap: 380, target: 0.08, meta: 1, top: 4 },
+  { smart: 0, gap: -280, target: 0.95, band: [0.75, 1] },
+  { smart: 0.15, gap: -90, target: 0.9, band: [0.6, 0.9] },
+  { smart: 0.3, gap: -60, target: 0.85, band: [0.45, 0.8] },
+  { smart: 0.45, gap: -30, target: 0.75, band: [0.35, 0.65] },
+  { smart: 0.6, gap: 10, target: 0.62, band: [0.25, 0.5] },
+  { smart: 0.75, gap: 50, target: 0.45, band: [0.15, 0.35] },
+  { smart: 0.9, gap: 80, target: 0.35, band: [0.07, 0.22] },
+  { smart: 1, gap: 110, target: 0.25, band: [0.03, 0.12] },
+  { smart: 1, gap: 200, target: 0.16, band: [0.01, 0.06] },
+  { smart: 1, gap: 420, target: 0.08, band: [0, 0.02] },
 ];
+// 裏モード: 上位の強い組み合わせから
+export const HARD_BAND = [0, 0.045];
 // CPU戦で勝ったときの石の倍率: Lv1 ×0.5 〜 Lv4 ×1 〜 Lv10 ×2(易しい Lv で集めるより、強い相手に勝つほうが得)
 export const cpuStoneMult = n => Math.round((0.5 + (Math.min(CPU_MAX, Math.max(1, n)) - 1) / 6) * 100) / 100;
 export const cpuLevel = n => CPU_LEVELS[Math.min(CPU_MAX, Math.max(1, Math.round(n) || 1)) - 1];
@@ -72,12 +75,16 @@ function pickTeam(rng) {
 }
 
 // 相手チーム: 合計の戦闘力が target に近い3人(同じ友人なし)。Fighter の形で返す
-// meta / top: 強い組み合わせから選ぶ確率と、上位何組から選ぶか
-export function buildCpuTeam(target, rng, { meta = 0, top = 0 } = {}) {
+// band: 強い組み合わせの順位のどの範囲(上から何割目〜何割目)から選ぶか。無ければランダムな3人
+export function bandPool(band) {
+  if (!band || !META_TEAMS.length) return null;
+  const n = META_TEAMS.length, a = Math.floor(band[0] * n), b = Math.max(a + 1, Math.ceil(band[1] * n));
+  return META_TEAMS.slice(a, b).map(m => m.team);
+}
+export function buildCpuTeam(target, rng, { band = null } = {}) {
   let team = null, lo = 0, hi = 0;
   let fallback = null;
-  const useMeta = top > 0 && META_TEAMS.length > 0 && rng() < meta;
-  const pool = useMeta ? META_TEAMS.slice(0, top).map(m => m.team) : null;
+  const pool = bandPool(band);
   for (let tries = 0; tries < 60; tries++) {
     const t = pool ? pool[Math.floor(rng() * pool.length)] : pickTeam(rng);
     const a = t.reduce((s, id) => s + minPower(id), 0), b = t.reduce((s, id) => s + maxPower(id), 0);
@@ -85,8 +92,7 @@ export function buildCpuTeam(target, rng, { meta = 0, top = 0 } = {}) {
     const miss = target < a ? a - target : target - b;
     if (!fallback || miss < fallback.miss) fallback = { t, a, b, miss };
   }
-  // 強い組み合わせでは戦闘力を合わせられない(相手が弱すぎる)ときは、ランダムな3人で合わせる
-  if (!team && pool) return buildCpuTeam(target, rng);
+  // 範囲の中で戦闘力を合わせられないときは、範囲の中で一番近い組(Lv の強さの順を崩さないため、ほかの範囲には行かない)
   if (!team) ({ t: team, a: lo, b: hi } = fallback);
   // 3人とも同じ割合だけ育てて合計を合わせる
   const mins = team.map(minPower), maxs = team.map(maxPower);

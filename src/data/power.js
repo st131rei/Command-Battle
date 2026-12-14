@@ -1,33 +1,33 @@
 // 戦闘力の目盛り(scripts/power-calibrate.mjs が自動対戦から測って書き出す。手で直さない)
-// 測った日: 2026-12-13 / 試合数: 24000 + 8000×6
+// 測った日: 2026-12-14 / 試合数: 24000 + 8000×6
 export const POWER_BASE = 1000;
 // キャラの強さ(Lv1・振りなし。18体の平均が 0)
 export const CHAR_RATING = {
-  "nakata-sr": -188,
-  "nakata-ssr": 305,
-  "ogata-sr": -155,
-  "ogata-ssr": 77,
-  "yamaguchi-sr": -200,
-  "yamaguchi-ssr": 181,
-  "usukura-sr": -187,
-  "usukura-ssr": 215,
-  "kinpara-sr": -207,
-  "kinpara-ssr": 174,
-  "naoto-sr": -131,
-  "naoto-ssr": 217,
-  "sugai-sr": -215,
-  "sugai-ssr": 53,
-  "kazuma-sr": -58,
-  "kazuma-ssr": 138,
-  "matsumura-sr": -171,
-  "matsumura-ssr": 151
+  "nakata-sr": -193,
+  "nakata-ssr": 313,
+  "ogata-sr": -133,
+  "ogata-ssr": 83,
+  "yamaguchi-sr": -196,
+  "yamaguchi-ssr": 183,
+  "usukura-sr": -170,
+  "usukura-ssr": 217,
+  "kinpara-sr": -210,
+  "kinpara-ssr": 139,
+  "naoto-sr": -110,
+  "naoto-ssr": 204,
+  "sugai-sr": -223,
+  "sugai-ssr": 61,
+  "kazuma-sr": -50,
+  "kazuma-ssr": 137,
+  "matsumura-sr": -177,
+  "matsumura-ssr": 123
 };
 // ステータス1あたりの値
 export const STAT_VALUE = {
-  "hp": 0.348,
-  "mp": 0,
-  "atk": 1.467,
-  "def": 0.551,
-  "spd": 0.094,
+  "hp": 0.355,
+  "mp": 0.123,
+  "atk": 1.597,
+  "def": 0.542,
+  "spd": 0.129,
   "foc": 0.69
 };
