@@ -3,9 +3,28 @@ import { CHARACTERS } from '../data/characters.js';
 // キャラ表示。assets/chars/<charId>.jpg があれば画像、無ければ色と文字
 // mode: 'bust' = 上半身全体 / 'face' = 顔を中心に拡大して切り抜き
 const COLORS = ['#c0392b', '#2e86de', '#27ae60', '#8e44ad', '#d35400', '#16a085', '#b7950b', '#7f8c8d', '#c2185b'];
-const DEFAULT_FACE = { x: 50, y: 22 };
+const DEFAULT_FACE = { x: 55, y: 17 };
+// 顔の中心(画像の幅・高さに対する %)。2026-12-14 絵を見て決めた(全員同じ位置だと顔が外れるキャラがいた)
+const FACES = {
+  'kazuma-sr': [58, 14], 'kazuma-ssr': [59, 15], 'kinpara-sr': [60, 21], 'kinpara-ssr': [53, 23],
+  'matsumura-sr': [59, 15], 'matsumura-ssr': [62, 14], 'nakata-sr': [64, 17], 'nakata-ssr': [44, 17],
+  'naoto-sr': [59, 21], 'naoto-ssr': [61, 15], 'ogata-sr': [47, 18], 'ogata-ssr': [50, 19],
+  'sugai-sr': [59, 22], 'sugai-ssr': [61, 15], 'usukura-sr': [57, 20], 'usukura-ssr': [56, 15],
+  'yamaguchi-sr': [57, 22], 'yamaguchi-ssr': [50, 20],
+};
+export const FACE_ZOOM = 2.2;    // 顔アイコンは幅の 2.2 倍に拡大(2.5 だと顎が切れた)
+const ASPECT = 1.5;              // 絵は 2:3(縦長)
 
-export const faceOf = charId => ({ ...(CHARACTERS[charId]?.face || DEFAULT_FACE) });
+export const faceOf = charId => {
+  const f = CHARACTERS[charId]?.face || (FACES[charId] && { x: FACES[charId][0], y: FACES[charId][1] }) || DEFAULT_FACE;
+  return { ...f };
+};
+// 正方形の枠で、顔の中心が枠の真ん中に来る background-position(%)
+export function facePosition(charId) {
+  const f = faceOf(charId), z = FACE_ZOOM, h = z * ASPECT;
+  const clamp = v => Math.max(0, Math.min(100, v));
+  return { x: clamp((f.x / 100 * z - 0.5) / (z - 1) * 100), y: clamp((f.y / 100 * h - 0.5) / (h - 1) * 100) };
+}
 export const flipOf = charId => CHARACTERS[charId]?.flip === true;
 
 function colorOf(friend) {
@@ -26,9 +45,9 @@ export function portrait(unit, mode = 'bust') {
   probe.addEventListener('load', () => {
     pic.style.backgroundImage = `url("${src}")`;
     if (mode === 'face') {
-      const f = faceOf(unit.charId);
-      pic.style.backgroundSize = '250%';
-      pic.style.backgroundPosition = `${f.x}% ${f.y}%`;
+      const f = facePosition(unit.charId);
+      pic.style.backgroundSize = `${FACE_ZOOM * 100}%`;
+      pic.style.backgroundPosition = `${f.x.toFixed(1)}% ${f.y.toFixed(1)}%`;
     }
     if (flipOf(unit.charId)) pic.style.transform = 'scaleX(-1)';
   }, { once: true });

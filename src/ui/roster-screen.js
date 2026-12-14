@@ -1,5 +1,5 @@
 import { CHARACTERS } from '../data/characters.js';
-import { STAT_KEYS, GROWTH, levelOf, pointsLeft, statsOf, feedCandy, candyToMax, assign, resetPoints } from '../game/growth.js';
+import { STAT_KEYS, GROWTH, levelOf, pointsLeft, statsOf, feedCandy, candyToMax, assign, resetPoints, capOf } from '../game/growth.js';
 import { portrait } from './portrait.js';
 import { onLongPress, showCharDetail } from './char-detail.js';
 import { powerOf, byPower } from '../game/power.js';
@@ -63,12 +63,21 @@ export function openRoster({ show, getSave, setSave, audio }) {
     const h = el('h2');
     h.append(el('span', 'rk ' + c.rank.toLowerCase(), c.rank + ' '), document.createTextNode(c.name));
     const line = el('div', 'rd-line');
-    const pwEl = el('span', 'pw'), leftEl = el('span');
+    const pwEl = el('span', 'pw');
     line.append(
       el('span', null, `Lv ${lv.level}${lv.need ? '' : '(最大)'}`),
       el('span', null, `覚醒 ${own.awaken}/${MAX_AWAKEN}`),
-      pwEl, leftEl,
+      pwEl,
     );
+    // 持ち物の帯(2026-12-14): 残りポイント・覚醒石・飴・聖晶をひと目で。スクロールしても上に残る
+    const chips = el('div', 'rd-chips');
+    const chip = (cls, label) => { const c = el('div', 'rd-chip ' + cls); const b = el('b'); c.append(el('span', null, label), b); chips.append(c); return b; };
+    const leftEl = chip('pt', '残りポイント');
+    chip('stone', '覚醒石').textContent = stonesOf(save, current);
+    chip('candy', '飴').textContent = save.candy;
+    chip('shard', '聖晶').textContent = save.shards || 0;
+    const head = el('div', 'rd-top');
+    head.append(h, chips);
     // 経験値のゲージ: 最大 Lv では出さない、それ以外は常に出す
     // 「次の Lv まで [ゲージ] 10/250」を1行で出す(ゲージだけだと空いた隙間に見えるので、文字と並べる)
     let bar = null;
@@ -86,9 +95,12 @@ export function openRoster({ show, getSave, setSave, audio }) {
     const refresh = () => {
       const sv = getSave(), o = sv.roster[current], stt = statsOf(current, o);
       pwEl.textContent = `戦闘力 ${powerOf(current, o)}`;
-      leftEl.textContent = `残りポイント ${pointsLeft(o)}`;
-      for (const { k, minus, plus, val } of rows) {
+      leftEl.textContent = pointsLeft(o);
+      leftEl.parentElement.classList.toggle('has', pointsLeft(o) > 0);
+      for (const { k, minus, plus, val, sub } of rows) {
         val.textContent = stt[k];
+        const n = o.points?.[k] || 0;
+        sub.textContent = `振った ${n}${stt[k] >= Math.round(capOf(current, k) * (1 + GROWTH.awakenBonus * (o.awaken || 0))) ? '・上限' : ''}`;
         minus.disabled = !(o.points?.[k] > 0);
         plus.disabled = assign(sv, current, k, 1) === sv;   // 残りポイントが無い・上限
       }
@@ -104,19 +116,23 @@ export function openRoster({ show, getSave, setSave, audio }) {
     };
     for (const k of STAT_KEYS) {
       const row = el('div', 'rd-stat');
-      const minus = el('button', null, '−'), plus = el('button', null, '+'), val = el('b');
+      const minus = el('button', null, '−'), plus = el('button', null, '+'), val = el('b'), sub = el('small');
       holdRepeat(minus, () => step(k, -1));
       holdRepeat(plus, () => step(k, 1));
-      rows.push({ k, minus, plus, val });
-      row.append(el('span', null, LABEL[k]), minus, val, plus);
+      rows.push({ k, minus, plus, val, sub });
+      const name = el('div', 'rs-name');
+      name.append(el('span', null, LABEL[k]), sub);
+      row.append(name, minus, val, plus);
       stats.append(row);
     }
-    const acts = el('div', 'rd-actions');
     refresh();
     reset.onclick = () => change(resetPoints(getSave(), current));
-    acts.append(reset);
+    const sec = (title, ...body) => { const d = el('section', 'rd-sec'); const t = el('div', 'rd-sec-title'); t.append(...(Array.isArray(title) ? title : [el('span', null, title)])); d.append(t, ...body); return d; };
     const main = el('div', 'rd-main');
-    main.append(...[h, line, bar, candyBox(save, own), stats, awakenBox(save, own), acts].filter(Boolean));
+    main.append(head,
+      sec([el('span', null, 'ステータス(ポイントを振る・長押しで連続)'), reset], stats),
+      sec('レベル', ...[line, bar, candyBox(save, own)].filter(Boolean)),
+      sec('覚醒', awakenBox(save, own)));
     const pic = el('div', 'rd-pic');
     pic.append(portrait(unitOf(current), 'bust'));
     const id = current;

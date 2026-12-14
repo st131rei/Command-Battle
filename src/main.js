@@ -338,8 +338,11 @@ const friends = createFriends({
   },
 });
 const openFriendsTab = () => friends.reopen();
+// サーバーのルールを入れて2人で通しの確認が済むまで、フレンドのボタンは出さない(2026-12-14)
+const FRIENDS_READY = false;
+$('btn-friends').hidden = !FRIENDS_READY;
 $('btn-friends').addEventListener('click', () => { audio.playSe('se-tap'); friends.open(); });
-friends.init();
+if (FRIENDS_READY) friends.init();
 
 // ---- データの書き出し・読み込み ----
 let pendingImport = null;   // 置き換える前に1回確かめる
@@ -403,6 +406,25 @@ for (const id of ['turn-app', 'turn-key']) {
 }
 
 // ---- クレジット ----
+// 持ち物(2026-12-14): 石・飴・聖晶と、キャラごとの覚醒石
+$('btn-items').addEventListener('click', () => {
+  const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const item = (cls, name, n, note) => { const d = mk('div', 'it-item ' + cls); d.append(mk('span', 'it-name', name), mk('b', null, String(n)), mk('small', null, note)); return d; };
+  const stones = save.awakenStones || {};
+  $('it-main').replaceChildren(
+    item('stone', '石', save.stones, 'ガチャを引く(1回 10)'),
+    item('candy', '飴', save.candy, 'キャラ画面で経験値 +100'),
+    item('shard', '聖晶', save.shards || 0, '覚醒石と交換(SR 50・SSR 200)'),
+    item('awk', '覚醒石(合計)', Object.values(stones).reduce((a, n) => a + n, 0), 'キャラ画面で覚醒・砕く'));
+  const ids = Object.keys(CHARACTERS).filter(id => !CHARACTERS[id].hidden && (stones[id] || save.roster[id]))
+    .sort((a, b) => (stones[b] || 0) - (stones[a] || 0) || CHARACTERS[a].name.localeCompare(CHARACTERS[b].name, 'ja'));
+  $('it-list').replaceChildren(...(ids.length ? ids.map(id => {
+    const c = CHARACTERS[id], row = mk('div', 'it-row' + (stones[id] ? '' : ' none'));
+    row.append(portrait({ ...c, charId: id }, 'face'), mk('span', 'rk ' + c.rank.toLowerCase(), c.rank), mk('span', 'it-nm', c.name), mk('b', null, `${stones[id] || 0}個`));
+    return row;
+  }) : [mk('p', 'empty', 'まだありません。同じキャラがガチャで出るともらえます')]));
+  show('items');
+});
 $('btn-rules').addEventListener('click', () => {
   const book = rulebook(), tabs = $('rb-tabs'), body = $('rb-body');
   const open = ch => {
@@ -429,7 +451,7 @@ $('btn-credits').addEventListener('click', async () => {
   } catch { box.textContent = 'なし'; }
 });
 
-for (const b of document.querySelectorAll('.panel .back, #rules .back')) b.addEventListener('click', () => show('menu'));
+for (const b of document.querySelectorAll('.panel .back, #rules .back, #items .back')) b.addEventListener('click', () => show('menu'));
 
 // ---- ホーム画面に追加の案内(ブラウザで開いているときだけ) ----
 const installed = ['fullscreen', 'standalone'].some(m => window.matchMedia?.(`(display-mode: ${m})`).matches) || navigator.standalone === true;

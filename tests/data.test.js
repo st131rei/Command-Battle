@@ -86,11 +86,16 @@ test('検出: face と flip の不正(省略や正しい値はエラーなし)',
   assert.deepEqual(v(c => { c.flip = 'yes'; }), [`${firstId}: flip が不正`]);
 });
 
-import { faceOf, flipOf } from '../src/ui/portrait.js';
-test('faceOf / flipOf の既定値と指定値', () => {
-  assert.deepEqual(faceOf('p1-sr'), { x: 50, y: 22 });
+import { faceOf, flipOf, facePosition } from '../src/ui/portrait.js';
+test('faceOf / flipOf の既定値と指定値。遊べるキャラは全員顔の位置を持つ', async () => {
+  assert.deepEqual(faceOf('nope'), { x: 55, y: 17 });
   assert.equal(flipOf('p1-sr'), false);
-  assert.deepEqual(faceOf('nope'), { x: 50, y: 22 });
+  assert.deepEqual(faceOf('nakata-ssr'), { x: 44, y: 17 });
+  const { playableIds } = await import('../src/data/characters.js');
+  for (const id of playableIds()) assert.notDeepEqual(faceOf(id), { x: 55, y: 17 }, id);
+  // 顔の中心が枠の真ん中: x 50% の顔は 50%、端は 0〜100 に収まる
+  const p = facePosition('nakata-ssr');
+  assert.ok(p.x >= 0 && p.x <= 100 && p.y >= 0 && p.y <= 100);
 });
 
 test('友人9人 × SR/SSR の18体が遊べるキャラ', async () => {
