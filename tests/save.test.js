@@ -11,7 +11,7 @@ test('定数と初期データ', () => {
   assert.equal(SAVE_KEY, 'cb-save2');
   assert.equal(PULL_COST, 10);
   assert.equal(START_STONES, 1000);
-  assert.deepEqual(newSave(), { v: 1, stones: 1000, candy: 0, roster: {}, teams: [], mpRefunded: true, awakenStones: {}, shards: 0, awakenRefunded: true });
+  assert.deepEqual(newSave(), { v: 1, stones: 1000, candy: 0, roster: {}, teams: [], mpRefunded: true, awakenStones: {}, shards: 0, awakenRefunded: true, profile: { name: '', icon: '', comment: '' }, playerExp: 0, records: { cpu: { win: 0, lose: 0, draw: 0 }, online: { win: 0, lose: 0, draw: 0 }, friendRt: { win: 0, lose: 0, draw: 0 }, friendTeam: { win: 0, lose: 0, draw: 0 } } });
 });
 
 test('normalize: 知らないキャラ・負の石・小数・文字列を直す', () => {
@@ -35,7 +35,7 @@ test('normalize: 知らないキャラ・負の石・小数・文字列を直す
 });
 
 test('normalize: 正しい値はそのまま', () => {
-  const s = { v: 1, stones: 30, candy: 7, roster: { 'nakata-sr': { awaken: 1, exp: 100, points: { hp: 0, mp: 0, atk: 0, def: 0, spd: 0, foc: 0 } } }, teams: [], mpRefunded: true, awakenStones: { 'nakata-sr': 3 }, shards: 40, awakenRefunded: true };
+  const s = { v: 1, stones: 30, candy: 7, roster: { 'nakata-sr': { awaken: 1, exp: 100, points: { hp: 0, mp: 0, atk: 0, def: 0, spd: 0, foc: 0 } } }, teams: [], mpRefunded: true, awakenStones: { 'nakata-sr': 3 }, shards: 40, awakenRefunded: true, profile: { name: '', icon: '', comment: '' }, playerExp: 0, records: { cpu: { win: 0, lose: 0, draw: 0 }, online: { win: 0, lose: 0, draw: 0 }, friendRt: { win: 0, lose: 0, draw: 0 }, friendTeam: { win: 0, lose: 0, draw: 0 } } };
   assert.deepEqual(normalize(s), s);
 });
 

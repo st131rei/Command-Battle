@@ -1,5 +1,6 @@
 import { CHARACTERS } from '../data/characters.js';
 import { stonesSpent } from './awaken.js';
+import { normalizeProfile } from './profile.js';
 
 // セーブデータ: 形・端末への保存・書き出し/読み込み(DOM に触れない)
 export const SAVE_KEY = 'cb-save2';   // 2026-12-13 仮キャラのデータを消すため cb-save から変更
@@ -8,7 +9,7 @@ export const PULL_COST = 10;        // 1回 = 10 石
 export const START_STONES = 1000;   // 100連分
 const PREFIX = 'CB1:';
 
-export const newSave = () => ({ v: 1, stones: START_STONES, candy: 0, roster: {}, teams: [], mpRefunded: true, awakenStones: {}, shards: 0, awakenRefunded: true });
+export const newSave = () => ({ v: 1, stones: START_STONES, candy: 0, roster: {}, teams: [], mpRefunded: true, awakenStones: {}, shards: 0, awakenRefunded: true, ...normalizeProfile({}) });
 
 const isObj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const intIn = (x, lo, hi, dflt) => (Number.isInteger(x) && x >= lo && x <= hi ? x : dflt);
@@ -61,6 +62,7 @@ export function normalize(raw) {
     awakenStones,
     shards: intIn(raw.shards, 0, Number.MAX_SAFE_INTEGER, 0),
     awakenRefunded: true,
+    ...normalizeProfile(raw),   // プロフィール・プレイヤーランク・勝敗(2026-12-14)
   };
 }
 
