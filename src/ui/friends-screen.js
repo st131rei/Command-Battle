@@ -21,7 +21,9 @@ const ERR = e => {
 export function createFriends({ show, getSave, setSave, audio, storage, canPopup, onTeamBattle, onRealtime, onAccept }) {
   let uid = null, google = false, profile = null, booted = null;
   let beat = null, unwatch = null, lastDefense = '';
-  let list = [];   // [{ uid, name, seen, defense, record }]
+  let list = [];   // [{ uid, name, seen, defense, record }] / 承認待ち: { uid, pending: true, code }
+  let reqs = [];   // 自分あてのフレンド申請 [{ uid, name }]
+  const names = new Map();   // uid → 名前(申し込みの表示に使う。申し込みに書かれた名前は信用しない)
   const enabled = () => { try { return storage?.getItem(ON_KEY) === '1'; } catch { return false; } };
   const enable = () => { try { storage?.setItem(ON_KEY, '1'); } catch { /* 無視 */ } };
   const msg = t => { $('fr-msg').textContent = t; };
@@ -39,23 +41,31 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
     try { await fb.saveProfile(data); if (data.defense !== undefined) lastDefense = key; } catch { /* 次の回にやり直す */ }
   }
   let shown = null;   // 今出している申し込みの id
-  function onInvites(all) {
+  async function nameOf(fid) {
+    if (names.has(fid)) return names.get(fid);
+    const p = await fb.getProfile(fid).catch(() => null);   // フレンドでなければ読めない
+    if (p?.name) names.set(fid, p.name);
+    return p?.name || null;
+  }
+  async function onInvites(all) {
     const now = Date.now();
     const inv = all.find(i => inviteFresh(i, now));
     if (!inv) { if (shown && !all.some(i => i.id === shown && i.state === 'wait')) hideInvite(); return; }
     if (shown === inv.id || !canPopup()) return;
+    const name = await nameOf(inv.from);
+    if (!name || shown === inv.id || !canPopup()) return;   // フレンドでない人からの申し込みは出さない
     shown = inv.id;
     audio?.playSe('se-tap');
-    const box = $('fr-invite');
-    $('fr-invite-text').textContent = `${inv.fromName || 'フレンド'}さんから対戦の申し込み`;
-    box.hidden = false;
+    $('fr-invite-text').textContent = `${name}さんから対戦の申し込み`;
+    $('fr-invite').hidden = false;
     $('fr-invite-ok').onclick = async () => {
       hideInvite();
+      if (!canPopup()) { fb.setInvite(inv.id, 'no').catch(() => {}); return; }   // 対戦中などは受けない
       try { await fb.setInvite(inv.id, 'ok'); } catch { /* 相手は部屋で待っている。入れれば始まる */ }
-      onAccept({ uid: inv.from, name: inv.fromName || 'フレンド', room: inv.room, me: uid });
+      onAccept({ uid: inv.from, name, room: inv.room, me: uid, turn: { app: inv.turnApp || '', key: inv.turnKey || '' } });
     };
     $('fr-invite-no').onclick = () => { hideInvite(); fb.setInvite(inv.id, 'no').catch(() => {}); };
-    setTimeout(() => { if (shown === inv.id) hideInvite(); }, Math.max(0, inv.at + 60000 - now));
+    setTimeout(() => { if (shown === inv.id) hideInvite(); }, Math.min(60000, Math.max(0, inv.at + 60000 - now)));
   }
   function hideInvite() { shown = null; $('fr-invite').hidden = true; }
 
@@ -146,15 +156,17 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
     msg('Google のログイン画面を開いています…');
     try {
       const r = await fb.linkGoogle();
-      google = true;
-      if (r.switched) {
-        // 前に連携したアカウントに戻った: そちらのプロフィールとフレンドを使う
-        uid = r.uid;
+      if (r.conflict) {
+        // その Google は別のアカウント(前の端末など)で連携済み。切り替えると、この端末のフレンド・記録・コードからは離れる
+        const ok = confirm(`この Google アカウントは、別のプレイヤーデータで連携済みです。\nそちらに切り替えると、今のフレンドコード(${formatCode(profile.code)})・フレンド・記録は使えなくなります(元に戻せません)。\n切り替えますか？`);
+        if (!ok) { msg('切り替えをやめました'); return; }
+        const sw = await fb.switchTo(r.conflict);
+        uid = sw.uid; google = true;
         profile = await fb.getProfile(uid);
-        lastDefense = '';
+        lastDefense = ''; names.clear();
         if (profile) await startBackground();
-        msg(profile ? '前に連携したアカウントに切り替えました(フレンドと記録が戻りました)' : '連携しました。名前を決めてください');
-      } else msg('Google と連携しました。機種変更しても、Google でログインし直せば戻せます');
+        msg(profile ? '前に連携したアカウントに切り替えました(フレンドと記録が戻りました)' : '切り替えました。名前を決めてください');
+      } else { google = true; msg('Google と連携しました。機種変更しても、Google でログインし直せば戻せます'); }
       render();
     } catch (e) { msg(ERR(e)); }
   }
@@ -167,30 +179,53 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
     try {
       const fid = await fb.lookupCode(code);
       if (!fid) { msg('そのコードの人が見つかりません'); return; }
-      if (list.some(f => f.uid === fid)) { msg('もうフレンドです'); return; }
-      await fb.addFriend(fid);
+      const had = list.find(f => f.uid === fid);
+      if (had) { msg(had.pending ? 'もう申請しています。相手の承認を待っています' : 'もうフレンドです'); return; }
+      if (reqs.some(q => q.uid === fid)) { await fb.acceptRequest(fid); msg('相手からの申請を承認しました。フレンドになりました'); }
+      else { await fb.addFriend(fid, code, profile.name); msg('申請しました。相手が承認するとフレンドになります'); }
       $('fr-code-in').value = '';
-      msg('フレンドになりました');
       await loadList();
     } catch (e) { msg(ERR(e)); }
   }
 
   async function loadList() {
-    const ids = await fb.friendIds();
-    list = await Promise.all(ids.map(async fid => {
+    const [mine, rq] = await Promise.all([fb.friendIds(), fb.requests().catch(() => [])]);
+    reqs = rq.filter(q => !mine.some(m => m.uid === q.uid)).map(q => ({ uid: q.uid, name: cleanName(q.name) || '(名前なし)' }));
+    list = await Promise.all(mine.map(async ({ uid: fid, code }) => {
+      if (!(await fb.isMutual(fid).catch(() => false))) return { uid: fid, pending: true, code };   // 相手がまだ承認していない
       const [p, rs] = await Promise.all([fb.getProfile(fid).catch(() => null), fb.results(pairId(uid, fid)).catch(() => [])]);
+      if (p?.name) names.set(fid, p.name);
       return { uid: fid, name: p?.name || '(名前なし)', seen: p?.seen, pub: p?.pub || {}, defense: validDefense(p?.defense) ? p.defense : null, record: tally(rs, uid) };
     }));
-    list.sort((a, b) => (b.seen || 0) - (a.seen || 0));
+    list.sort((a, b) => (!!a.pending - !!b.pending) || (b.seen || 0) - (a.seen || 0));
     renderList();
   }
 
   function renderList() {
     const box = $('fr-list');
     if (!profile) { box.replaceChildren(el('p', 'empty', '名前を決めると、フレンドコードが作られます')); return; }
-    if (!list.length) { box.replaceChildren(el('p', 'empty', 'まだフレンドがいません。フレンドコードを送り合って追加しましょう')); return; }
+    if (!list.length && !reqs.length) { box.replaceChildren(el('p', 'empty', 'まだフレンドがいません。フレンドコードを送って申請しましょう')); return; }
     const now = Date.now();
-    box.replaceChildren(...list.map(f => {
+    // 自分あての申請(承認 / 断る)
+    const reqRows = reqs.map(q => {
+      const row = el('div', 'fr-row fr-req');
+      const ok = el('button', 'primary', '承認'), no = el('button', 'fr-small', '断る');
+      ok.onclick = async () => { try { await fb.acceptRequest(q.uid); msg(`${q.name}さんとフレンドになりました`); await loadList(); } catch (e) { msg(ERR(e)); } };
+      no.onclick = async () => { try { await fb.declineRequest(q.uid); msg('申請を断りました'); await loadList(); } catch (e) { msg(ERR(e)); } };
+      const btns = el('div', 'fr-btns'); btns.append(ok, no);
+      row.append(el('div', 'fr-head', `${q.name}さんからフレンド申請`), btns);
+      return row;
+    });
+    // 承認待ち(自分が申請した)
+    const pendRows = list.filter(f => f.pending).map(f => {
+      const row = el('div', 'fr-row fr-pend');
+      const cancel = el('button', 'fr-small', '取り消す');
+      cancel.onclick = async () => { try { await fb.removeFriend(f.uid); msg('申請を取り消しました'); await loadList(); } catch (e) { msg(ERR(e)); } };
+      const btns = el('div', 'fr-btns'); btns.append(cancel);
+      row.append(el('div', 'fr-head', `承認待ち(コード ${f.code ? formatCode(f.code) : '—'})`), btns);
+      return row;
+    });
+    box.replaceChildren(...reqRows, ...list.filter(f => !f.pending).map(f => {
       const on = isOnline(f.seen, now);
       const row = el('div', 'fr-row');
       const head = el('div', 'fr-head');
@@ -226,7 +261,7 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
       btns.append(rt, tb, rm);
       row.append(head, team, rec, btns);
       return row;
-    }));
+    }), ...pendRows);
   }
 
   function render() { renderMe(); renderList(); if (profile) loadList().catch(e => msg(ERR(e))); }
@@ -248,6 +283,7 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
     reopen() { show('friends'); if (profile) { renderMe(); loadList().catch(() => {}); } },
     myName: () => profile?.name || '',
     myCode: () => profile?.code || '',
+    hideInvite,
     heartbeat,
   };
 }

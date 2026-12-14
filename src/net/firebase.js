@@ -38,20 +38,25 @@ export async function connect() {
   return { uid, google: isGoogle(auth.currentUser) };
 }
 
-// Google と連携する。すでに別の端末で連携済みの Google なら、そのアカウントに切り替える(switched: true)
+// Google と連携する。すでに別のアカウントで連携済みの Google なら、切り替えずに { conflict: cred } を返す
+// (切り替えると今の端末のフレンドと記録から離れるので、画面で確かめてから switchTo を呼ぶ)
 export async function linkGoogle() {
   const { A, auth } = await load();
   const provider = new A.GoogleAuthProvider();
   try {
     await A.linkWithPopup(auth.currentUser, provider);
-    return { uid: auth.currentUser.uid, switched: false };
+    return { uid: auth.currentUser.uid };
   } catch (e) {
     if (e?.code !== 'auth/credential-already-in-use') throw e;
     const cred = A.GoogleAuthProvider.credentialFromError(e);
     if (!cred) throw e;
-    await A.signInWithCredential(auth, cred);
-    return { uid: auth.currentUser.uid, switched: true };
+    return { conflict: cred };
   }
+}
+export async function switchTo(cred) {
+  const { A, auth } = await load();
+  await A.signInWithCredential(auth, cred);
+  return { uid: auth.currentUser.uid };
 }
 
 // ---- プロフィール ----
@@ -81,25 +86,49 @@ export async function lookupCode(code) {
 }
 
 // ---- フレンド ----
-export async function addFriend(fid) {
+// 自分の一覧に入れて、相手に申請を送る。相手が承認する(相手の一覧にも入る)とフレンド
+export async function addFriend(fid, code, myName) {
   const { F, db, uid } = await me();
   const b = F.writeBatch(db);
   const at = Date.now();
-  b.set(F.doc(db, 'users', uid, 'friends', fid), { at });
-  b.set(F.doc(db, 'users', fid, 'friends', uid), { at });
+  b.set(F.doc(db, 'users', uid, 'friends', fid), { at, code });
+  b.set(F.doc(db, 'users', fid, 'requests', uid), { at, name: myName });
   await b.commit();
+}
+// 申請を承認する(自分の一覧に入れて、申請を消す)
+export async function acceptRequest(fid) {
+  const { F, db, uid } = await me();
+  const b = F.writeBatch(db);
+  b.set(F.doc(db, 'users', uid, 'friends', fid), { at: Date.now() });
+  b.delete(F.doc(db, 'users', uid, 'requests', fid));
+  await b.commit();
+}
+export async function declineRequest(fid) {
+  const { F, db, uid } = await me();
+  await F.deleteDoc(F.doc(db, 'users', uid, 'requests', fid));
+}
+export async function requests() {
+  const { F, db, uid } = await me();
+  const s = await F.getDocs(F.collection(db, 'users', uid, 'requests'));
+  return s.docs.map(d => ({ uid: d.id, ...d.data() }));
+}
+// 相手も自分を一覧に入れているか(承認済みか)
+export async function isMutual(fid) {
+  const { F, db, uid } = await me();
+  return (await F.getDoc(F.doc(db, 'users', fid, 'friends', uid))).exists();
 }
 export async function removeFriend(fid) {
   const { F, db, uid } = await me();
   const b = F.writeBatch(db);
   b.delete(F.doc(db, 'users', uid, 'friends', fid));
   b.delete(F.doc(db, 'users', fid, 'friends', uid));
+  b.delete(F.doc(db, 'users', fid, 'requests', uid));   // 承認待ちの申請も取り消す
   await b.commit();
 }
 export async function friendIds() {
   const { F, db, uid } = await me();
   const s = await F.getDocs(F.collection(db, 'users', uid, 'friends'));
-  return s.docs.map(d => d.id);
+  return s.docs.map(d => ({ uid: d.id, code: d.data().code || '' }));
 }
 
 // ---- 勝敗 ----
@@ -114,9 +143,12 @@ export async function addResult(pair, { mode, winner }) {
 }
 
 // ---- 対戦の申し込み ----
-export async function sendInvite({ to, fromName, room }) {
+// turn: 部屋を作った人の通信(TURN)の設定。受けた人もこれでつなぐ(申し込みは2人にしか読めない)
+export async function sendInvite({ to, room, turn = {} }) {
   const { F, db, uid } = await me();
-  const r = await F.addDoc(F.collection(db, 'invites'), { from: uid, to, fromName, room, at: Date.now(), state: 'wait' });
+  const data = { from: uid, to, room, at: Date.now(), state: 'wait' };
+  if (turn.app && turn.key) { data.turnApp = turn.app; data.turnKey = turn.key; }
+  const r = await F.addDoc(F.collection(db, 'invites'), data);
   return r.id;
 }
 export async function setInvite(id, state) {

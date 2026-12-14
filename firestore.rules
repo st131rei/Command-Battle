@@ -1,26 +1,55 @@
 rules_version = '2';
-// Command-Battle のフレンド・PvP 用(2026-12-14)。Firebase コンソールの Firestore「ルール」に貼る
+// Command-Battle のフレンド・PvP 用(2026-12-14、セキュリティの見直し済み)。Firebase コンソールの Firestore「ルール」に貼る
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function me() { return request.auth.uid; }
+    // a が b をフレンドに入れている
+    function lists(a, b) { return exists(/databases/$(database)/documents/users/$(a)/friends/$(b)); }
+    // お互いにフレンド(どちらも相手を入れている)
+    function mutual(a, b) { return lists(a, b) && lists(b, a); }
+    // 時刻(ミリ秒)が今の前後1分以内
+    function nowish(t) { return t is int && t > request.time.toMillis() - 60000 && t < request.time.toMillis() + 60000; }
+    function str(v, max) { return v is string && v.size() <= max; }
+    function validProfile(d) {
+      return d.keys().hasOnly(['name', 'code', 'seen', 'defense', 'pub'])
+        && str(d.name, 12) && d.name.size() > 0
+        && d.code is string && d.code.size() == 8
+        && (!('seen' in d) || d.seen is int)
+        && (!('defense' in d) || d.defense == null || (d.defense is map && d.defense.keys().hasOnly(['fighters', 'power'])
+            && d.defense.fighters is list && d.defense.fighters.size() == 3 && d.defense.power is number))
+        && (!('pub' in d) || (d.pub is map && d.pub.keys().hasOnly(['icon', 'comment', 'rank', 'records'])
+            && (!('comment' in d.pub) || str(d.pub.comment, 20))
+            && (!('icon' in d.pub) || str(d.pub.icon, 32))
+            && (!('rank' in d.pub) || d.pub.rank is int)
+            && (!('records' in d.pub) || d.pub.records is map)));
+    }
 
-    // プロフィール(名前・フレンドコード・防衛編成・最後に開いた時刻)。uid を知っていれば読める、書くのは本人だけ
+    // プロフィール。読めるのは本人・フレンド(相手が自分を入れている)・自分に申請してきた人だけ
     match /users/{uid} {
-      allow get: if signedIn();   // 一覧で全員を読み出すこと(list)はできない
-      allow create, update: if signedIn() && me() == uid
-        && request.resource.data.name is string && request.resource.data.name.size() <= 12
-        && request.resource.data.code is string && request.resource.data.code.size() == 8
-        // 公開プロフィール(アイコン・一言 20文字まで・ランク・勝敗)
-        && (!('pub' in request.resource.data) || (request.resource.data.pub is map
-            && (!('comment' in request.resource.data.pub) || (request.resource.data.pub.comment is string && request.resource.data.pub.comment.size() <= 20))
-            && (!('icon' in request.resource.data.pub) || (request.resource.data.pub.icon is string && request.resource.data.pub.icon.size() <= 32))));
+      allow get: if signedIn() && (me() == uid || lists(uid, me()) || exists(/databases/$(database)/documents/users/$(me())/requests/$(uid)));
+      allow create: if signedIn() && me() == uid && validProfile(request.resource.data)
+        && get(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.uid == me();
+      allow update: if signedIn() && me() == uid && validProfile(request.resource.data)
+        && request.resource.data.code == resource.data.code;   // コードは変えられない
       allow delete: if false;
 
-      // フレンド一覧。本人が読む。登録・解除は本人か相手
+      // フレンド一覧。自分の一覧に書けるのは自分だけ(相手が勝手に入ることはない)。
+      // 読めるのは本人と、入れられた相手(承認されたか確かめるため)。解除は本人か相手
       match /friends/{fid} {
-        allow read: if signedIn() && me() == uid;
-        allow create, delete: if signedIn() && (me() == uid || me() == fid) && uid != fid;
+        allow read: if signedIn() && (me() == uid || me() == fid);
+        allow create: if signedIn() && me() == uid && uid != fid
+          && request.resource.data.keys().hasOnly(['at', 'code']) && nowish(request.resource.data.at);
+        allow delete: if signedIn() && (me() == uid || me() == fid);
+        allow update: if false;
+      }
+
+      // フレンド申請。作るのは申請する本人だけ、消すのは申請された人か申請した人
+      match /requests/{from} {
+        allow read: if signedIn() && (me() == uid || me() == from);
+        allow create: if signedIn() && me() == from && uid != from
+          && request.resource.data.keys().hasOnly(['at', 'name']) && nowish(request.resource.data.at) && str(request.resource.data.name, 12);
+        allow delete: if signedIn() && (me() == uid || me() == from);
         allow update: if false;
       }
     }
@@ -28,26 +57,38 @@ service cloud.firestore {
     // フレンドコード → uid。作るのは本人だけ、一度作ったら変えない
     match /codes/{code} {
       allow get: if signedIn();
-      allow create: if signedIn() && request.resource.data.uid == me() && code.size() == 8;
+      allow create: if signedIn() && code.size() == 8 && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == me();
       allow update, delete: if false;
     }
 
-    // 2人の勝敗。pair は2人の uid を小さい順に _ でつないだもの。当事者だけが読み、書いた結果は変えられない
+    // 2人の勝敗。お互いにフレンドの2人だけが読み書きできる。書いた結果は変えられない
+    // (勝ち負けは書いた人の申告。友人どうしなので信用する)
     match /pairs/{pair}/results/{rid} {
       allow read: if signedIn() && me() in pair.split('_');
-      allow create: if signedIn() && me() in pair.split('_')
+      allow create: if signedIn() && me() in pair.split('_') && pair.split('_').size() == 2
+        && mutual(pair.split('_')[0], pair.split('_')[1])
+        && request.resource.data.keys().hasOnly(['mode', 'winner', 'by', 'at'])
         && request.resource.data.by == me()
         && request.resource.data.mode in ['rt', 'team']
-        && (request.resource.data.winner == '' || request.resource.data.winner in pair.split('_'));
+        && (request.resource.data.winner == '' || request.resource.data.winner in pair.split('_'))
+        && nowish(request.resource.data.at);
       allow update, delete: if false;
     }
 
-    // 対戦の申し込み。送った人と受けた人だけが読み書きできる
+    // 対戦の申し込み。お互いにフレンドのときだけ送れる。送った人と受けた人だけが読み書きできる
     match /invites/{id} {
       allow read: if signedIn() && (resource.data.to == me() || resource.data.from == me());
-      allow create: if signedIn() && request.resource.data.from == me() && request.resource.data.to != me();
-      allow update: if signedIn() && (resource.data.to == me() || resource.data.from == me())
-        && request.resource.data.from == resource.data.from && request.resource.data.to == resource.data.to;
+      allow create: if signedIn() && request.resource.data.from == me() && request.resource.data.to != me()
+        && mutual(me(), request.resource.data.to)
+        && request.resource.data.keys().hasOnly(['from', 'to', 'room', 'at', 'state', 'turnApp', 'turnKey'])
+        && request.resource.data.state == 'wait' && nowish(request.resource.data.at)
+        && request.resource.data.room is string && request.resource.data.room.size() == 4
+        && (!('turnApp' in request.resource.data) || str(request.resource.data.turnApp, 100))
+        && (!('turnKey' in request.resource.data) || str(request.resource.data.turnKey, 200));
+      // 受けた人は返事(ok / no)だけ変えられる
+      allow update: if signedIn() && resource.data.to == me()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state'])
+        && request.resource.data.state in ['ok', 'no'];
       allow delete: if signedIn() && (resource.data.to == me() || resource.data.from == me());
     }
   }

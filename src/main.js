@@ -64,6 +64,8 @@ function show(id) {
   $('menu-btn').hidden = !tabbed;
   for (const b of $('tabbar').querySelectorAll('button')) b.classList.toggle('on', b.dataset.tab === id);
   if (id === 'home') renderHomeProfile();
+  // 対戦の申し込みは、タブの画面とフレンドの画面でだけ出す(対戦中などに残らないように)
+  if (!tabbed && id !== 'friends') { try { friends.hideInvite(); } catch { /* 起動直後はまだ無い */ } }
   if (id === 'home') renderHomeTeam();
   if (id === 'practice') renderPracticeTeam();
 }
@@ -298,7 +300,9 @@ function friendMatch(friend) {
   if (!friend) return {};
   return {
     onMatchStart: () => {},
-    onMatchEnd: (state, side) => {
+    onMatchEnd: (state, side, { hello } = {}) => {
+      // ホスト: 部屋に入ってきたのが申し込んだフレンド本人のときだけ記録する(部屋コードを当てた別の人なら記録しない)
+      if (side === 'A' && hello?.uid !== friend.uid) return '申し込んだ相手と違う人が入ったので、記録しませんでした';
       const note = ['フレンド戦の記録に入りました', settleFriend(state, side, 'friendRt')].filter(Boolean).join('・');
       if (side !== 'A') return note;
       addResult(pairId(friend.me, friend.uid), { mode: 'rt', winner: winnerUid(state.winner, { A: friend.me, B: friend.uid }) })
@@ -318,7 +322,7 @@ const friends = createFriends({
       friend: f, back: openFriendsTab, title: `${f.name}さんに申し込み中`,
       onCode: async code => {
         try {
-          inviteId = await sendInvite({ to: f.uid, fromName: f.myName, room: code });
+          inviteId = await sendInvite({ to: f.uid, room: code, turn: loadTurn() });
           if (done) { dropInvite(inviteId); return; }
           unwatch = await watchInvite(inviteId, inv => {
             if (inv?.state === 'no') lobby?.status(`${f.name}さんに断られました`);
@@ -337,7 +341,9 @@ const friends = createFriends({
   },
   onAccept: inv => {
     if (!myFighters()) { teamFirst(); return; }
-    online('join', inv.room, { friend: inv, back: openFriendsTab, title: `${inv.name}さんと対戦` });
+    // 部屋を作った人の通信設定(TURN)でつなぐ。自分の uid を hello で送り、相手が本人確認に使う
+    online('join', inv.room, { friend: inv, back: openFriendsTab, title: `${inv.name}さんと対戦`, helloExtra: { uid: inv.me },
+      turn: () => (inv.turn?.app && inv.turn?.key ? inv.turn : loadTurn()) });
   },
   onTeamBattle: f => {
     const mine = myFighters();

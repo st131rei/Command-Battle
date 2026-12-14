@@ -18,7 +18,8 @@ const REASONS = {
 // 部屋を作る / 入る → 対戦 → 終了・切断 までの流れ。DOM と通信をつなぐだけで、進行の判断は host.js / guest.js
 // フレンド対戦(2026-12-14): title で見出しを変え、onCode で部屋コードを受け取り(申し込みに載せる)、
 // onCleanup で後片付け(申し込みの削除)、back で戻る画面を変える
-export function startOnline(mode, { show, team, turn, audio, getSettings, onSettings, onMatchStart, onMatchEnd, initialCode = '', title = '', onCode = null, onCleanup = null, back = 'home' }) {
+// helloExtra: ゲストが最初に送る hello に足すもの(フレンド対戦: 自分の uid)。ホストは受け取った hello を onMatchEnd の3つ目で渡す
+export function startOnline(mode, { show, team, turn, audio, getSettings, onSettings, onMatchStart, onMatchEnd, initialCode = '', title = '', onCode = null, onCleanup = null, back = 'home', helloExtra = null }) {
   let link = null, screen = null, loop = null, draftLoop = null;
   let ended = false, over = false;
 
@@ -26,7 +27,8 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
   // 決着の結果を受け取ったら1試合に1回だけ知らせる(石・レベルの増減)。結果画面に出す1行を受け取る
   let resultNote = '';
   let lastState = null, mySide = null;   // 途中切断の勝ち負けに使う
-  const matchOver = (state, side) => { if (over) return; over = true; resultNote = onMatchEnd?.(state, side) || ''; };
+  let guestHello_ = null;   // ホスト: ゲストの hello(フレンド対戦で相手を確かめる)
+  const matchOver = (state, side) => { if (over) return; over = true; resultNote = onMatchEnd?.(state, side, { hello: guestHello_ }) || ''; };
   function cleanup() {
     ended = true;
     clearInterval(loop); clearInterval(draftLoop);
@@ -154,7 +156,7 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
           onCode?.(code);
         },
         onOpen: () => status('接続しました。準備中…'),
-        onData: msg => { if (!ended && !onSurrendered(msg)) apply(onGuest(match, msg, Date.now())); },
+        onData: msg => { if (msg?.t === 'hello' && !guestHello_) guestHello_ = msg; if (!ended && !onSurrendered(msg)) apply(onGuest(match, msg, Date.now())); },
         onClose,
       });
     });
@@ -170,7 +172,7 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
         if (ended) return;
         link = joinRoom(code, {
           ice,
-          onOpen: () => { status('接続しました。準備中…'); link.send(guestHello(view)); },
+          onOpen: () => { status('接続しました。準備中…'); link.send({ ...guestHello(view), ...(helloExtra || {}) }); },
           onData: msg => {
             if (ended || onSurrendered(msg)) return;   // やめた直後に届いたものは使わない
             const r = onHost(view, msg, Date.now());

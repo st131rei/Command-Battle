@@ -1,6 +1,7 @@
 import { activeTeam, fightersOf } from './teams.js';
 import { powerOfStats } from './power.js';
 import { knownFighter } from '../net/host.js';
+import { maxStatsOf } from './growth.js';
 
 // フレンドと PvP の、サーバーに依存しない部分(2026-12-14)。DOM・Firebase に触れない
 export const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // 見間違えやすい I・O・0・1 を除く
@@ -29,8 +30,11 @@ export function defenseOf(save) {
   return { fighters, power: fighters.reduce((a, f) => a + powerOfStats(f.charId, f.stats), 0) };
 }
 // サーバーから読んだ防衛編成が使えるか(古い版・壊れたデータで止まらないように)
+// ステータスは理論値(Lv50・覚醒5・上限まで)を超えたらおかしい(書き換えた値で無敵にならないように)
+const withinMax = f => { const m = maxStatsOf(f.charId); return Object.keys(m).every(k => f.stats[k] <= m[k] + 1); };
 export const validDefense = d => !!d && Array.isArray(d.fighters) && d.fighters.length === 3
-  && d.fighters.every(f => f && typeof f.charId === 'string' && f.stats && typeof f.stats === 'object' && knownFighter(f));
+  && (d.power === undefined || (typeof d.power === 'number' && Number.isFinite(d.power)))
+  && d.fighters.every(f => f && typeof f.charId === 'string' && f.stats && typeof f.stats === 'object' && knownFighter(f) && withinMax(f));
 
 // 結果の一覧 → 自分から見た勝敗。results: [{ mode: 'rt'|'team', winner: uid|'' }]
 export function tally(results, me) {
@@ -48,7 +52,8 @@ export function tally(results, me) {
 export const recordText = r => `${r.win}勝${r.lose}敗${r.draw ? r.draw + '分' : ''}`;
 
 // 申し込みがまだ有効か
-export const inviteFresh = (inv, now) => !!inv && inv.state === 'wait' && typeof inv.at === 'number' && now - inv.at < INVITE_MS;
+// 未来の時刻(書き換え)は 1分まで(ずっと残る申し込みにならないように)
+export const inviteFresh = (inv, now) => !!inv && inv.state === 'wait' && typeof inv.at === 'number' && now - inv.at < INVITE_MS && inv.at - now < INVITE_MS;
 
 // 対戦の勝者(side 'A'|'B'|'draw')→ 記録に書く uid
 export const winnerUid = (winner, sides) => (winner === 'A' || winner === 'B' ? sides[winner] : '');

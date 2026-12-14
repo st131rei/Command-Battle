@@ -55,3 +55,14 @@ test('勝敗の集計と勝者の uid', () => {
   assert.equal(winnerUid('A', { A: 'me', B: 'you' }), 'me');
   assert.equal(winnerUid('draw', { A: 'me', B: 'you' }), '');
 });
+
+test('見直し: 未来の申し込みは無効、理論値を超える編成は使えない', () => {
+  assert.ok(!inviteFresh({ state: 'wait', at: 9e15 }, 0));
+  const ids = ['nakata-ssr', 'ogata-sr', 'yamaguchi-sr'];
+  let s = { ...newSave(), roster: Object.fromEntries(ids.map(id => [id, newOwned()])) };
+  const d = defenseOf(setTeam(s, 0, ids));
+  const big = { ...d, fighters: [{ ...d.fighters[0], stats: { ...d.fighters[0].stats, atk: 1e300 } }, ...d.fighters.slice(1)] };
+  assert.ok(!validDefense(big));
+  assert.ok(!validDefense({ ...d, power: 'x' }));
+  assert.ok(validDefense(d));
+});
