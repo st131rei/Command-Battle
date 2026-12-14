@@ -1,0 +1,50 @@
+rules_version = '2';
+// Command-Battle のフレンド・PvP 用(2026-12-14)。Firebase コンソールの Firestore「ルール」に貼る
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+
+    // プロフィール(名前・フレンドコード・防衛編成・最後に開いた時刻)。uid を知っていれば読める、書くのは本人だけ
+    match /users/{uid} {
+      allow get: if signedIn();   // 一覧で全員を読み出すこと(list)はできない
+      allow create, update: if signedIn() && me() == uid
+        && request.resource.data.name is string && request.resource.data.name.size() <= 12
+        && request.resource.data.code is string && request.resource.data.code.size() == 8;
+      allow delete: if false;
+
+      // フレンド一覧。本人が読む。登録・解除は本人か相手
+      match /friends/{fid} {
+        allow read: if signedIn() && me() == uid;
+        allow create, delete: if signedIn() && (me() == uid || me() == fid) && uid != fid;
+        allow update: if false;
+      }
+    }
+
+    // フレンドコード → uid。作るのは本人だけ、一度作ったら変えない
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == me() && code.size() == 8;
+      allow update, delete: if false;
+    }
+
+    // 2人の勝敗。pair は2人の uid を小さい順に _ でつないだもの。当事者だけが読み、書いた結果は変えられない
+    match /pairs/{pair}/results/{rid} {
+      allow read: if signedIn() && me() in pair.split('_');
+      allow create: if signedIn() && me() in pair.split('_')
+        && request.resource.data.by == me()
+        && request.resource.data.mode in ['rt', 'team']
+        && (request.resource.data.winner == '' || request.resource.data.winner in pair.split('_'));
+      allow update, delete: if false;
+    }
+
+    // 対戦の申し込み。送った人と受けた人だけが読み書きできる
+    match /invites/{id} {
+      allow read: if signedIn() && (resource.data.to == me() || resource.data.from == me());
+      allow create: if signedIn() && request.resource.data.from == me() && request.resource.data.to != me();
+      allow update: if signedIn() && (resource.data.to == me() || resource.data.from == me())
+        && request.resource.data.from == resource.data.from && request.resource.data.to == resource.data.to;
+      allow delete: if signedIn() && (resource.data.to == me() || resource.data.from == me());
+    }
+  }
+}

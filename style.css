@@ -513,3 +513,37 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
 .rb-body { flex: 1; min-width: 0; overflow-y: auto; font-size: 13px; line-height: 1.55; background: #10152a; border: 1px solid #3a4670; border-radius: 10px; padding: 4px 12px 10px; }
 .rb-body .gd-h { margin-top: 10px; }
 .rb-body p { margin: 3px 0 3px 4px; }
+
+/* フレンド(2026-12-14) */
+.friends-btn { min-width: 200px; }
+#friends:not([hidden]) { display: flex; gap: 10px; padding: 8px 10px; height: 100%; box-sizing: border-box; }
+.fr-side { width: 34%; min-width: 220px; display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow-y: auto; }
+.fr-side h2 { margin: 0; font-size: 18px; }
+.fr-me { display: flex; flex-direction: column; gap: 5px; background: #10152a; border: 1px solid #3a4670; border-radius: 8px; padding: 6px 8px; }
+.fr-me:empty { display: none; }
+.fr-lead { font-size: 13px; color: #cfd8f5; }
+.fr-name { display: flex; align-items: center; gap: 8px; font-size: 17px; }
+.fr-code { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #cfd8f5; }
+.fr-code b { font-size: 17px; color: #9fd0ff; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+.fr-small { font-size: 12px; padding: 3px 10px; min-height: 30px; background: #2a3350; border: 1px solid #5a6a98; }
+.fr-google.done { opacity: .7; }
+.fr-name-in, #fr-code-in { background: #0e1220; color: #fff; border: 1px solid #3a4670; border-radius: 6px; padding: 6px 8px; font-size: 16px; min-width: 0; }
+.fr-add { display: flex; gap: 6px; }
+.fr-add:not([hidden]) { display: flex; }
+.fr-add input { flex: 1; }
+.fr-side .note { margin: 0; font-size: 12px; min-height: 1em; }
+.fr-foot { margin-top: auto; display: flex; gap: 8px; }
+.fr-foot button { flex: 1; min-height: 40px; }
+.fr-list { flex: 1; min-width: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.fr-list .empty { color: #9fb0d8; margin: auto; text-align: center; }
+.fr-row { background: #141a2e; border: 1px solid #3a4670; border-radius: 8px; padding: 6px 10px; display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
+.fr-head { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.fr-dot { width: 10px; height: 10px; border-radius: 50%; background: #555c70; }
+.fr-dot.on { background: #4adf7a; box-shadow: 0 0 6px #4adf7a; }
+.fr-on { font-size: 11px; color: #9fb0d8; }
+.fr-team { color: #cfd8f5; }
+.fr-rec { color: #ffe0a0; font-weight: 700; }
+.fr-btns { display: flex; gap: 6px; justify-content: flex-end; }
+.fr-btns .primary { font-size: 13px; min-height: 34px; padding: 4px 12px; }
+.fr-invite { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; }
+.fr-invite[hidden] { display: none; }

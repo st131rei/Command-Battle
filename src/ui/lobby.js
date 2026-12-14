@@ -16,7 +16,9 @@ const REASONS = {
 };
 
 // 部屋を作る / 入る → 対戦 → 終了・切断 までの流れ。DOM と通信をつなぐだけで、進行の判断は host.js / guest.js
-export function startOnline(mode, { show, team, turn, audio, getSettings, onSettings, onMatchStart, onMatchEnd, initialCode = '' }) {
+// フレンド対戦(2026-12-14): title で見出しを変え、onCode で部屋コードを受け取り(申し込みに載せる)、
+// onCleanup で後片付け(申し込みの削除)、back で戻る画面を変える
+export function startOnline(mode, { show, team, turn, audio, getSettings, onSettings, onMatchStart, onMatchEnd, initialCode = '', title = '', onCode = null, onCleanup = null, back = 'home' }) {
   let link = null, screen = null, loop = null, draftLoop = null;
   let ended = false, over = false;
 
@@ -31,8 +33,9 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
     try { link?.close(); } catch { /* 無視 */ }
     screen?.destroy(); screen = null;
     $('notice').hidden = true;
+    try { onCleanup?.(); } catch { /* 無視 */ }
   }
-  function goHome() { cleanup(); show('home'); audio.playBgm('bgm-home'); }
+  function goHome() { cleanup(); typeof back === 'function' ? back() : show(back); audio.playBgm('bgm-home'); }
   function notice(text) {
     if (ended) return;
     $('notice-text').textContent = text;
@@ -108,7 +111,7 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
 
   // ---- 画面の準備 ----
   show('lobby');
-  $('lobby-title').textContent = mode === 'host' ? '部屋を作る' : '部屋に入る';
+  $('lobby-title').textContent = title || (mode === 'host' ? '部屋を作る' : '部屋に入る');
   $('lobby-host').hidden = mode !== 'host';
   $('lobby-join').hidden = mode !== 'join';
   $('lobby-link').hidden = true;
@@ -147,7 +150,8 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
             try { await navigator.clipboard.writeText(url); status('招待リンクをコピーしました。相手に送ってください'); }
             catch { const i = $('lobby-link'); i.hidden = false; i.value = url; i.select(); status('このリンクをコピーして相手に送ってください'); }
           };
-          status('相手を待っています…(このコードかリンクを相手に送ってください)');
+          status(onCode ? '相手の返事を待っています…' : '相手を待っています…(このコードかリンクを相手に送ってください)');
+          onCode?.(code);
         },
         onOpen: () => status('接続しました。準備中…'),
         onData: msg => { if (!ended && !onSurrendered(msg)) apply(onGuest(match, msg, Date.now())); },
@@ -197,5 +201,5 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
     $('join-go').onclick = go;
     if (initialCode) go();
   }
-  return { cancel: goHome };
+  return { cancel: goHome, status: t => { if (!ended) status(t); } };
 }

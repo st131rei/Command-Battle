@@ -1,0 +1,57 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { makeFriendCode, normalizeFriendCode, formatCode, cleanName, pairId, isOnline, defenseOf, validDefense, tally, recordText, inviteFresh, winnerUid, CODE_CHARS, ONLINE_MS, INVITE_MS } from '../src/game/friends.js';
+import { newSave, newOwned } from '../src/game/save.js';
+import { setTeam } from '../src/game/teams.js';
+import { makeRng } from '../src/battle/rng.js';
+
+test('フレンドコード: 8文字・見間違えやすい字なし・入力の正規化', () => {
+  const c = makeFriendCode(makeRng(1));
+  assert.equal(c.length, 8);
+  assert.ok([...c].every(ch => CODE_CHARS.includes(ch)));
+  assert.ok(!/[IO01]/.test(CODE_CHARS));
+  assert.equal(normalizeFriendCode(' k7q2-m9xa '), 'K7Q2M9XA');
+  assert.equal(normalizeFriendCode('K7Q2M9X'), '');
+  assert.equal(normalizeFriendCode('K7Q2M9XO'), '');
+  assert.equal(formatCode('K7Q2M9XA'), 'K7Q2-M9XA');
+});
+
+test('名前は空白を詰めて12文字まで。pairId は順番によらない', () => {
+  assert.equal(cleanName('  た  ろう  '), 'た ろう');
+  assert.equal(cleanName('あ'.repeat(20)).length, 12);
+  assert.equal(pairId('b', 'a'), 'a_b');
+  assert.equal(pairId('a', 'b'), 'a_b');
+});
+
+test('オンライン・申し込みの有効時間', () => {
+  assert.ok(isOnline(1000, 1000 + ONLINE_MS - 1));
+  assert.ok(!isOnline(1000, 1000 + ONLINE_MS));
+  assert.ok(!isOnline(undefined, 5));
+  assert.ok(inviteFresh({ state: 'wait', at: 0 }, INVITE_MS - 1));
+  assert.ok(!inviteFresh({ state: 'wait', at: 0 }, INVITE_MS));
+  assert.ok(!inviteFresh({ state: 'no', at: 0 }, 1));
+});
+
+test('防衛編成は「使う編成」を育成込みで。無ければ null。読んだデータの検査', () => {
+  const ids = ['nakata-ssr', 'ogata-sr', 'yamaguchi-sr'];
+  let s = { ...newSave(), roster: Object.fromEntries(ids.map(id => [id, newOwned()])) };
+  assert.equal(defenseOf(s), null);
+  s = setTeam(s, 0, ids);
+  const d = defenseOf(s);
+  assert.deepEqual(d.fighters.map(f => f.charId), ids);
+  assert.ok(d.power > 0);
+  assert.ok(validDefense(d));
+  assert.ok(!validDefense({ fighters: d.fighters.slice(0, 2) }));
+  assert.ok(!validDefense({ fighters: [...d.fighters.slice(0, 2), { charId: 'nobody', stats: d.fighters[0].stats }] }));
+  assert.ok(!validDefense({ fighters: [...d.fighters.slice(0, 2), { charId: 'ogata-sr', stats: { hp: 'x' } }] }));
+  assert.ok(!validDefense(null));
+});
+
+test('勝敗の集計と勝者の uid', () => {
+  const t = tally([{ mode: 'rt', winner: 'me' }, { mode: 'rt', winner: 'you' }, { mode: 'team', winner: '' }, { mode: 'team', winner: 'me' }, { mode: 'x', winner: 'me' }, null], 'me');
+  assert.deepEqual(t, { rt: { win: 1, lose: 1, draw: 0 }, team: { win: 1, lose: 0, draw: 1 } });
+  assert.equal(recordText(t.team), '1勝0敗1分');
+  assert.equal(recordText(t.rt), '1勝1敗');
+  assert.equal(winnerUid('A', { A: 'me', B: 'you' }), 'me');
+  assert.equal(winnerUid('draw', { A: 'me', B: 'you' }), '');
+});

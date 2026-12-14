@@ -22,8 +22,19 @@
         <button id="btn-host" class="primary">部屋を作る</button>
         <button id="btn-join" class="primary">部屋に入る</button>
       </div>
+      <button id="btn-friends" class="primary friends-btn">フレンド</button>
       <p id="home-team" class="note"></p>
       <p id="install-hint" class="note hint" hidden>ホーム画面に追加すると、全画面で遊べます</p>
+    </section>
+    <section id="friends" class="screen" hidden>
+      <div class="fr-side">
+        <h2>フレンド</h2>
+        <div id="fr-me" class="fr-me"></div>
+        <div id="fr-add-row" class="fr-add" hidden><input id="fr-code-in" type="text" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="相手のフレンドコード"><button id="fr-add">追加</button></div>
+        <p id="fr-msg" class="note"></p>
+        <div class="fr-foot"><button id="fr-reload">更新</button><button id="fr-back" class="back-like">もどる</button></div>
+      </div>
+      <div id="fr-list" class="fr-list"></div>
     </section>
     <section id="practice" class="screen" hidden>
       <h2>CPU戦</h2>
@@ -150,6 +161,7 @@
       <button data-tab="practice">CPU戦</button>
     </nav>
   </div>
+  <div id="fr-invite" class="fr-invite" hidden><div class="notice-box"><p id="fr-invite-text"></p><div class="home-row"><button id="fr-invite-ok" class="primary">受ける</button><button id="fr-invite-no">断る</button></div></div></div>
   <div id="notice" hidden><div class="notice-box"><p id="notice-text"></p><button id="notice-home" class="primary">ホームに戻る</button></div></div>
   <div id="rotate"><p>スマホを横にしてね</p></div>
   <script type="module" src="src/main.js"></script>
