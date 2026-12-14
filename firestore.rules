@@ -1,22 +1,23 @@
 rules_version = '2';
-// Command-Battle のフレンド・PvP 用(2026-12-14、セキュリティの見直し済み)。Firebase コンソールの Firestore「ルール」に貼る
+// Command-Battle friends / PvP rules (2026-12-14, security reviewed). Paste into Firebase console > Firestore > Rules.
+// Comments are ASCII only: the console editor rejects Japanese in some comments.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function me() { return request.auth.uid; }
-    // a が b をフレンドに入れている
+    // a has b in their friend list
     function lists(a, b) { return exists(/databases/$(database)/documents/users/$(a)/friends/$(b)); }
-    // お互いにフレンド(どちらも相手を入れている)
+    // both list each other
     function mutual(a, b) { return lists(a, b) && lists(b, a); }
-    // 時刻(ミリ秒)が今の前後10分以内(端末の時計のずれを許す)
+    // time (ms) within 10 minutes of now (allows device clock skew)
     function nowish(t) { return t is int && t > request.time.toMillis() - 600000 && t < request.time.toMillis() + 600000; }
     function str(v, max) { return v is string && v.size() <= max; }
-    // 編成の1人: キャラの id と6つのステータスだけ(大きなデータを書き込めないように)
+    // one fighter: character id and the six stats only (no large documents)
     function validFighter(f) {
       return f is map && f.keys().hasOnly(['charId', 'stats']) && str(f.charId, 32)
         && f.stats is map && f.stats.keys().hasOnly(['hp', 'mp', 'atk', 'def', 'spd', 'foc']);
     }
-    // 1種類の勝敗: 勝ち・負け・引き分けの数だけ
+    // one record: win / lose / draw counts only
     function validRecord(r) { return r is map && r.keys().hasOnly(['win', 'lose', 'draw']); }
     function validRecords(rs) {
       return rs is map && rs.keys().hasOnly(['cpu', 'online', 'friendRt', 'friendTeam'])
@@ -27,7 +28,7 @@ service cloud.firestore {
       return d.keys().hasOnly(['name', 'code', 'seen', 'defense', 'pub'])
         && str(d.name, 12) && d.name.size() > 0
         && d.code is string && d.code.size() == 8
-        && (!('seen' in d) || (d.seen is int && d.seen < request.time.toMillis() + 600000))   // ずっとオンラインに見せかけられないように
+        && (!('seen' in d) || (d.seen is int && d.seen < request.time.toMillis() + 600000))   // cannot fake being online forever
         && (!('defense' in d) || d.defense == null || (d.defense is map && d.defense.keys().hasOnly(['fighters', 'power'])
             && d.defense.fighters is list && d.defense.fighters.size() == 3 && d.defense.power is number
             && validFighter(d.defense.fighters[0]) && validFighter(d.defense.fighters[1]) && validFighter(d.defense.fighters[2])))
@@ -38,17 +39,17 @@ service cloud.firestore {
             && (!('records' in d.pub) || validRecords(d.pub.records))));
     }
 
-    // プロフィール。読めるのは本人・フレンド(相手が自分を入れている)・自分に申請してきた人だけ
+    // profile: readable by the owner, by people the owner listed, and by people who sent me a request
     match /users/{uid} {
       allow get: if signedIn() && (me() == uid || lists(uid, me()) || exists(/databases/$(database)/documents/users/$(me())/requests/$(uid)));
       allow create: if signedIn() && me() == uid && validProfile(request.resource.data)
         && get(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.uid == me();
       allow update: if signedIn() && me() == uid && validProfile(request.resource.data)
-        && request.resource.data.code == resource.data.code;   // コードは変えられない
+        && request.resource.data.code == resource.data.code;   // friend code cannot change
       allow delete: if false;
 
-      // フレンド一覧。自分の一覧に書けるのは自分だけ(相手が勝手に入ることはない)。
-      // 読めるのは本人と、入れられた相手(承認されたか確かめるため)。解除は本人か相手
+      // friend list: only the owner writes it (nobody can add themselves).
+      // readable by the owner and the listed friend (to check acceptance); either can remove
       match /friends/{fid} {
         allow read: if signedIn() && (me() == uid || me() == fid);
         allow create: if signedIn() && me() == uid && uid != fid
@@ -57,7 +58,7 @@ service cloud.firestore {
         allow update: if false;
       }
 
-      // フレンド申請。作るのは申請する本人だけ、消すのは申請された人か申請した人
+      // friend request: created by the requester; deleted by either side
       match /requests/{from} {
         allow read: if signedIn() && (me() == uid || me() == from);
         allow create: if signedIn() && me() == from && uid != from
@@ -67,8 +68,8 @@ service cloud.firestore {
       }
     }
 
-    // フレンドコード → uid。作るのは本人だけ、一度作ったら変えない。
-    // プロフィールを作る前だけ作れる(1人で大量のコードを取れないように)。使う文字はゲームと同じ
+    // friend code -> uid. Created by the owner only, never changed.
+    // only before the profile exists (no hoarding codes); same characters as the game
     match /codes/{code} {
       allow get: if signedIn();
       allow create: if signedIn() && code.matches('^[A-HJ-NP-Z2-9]{8}$')
@@ -77,8 +78,8 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // 2人の勝敗。お互いにフレンドの2人だけが読み書きできる。書いた結果は変えられない
-    // (勝ち負けは書いた人の申告。友人どうしなので信用する)
+    // results between two mutual friends; cannot be changed after writing
+    // (self-reported by the writer; trusted among friends)
     match /pairs/{pair}/results/{rid} {
       allow read: if signedIn() && me() in pair.split('_');
       allow create: if signedIn() && me() in pair.split('_') && pair.split('_').size() == 2
@@ -91,7 +92,7 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // 対戦の申し込み。お互いにフレンドのときだけ送れる。送った人と受けた人だけが読み書きできる
+    // match invites: only between mutual friends; only sender and receiver can access
     match /invites/{id} {
       allow read: if signedIn() && (resource.data.to == me() || resource.data.from == me());
       allow create: if signedIn() && request.resource.data.from == me() && request.resource.data.to != me()
@@ -101,7 +102,7 @@ service cloud.firestore {
         && request.resource.data.room is string && request.resource.data.room.size() == 4
         && (!('turnApp' in request.resource.data) || str(request.resource.data.turnApp, 100))
         && (!('turnKey' in request.resource.data) || str(request.resource.data.turnKey, 200));
-      // 受けた人は返事(ok / no)だけ変えられる
+      // the receiver may only change state to ok / no
       allow update: if signedIn() && resource.data.to == me()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state'])
         && request.resource.data.state in ['ok', 'no'];
