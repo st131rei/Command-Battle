@@ -1,5 +1,6 @@
 import { TURN_MS } from '../battle/session.js';
 import { PROTOCOL, validMessage } from './protocol.js';
+import { CHARACTERS } from '../data/characters.js';
 
 // ゲストの進行(純粋)。計算はせず、ホストから届いた結果を画面に渡すだけ
 export function createGuest(team) {
@@ -14,6 +15,8 @@ export function onHost(view, msg, now) {
   if (!validMessage(msg)) return same(view);
   switch (msg.t) {
     case 'start':
+      // 知らないキャラ(画像の読み込み先に使う id)が入っていたら使わない
+      if (!Array.isArray(msg.state?.units) || !msg.state.units.every(u => typeof u?.charId === 'string' && Object.hasOwn(CHARACTERS, u.charId))) return same(view);
       return { view: { ...view, phase: 'battle', turn: msg.state.turn, deadlineAt: Infinity, lastDraft: '' }, out: null, show: { type: 'start', state: msg.state } };
     case 'timer':
       return msg.turn === view.turn ? same({ ...view, deadlineAt: now + msg.ms }) : same(view);

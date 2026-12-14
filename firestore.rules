@@ -8,21 +8,34 @@ service cloud.firestore {
     function lists(a, b) { return exists(/databases/$(database)/documents/users/$(a)/friends/$(b)); }
     // お互いにフレンド(どちらも相手を入れている)
     function mutual(a, b) { return lists(a, b) && lists(b, a); }
-    // 時刻(ミリ秒)が今の前後1分以内
-    function nowish(t) { return t is int && t > request.time.toMillis() - 60000 && t < request.time.toMillis() + 60000; }
+    // 時刻(ミリ秒)が今の前後10分以内(端末の時計のずれを許す)
+    function nowish(t) { return t is int && t > request.time.toMillis() - 600000 && t < request.time.toMillis() + 600000; }
     function str(v, max) { return v is string && v.size() <= max; }
+    // 編成の1人: キャラの id と6つのステータスだけ(大きなデータを書き込めないように)
+    function validFighter(f) {
+      return f is map && f.keys().hasOnly(['charId', 'stats']) && str(f.charId, 32)
+        && f.stats is map && f.stats.keys().hasOnly(['hp', 'mp', 'atk', 'def', 'spd', 'foc']);
+    }
+    // 1種類の勝敗: 勝ち・負け・引き分けの数だけ
+    function validRecord(r) { return r is map && r.keys().hasOnly(['win', 'lose', 'draw']); }
+    function validRecords(rs) {
+      return rs is map && rs.keys().hasOnly(['cpu', 'online', 'friendRt', 'friendTeam'])
+        && (!('cpu' in rs) || validRecord(rs.cpu)) && (!('online' in rs) || validRecord(rs.online))
+        && (!('friendRt' in rs) || validRecord(rs.friendRt)) && (!('friendTeam' in rs) || validRecord(rs.friendTeam));
+    }
     function validProfile(d) {
       return d.keys().hasOnly(['name', 'code', 'seen', 'defense', 'pub'])
         && str(d.name, 12) && d.name.size() > 0
         && d.code is string && d.code.size() == 8
-        && (!('seen' in d) || d.seen is int)
+        && (!('seen' in d) || (d.seen is int && d.seen < request.time.toMillis() + 600000))   // ずっとオンラインに見せかけられないように
         && (!('defense' in d) || d.defense == null || (d.defense is map && d.defense.keys().hasOnly(['fighters', 'power'])
-            && d.defense.fighters is list && d.defense.fighters.size() == 3 && d.defense.power is number))
+            && d.defense.fighters is list && d.defense.fighters.size() == 3 && d.defense.power is number
+            && validFighter(d.defense.fighters[0]) && validFighter(d.defense.fighters[1]) && validFighter(d.defense.fighters[2])))
         && (!('pub' in d) || (d.pub is map && d.pub.keys().hasOnly(['icon', 'comment', 'rank', 'records'])
             && (!('comment' in d.pub) || str(d.pub.comment, 20))
             && (!('icon' in d.pub) || str(d.pub.icon, 32))
             && (!('rank' in d.pub) || d.pub.rank is int)
-            && (!('records' in d.pub) || d.pub.records is map)));
+            && (!('records' in d.pub) || validRecords(d.pub.records))));
     }
 
     // プロフィール。読めるのは本人・フレンド(相手が自分を入れている)・自分に申請してきた人だけ
@@ -54,10 +67,13 @@ service cloud.firestore {
       }
     }
 
-    // フレンドコード → uid。作るのは本人だけ、一度作ったら変えない
+    // フレンドコード → uid。作るのは本人だけ、一度作ったら変えない。
+    // プロフィールを作る前だけ作れる(1人で大量のコードを取れないように)。使う文字はゲームと同じ
     match /codes/{code} {
       allow get: if signedIn();
-      allow create: if signedIn() && code.size() == 8 && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == me();
+      allow create: if signedIn() && code.matches('^[A-HJ-NP-Z2-9]{8}$')
+        && !exists(/databases/$(database)/documents/users/$(me()))
+        && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == me();
       allow update, delete: if false;
     }
 

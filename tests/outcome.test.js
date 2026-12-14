@@ -49,3 +49,13 @@ test('途中切断は負け: 対戦中の印が残ったまま開き直すと負
   assert.equal(q.save, done);
   assert.equal(q.note, '');
 });
+
+test('見直し: 対戦中の印が新しい間は、ほかのタブがその対戦を進行中とみなす', async () => {
+  const { matchLive, LIVE_MS, startMatch: sm } = await import('../src/game/outcome.js');
+  const s = sm(base(), ['nakata-ssr'], 'cpu', 'abc');
+  assert.equal(s.pendingMatch.id, 'abc');
+  assert.ok(matchLive(s, { id: 'abc', at: 1000 }, 1000 + LIVE_MS - 1));
+  assert.ok(!matchLive(s, { id: 'abc', at: 1000 }, 1000 + LIVE_MS + 1));   // 古い印: 閉じた対戦
+  assert.ok(!matchLive(s, { id: 'xyz', at: 1000 }, 1000));                 // 別の対戦の印
+  assert.ok(!matchLive(sm(base(), ['nakata-ssr']), { id: '', at: 1000 }, 1000));   // 印の無い古い対戦
+});

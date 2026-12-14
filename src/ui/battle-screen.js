@@ -67,11 +67,17 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     cards[u.id] = card;
   }
 
+  let destroyed = false;
   // 長押しで詳細。長押しの後の click は捨てる
   function bindPress(node, onClick, onLong) {
     let t = null, long = false, x0 = 0, y0 = 0;
     const clear = () => { clearTimeout(t); t = null; };
-    node.addEventListener('pointerdown', e => { long = false; clear(); x0 = e.clientX; y0 = e.clientY; t = setTimeout(() => { long = true; afterLong = true; onLong(); }, LONG_PRESS_MS); });
+    node.addEventListener('pointerdown', e => {
+      long = false; clear(); x0 = e.clientX; y0 = e.clientY;
+      const wasOver = phase === 'over';
+      // 押している間に決着した・画面を片付けたときは出さない(決着の後に押し始めたなら出す)
+      t = setTimeout(() => { if (destroyed || (phase === 'over' && !wasOver)) return; long = true; afterLong = true; onLong(); }, LONG_PRESS_MS);
+    });
     node.addEventListener('pointermove', e => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) clear(); });   // 指がずれたら長押しにしない
     for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) node.addEventListener(ev, clear);
     node.addEventListener('contextmenu', e => e.preventDefault());
@@ -521,6 +527,6 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     currentCommands() { return phase === 'pick' ? commandsOf(picker) : {}; },
     setRemaining(ms) { timerEl.textContent = phase === 'pick' || phase === 'wait' ? fmtTime(ms) : ''; },
     setSettings(s) { opts = { ...s }; drawControls(); },
-    destroy() { clearInterval(iconTimer); cancelBeat?.(); cancelBeat = null; root.removeEventListener('click', onSkipTap, true); root.removeEventListener('pointerdown', onPointerDown, true); root.classList.remove('playing'); root.replaceChildren(); },
+    destroy() { destroyed = true; audio?.stopVoice?.(); clearInterval(iconTimer); cancelBeat?.(); cancelBeat = null; root.removeEventListener('click', onSkipTap, true); root.removeEventListener('pointerdown', onPointerDown, true); root.classList.remove('playing'); root.replaceChildren(); },
   };
 }

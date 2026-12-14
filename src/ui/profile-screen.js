@@ -13,7 +13,7 @@ const clean = (s, max) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, m
 export function profileBadge(p, rank) {
   const b = el('div', 'pf-badge');
   const ic = el('div', 'pf-ic');
-  if (p.icon && CHARACTERS[p.icon]) ic.append(portrait({ ...CHARACTERS[p.icon], charId: p.icon }, 'face'));
+  if (p.icon && Object.hasOwn(CHARACTERS, p.icon)) ic.append(portrait({ ...CHARACTERS[p.icon], charId: p.icon }, 'face'));
   else ic.textContent = '?';
   const t = el('div', 'pf-bt');
   t.append(el('b', null, p.name || '名前なし'), el('span', null, `ランク ${rank}`));
@@ -28,7 +28,7 @@ export function openProfile({ show, getSave, setSave, audio, code = () => '' }) 
     // 左: 自分の札
     const card = $('pf-card');
     const pic = el('div', 'pf-pic');
-    if (p.icon && CHARACTERS[p.icon]) pic.append(portrait({ ...CHARACTERS[p.icon], charId: p.icon }, 'bust'));
+    if (p.icon && Object.hasOwn(CHARACTERS, p.icon)) pic.append(portrait({ ...CHARACTERS[p.icon], charId: p.icon }, 'bust'));
     else pic.append(el('div', 'pf-noicon', 'アイコン未設定'));
     const info = el('div', 'pf-info');
     const bar = el('div', 'rd-bar'), fill = el('i');

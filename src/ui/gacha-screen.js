@@ -121,6 +121,10 @@ export function openGacha({ show, getSave, setSave, audio }) {
     $('gacha-10').disabled = s.stones < PULL_COST * 10;
   };
   const go = times => {
+    // 画面を開いたまま期間が変わっていたら、今のピックアップで引く(期間が終わったものは引かない)
+    const before = cur.pickup;
+    drawBanner();
+    if (cur.pickup !== before) return;   // 切り替わった: 新しいガチャを見てから引き直してもらう
     const r = pull(getSave(), times, Math.random, { pickup: cur.pickup });
     if (!r.results) return;
     setSave(r.save);

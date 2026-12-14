@@ -65,7 +65,7 @@ function act(ctx, id, cmd, opts = {}) {
       applySkill(ctx, u, skill, again, opts);
     }
   }
-  addGauge(ctx, u, BALANCE.gauge.action);   // 技を使ったら(攻撃に限らず)+15
+  addGauge(ctx, u, BALANCE.gauge.action);   // 技を使ったら(攻撃に限らず)+15(必殺技も、0 に戻したあと +15)
 }
 
 // 必殺技: そのターンにその側で必殺技を選んだ人数で連携倍率を決め、撃った全員に掛ける(撃つのは一番早い必殺のキャラの番にまとめて)。
@@ -74,7 +74,8 @@ function fireSpecial(ctx, id, cmd, fired, usedPairs, count, extraMult) {
   const u = getUnit(ctx.state, id);
   if (!u.alive) return;
   const mine = fired[u.side];
-  const n = count[u.side];
+  // 連携の人数: 必殺技を選んだ仲間のうち、もう撃った人と、まだ生きていてこれから撃つ人(撃つ前に倒れた人は数えない)
+  const n = Math.max(1, count[u.side].filter(x => getUnit(ctx.state, x).alive || mine.some(p => p.id === x)).length);
   const opts = { mult: BALANCE.combo[Math.min(n, BALANCE.combo.length) - 1] * extraMult };
   let partner = null, f = null;
   for (const p of mine) {
@@ -114,11 +115,10 @@ export function resolveTurn(input, commands, rng) {
   }
   const norm = normalizeCommands(state, commands, rng);
   const fired = { A: [], B: [] }, usedPairs = new Set();
-  const count = { A: 0, B: 0 };   // その側で必殺技を選んだ人数(連携の倍率)
+  const count = { A: [], B: [] };   // その側で必殺技を選んだキャラ(連携の倍率)
   for (const [id, c] of Object.entries(norm)) {
     const side = getUnit(state, id).side;
-    if (c.skill === 3) count[side]++;
-    if (c.second?.skill === 3) count[side]++;
+    if (c.skill === 3 || c.second?.skill === 3) count[side].push(id);
   }
   // 連携: 同じ側で必殺技を選んだキャラは、その中で一番早いキャラの番にまとめて続けて撃つ
   // (アンカーで最後を選んだキャラは最後のまま。スモールの2回目は自分の番に動く)

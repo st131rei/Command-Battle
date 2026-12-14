@@ -5,10 +5,10 @@ import { mountBattle } from './ui/battle-screen.js';
 import { createAudio, loadSettings, saveSettings } from './ui/audio.js';
 import { startOnline } from './ui/lobby.js';
 import { parseInvite } from './net/protocol.js';
-import { loadSave, writeSave, exportSave, importSave, ownedIds, SAVE_KEY } from './game/save.js';
-import { applyOutcome, outcomeText, startMatch, settlePending } from './game/outcome.js';
+import { loadSave, writeSave, exportSave, importSave, ownedIds, SAVE_KEY, newerSaved } from './game/save.js';
+import { applyOutcome, outcomeText, startMatch, settlePending, clearMatch, matchLive } from './game/outcome.js';
 import { cpuCommands } from './battle/ai.js';
-import { CPU_MAX, cpuLevel, buildCpuTeam, cpuStoneMult, HARD_BAND } from './game/cpu.js';
+import { CPU_MAX, cpuLevel, buildCpuTeam, cpuStoneMult, hardBand } from './game/cpu.js';
 import { powerOfStats } from './game/power.js';
 import { rulebook } from './ui/rulebook.js';
 import { recordBattle, resultOf, rankText, rankOf } from './game/profile.js';
@@ -40,7 +40,15 @@ function updateSettings(next) {
 // ---- セーブデータ ----
 let save = loadSave(storage);
 const getSave = () => save;
-function setSave(next) { save = next; writeSave(storage, save); }
+let warnedNewer = false;
+function setSave(next) {
+  save = next;
+  if (writeSave(storage, save) || warnedNewer || !newerSaved(storage)) return;
+  // 新しい版のページで保存されている: この古いページで遊んだ分は保存されないので、読み込み直してもらう
+  warnedNewer = true;
+  alert('新しい版のゲームでデータが保存されています。ページを読み込み直します');
+  location.reload();
+}
 // 別のタブ(や別に開いたアプリ)で保存されたら、こちらも読み直す。古い内容で上書きしないため
 window.addEventListener('storage', e => {
   if (e.key !== SAVE_KEY) return;
@@ -171,7 +179,40 @@ const myFighters = () => { const ids = activeTeam(save); return ids ? fightersOf
 // CPU戦: 自分 = A、相手 = B(CPU。Lv に合わせた強さのチームと賢さ)
 // 決着したときの石・レベルの増減(練習・オンライン対戦共通)。結果画面に出す1行を返す
 // mode: 勝敗の記録の種類。surrendered: 降参(ランク経験値なし)
+// ---- 対戦中の印(2026-12-14) ----
+// タブを2つ開いても、1回の対戦が「途中で閉じた負け」と「勝ち」の両方で記録されないようにする。
+// 対戦中のタブは cb-live に { id, at } を書き続ける(バトル画面を離れたら止まる)。新しい印がある間は、
+// ほかのタブは前回の対戦を負けにせず、新しい対戦も始めない
+const LIVE_KEY = 'cb-live';
+let liveId = '', liveTimer = null;
+const readLive = () => { try { return JSON.parse(storage?.getItem(LIVE_KEY) || 'null'); } catch { return null; } };
+const otherTabLive = () => matchLive(save, readLive(), Date.now()) && save.pendingMatch.id !== liveId;
+function beat() {
+  if (!liveId || $('battle').hidden) { clearInterval(liveTimer); liveTimer = null; return; }
+  try { storage?.setItem(LIVE_KEY, JSON.stringify({ id: liveId, at: Date.now() })); } catch { /* 無視 */ }
+}
+// 前回の対戦が途中で終わっていたら負けにする(ほかのタブで対戦中なら、そのまま)
+const settleStale = s => (otherTabLive() ? { save: s, note: '' } : settlePending(s));
+function beginMatch(ids, mode) {
+  liveId = Math.random().toString(36).slice(2, 10);
+  setSave(startMatch(settleStale(save).save, ids, mode, liveId));
+  clearInterval(liveTimer);
+  liveTimer = setInterval(beat, 4000);
+  setTimeout(beat, 0);
+}
+// この対戦の印がもう無い(ほかのタブが片付けた)なら、二重に記録しない
+const mineStillPending = () => !liveId || save.pendingMatch?.id === liveId;
+// ほかのタブで対戦中なら始めない(ホームに戻して知らせる)
+function busyElsewhere() {
+  if (!otherTabLive()) return false;
+  show('home');
+  renderHomeTeam('別のタブで対戦中です。そちらを終えてから始めてください');
+  return true;
+}
+
 function settle(ids, state, mySide, stoneMult = 1, mode = 'cpu', surrendered = false) {
+  if (!mineStillPending()) { liveId = ''; return 'ほかのタブで記録済みのため、この対戦は記録しません'; }
+  liveId = '';
   const r = applyOutcome(save, { ids, winner: state.winner, mySide, alive: aliveUnits(state, mySide).length, stoneMult });
   const k = recordBattle(r.save, mode, resultOf(state.winner, mySide), { surrendered });
   setSave(k.save);
@@ -188,14 +229,15 @@ function startPractice() {
   // 相手は本物のキャラからランダムに3人。編成が無ければ自分もランダム(初期値)
   const isHard = hardOn();
   if (isHard && hardProblem()) return;   // 縛りに合っていない
+  if (myFighters() && busyElsewhere()) return;
   const mine = myFighters() || randomTeam(Math.random).map(fighter);
   const level = cpuLv;
   // 裏モード: CPU は必ず賢く、強い組み合わせの上位から
-  const lvl = isHard ? { ...cpuLevel(level), smart: 1, band: HARD_BAND } : cpuLevel(level);
+  const lvl = isHard ? { ...cpuLevel(level), smart: 1, band: hardBand(cpuLevel(level).band) } : cpuLevel(level);
   const total = mine.reduce((a, f) => a + powerOfStats(f.charId, f.stats), 0);
   const state = createBattle(mine, buildCpuTeam(total + lvl.gap, Math.random, lvl));
   const owned = !!myFighters();   // 編成なし(手持ちでないランダムな3人)の練習は、勝っても負けても何も変わらない
-  if (owned) setSave(startMatch(settlePending(save).save, mine.map(f => f.charId), 'cpu'));   // 途中で閉じたら次に開いたとき負け
+  if (owned) beginMatch(mine.map(f => f.charId), 'cpu');   // 途中で閉じたら次に開いたとき負け
   runCpuBattle({
     state, smart: lvl.smart, back: 'practice',
     onEnd: st => {
@@ -256,7 +298,8 @@ function runCpuBattle({ state, smart, back, onEnd, onSurrender }) {
 // iPhone は最初のタップの後でないと音が出ない
 let unlocked = false;
 document.addEventListener('pointerdown', () => {
-  if (unlocked) return;
+  // iPhone は着信やアプリの切り替えで音が止まり、自分では戻らない。止まっていたらタップのたびに戻す
+  if (unlocked) { if (audio.suspended()) audio.unlock(); return; }
   unlocked = true;
   audio.unlock();
   if (onTabScreen()) audio.playBgm('bgm-home');
@@ -275,6 +318,7 @@ function saveTurn(t) { try { storage?.setItem(TURN_KEY, JSON.stringify(t)); } ca
 // extra: フレンド対戦のときの追加(startOnline の title・onCode・onCleanup・back と、friend: { uid, me })
 function online(mode, initialCode = '', extra = {}) {
   const team = myFighters();
+  if (busyElsewhere()) return;
   if (!team) {
     show('home');
     renderHomeTeam(initialCode
@@ -287,8 +331,9 @@ function online(mode, initialCode = '', extra = {}) {
     turn: loadTurn,
     getSettings: () => settings,
     onSettings: updateSettings,
-    onMatchStart: () => setSave(startMatch(settlePending(save).save, team.map(f => f.charId), 'online')),   // 前の印が残っていれば先に負けにする
-    onMatchEnd: (state, side) => settle(team.map(f => f.charId), state, side, 1, 'online'),
+    onMatchStart: () => beginMatch(team.map(f => f.charId), 'online'),   // 前の印が残っていれば先に負けにする
+    onMatchEnd: (state, side, { surrendered } = {}) => settle(team.map(f => f.charId), state, side, 1, 'online', surrendered),
+    onMatchVoid: () => { if (mineStillPending()) setSave(clearMatch(save)); liveId = ''; },   // どちらの負けとも言えない切断: 記録しない
     ...friendMatch(extra.friend),
     ...extra,
   });
@@ -300,10 +345,11 @@ function friendMatch(friend) {
   if (!friend) return {};
   return {
     onMatchStart: () => {},
-    onMatchEnd: (state, side, { hello } = {}) => {
+    onMatchVoid: () => {},
+    onMatchEnd: (state, side, { hello, surrendered } = {}) => {
       // ホスト: 部屋に入ってきたのが申し込んだフレンド本人のときだけ記録する(部屋コードを当てた別の人なら記録しない)
       if (side === 'A' && hello?.uid !== friend.uid) return '申し込んだ相手と違う人が入ったので、記録しませんでした';
-      const note = ['フレンド戦の記録に入りました', settleFriend(state, side, 'friendRt')].filter(Boolean).join('・');
+      const note = ['フレンド戦の記録に入りました', settleFriend(state, side, 'friendRt', surrendered)].filter(Boolean).join('・');
       if (side !== 'A') return note;
       addResult(pairId(friend.me, friend.uid), { mode: 'rt', winner: winnerUid(state.winner, { A: friend.me, B: friend.uid }) })
         .catch(() => {});
@@ -375,8 +421,10 @@ $('data-export').addEventListener('click', async () => {
   catch { $('data-status').textContent = '表示された文字をすべてコピーして保存してください'; }
 });
 const summary = s => `石 ${s.stones}・手持ち ${ownedIds(s).length} 体・飴 ${s.candy} 個`;
+let importArmedAt = 0;
 $('data-import').addEventListener('click', () => {
   if (pendingImport) {
+    if (Date.now() - importArmedAt < 800) return;   // 素早い2回押しで、確かめずに置き換えないように
     setSave(pendingImport);
     $('data-status').textContent = `読み込みました(${summary(pendingImport)})`;
     resetImport();
@@ -385,6 +433,7 @@ $('data-import').addEventListener('click', () => {
   const r = importSave($('data-text').value);
   if (!r.ok) { $('data-status').textContent = '読み込めませんでした: ' + r.error; return; }
   pendingImport = r.save;
+  importArmedAt = Date.now();
   $('data-import').textContent = '置き換える';
   $('data-status').textContent = `今のデータ(${summary(save)})を、読み込むデータ(${summary(r.save)})に置き換えます。よければ「置き換える」を押してください`;
 });
@@ -395,13 +444,12 @@ $('btn-join').addEventListener('click', () => online('join'));
 // 招待リンクで開かれたとき: 通信設定を保存し、アドレス欄から鍵を消してから参加画面へ
 function openInvite() {
   const inv = parseInvite(location.hash);
-  if (inv.app && inv.key) saveTurn({ app: inv.app, key: inv.key });
+  // 通信設定は、まだ何も入れていない人だけ保存する(知らない人のリンクで、自分の設定を書き換えられないように)
+  if (inv.app && inv.key && !loadTurn().key) saveTurn({ app: inv.app, key: inv.key });
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   // 対戦中や部屋の画面にいるときは割り込まない
   if (inv.room && onTabScreen()) online('join', inv.room);
 }
-openInvite();
-window.addEventListener('hashchange', openInvite);
 
 // ---- 設定 ----
 const VOLS = ['bgm', 'se', 'voice'];
@@ -483,6 +531,9 @@ $('install-hint').hidden = installed;
 show('home');
 // 前回の対戦が途中で終わっていたら負けにする(途中切断は負け)
 {
-  const p = settlePending(save);
+  const p = settleStale(save);
   if (p.note) { setSave(p.save); renderHomeTeam(p.note); }
 }
+// 招待リンクは、ホーム画面を出して前回の対戦を片付けた後で開く(先に開くと、ホームが部屋の画面を隠してしまう)
+openInvite();
+window.addEventListener('hashchange', openInvite);

@@ -47,8 +47,12 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
     if (p?.name) names.set(fid, p.name);
     return p?.name || null;
   }
+  // 古い申し込み(返事をした・期限切れ)は受けた側でも消す(通信の設定を残さないように)
+  const dropped = new Set();
+  const dropLater = id => setTimeout(() => { if (!dropped.has(id)) { dropped.add(id); fb.dropInvite(id).catch(() => {}); } }, 10000);
   async function onInvites(all) {
     const now = Date.now();
+    for (const i of all) if (!dropped.has(i.id) && (typeof i.at !== 'number' || now - i.at > 60000)) { dropped.add(i.id); fb.dropInvite(i.id).catch(() => {}); }
     const inv = all.find(i => inviteFresh(i, now));
     if (!inv) { if (shown && !all.some(i => i.id === shown && i.state === 'wait')) hideInvite(); return; }
     if (shown === inv.id || !canPopup()) return;
@@ -60,11 +64,12 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
     $('fr-invite').hidden = false;
     $('fr-invite-ok').onclick = async () => {
       hideInvite();
-      if (!canPopup()) { fb.setInvite(inv.id, 'no').catch(() => {}); return; }   // 対戦中などは受けない
+      if (!canPopup()) { fb.setInvite(inv.id, 'no').catch(() => {}); dropLater(inv.id); return; }   // 対戦中などは受けない
       try { await fb.setInvite(inv.id, 'ok'); } catch { /* 相手は部屋で待っている。入れれば始まる */ }
+      dropLater(inv.id);
       onAccept({ uid: inv.from, name, room: inv.room, me: uid, turn: { app: inv.turnApp || '', key: inv.turnKey || '' } });
     };
-    $('fr-invite-no').onclick = () => { hideInvite(); fb.setInvite(inv.id, 'no').catch(() => {}); };
+    $('fr-invite-no').onclick = () => { hideInvite(); fb.setInvite(inv.id, 'no').catch(() => {}); dropLater(inv.id); };
     setTimeout(() => { if (shown === inv.id) hideInvite(); }, Math.min(60000, Math.max(0, inv.at + 60000 - now)));
   }
   function hideInvite() { shown = null; $('fr-invite').hidden = true; }
@@ -190,7 +195,9 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
 
   async function loadList() {
     const [mine, rq] = await Promise.all([fb.friendIds(), fb.requests().catch(() => [])]);
-    reqs = rq.filter(q => !mine.some(m => m.uid === q.uid)).map(q => ({ uid: q.uid, name: cleanName(q.name) || '(名前なし)' }));
+    // 申請は新しい順に 20 件まで(大量に来ても画面が埋まらないように)
+    reqs = rq.filter(q => !mine.some(m => m.uid === q.uid)).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 20)
+      .map(q => ({ uid: q.uid, name: cleanName(q.name) || '(名前なし)' }));
     list = await Promise.all(mine.map(async ({ uid: fid, code }) => {
       if (!(await fb.isMutual(fid).catch(() => false))) return { uid: fid, pending: true, code };   // 相手がまだ承認していない
       const [p, rs] = await Promise.all([fb.getProfile(fid).catch(() => null), fb.results(pairId(uid, fid)).catch(() => [])]);
@@ -230,7 +237,7 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
       const row = el('div', 'fr-row');
       const head = el('div', 'fr-head');
       const pub = f.pub;
-      const badge = profileBadge({ name: f.name, icon: typeof pub.icon === 'string' && CHARACTERS[pub.icon] ? pub.icon : '' }, Number.isInteger(pub.rank) ? pub.rank : 1);
+      const badge = profileBadge({ name: f.name, icon: typeof pub.icon === 'string' && Object.hasOwn(CHARACTERS, pub.icon) && !CHARACTERS[pub.icon].hidden ? pub.icon : '' }, Number.isInteger(pub.rank) ? pub.rank : 1);
       head.append(el('span', 'fr-dot' + (on ? ' on' : ''), ''), badge, el('span', 'fr-on', on ? 'オンライン' : 'オフライン'));
       if (typeof pub.comment === 'string' && pub.comment) head.append(el('span', 'fr-cm', `「${pub.comment.slice(0, 20)}」`));
       const team = el('div', 'fr-team', f.defense

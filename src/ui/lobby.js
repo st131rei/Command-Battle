@@ -19,7 +19,7 @@ const REASONS = {
 // フレンド対戦(2026-12-14): title で見出しを変え、onCode で部屋コードを受け取り(申し込みに載せる)、
 // onCleanup で後片付け(申し込みの削除)、back で戻る画面を変える
 // helloExtra: ゲストが最初に送る hello に足すもの(フレンド対戦: 自分の uid)。ホストは受け取った hello を onMatchEnd の3つ目で渡す
-export function startOnline(mode, { show, team, turn, audio, getSettings, onSettings, onMatchStart, onMatchEnd, initialCode = '', title = '', onCode = null, onCleanup = null, back = 'home', helloExtra = null }) {
+export function startOnline(mode, { show, team, turn, audio, getSettings, onSettings, onMatchStart, onMatchEnd, initialCode = '', title = '', onCode = null, onCleanup = null, back = 'home', helloExtra = null, onMatchVoid = null }) {
   let link = null, screen = null, loop = null, draftLoop = null;
   let ended = false, over = false;
 
@@ -27,10 +27,26 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
   // 決着の結果を受け取ったら1試合に1回だけ知らせる(石・レベルの増減)。結果画面に出す1行を受け取る
   let resultNote = '';
   let lastState = null, mySide = null;   // 途中切断の勝ち負けに使う
-  let guestHello_ = null;   // ホスト: ゲストの hello(フレンド対戦で相手を確かめる)
-  const matchOver = (state, side) => { if (over) return; over = true; resultNote = onMatchEnd?.(state, side, { hello: guestHello_ }) || ''; };
+  let guestHello_ = null, lastHello = null;   // ホスト: 対戦が始まったときのゲストの hello(フレンド対戦で相手を確かめる)
+  // surrendered: 降参して負けた(ランク経験値なし)
+  const matchOver = (state, side, surrendered = false) => {
+    if (over) return; over = true;
+    resultNote = onMatchEnd?.(state, side, { hello: guestHello_, surrendered }) || '';
+  };
+  // 対戦中に画面を裏に回した(アプリの切り替え・画面を消す)。裏にいた間か、戻ってすぐ(8秒以内)の切断は自分の負け
+  let wasHidden = false, backAt = 0;
+  const onHide = () => {
+    if (!screen || over) return;
+    if (document.hidden) wasHidden = true;
+    else if (wasHidden) { wasHidden = false; backAt = Date.now(); }
+  };
+  const awayRecently = () => document.hidden || wasHidden || (backAt > 0 && Date.now() - backAt < 8000);
+  document.addEventListener('visibilitychange', onHide);
+  window.addEventListener('pagehide', onHide);
   function cleanup() {
     ended = true;
+    document.removeEventListener('visibilitychange', onHide);
+    window.removeEventListener('pagehide', onHide);
     clearInterval(loop); clearInterval(draftLoop);
     try { link?.close(); } catch { /* 無視 */ }
     screen?.destroy(); screen = null;
@@ -48,10 +64,19 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
     if (ended || over) return;
     clearInterval(loop); clearInterval(draftLoop);   // 切れた後は裏でターンを進めない
     if (screen && lastState) {
-      // 途中切断は切断した側の負け。自分の回線が切れていれば負け、相手が切れたなら勝ち(降参を送った後なら負け)
-      const lost = navigator.onLine === false || surrendering;
+      // 途中切断は切断した側の負け。
+      //  負け: 自分の回線が切れている・降参を送った後・対戦中に画面を裏に回した(戻ってきたら切れていた)
+      //  勝ち: 相手が閉じた・去った(はっきり切れた知らせが届いた)
+      //  どちらとも言えない(両方とも画面を開いたまま、つながらなくなった): 記録しない(両方が勝ちにならないように)
+      const lost = navigator.onLine === false || surrendering || awayRecently();
+      if (!lost && why === 'timeout') {
+        over = true;
+        try { onMatchVoid?.(); } catch { /* 無視 */ }
+        notice('通信が途切れました。この対戦は記録しません');
+        return;
+      }
       const winner = lost ? (mySide === 'A' ? 'B' : 'A') : mySide;
-      matchOver({ ...lastState, winner }, mySide);
+      matchOver({ ...lastState, winner }, mySide, lost && surrendering);
       notice(`${lost ? '通信が切れました' : '相手が切断しました'}。${lost ? '負け' : '勝ち'}になります${resultNote ? `(${resultNote})` : ''}`);
       return;
     }
@@ -67,7 +92,7 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
   function endBySurrender(winner, reason) {
     if (over) return;
     clearInterval(loop); clearInterval(draftLoop); clearTimeout(surrenderTimer);
-    matchOver({ ...lastState, winner }, mySide);
+    matchOver({ ...lastState, winner }, mySide, winner !== mySide);
     screen?.endMatch(winner, reason);
   }
   const other = side => (side === 'A' ? 'B' : 'A');
@@ -128,6 +153,8 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
       for (const m of r.out) link.send(m);
       const start = r.out.find(m => m.t === 'start');
       if (start && !screen) {
+        guestHello_ = lastHello;   // 受け付けた hello(はじかれた hello は使わない)
+        link.started?.();
         mount(start.state, 'A', cmds => apply(onHostCommands(match, cmds, Date.now())));
         loop = setInterval(() => {
           if (!screen) return;
@@ -156,7 +183,7 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
           onCode?.(code);
         },
         onOpen: () => status('接続しました。準備中…'),
-        onData: msg => { if (msg?.t === 'hello' && !guestHello_) guestHello_ = msg; if (!ended && !onSurrendered(msg)) apply(onGuest(match, msg, Date.now())); },
+        onData: msg => { if (msg?.t === 'hello' && !screen) lastHello = msg; if (!ended && !onSurrendered(msg)) apply(onGuest(match, msg, Date.now())); },
         onClose,
       });
     });

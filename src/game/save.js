@@ -54,7 +54,8 @@ export function normalize(raw) {
   return {
     ...raw,
     v: Number.isInteger(raw.v) && raw.v > SAVE_VERSION ? raw.v : SAVE_VERSION,
-    stones: intIn(raw.stones, 0, Number.MAX_SAFE_INTEGER, START_STONES),
+    // 石が壊れていたら 0(最初の 1000 個をもう一度もらえないように)。項目が無い新しいデータだけ最初の石
+    stones: 'stones' in raw ? intIn(raw.stones, 0, Number.MAX_SAFE_INTEGER, 0) : START_STONES,
     candy: intIn(raw.candy, 0, Number.MAX_SAFE_INTEGER, 0),
     roster,
     teams: Array.isArray(raw.teams) ? raw.teams : [],
@@ -70,11 +71,18 @@ export function loadSave(storage) {
   try {
     const text = storage?.getItem(SAVE_KEY);
     if (!text) return newSave();
-    return normalize(JSON.parse(text)) || newSave();
+    try { return normalize(JSON.parse(text)) || newSave(); }
+    catch {
+      // 読めないデータは、上書きする前に別の場所へ残す(あとで直せるように)
+      try { if (!storage.getItem(SAVE_KEY + '-broken')) storage.setItem(SAVE_KEY + '-broken', text); } catch { /* 無視 */ }
+      return newSave();
+    }
   } catch {
     return newSave();
   }
 }
+// 新しい版のページで保存されている(この古いページでは保存できない)
+export const newerSaved = storage => { try { return storedVersion(storage) > SAVE_VERSION; } catch { return false; } };
 
 // 今の版が知っているキャラだけ(画面・バトルで使う)
 export const ownedIds = save => Object.keys(save.roster).filter(id => Object.hasOwn(CHARACTERS, id));

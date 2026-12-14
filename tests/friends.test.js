@@ -66,3 +66,12 @@ test('見直し: 未来の申し込みは無効、理論値を超える編成は
   assert.ok(!validDefense({ ...d, power: 'x' }));
   assert.ok(validDefense(d));
 });
+
+test('見直し: リアルタイム対戦でも、理論値を超えるステータスははじく', async () => {
+  const { knownFighter } = await import('../src/net/host.js');
+  const { maxStatsOf } = await import('../src/game/growth.js');
+  const m = maxStatsOf('nakata-ssr');
+  const ok = { charId: 'nakata-ssr', stats: { hp: m.hp, mp: 50, atk: m.atk, def: m.def, spd: m.spd, foc: m.foc } };
+  assert.ok(knownFighter(ok));
+  assert.ok(!knownFighter({ ...ok, stats: { ...ok.stats, hp: 1e9 } }));
+});

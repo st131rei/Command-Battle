@@ -23,6 +23,8 @@ export const CPU_LEVELS = [
 ];
 // 裏モード: 上位の強い組み合わせから
 export const HARD_BAND = [0, 0.045];
+// 裏モードの範囲: その Lv の範囲より弱くはしない(Lv10 の裏が通常の Lv10 より弱い組み合わせから選ばないように)
+export const hardBand = band => [Math.min(HARD_BAND[0], band[0]), Math.min(HARD_BAND[1], band[1])];
 // CPU戦で勝ったときの石の倍率: Lv1 ×0.5 〜 Lv4 ×1 〜 Lv10 ×2(易しい Lv で集めるより、強い相手に勝つほうが得)
 export const cpuStoneMult = n => Math.round((0.5 + (Math.min(CPU_MAX, Math.max(1, n)) - 1) / 6) * 100) / 100;
 export const cpuLevel = n => CPU_LEVELS[Math.min(CPU_MAX, Math.max(1, Math.round(n) || 1)) - 1];

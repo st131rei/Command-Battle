@@ -126,3 +126,20 @@ test('連携: アンカーで最後を選んだキャラの必殺技は最後の
   assert.ok(order.indexOf('A1') < order.indexOf('A2'));   // A1 は自分の番(A2 より早い)
   assert.equal(events.filter(e => e.type === 'combo').every(e => e.count === 2), true);
 });
+
+test('見直し: 連携の倍率は、撃つ前に倒れた仲間を数えない', async () => {
+  const { createBattle } = await import('../src/battle/state.js');
+  const { resolveTurn } = await import('../src/battle/turn.js');
+  const { makeRng } = await import('../src/battle/rng.js');
+  const { CHARACTERS } = await import('../src/data/characters.js');
+  const f = id => ({ charId: id, stats: { ...CHARACTERS[id].base } });
+  const st = createBattle([f('kinpara-sr'), f('kazuma-sr'), f('kazuma-sr')], [f('sugai-ssr'), f('kazuma-sr'), f('kazuma-sr')]);
+  st.units[0].hp = 1; st.units[0].gauge = 80; st.units[1].gauge = 80;
+  const r = resolveTurn(st, { A0: { skill: 3, target: 'B0' }, A1: { skill: 3 }, B0: { skill: 0, target: 'A0' } }, makeRng(1));
+  // A0 は撃つ前に倒れ、A1 だけが撃つ: 連携(×1.2)にはならない
+  const fainted = r.events.findIndex(e => e.type === 'faint' && e.unit === 'A0');
+  assert.ok(fainted >= 0);
+  assert.ok(!r.events.slice(0, fainted).some(e => e.type === 'action' && e.actor === 'A0'));
+  assert.ok(r.events.some(e => e.type === 'action' && e.actor === 'A1' && e.skillIndex === 3));
+  assert.ok(!r.events.some(e => e.type === 'combo' && e.side === 'A'));
+});

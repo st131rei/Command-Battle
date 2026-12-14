@@ -11,7 +11,7 @@ const ofRank = rank => Object.values(CHARACTERS).filter(c => c.rank === rank && 
 // ガチャの種類(2026-12-14): 恒常 と ピックアップ(SSR 1人の出る確率を上げる。対象は3日ごとに入れ替わる)
 export const PICKUP_SHARE = 0.5;         // SSR が出たとき、ピックアップの SSR になる割合(SSR 3% のうち 1.5%)
 export const PICKUP_DAYS = 3;
-const EPOCH = new Date(2026, 11, 14).getTime();   // 2026-12-14 0:00(端末の時刻)から数える
+const EPOCH = Date.UTC(2026, 11, 13, 15);   // 2026-12-14 0:00(日本時間)から数える。どの国の端末でも同じ時刻に切り替わる
 const DAY = 24 * 60 * 60 * 1000;
 export const pickupOrder = () => ofRank('SSR');
 // 今のガチャの一覧。now はミリ秒。どの端末でも同じ日なら同じピックアップになる

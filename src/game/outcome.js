@@ -24,7 +24,12 @@ export function applyOutcome(save0, { ids, winner, mySide, alive, stoneMult = 1 
 
 // 途中切断は負け: 対戦を始めたら印を付け、決着で消す。印が残ったまま次に開いたら負けにする
 // mode: 勝敗の記録の種類(profile.js の MODES)。途中で終わったらその種類の負けにする(経験値なし)
-export const startMatch = (save, ids, mode = '') => ({ ...save, pendingMatch: { ids: [...ids], ...(mode ? { mode } : {}) } });
+// id: その対戦の印(タブをまたいで、同じ対戦を二重に記録しないように)
+export const startMatch = (save, ids, mode = '', id = '') => ({ ...save, pendingMatch: { ids: [...ids], ...(mode ? { mode } : {}), ...(id ? { id } : {}) } });
+// 対戦中のタブは LIVE に { id, at } を数秒おきに書く。新しいうちは、ほかのタブがその対戦を負けにしない
+export const LIVE_MS = 15000;
+export const matchLive = (save, live, now) => !!save.pendingMatch?.id && !!live && live.id === save.pendingMatch.id
+  && typeof live.at === 'number' && now - live.at < LIVE_MS;
 export function clearMatch(save) {
   if (!('pendingMatch' in save)) return save;
   const { pendingMatch, ...rest } = save;

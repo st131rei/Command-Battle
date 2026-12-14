@@ -43,6 +43,7 @@ test('ホスト: 開く前に失敗した接続では部屋を閉じず、次の
   assert.equal(c2.closed, false);
   c2.doOpen();
   assert.equal(calls.open, 1);
+  room.started();   // 対戦が始まった後に切れたら部屋を閉じる
   c2.emit('close');
   assert.deepEqual(calls.close, ['closed']);
   assert.equal(peer.destroyed, true);
@@ -63,11 +64,12 @@ test('ホスト: 待っている間にシグナリングが切れたら、部屋
 
 test('ホスト: 対戦中のシグナリングの切断では対戦を終わらせない', () => {
   const calls = setup();
-  hostRoom({ ice: {}, onClose: w => calls.close.push(w) });
+  const room = hostRoom({ ice: {}, onClose: w => calls.close.push(w) });
   const peer = FakePeer.all[0];
   const c = new FakeConn();
   peer.emit('connection', c);
   c.doOpen();
+  room.started();
   peer.emit('error', { type: 'network' });
   peer.emit('error', { type: 'server-error' });
   peer.emit('disconnected');
@@ -122,4 +124,20 @@ test('ホスト: 開きかけの接続があっても、新しい接続を受け
   peer.emit('connection', c3);
   assert.equal(c3.closed, true);   // 対戦中の3人目は断る
   c2.emit('close');
+});
+
+test('見直し: 対戦が始まる前に入って抜けた人がいても、部屋は残る', () => {
+  const calls = setup();
+  hostRoom({ ice: {}, onClose: w => calls.close.push(w) });
+  const peer = FakePeer.all[0];
+  peer.emit('open');
+  const c = new FakeConn();
+  peer.emit('connection', c);
+  c.doOpen();
+  c.emit('close');
+  assert.deepEqual(calls.close, []);
+  assert.equal(peer.destroyed, false);
+  const c2 = new FakeConn();
+  peer.emit('connection', c2);
+  assert.equal(c2.closed, false);
 });

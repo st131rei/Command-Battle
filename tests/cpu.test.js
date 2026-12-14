@@ -83,3 +83,12 @@ test('強い組み合わせ: 672組すべて・同じ友人なし・edge の大�
   }
   assert.equal(bandPool(CPU_LEVELS[9].band).length, Math.ceil(0.02 * 672));
 });
+
+test('見直し: 裏モードの範囲は、その Lv の範囲より弱くならない', async () => {
+  const { hardBand, cpuLevel, CPU_MAX } = await import('../src/game/cpu.js');
+  for (let lv = 1; lv <= CPU_MAX; lv++) {
+    const b = cpuLevel(lv).band, h = hardBand(b);
+    assert.ok(h[0] <= b[0] && h[1] <= b[1], `Lv${lv}`);
+  }
+  assert.deepEqual(hardBand(cpuLevel(10).band), [0, 0.02]);
+});

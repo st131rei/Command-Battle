@@ -20,7 +20,7 @@ test('normalize: 知らないキャラ・負の石・小数・文字列を直す
     roster: { 'nakata-sr': { awaken: 9, exp: -1 }, zz: { awaken: 1 }, toString: {}, 'ogata-ssr': { awaken: 2, exp: 30, affection: 150, points: { hp: 0, mp: 0, atk: 0, def: 0, spd: 0, foc: 0 } } },
     teams: 'x', awakenRefunded: true, awakenStones: { 'nakata-sr': 2, x: -1, y: 1.5 }, shards: -3,
   });
-  assert.equal(s.stones, START_STONES);
+  assert.equal(s.stones, 0);   // 壊れた石は 0(最初の石をもう一度もらえないように)
   assert.equal(s.candy, 0);
   assert.deepEqual(Object.keys(s.roster).sort(), ['nakata-sr', 'ogata-ssr', 'toString', 'zz']);   // 知らない id も消さない(新しい版のキャラかもしれない)
   assert.deepEqual(s.roster['nakata-sr'], { awaken: 5, exp: 0, points: { hp: 0, mp: 0, atk: 0, def: 0, spd: 0, foc: 0 } });
@@ -130,4 +130,12 @@ test('仮キャラ(hidden)は読み込んだセーブから消える(古いエ�
   const s = normalize({ ...newSave(), roster: { 'p1-sr': newOwned(), 'nakata-sr': newOwned() } });
   assert.ok(!('p1-sr' in s.roster));
   assert.ok('nakata-sr' in s.roster);
+});
+
+test('見直し: 読めないセーブは上書きする前に別の場所へ残す・石が無い新しいデータだけ最初の石', () => {
+  const m = new Map([[SAVE_KEY, '{壊れた']]);
+  const st = { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) };
+  loadSave(st);
+  assert.equal(m.get(SAVE_KEY + '-broken'), '{壊れた');
+  assert.equal(normalize({ v: 1, roster: {} }).stones, START_STONES);
 });

@@ -21,14 +21,15 @@ export async function iceConfig({ app, key } = {}) {
 
 // 1本のデータ接続を見張る。ping/pong/bye は中で処理し、それ以外の正しいメッセージだけ onData へ
 // 開く前に失敗したら onAbort(部屋は残す)、開いた後に切れたら peer ごと閉じて onClose
-function wire(conn, peer, { onOpen, onData, onClose, onAbort }) {
+// keepRoom: 開いた後でも true なら(ホストで対戦がまだ始まっていない)、部屋は残して onAbort
+function wire(conn, peer, { onOpen, onData, onClose, onAbort, keepRoom }) {
   let lastRecv = Date.now(), timer = null, closed = false, opened = false;
   const end = why => {
     if (closed) return;
     closed = true;
     clearInterval(timer);
     try { conn.close(); } catch { /* 無視 */ }
-    if (!opened) { onAbort?.(why); return; }
+    if (!opened || keepRoom?.()) { onAbort?.(why); return; }
     try { peer.destroy(); } catch { /* 無視 */ }
     onClose?.(why);
   };
@@ -63,12 +64,14 @@ function wire(conn, peer, { onOpen, onData, onClose, onAbort }) {
 
 // 部屋を作る。コードが使われていたら作り直す(最大5回)
 export function hostRoom({ ice, onCode, onOpen, onData, onClose }) {
-  let link = null, peer = null, tries = 0, done = false, ready = false;
+  let link = null, peer = null, tries = 0, done = false, ready = false, started = false;
   const finish = why => { if (done) return; done = true; onClose?.(why); };
   const fail = why => { if (done) return; try { peer?.destroy(); } catch { /* 無視 */ } finish(why); };
   const api = {
     send: msg => link?.send(msg),
     close: () => { if (link?.isOpen()) link.close(); else fail('left'); },
+    // 対戦が始まった。これより前に入ってきた人が抜けても部屋は残す(入り直しや本当の相手を待つ)
+    started: () => { started = true; },
   };
   const open = () => {
     const code = makeRoomCode();
@@ -83,6 +86,7 @@ export function hostRoom({ ice, onCode, onOpen, onData, onClose }) {
       const mine = wire(conn, p, {
         onOpen, onData, onClose: finish,
         onAbort: () => { if (link === mine) link = null; },   // 部屋は残し、入り直しを待つ
+        keepRoom: () => !started,
       });
       link = mine;
     });

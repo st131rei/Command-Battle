@@ -123,6 +123,7 @@ export async function removeFriend(fid) {
   b.delete(F.doc(db, 'users', uid, 'friends', fid));
   b.delete(F.doc(db, 'users', fid, 'friends', uid));
   b.delete(F.doc(db, 'users', fid, 'requests', uid));   // 承認待ちの申請も取り消す
+  b.delete(F.doc(db, 'users', uid, 'requests', fid));   // 相手からの申請が残っていれば消す(解除した相手がプロフィールを読めないように)
   await b.commit();
 }
 export async function friendIds() {
