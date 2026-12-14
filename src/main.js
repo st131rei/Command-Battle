@@ -10,6 +10,7 @@ import { applyOutcome, outcomeText, startMatch, settlePending } from './game/out
 import { cpuCommands } from './battle/ai.js';
 import { CPU_MAX, cpuLevel, buildCpuTeam, cpuStoneMult, HARD_BAND } from './game/cpu.js';
 import { powerOfStats } from './game/power.js';
+import { rulebook } from './ui/rulebook.js';
 import { HARD_RULES, HARD_UNLOCK_LEVEL, HARD_STONE_MULT, hardRule } from './game/hard.js';
 import { aliveUnits } from './battle/state.js';
 import { openGacha } from './ui/gacha-screen.js';
@@ -325,6 +326,22 @@ for (const id of ['turn-app', 'turn-key']) {
 }
 
 // ---- クレジット ----
+$('btn-rules').addEventListener('click', () => {
+  const book = rulebook(), tabs = $('rb-tabs'), body = $('rb-body');
+  const open = ch => {
+    for (const b of tabs.children) b.classList.toggle('on', b.dataset.id === ch.id);
+    body.replaceChildren(...ch.blocks.flatMap(b => {
+      const h = document.createElement('div'); h.className = 'gd-h'; h.textContent = b.h;
+      return [h, ...b.p.map(t => { const p = document.createElement('p'); p.textContent = '・' + t; return p; })];
+    }));
+    body.scrollTop = 0;
+  };
+  tabs.replaceChildren(...book.map(ch => {
+    const b = document.createElement('button'); b.textContent = ch.title; b.dataset.id = ch.id; b.onclick = () => open(ch); return b;
+  }));
+  open(book[0]);
+  show('rules');
+});
 $('btn-credits').addEventListener('click', async () => {
   show('credits');
   const box = $('credits-text');
@@ -335,7 +352,7 @@ $('btn-credits').addEventListener('click', async () => {
   } catch { box.textContent = 'なし'; }
 });
 
-for (const b of document.querySelectorAll('.panel .back')) b.addEventListener('click', () => show('menu'));
+for (const b of document.querySelectorAll('.panel .back, #rules .back')) b.addEventListener('click', () => show('menu'));
 
 // ---- ホーム画面に追加の案内(ブラウザで開いているときだけ) ----
 const installed = ['fullscreen', 'standalone'].some(m => window.matchMedia?.(`(display-mode: ${m})`).matches) || navigator.standalone === true;

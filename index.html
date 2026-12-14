@@ -49,6 +49,7 @@
     </section>
     <section id="menu" class="screen panel" hidden>
       <h2>メニュー</h2>
+      <button id="btn-rules" class="menu-item">ルールブック</button>
       <button id="btn-settings" class="menu-item">設定</button>
       <button id="btn-data" class="menu-item">データの書き出し・読み込み</button>
       <button id="btn-credits" class="menu-item">クレジット</button>
@@ -63,6 +64,10 @@
       <label>通信 アプリ名 <input type="text" id="turn-app" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
       <label>通信 API キー <input type="text" id="turn-key" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
       <button class="back">もどる</button>
+    </section>
+    <section id="rules" class="screen" hidden>
+      <div class="rb-side"><h2>ルールブック</h2><div id="rb-tabs" class="rb-tabs"></div><button class="back">もどる</button></div>
+      <div id="rb-body" class="rb-body"></div>
     </section>
     <section id="credits" class="screen panel" hidden>
       <h2>クレジット</h2>
