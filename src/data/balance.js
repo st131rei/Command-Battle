@@ -13,6 +13,7 @@ export const BALANCE = {
     devour: { name: '食撃', ratio: 0.3, turns: 3 },   // 与えたぶん、かけた人が回復する
     burn: { name: 'やけど', ratio: 0.6, turns: 2 },
   },
+  softenKinds: ['poison', 'burn'],   // 半減(まつむら SSR の乾杯)で半分にする継続ダメージ
   toughRatio: 0.5,           // 特性「タフネス」: 受ける継続ダメージの倍率
   mpRegen: 10, mpRegenTrait: 15,   // ターンの終わりの MP 回復(特性「MP回復+」は 15)。2026-12-14 5/10 から上げた
   mpScale: 0.5,    // キャラの MP を元の値の何倍にするか(2026-12-14 半分に。最も多いかずま SSR が最大育成で 100)

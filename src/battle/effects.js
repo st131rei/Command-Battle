@@ -78,6 +78,15 @@ function coverTarget(ctx, actor, skill, target) {
   return guard;
 }
 
+// 全体攻撃(attack / poison)を「死ぬ気でかばう」の構えの味方が代わりに受ける。構えたキャラ自身の分はそのまま
+function wideCover(ctx, skill, target, announce) {
+  if (skill.target !== 'enemyAll' || (skill.kind !== 'attack' && skill.kind !== 'poison')) return target;
+  const guard = aliveUnits(ctx.state, target.side).find(u => u.id !== target.id && u.guarding && u.guardWide);
+  if (!guard) return target;
+  if (announce) ctx.events.push({ type: 'cover', guard: guard.id, for: target.id });
+  return guard;
+}
+
 // 継続ダメージを付ける(かけた人の攻撃 × 倍率)。turns・ratio を省くと種類ごとの既定
 function addDot(ctx, from, t, kind, turns, ratio) {
   const d = BALANCE.dots[kind];
@@ -116,10 +125,12 @@ export function applySkill(ctx, actor, skill, targetId, opts = {}) {
   let hitId = targetId;   // 単体技で実際に当たった相手(身代わりならそちら)
   for (const t0 of targetsOf(ctx, actor, skill, targetId)) {
     if (!t0.alive || !actor.alive) continue;
-    const t = opts.noCover ? t0 : coverTarget(ctx, actor, skill, t0);
+    const t = skill.target === 'enemyAll' ? wideCover(ctx, skill, t0, !opts.isExtra) : opts.noCover ? t0 : coverTarget(ctx, actor, skill, t0);
     if (skill.target === 'enemy' || skill.target === 'ally') hitId = t.id;
-    // 敵への単体攻撃。かばった相手が受けるダメージの倍率(かばう SSR は 1.3)
-    const hit = skill.target === 'enemy' ? { ...opts, single: true, takeMult: t !== t0 ? t.guardMult : 1 } : opts;
+    // かばった相手が受けるダメージの倍率(かばう SSR は 1.3、死ぬ気でかばうは 1.2)
+    const takeMult = t !== t0 ? t.guardMult : 1;
+    const hit = skill.target === 'enemy' ? { ...opts, single: true, takeMult, pierce: skill.pierce }
+      : { ...opts, takeMult, pierce: skill.pierce };
     switch (skill.kind) {
       case 'attack':
         dealDamage(ctx, actor, t, skill.power, hit);
@@ -145,6 +156,7 @@ export function applySkill(ctx, actor, skill, targetId, opts = {}) {
       case 'guard':
         t.guarding = true;
         t.guardMult = skill.takeMult ?? 1;
+        t.guardWide = !!skill.wide;   // 死ぬ気でかばう: 全体攻撃もかばう
         ctx.events.push({ type: 'stance', unit: t.id, stance: 'guard' });
         break;
       case 'counter':
@@ -171,10 +183,26 @@ export function applySkill(ctx, actor, skill, targetId, opts = {}) {
         addGauge(ctx, t, BALANCE.gauge.hit);
         break;
       }
+      case 'catalyst': {   // 触媒: かかっている継続ダメージを、その場でもう1回分(残りターンは減らない)
+        if (!t.dots.length) { ctx.events.push({ type: 'noEffect', actor: actor.id }); break; }
+        const now = dotsOf(t);
+        for (const d of [...t.dots]) { if (!t.alive) break; dotTick(ctx, t, d, now); }
+        break;
+      }
+      case 'extendDots':   // 劇薬: 継続ダメージの残り +amount ターン
+        if (!t.dots.length) break;
+        t.dots = t.dots.map(d => ({ ...d, turns: d.turns + skill.amount }));
+        ctx.events.push({ type: 'extend', unit: t.id, dots: dotsOf(t) });
+        break;
       case 'heal':
         if (skill.cure && t.dots.length) {   // 治療: 継続ダメージをすべて消す
           t.dots = [];
           ctx.events.push({ type: 'cure', unit: t.id });
+        }
+        if (skill.soften) {   // 半減: 毒・やけどの効果量を半分(一度半分にしたものはそのまま)
+          let n = 0;
+          t.dots = t.dots.map(d => (BALANCE.softenKinds.includes(d.kind) && !d.halved ? (n++, { ...d, dmg: Math.max(1, Math.round(d.dmg / 2)), halved: true }) : d));
+          if (n) ctx.events.push({ type: 'soften', unit: t.id, dots: dotsOf(t) });
         }
         healUnit(ctx, t, t.stats.hp * skill.ratio);
         break;
@@ -185,7 +213,20 @@ export function applySkill(ctx, actor, skill, targetId, opts = {}) {
     if (!actor.alive) break;
     // 本体と同じ種類の単体対象なら本体が実際に当たった相手へ(身代わりの判定はもうしない)
     const sameKind = extra.target === skill.target;
-    applySkill(ctx, actor, { ...extra, also: undefined }, sameKind ? hitId : targetId, { isCounter: opts.isCounter, noCover: sameKind });
+    applySkill(ctx, actor, { ...extra, also: undefined }, sameKind ? hitId : targetId, { isCounter: opts.isCounter, noCover: sameKind, isExtra: true });
+  }
+}
+
+// 継続ダメージ1つ分を与える(ターンの終わりと触媒で共用)。dotsAfter は表示用の、このあとの一覧
+function dotTick(ctx, u, d, dotsAfter) {
+  const mult = u.trait === 'tough' ? BALANCE.toughRatio : 1;
+  const amount = Math.max(1, Math.round(d.dmg * mult));
+  ctx.events.push({ type: 'dot', unit: u.id, kind: d.kind, amount, hp: Math.max(0, u.hp - amount), dots: dotsAfter });
+  const dealt = Math.min(u.hp, amount);
+  applyHpLoss(ctx, u, amount);
+  if (d.kind === 'devour') {   // 食撃: 与えたぶん、かけた人が回復する
+    const from = ctx.state.units.find(x => x.id === d.from);
+    if (from) healUnit(ctx, from, dealt);
   }
 }
 
@@ -196,17 +237,9 @@ export function endOfTurn(ctx) {
     if (u.alive && u.dots.length) {
       const cleanse = aliveUnits(state, u.side).some(x => x.trait === 'cleanse') ? 1 : 0;
       const rest = u.dots.map(d => ({ ...d, turns: d.turns - 1 - cleanse })).filter(d => d.turns > 0);
-      const mult = u.trait === 'tough' ? BALANCE.toughRatio : 1;
       for (const d of u.dots) {
         if (!u.alive) break;
-        const amount = Math.max(1, Math.round(d.dmg * mult));
-        ctx.events.push({ type: 'dot', unit: u.id, kind: d.kind, amount, hp: Math.max(0, u.hp - amount), dots: rest });
-        const dealt = Math.min(u.hp, amount);
-        applyHpLoss(ctx, u, amount);
-        if (d.kind === 'devour') {   // 食撃: 与えたぶん、かけた人が回復する
-          const from = state.units.find(x => x.id === d.from);
-          if (from) healUnit(ctx, from, dealt);
-        }
+        dotTick(ctx, u, d, rest);
       }
       u.dots = rest;
     }
@@ -222,6 +255,7 @@ export function endOfTurn(ctx) {
     if (u.healBlock > 0) u.healBlock -= 1;
     u.guarding = false;
     u.guardMult = 1;
+    u.guardWide = false;
     u.countering = false;
     u.takenSingle = 0;
   }

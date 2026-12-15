@@ -1,0 +1,93 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { resolveTurn } from '../src/battle/turn.js';
+import { createBattle, getUnit } from '../src/battle/state.js';
+import { applySkill } from '../src/battle/effects.js';
+import { calcDamage } from '../src/battle/damage.js';
+import { makeRng } from '../src/battle/rng.js';
+import { CHARACTERS } from '../src/data/characters.js';
+import { validateData } from '../src/data/validate.js';
+import { battle, fighter, unit } from './helpers.js';
+
+// 継続ダメージまわりの調整(docs/superpowers/specs/2026-12-16-anti-dot-balance-design.md)
+const mid = () => 0.5;
+const ctxOf = (state, rng = mid) => ({ state, events: [], rng });
+const tough = { stats: { hp: 99999 } };
+
+test('半減: 毒・やけどだけ半分、重ねがけ不可、あとからの毒は元の強さ', () => {
+  const s = battle(); const u = getUnit(s, 'A1');
+  u.dots = [{ kind: 'poison', dmg: 50, turns: 3, from: 'B0' }, { kind: 'burn', dmg: 41, turns: 2, from: 'B0' }, { kind: 'shock', dmg: 30, turns: 3, from: 'B0' }];
+  const sk = { name: '乾杯', kind: 'heal', target: 'allyAll', ratio: 0.1, mp: 0, soften: true };
+  const ctx = ctxOf(s);
+  applySkill(ctx, getUnit(s, 'A0'), sk, null);
+  assert.deepEqual(u.dots.map(d => d.dmg), [25, 21, 30]);
+  assert.ok(ctx.events.some(e => e.type === 'soften' && e.unit === 'A1'));
+  assert.ok(!ctx.events.some(e => e.type === 'soften' && e.unit === 'A2'));   // 何もかかっていない味方には出さない
+  u.dots.push({ kind: 'poison', dmg: 50, turns: 3, from: 'B0' });
+  applySkill(ctxOf(s), getUnit(s, 'A0'), sk, null);
+  assert.deepEqual(u.dots.map(d => d.dmg), [25, 21, 30, 25]);
+});
+
+test('防御無視(pierce): 防御が高くても防御 0 と同じダメージ', () => {
+  const a = unit({ stats: { atk: 100 } }), hard = unit({ id: 'B0', stats: { def: 300 } }), soft = unit({ id: 'B0', stats: { def: 0 } });
+  const r = () => 0.99;   // 会心なし・乱数幅いっぱい
+  assert.equal(calcDamage(a, hard, 130, r, { pierce: true }).amount, calcDamage(a, soft, 130, r).amount);
+});
+
+test('触媒: 継続ダメージをその場でもう1回、残りターンは減らない。無ければ何も起きない', () => {
+  const s = battle(); const t = getUnit(s, 'B0'); const hp = t.hp;
+  t.dots = [{ kind: 'poison', dmg: 50, turns: 3, from: 'A1' }, { kind: 'shock', dmg: 30, turns: 2, from: 'A1' }];
+  const ctx = ctxOf(s);
+  applySkill(ctx, getUnit(s, 'A0'), { name: '触媒', kind: 'catalyst', target: 'enemy', mp: 25 }, 'B0');
+  assert.equal(t.hp, hp - 80);
+  assert.deepEqual(t.dots.map(d => d.turns), [3, 2]);
+  const c2 = ctxOf(s);
+  applySkill(c2, getUnit(s, 'A0'), { name: '触媒', kind: 'catalyst', target: 'enemy', mp: 25 }, 'B1');
+  assert.ok(c2.events.some(e => e.type === 'noEffect'));
+});
+
+test('劇薬(extendDots): 継続ダメージの残り +1', () => {
+  const s = battle(); const t = getUnit(s, 'B0');
+  t.dots = [{ kind: 'shock', dmg: 30, turns: 3, from: 'A0' }, { kind: 'poison', dmg: 20, turns: 1, from: 'A0' }];
+  const ctx = ctxOf(s);
+  applySkill(ctx, getUnit(s, 'A0'), { name: '劇薬', kind: 'extendDots', target: 'enemyAll', amount: 1, mp: 0 }, null);
+  assert.deepEqual(t.dots.map(d => d.turns), [4, 2]);
+  assert.ok(ctx.events.some(e => e.type === 'extend' && e.unit === 'B0'));
+});
+
+test('死ぬ気でかばう: 全体攻撃の味方の分をすべて受け、かばった分だけ ×1.2', () => {
+  const s = battle([{ stats: { hp: 99999 } }, tough, tough]);
+  const g = getUnit(s, 'A0'); g.guarding = true; g.guardMult = 1.2; g.guardWide = true;
+  const ctx = ctxOf(s);
+  applySkill(ctx, getUnit(s, 'B0'), { name: 'x', kind: 'attack', target: 'enemyAll', power: 100, mp: 0 }, null);
+  const hits = ctx.events.filter(e => e.type === 'damage');
+  assert.deepEqual(hits.map(e => e.target), ['A0', 'A0', 'A0']);
+  assert.equal(ctx.events.filter(e => e.type === 'cover').length, 2);
+  const own = hits[0].amount;   // 並びは味方の順(A0 自身の分が先)
+  for (const e of hits.slice(1)) assert.ok(Math.abs(e.amount - own * 1.2) <= 1);
+});
+
+test('死ぬ気でかばう: 全体攻撃の追加効果もおがたに付く', () => {
+  const s = battle([{ stats: { hp: 99999 } }, tough, tough]);
+  const g = getUnit(s, 'A0'); g.guarding = true; g.guardMult = 1.2; g.guardWide = true;
+  const sk = { name: 'x', kind: 'attack', target: 'enemyAll', power: 100, mp: 0, also: [{ name: 'y', kind: 'poison', dot: 'shock', target: 'enemyAll', chance: 1, sure: true, mp: 0 }] };
+  applySkill(ctxOf(s), getUnit(s, 'B0'), sk, null);
+  assert.equal(g.dots.length, 3);
+  assert.equal(getUnit(s, 'A1').dots.length + getUnit(s, 'A2').dots.length, 0);
+});
+
+test('死ぬ気でかばう: 構えたキャラが倒れたら、残りの分は元の相手が受ける', () => {
+  const s = battle([{ stats: { hp: 1 } }, tough, tough]);
+  const g = getUnit(s, 'A0'); g.guarding = true; g.guardMult = 1.2; g.guardWide = true;
+  const ctx = ctxOf(s);
+  applySkill(ctx, getUnit(s, 'B0'), { name: 'x', kind: 'attack', target: 'enemyAll', power: 100, mp: 0 }, null);
+  assert.ok(ctx.events.some(e => e.type === 'damage' && e.target === 'A1'));
+});
+
+test('ふつうのかばう(wide なし)は全体攻撃をかばわない', () => {
+  const s = battle([{}, tough, tough]);
+  const g = getUnit(s, 'A0'); g.guarding = true; g.guardMult = 1.3;
+  const ctx = ctxOf(s);
+  applySkill(ctx, getUnit(s, 'B0'), { name: 'x', kind: 'attack', target: 'enemyAll', power: 100, mp: 0 }, null);
+  assert.equal(ctx.events.filter(e => e.type === 'cover').length, 0);
+});
