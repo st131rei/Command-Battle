@@ -100,7 +100,7 @@ function renderPracticeTeam() {
   const ids = activeTeam(save);
   const box = $('practice-team');
   const el = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; if (text != null) e.textContent = text; return e; };
-  if (!ids) box.replaceChildren(el('p', 'note', '編成なし(自分もランダムな3人で戦います。勝っても負けても石とレベルは変わりません)'));
+  if (!ids) box.replaceChildren(el('p', 'note', '編成なし(自分もランダムな3人で戦います。勝っても負けても星片とレベルは変わりません)'));
   else {
     box.replaceChildren(...ids.map(id => {
       const d = el('div', 'pt-member');
@@ -114,8 +114,8 @@ function renderPracticeTeam() {
   $('cpu-plus').disabled = cpuLv >= CPU_MAX;
   const mine = myTotal();
   $('cpu-note').textContent = ids
-    ? `自分のチームの戦闘力 ${mine} / 相手の目安 約${Math.max(0, mine + cpuLevel(cpuLv).gap)}。勝ったときの石 ×${Math.round(cpuStoneMult(cpuLv) * (hardOn() ? HARD_STONE_MULT : 1) * 10) / 10}`
-    : 'Lv が上がるほど相手は強く、技の選び方も賢くなります(編成なしでは石は増えません)';
+    ? `自分のチームの戦闘力 ${mine} / 相手の目安 約${Math.max(0, mine + cpuLevel(cpuLv).gap)}。勝ったときの星片 ×${Math.round(cpuStoneMult(cpuLv) * (hardOn() ? HARD_STONE_MULT : 1) * 10) / 10}`
+    : 'Lv が上がるほど相手は強く、技の選び方も賢くなります(編成なしでは星片は増えません)';
   $('btn-practice').disabled = false;
   renderHard();
   $('btn-practice').textContent = hardOn() ? '裏モードで開始' : 'CPU戦開始';
@@ -142,7 +142,7 @@ function renderHard() {
   $('hard-toggle').classList.toggle('on', hard.on);
   $('hard-rule-row').hidden = !hard.on;
   $('hard-name').textContent = `縛り: ${r.name}`;
-  $('hard-text').textContent = `${r.text}。CPU は強い組み合わせで賢く来る。勝てば石さらに ×${HARD_STONE_MULT}`;
+  $('hard-text').textContent = `${r.text}。CPU は強い組み合わせで賢く来る。勝てば星片さらに ×${HARD_STONE_MULT}`;
   const p = hard.on ? hardProblem() : '';
   $('hard-msg').textContent = p ? `${p}。「編成」で縛りに合う3人にしてください` : '';
   $('btn-practice').disabled = !!p;
@@ -421,7 +421,7 @@ $('data-export').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(box.value); $('data-status').textContent = 'コピーしました。メモなどに貼って保存してください'; }
   catch { $('data-status').textContent = '表示された文字をすべてコピーして保存してください'; }
 });
-const summary = s => `石 ${s.stones}・手持ち ${ownedIds(s).length} 体・飴 ${s.candy} 個`;
+const summary = s => `星片 ${s.stones}・手持ち ${ownedIds(s).length} 体・飴 ${s.candy} 個`;
 let importArmedAt = 0;
 $('data-import').addEventListener('click', () => {
   if (pendingImport) {
@@ -485,7 +485,7 @@ $('btn-items').addEventListener('click', () => {
   const item = (cls, name, n, note) => { const d = mk('div', 'it-item ' + cls); d.append(mk('span', 'it-name', name), mk('b', null, String(n)), mk('small', null, note)); return d; };
   const stones = save.awakenStones || {};
   $('it-main').replaceChildren(
-    item('stone', '石', save.stones, 'ガチャを引く(1回 10)'),
+    item('stone', '星片', save.stones, 'ガチャを引く(1回 10)'),
     item('candy', '飴', save.candy, 'キャラ画面で経験値 +100'),
     item('shard', '聖晶', save.shards || 0, '覚醒石と交換(SR 50・SSR 200)'),
     item('awk', '覚醒石(合計)', Object.values(stones).reduce((a, n) => a + n, 0), 'キャラ画面で覚醒・砕く'));

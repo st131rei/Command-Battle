@@ -48,7 +48,7 @@ export function settlePending(save) {
 
 // 結果画面に出す1行
 export function outcomeText(r) {
-  if (r.stones) return `石 +${r.stones}`;
+  if (r.stones) return `星片 +${r.stones}`;
   if (r.levelDown) return `出たキャラの Lv −${r.levelDown}`;
   return '';
 }

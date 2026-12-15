@@ -55,4 +55,4 @@ export function winRate(r) {
   return n ? `${Math.round((r.win / n) * 1000) / 10}%` : '—';
 }
 // 結果画面に足す1行
-export const rankText = r => [r.gained ? `ランク経験値 +${r.gained}` : '', r.ups ? `プレイヤーランク ${r.rank} に上がった！ 石 +${r.stones}` : ''].filter(Boolean).join('・');
+export const rankText = r => [r.gained ? `ランク経験値 +${r.gained}` : '', r.ups ? `プレイヤーランク ${r.rank} に上がった！ 星片 +${r.stones}` : ''].filter(Boolean).join('・');

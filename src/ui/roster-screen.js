@@ -145,13 +145,13 @@ export function openRoster({ show, getSave, setSave, audio }) {
     const c = CHARACTERS[current], have = stonesOf(save, current), cost = awakenCost(own);
     const wrap = el('div', 'rd-awaken');
     const info = el('span', 'aw-info', `覚醒石 ${have}個`);
-    const up = el('button', 'primary', cost == null ? '覚醒 最大' : `覚醒する(石 ${cost}個)`);
+    const up = el('button', 'primary', cost == null ? '覚醒 最大' : `覚醒する(覚醒石 ${cost}個)`);
     up.disabled = cost == null || have < cost;
     up.onclick = () => { const next = awaken(getSave(), current); if (next !== getSave()) { setSave(next); audio?.playSe('se-buff'); render(); } };
     const br = el('button', null, `砕く → 聖晶 ${SHARD_PER_STONE[c.rank]}`);
     br.disabled = have < 1;
     br.onclick = () => { if (confirm(`${c.name}(${c.rank})の覚醒石を1個砕いて、聖晶 ${SHARD_PER_STONE[c.rank]} にしますか？ 元には戻せません`)) change(crush(getSave(), current, 1)); };
-    const ex = el('button', null, `聖晶 ${SHARD_PRICE[c.rank]} で石と交換`);
+    const ex = el('button', null, `聖晶 ${SHARD_PRICE[c.rank]} で覚醒石と交換`);
     ex.disabled = (save.shards || 0) < SHARD_PRICE[c.rank];
     ex.onclick = () => change(exchange(getSave(), current));
     wrap.append(info, up, br, ex);

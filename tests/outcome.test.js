@@ -12,7 +12,7 @@ test('勝ち: 生き残り3人で石100、2人で65、1人で30', () => {
   for (const [alive, n] of [[3, 100], [2, 65], [1, 30]]) {
     const r = applyOutcome(base(), { ids, winner: 'A', mySide: 'A', alive });
     assert.equal(r.save.stones, n);
-    assert.equal(outcomeText(r), `石 +${n}`);
+    assert.equal(outcomeText(r), `星片 +${n}`);
   }
 });
 

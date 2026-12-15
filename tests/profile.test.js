@@ -22,7 +22,7 @@ test('1戦の記録: 種類ごとの勝敗、経験値、ランクが上がる�
   assert.equal(r.save.playerExp, 40);
   assert.equal(r.ups, 1);
   assert.equal(r.save.stones, st + 100);
-  assert.match(rankText(r), /ランク 2 に上がった！ 石 \+100/);
+  assert.match(rankText(r), /ランク 2 に上がった！ 星片 \+100/);
   r = recordBattle(r.save, 'friendRt', 'lose', { surrendered: true });
   assert.equal(r.gained, 0);
   assert.deepEqual(r.save.records.friendRt, { win: 0, lose: 1, draw: 0 });

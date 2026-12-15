@@ -14,3 +14,9 @@ test('ルールブック: 章がそろい、数値は設定値から出る', () 
   assert.ok(!text.includes('バトルでも経験値が入る'));
   for (const c of r) for (const b of c.blocks) assert.ok(b.h && b.p.length > 0);
 });
+
+test('ルールブック: 通貨は「星片」。「石」だけの書き方が残っていない', () => {
+  const all = rulebook().flatMap(c => c.blocks.flatMap(b => [b.h, ...b.p])).join('\n');
+  assert.match(all, /星片/);
+  assert.doesNotMatch(all.replaceAll('覚醒石', ''), /石/);
+});

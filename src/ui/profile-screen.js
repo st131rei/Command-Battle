@@ -40,7 +40,7 @@ export function openProfile({ show, getSave, setSave, audio, code = () => '' }) 
       el('div', 'pf-id', `ID ${id ? formatCode(id) : '—(フレンド機能で発行)'}`),
       el('div', 'pf-rank', `プレイヤーランク ${r.rank}${r.need ? '' : '(最大)'}`),
       bar,
-      el('div', 'pf-next', r.need ? `次のランクまで ${r.need - r.into}(上がると石 +${RANK.stones})` : `最大ランク ${RANK.max}`),
+      el('div', 'pf-next', r.need ? `次のランクまで ${r.need - r.into}(上がると星片 +${RANK.stones})` : `最大ランク ${RANK.max}`),
       el('div', 'pf-comment', p.comment ? `「${p.comment}」` : '一言は未設定'),
     );
     card.replaceChildren(pic, info);
