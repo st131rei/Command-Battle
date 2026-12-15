@@ -3,6 +3,10 @@ import { icon } from './icons.js';
 // 共通のポップアップ(2026-12-15 UI 大改善): 上に題名の帯と ×、中身、下に横並びのボタン
 // actions: [{ label, primary, onClick }]。onClick が false を返したら閉じない
 // × ・背景・Esc で閉じると onClose
+// 開いているポップアップ。画面が変わったら closeModals() で全部閉じる(部屋の画面などの上に残らないように)
+const open = new Set();
+export function closeModals() { for (const m of [...open]) m.close(); }
+
 export function openModal({ title, body, actions = [], onClose = null }) {
   const root = document.createElement('div');
   root.className = 'n-modal';
@@ -32,6 +36,7 @@ export function openModal({ title, body, actions = [], onClose = null }) {
   const close = () => {
     if (closed) return;
     closed = true;
+    open.delete(handle);
     root.remove();
     document.removeEventListener('keydown', onKey);
   };
@@ -59,5 +64,7 @@ export function openModal({ title, body, actions = [], onClose = null }) {
   box.append(head, main, foot);
   root.append(box);
   document.body.append(root);
-  return { close };
+  const handle = { close };
+  open.add(handle);
+  return handle;
 }

@@ -206,3 +206,12 @@
 
 /* 覚醒石の絵 */
 .n-awk { display: inline-block; object-fit: contain; filter: drop-shadow(0 0 3px rgba(180,140,255,.6)); }
+
+/* ガチャ(段階③で作り直すまでのつなぎ): 星片・飴は上の帯に出るので財布の欄と題名を隠し、引くボタンが切れないよう詰める */
+#app.tabbed #gacha .gs-wallet, #app.tabbed #gacha .gacha-list > h2 { display: none; }
+#app.tabbed #gacha .gs-panel { top: 10px; gap: 4px; }
+@media (max-height: 380px) {
+  #app.tabbed #gacha .gs-banner { font-size: 18px; padding: 1px 12px; }
+  #app.tabbed #gacha .gs-char { font-size: 20px; }
+  #app.tabbed #gacha .gs-panel { gap: 3px; bottom: 8px; }
+}

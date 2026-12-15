@@ -24,7 +24,7 @@ import { openRoster } from './ui/roster-screen.js';
 import { openTeams } from './ui/team-screen.js';
 import { portrait } from './ui/portrait.js';
 import { icon, awakenStone } from './ui/icons.js';
-import { openModal } from './ui/modal.js';
+import { openModal, closeModals } from './ui/modal.js';
 import { HOME_LINES, homeCharId, pickLine, homeVoiceCue } from './game/home.js';
 import { activeTeam, activeSlot, fightersOf, randomTeam } from './game/teams.js';
 
@@ -78,6 +78,7 @@ function drawWallet() {
   $('topbar-candy').textContent = String(save.candy);
 }
 function show(id) {
+  closeModals();
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
   const tabbed = withTabs(id);
   if (TABS.includes(id)) lastTab = id;
