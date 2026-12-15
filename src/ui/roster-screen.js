@@ -36,8 +36,8 @@ function holdRepeat(btn, fn) {
 
 const unitOf = id => ({ ...CHARACTERS[id], charId: id });
 
-export function openRoster({ show, getSave, setSave, audio }) {
-  let current = sorted(getSave())[0] || null;
+export function openRoster({ show, getSave, setSave, audio, onDeep = null, start = null }) {
+  let current = (start && getSave().roster[start] ? start : sorted(getSave())[0]) || null;
   let qty = 1;   // 飴を使う数(キャラを変えたら 1 に戻す)
   const change = next => { if (next !== getSave()) { setSave(next); audio?.playSe('se-tap'); } render(); };
 
@@ -137,6 +137,12 @@ export function openRoster({ show, getSave, setSave, audio }) {
       sec([el('span', null, 'ステータス(ポイントを振る・長押しで連続)'), auto, reset], stats),
       sec('レベル', ...[line, bar, candyBox(save, own)].filter(Boolean)),
       sec('覚醒', awakenBox(save, own)));
+    if (onDeep) {   // 深層解放(公開まで出さない)
+      const go = el('button', 'primary', '深層解放へ');
+      const id = current;
+      go.onclick = () => { audio?.playSe('se-tap'); onDeep(id); };
+      main.append(sec('深層解放', go));
+    }
     const pic = el('div', 'rd-pic');
     pic.append(portrait(unitOf(current), 'bust'));
     const id = current;

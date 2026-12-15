@@ -21,6 +21,7 @@ import { HARD_RULES, HARD_UNLOCK_LEVEL, HARD_STONE_MULT, hardRule } from './game
 import { aliveUnits } from './battle/state.js';
 import { openGacha } from './ui/gacha-screen.js';
 import { openRoster } from './ui/roster-screen.js';
+import { openDeep } from './ui/deep-screen.js';
 import { openTeams } from './ui/team-screen.js';
 import { portrait } from './ui/portrait.js';
 import { icon, awakenStone } from './ui/icons.js';
@@ -78,8 +79,8 @@ window.addEventListener('storage', e => {
 // 下のタブで切り替える画面。右上の ≡ はメニュー(設定・データ・クレジット)
 // 2026-12-15 UI 大改善: 「対戦」「CPU戦」のタブを「バトル」(arena)にまとめた。CPU戦(practice)はバトルの中の画面で、タブと上の帯は出したまま
 const TABS = ['home', 'gacha', 'roster', 'teams', 'arena'];
-const TAB_OF = { practice: 'arena' };
-const TITLES = { home: '', gacha: 'ガチャ', roster: 'キャラ', teams: '編成', arena: 'バトル', practice: 'CPU戦' };
+const TAB_OF = { practice: 'arena', deep: 'roster' };
+const TITLES = { home: '', gacha: 'ガチャ', roster: 'キャラ', teams: '編成', arena: 'バトル', practice: 'CPU戦', deep: '深層解放' };
 const withTabs = id => TABS.includes(id) || Object.hasOwn(TAB_OF, id);
 let lastTab = 'home';
 const onTabScreen = () => TABS.some(t => !$(t).hidden) || Object.keys(TAB_OF).some(t => !$(t).hidden);
@@ -116,10 +117,16 @@ function show(id) {
   if (id === 'practice') renderPracticeTeam();
   if (id === 'arena') drawArena();
 }
+// 深層解放(2026-12-15): 高難度コンテンツ(深層の雫が手に入る)と一緒に公開するまで隠す
+const DEEP_READY = false;
+function goDeep(charId) {
+  const ctx = { show, getSave, setSave, audio };
+  openDeep({ ...ctx, charId, onBack: () => openRoster({ ...ctx, onDeep: goDeep, start: charId }) });
+}
 function openTab(id) {
   const ctx = { show, getSave, setSave, audio };
   if (id === 'gacha') openGacha(ctx);
-  else if (id === 'roster') openRoster(ctx);
+  else if (id === 'roster') openRoster({ ...ctx, onDeep: DEEP_READY ? goDeep : null });
   else if (id === 'teams') openTeams(ctx);
   else show(id);
 }
