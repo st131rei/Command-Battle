@@ -32,7 +32,7 @@ import { activeTeam, activeSlot, fightersOf, randomTeam } from './game/teams.js'
 
 const $ = id => document.getElementById(id);
 // 公開の直後は、ブラウザが古い index.html と新しいプログラムを混ぜて読むことがある。画面の部品が足りなければ1回だけ読み込み直す
-if (!$('topbar') || !$('arena') || !$('btn-friends-menu') || !$('deep') || !$('upgrade')) {
+if (!$('topbar') || !$('arena') || !$('btn-friends-menu') || !$('deep') || !$('upgrade') || !$('event')) {
   let again = false;
   try { again = !sessionStorage.getItem('cb-reloaded'); if (again) sessionStorage.setItem('cb-reloaded', '1'); } catch { /* 読み込み直さない */ }
   if (again) location.reload();
@@ -80,9 +80,9 @@ window.addEventListener('storage', e => {
 // ---- 画面とタブ ----
 // 下のタブで切り替える画面。右上の ≡ はメニュー(設定・データ・クレジット)
 // 2026-12-15 UI 大改善: 「対戦」「CPU戦」のタブを「バトル」(arena)にまとめた。CPU戦(practice)はバトルの中の画面で、タブと上の帯は出したまま
-const TABS = ['home', 'gacha', 'upgrade', 'arena'];   // 2026-12-15 段階②: キャラ・編成を「強化・編成」にまとめた
+const TABS = ['home', 'gacha', 'upgrade', 'arena', 'event'];   // 2026-12-15 段階②: キャラ・編成を「強化・編成」にまとめた
 const TAB_OF = { practice: 'arena', roster: 'upgrade', teams: 'upgrade', stones: 'upgrade', deep: 'upgrade' };
-const TITLES = { upgrade: '強化・編成', roster: 'キャラクター強化', teams: 'チーム編成', stones: '覚醒石変換', home: '', gacha: 'ガチャ', arena: 'バトル', practice: 'CPU戦', deep: '深層解放' };
+const TITLES = { upgrade: '強化・編成', roster: 'キャラクター強化', teams: 'チーム編成', stones: '覚醒石変換', home: '', gacha: 'ガチャ', arena: 'バトル', event: 'イベント', practice: 'CPU戦', deep: '深層解放' };
 const withTabs = id => TABS.includes(id) || Object.hasOwn(TAB_OF, id);
 let lastTab = 'home';
 const onTabScreen = () => TABS.some(t => !$(t).hidden) || Object.keys(TAB_OF).some(t => !$(t).hidden);
@@ -120,6 +120,7 @@ function show(id) {
   if (id === 'practice') renderPracticeTeam();
   if (id === 'arena') drawArena();
   if (id === 'upgrade') drawUpgrade();
+  if (id === 'event') drawEvent();
 }
 // 深層解放(2026-12-15): 高難度コンテンツ(深層の雫が手に入る)と一緒に公開するまで隠す
 const DEEP_READY = false;
@@ -417,6 +418,11 @@ function drawMenu() {
 }
 // 強化・編成の入口: 左にキャラ(手持ちからランダム)、右に「キャラクター強化」「チーム編成」の札と「覚醒石変換」
 let upgradePics = null;
+// イベント(2026-12-15): 中身は近日公開。今は SSR おがたが一言だけ
+function drawEvent() {
+  const box = $('event-pic');
+  if (!box.firstChild) box.append(portrait({ ...CHARACTERS['ogata-ssr'], charId: 'ogata-ssr' }, 'bust'));
+}
 function drawUpgrade() {
   const shown = Object.keys(CHARACTERS).filter(id => !CHARACTERS[id].hidden);
   const owned = ownedIds(save).filter(id => !CHARACTERS[id].hidden);
