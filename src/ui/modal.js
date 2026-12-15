@@ -1,12 +1,23 @@
 import { icon } from './icons.js';
 
 // 共通のポップアップ(2026-12-15 UI 大改善): 上に題名の帯と ×、中身、下に横並びのボタン
-// actions: [{ label, primary, onClick }]。onClick が false を返したら閉じない
+// actions: [{ label, primary, onClick, disabled }]。onClick が false を返したら閉じない
 // × ・背景・Esc で閉じると onClose
 // 開いているポップアップ。画面が変わったら closeModals() で全部閉じる(部屋の画面などの上に残らないように)
 const open = new Set();
 let seq = 0;
 export function closeModals() { for (const m of [...open]) m.close(); }
+
+// 短い知らせ(2026-12-16 レビュー): 画面の上の方に2秒ほど出して消える。「Lv 33 になりました」など
+let toastTimer = null;
+export function toast(text) {
+  let t = document.getElementById('n-toast');
+  if (!t) { t = document.createElement('div'); t.id = 'n-toast'; t.className = 'n-toast'; t.setAttribute('role', 'status'); document.body.append(t); }
+  t.textContent = text;
+  t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
 
 export function openModal({ title, body, actions = [], onClose = null }) {
   const root = document.createElement('div');
@@ -38,6 +49,7 @@ export function openModal({ title, body, actions = [], onClose = null }) {
   const foot = document.createElement('div');
   foot.className = 'n-modal-foot';
   let closed = false;
+  const buttons = [];
   const close = () => {
     if (closed) return;
     closed = true;
@@ -68,6 +80,8 @@ export function openModal({ title, body, actions = [], onClose = null }) {
         if (!keep) close();
       } else cancel();
     });
+    if (a.disabled) b.disabled = true;
+    buttons.push(b);
     foot.append(b);
   }
   if (!actions.length) foot.hidden = true;
@@ -78,7 +92,7 @@ export function openModal({ title, body, actions = [], onClose = null }) {
   box.append(head, main, foot);
   root.append(box);
   document.body.append(root);
-  const handle = { close };
+  const handle = { close, buttons };   // buttons: 下のボタン(actions の順)。中身に合わせて押せる・押せないを変えるときに使う
   open.add(handle);
   (foot.querySelector('.primary') || x).focus();
   return handle;

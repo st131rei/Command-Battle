@@ -3,14 +3,15 @@ import { levelOf } from '../game/growth.js';
 import { portrait } from './portrait.js';
 import { onLongPress, showCharDetail } from './char-detail.js';
 import { powerOf, byPower } from '../game/power.js';
-import { TEAM_SLOTS, teamsOf, teamError, setTeam, setActive, activeSlot } from '../game/teams.js';
+import { TEAM_SLOTS, teamsOf, teamError, setTeam, setActive, activeSlot, activeTeam } from '../game/teams.js';
+import { toast } from './modal.js';
 
 const $ = id => document.getElementById(id);
 const unitOf = id => ({ ...CHARACTERS[id], charId: id });
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
 // 編成画面。3つの枠のうち1つを編集し、3人そろって正しければその場で保存する
-export function openTeams({ show, getSave, setSave, audio }) {
+export function openTeams({ show, getSave, setSave, audio, goGacha = null }) {
   let slot = activeSlot(getSave());
   let draft = teamsOf(getSave())[slot] ? [...teamsOf(getSave())[slot]] : [];
   let msg = '';
@@ -25,7 +26,12 @@ export function openTeams({ show, getSave, setSave, audio }) {
     if (draft.length === 3) {
       const err = teamError(getSave(), draft);
       if (err) msg = err;
-      else { setSave(setTeam(getSave(), slot, draft)); msg = '保存しました'; }
+      else {
+        const first = !activeTeam(getSave());   // 初めて編成ができたら、次にすること(バトル)を知らせる
+        setSave(setTeam(getSave(), slot, draft));
+        msg = first ? '保存しました。下の「バトル」から対戦できます' : '保存しました';
+        if (first) toast('編成ができました！「バトル」で戦おう');
+      }
     } else msg = '';
     render();
   }
@@ -49,9 +55,13 @@ export function openTeams({ show, getSave, setSave, audio }) {
       return b;
     }));
     const valid = draft.length === 3 && !teamError(save, draft) && saved[slot];
-    $('teams-use').disabled = !valid || activeSlot(save) === slot;
-    $('teams-use').textContent = activeSlot(save) === slot && valid ? '使っている編成' : 'この編成を使う';
+    // 使っている編成は、押せないボタンでなく「使用中」の札で見せる(薄くて読めなかったので。2026-12-16 レビュー)
+    const using = activeSlot(save) === slot && valid;
+    $('teams-use').disabled = !valid || using;
+    $('teams-use').classList.toggle('using', using);
+    $('teams-use').textContent = using ? '★ 使用中の編成' : 'この編成を使う';
     const total = draft.reduce((a, id) => a + (save.roster[id] ? powerOf(id, save.roster[id]) : 0), 0);
+    $('teams-msg').classList.toggle('guide', !msg && draft.length < 3);
     $('teams-msg').textContent = msg || (draft.length < 3 ? `下から ${3 - draft.length} 人選んでください(同じ友人の SR と SSR は一緒に入れられません)` : `チームの戦闘力 ${total}`);
     const ids = byPower(save);   // 戦闘力の高い順
     $('teams-pool').replaceChildren(...(ids.length ? ids.map(id => {
@@ -66,7 +76,15 @@ export function openTeams({ show, getSave, setSave, audio }) {
       b.onclick = () => toggle(id);
       onLongPress(b, () => showCharDetail(id, getSave().roster[id]));
       return b;
-    }) : [el('p', 'empty', 'まだキャラがいません。ガチャで仲間を集めましょう')]));
+    }) : [emptyBox()]));
+  }
+
+  // 空のとき: 文と、ガチャへ進むボタン
+  function emptyBox() {
+    const e = el('div', 'empty');
+    e.append(el('p', null, 'まだキャラがいません。ガチャで仲間を集めましょう'));
+    if (goGacha) { const g = el('button', 'n-btn primary', 'ガチャへ'); g.onclick = () => { audio?.playSe('se-tap'); goGacha(); }; e.append(g); }
+    return e;
   }
 
   $('teams-use').onclick = () => { setSave(setActive(getSave(), slot)); msg = 'この編成で対戦します'; render(); };

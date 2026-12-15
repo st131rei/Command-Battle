@@ -4,6 +4,7 @@ import { levelOf, statsOf, STAT_KEYS, maxStatsOf, GROWTH } from '../game/growth.
 import { describeSkill, traitInfo, comboText } from './describe.js';
 import { powerOfStats } from '../game/power.js';
 import { portrait } from './portrait.js';
+import { icon } from './icons.js';
 
 // ガチャ・キャラ・編成の画面で使うキャラ詳細(長押しで開く)。バトル中の詳細とは別(こちらは px で組む)
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -61,7 +62,9 @@ export function showCharDetail(charId, own = null, opts = {}) {
   if (opts.title) box.classList.add('titled');
   main.append(...(opts.title ? [el('div', 'cd-head', opts.title)] : []), h, power, stats, ...note, sec('特性', traits.length ? traits : [el('div', 'cd-row', 'なし')]), sec('技', skills),
     sec('連携ボーナス(仲間と同じターンに必殺技)', bonus.length ? bonus : [el('div', 'cd-row', 'なし')]));
-  const close = el('button', 'cd-close', '閉じる');
+  const close = el('button', 'n-iconbtn cd-x');
+  close.setAttribute('aria-label', '閉じる');
+  close.append(icon('close'));
   const done = () => ov.remove();
   close.onclick = done;
   ov.addEventListener('click', e => { if (e.target === ov) done(); });

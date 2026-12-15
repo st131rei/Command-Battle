@@ -5,6 +5,8 @@ import { PULL_COST, ownedIds } from '../game/save.js';
 import { traitInfo } from './describe.js';
 import { portrait } from './portrait.js';
 import { onLongPress, showCharDetail } from './char-detail.js';
+import { toast } from './modal.js';
+import { icon } from './icons.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -12,7 +14,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 function card(r, i) {
   if (r.kind === 'candy') {
     const c = el('div', 'gacha-card candy');
-    c.append(el('div', 'rk', '飴'), el('div', 'nm', `×${r.count}`));
+    c.append(el('i', 'gc-candy'), el('div', 'nm', `飴 ×${r.count}`));
     c.style.animationDelay = `${i * 80}ms`;
     return c;
   }
@@ -47,9 +49,9 @@ function showRates(b) {
       '「10回引く」の10回目は、SR 以上のキャラクターが必ず出ます。',
       '持っていないキャラクターが出たら、手持ちに加わります。',
       'すでに持っているキャラクターが出たら、そのキャラクターの「覚醒石」が1個もらえます(自動では覚醒しません)。',
-      'キャラ画面で、覚醒石を使って覚醒する(1段階ごとに全ステータスが上がる)か、砕いて「聖晶」にできます。',
+      '「キャラクター強化」で覚醒石を使って覚醒する(1段階ごとに全ステータスが上がる)か、「覚醒石変換」で砕いて「聖晶」にできます。',
       `聖晶は覚醒石1個で SR ${SHARD_PER_STONE.SR}・SSR ${SHARD_PER_STONE.SSR}。聖晶 50 で SR、200 で SSR の、持っているキャラクターの覚醒石と交換できます。`,
-      '飴は1〜10個まとめて出ます。キャラ画面で、1個で経験値 +100 になります。',
+      '飴は1〜10個まとめて出ます。「キャラクター強化」の Lv強化で、1個で経験値 +100 になります。',
     ];
     body.replaceChildren(el('div', 'gd-h', 'ガチャ概要'), ...lines.map(t => el('p', 'gd-p', '・' + t)));
   };
@@ -77,7 +79,9 @@ function showRates(b) {
   const t1 = tab('ガチャ説明', explain), t2 = tab('提供割合', rates);
   tabs.append(el('div', 'gd-title', 'ガチャ詳細'), t1, t2);
   t1.click();
-  const close = el('button', 'cd-close', '閉じる');
+  const close = el('button', 'n-iconbtn cd-x');
+  close.setAttribute('aria-label', '閉じる');
+  close.append(icon('close'));
   const done = () => ov.remove();
   close.onclick = done;
   ov.addEventListener('click', e => { if (e.target === ov) done(); });
@@ -86,7 +90,7 @@ function showRates(b) {
   document.getElementById('app').append(ov);
 }
 
-export function openGacha({ show, getSave, setSave, audio }) {
+export function openGacha({ show, getSave, setSave, audio, goTeams = null, needTeam = () => false }) {
   cardSave = getSave;
   let list = banners(), cur = list[0];
   const drawBanner = () => {
@@ -120,18 +124,23 @@ export function openGacha({ show, getSave, setSave, audio }) {
     $('gacha-candy').textContent = s.candy;
     $('gacha-1').disabled = s.stones < PULL_COST;
     $('gacha-10').disabled = s.stones < PULL_COST * 10;
+    // 足りないときは、ボタンの小さい字で足りない数を知らせる(押せない理由が分かるように。2026-12-16 レビュー)
+    const cost = (n, b) => { b.querySelector('small').textContent = s.stones < PULL_COST * n ? `あと ${PULL_COST * n - s.stones}(CPU戦で集める)` : `星片 ${PULL_COST * n}`; };
+    cost(1, $('gacha-1')); cost(10, $('gacha-10'));
   };
   const go = times => {
     // 画面を開いたまま期間が変わっていたら、今のピックアップで引く(期間が終わったものは引かない)
     const before = cur.pickup;
     drawBanner();
-    if (cur.pickup !== before) return;   // 切り替わった: 新しいガチャを見てから引き直してもらう
+    if (cur.pickup !== before) { toast('ガチャが入れ替わりました。確かめてから、もう一度押してください'); return; }   // 切り替わった: 新しいガチャを見てから引き直してもらう
     const r = pull(getSave(), times, Math.random, { pickup: cur.pickup });
     if (!r.results) return;
     setSave(r.save);
     $('gacha-results').replaceChildren(...r.results.map(card));
     $('gacha-results').classList.toggle('one', times === 1);
     $('gacha-result-ov').hidden = false;
+    // 編成がまだ無く、3人そろったら「チーム編成へ」を出す(初めての人が次にすることが分かるように)
+    $('gacha-result-teams').hidden = !(goTeams && needTeam() && ownedIds(getSave()).length >= 3);
     const best = r.results.some(x => x.kind !== 'candy' && CHARACTERS[x.charId].rank === 'SSR') ? 'se-cutin' : 'se-tap';
     audio?.playSe(best);
     render();
@@ -139,6 +148,7 @@ export function openGacha({ show, getSave, setSave, audio }) {
   $('gacha-1').onclick = () => go(1);
   $('gacha-10').onclick = () => go(10);
   $('gacha-result-close').onclick = () => { $('gacha-result-ov').hidden = true; };
+  $('gacha-result-teams').onclick = () => { $('gacha-result-ov').hidden = true; audio?.playSe('se-tap'); goTeams?.(); };
   $('gs-get').onclick = () => showCharDetail(cur.main, null, { max: true, title: '獲得詳細' });
   $('gs-rates').onclick = () => showRates(cur);
   $('gacha-result-ov').hidden = true;

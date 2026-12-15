@@ -599,3 +599,107 @@
 .ev-pic .portrait .pic { background-size: cover; background-position: 50% 10%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
 .ev-bubble { left: auto; right: 6%; bottom: 14px; width: min(46%, 420px); }
 .ev-bubble p { font-size: 17px; }
+
+/* ===== 2026-12-16 UI・UX レビューの直し ===== */
+/* 短い知らせ(Lv が上がった など) */
+.n-toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 56px); z-index: 95; transform: translate(-50%, -12px); opacity: 0; pointer-events: none;
+  padding: 8px 22px; font-size: 15px; font-weight: 900; color: #fff; background: linear-gradient(90deg, rgba(255,79,216,.95), rgba(122,92,255,.95));
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); box-shadow: 0 0 18px rgba(255,79,216,.5); transition: opacity .2s, transform .2s; white-space: nowrap; }
+.n-toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* 次に押すボタンを光らせる(初めての人の案内) */
+.n-btn.n-glow { color: #fff; border-color: var(--n-cyan); animation: n-glow 1.4s ease-in-out infinite; }   /* 斜めの切り抜きで外側の光は消えるので、中の色で光らせる */
+@keyframes n-glow { 0%, 100% { background: rgba(63,240,255,.42); } 50% { background: rgba(20,28,70,.9); } }
+.h-team.guide { color: var(--n-cyan); font-size: 13px; font-weight: 800; }
+/* イベントのタブ: 中身はまだ */
+.tabbar.n-tabbar button .n-soon { position: absolute; top: 2px; right: calc(50% - 42px); padding: 0 5px; font-size: 9px; line-height: 14px; letter-spacing: 0; color: #06102a; background: #ffd24a; border-radius: 3px; }
+
+/* 空のとき(キャラがいない): グリッドの1マスに押し込まず、横いっぱいの真ん中に文とボタン */
+.cs-grid > .empty, .teams-pool > .empty { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 0; }
+.cs-grid > .empty p, .teams-pool > .empty p { margin: 0; }
+
+/* Lv強化: 経験値の増え方 */
+.cs-cmp .cs-gain { font-size: 12px; color: var(--n-cyan); font-weight: 800; }
+/* ステータスの ± もネオンのボタンに(無効のときも見えるように) */
+.cs-pm.n-btn { min-height: 0; padding: 0; font-size: 17px; letter-spacing: 0; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+.cs-pm.n-btn:disabled { opacity: .45; }
+/* 低い画面では覚醒のポップアップを詰める(交換ボタンと注記が下の帯に隠れていた) */
+@media (max-height: 380px) {
+  .n-modal-box { max-height: 94vh; }
+  .n-modal-head { padding-top: 4px; }
+  .n-modal-body { padding: 6px 18px; }
+  .n-modal-foot { padding: 2px 16px 8px; }
+  .n-modal-foot .n-btn { min-height: 40px; }
+  .cs-pop { gap: 4px; }
+  .cs-cmp { font-size: 17px; }
+  .cs-mat { padding: 2px 10px; } .cs-mat .n-awk { width: 28px; height: 28px; }
+  .cs-ex { min-height: 32px; }
+}
+
+/* ガチャの結果: 下にボタンの列。飴のマスにアイコン */
+.gacha-result-ov { flex-direction: column; gap: 10px; padding: 12px 14px 10px; background: rgba(4,6,20,.9); }
+.gacha-results { flex: 1; min-height: 0; }
+.gr-foot { display: flex; gap: 14px; justify-content: center; flex: none; }
+.gr-foot .n-btn { min-width: 150px; }
+.gacha-card.candy { opacity: 1; border-color: rgba(255,154,216,.55); background: linear-gradient(160deg, #3a1840, #1a0c26); align-items: center; }
+.gacha-card.candy .nm { color: #ffc4e6; font-size: 15px; }
+.gc-candy { display: block; width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff 0 12%, #ff9ad8 13% 55%, #d0379b 56%); box-shadow: 0 0 10px rgba(255,154,216,.6); }
+/* ガチャ詳細・キャラ詳細の閉じるは × */
+.cd-x { position: absolute; right: 10px; top: 10px; z-index: 2; }
+
+/* バトルの入口: 3枚の帯の高さをそろえる */
+.a-text small { min-height: 1.4em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* CPU戦の説明は2行に分ける(文の途中で折り返さないように) */
+.p-note { white-space: pre-line; }
+
+/* チーム編成: 選んでいる枠はネオンの色。使用中は押せないボタンでなく札に見せる */
+#teams .teams-tabs button { background: #1b1f4a; border: 1px solid #3a4670; font-weight: 900; color: #c8d2f5; min-height: 40px; }
+#teams .teams-tabs button.on { background: var(--n-grad); border-color: transparent; color: #fff; }
+#teams-use.n-btn { font-size: 15px; padding: 6px 20px; }
+#teams-use.using:disabled { opacity: 1; background: rgba(255,210,74,.14); color: #ffd24a; border: 1px solid rgba(255,210,74,.6); box-shadow: none; text-shadow: none; }
+
+/* お知らせ・ルールブック: 選んでいる項目は暗い地のまま金の枠と左の帯(色付きの札が沈まないように) */
+.rb-tabs button.on { background: #1a1f45; border-color: #ffd24a; box-shadow: inset 4px 0 0 #ffd24a; color: #fff6d0; }
+.nw-cats button { min-height: 36px; }
+@media (max-width: 620px) { .nw-cats button { min-height: 32px; } }
+/* 下に続きがあることが分かるように、タブの列の下をぼかす */
+/* 続きがあるときだけ、最後の 18px をぼかす(一番下まで来たら外す。main.js の fadeTabs) */
+.rb-tabs.more { -webkit-mask-image: linear-gradient(#000 calc(100% - 18px), transparent); mask-image: linear-gradient(#000 calc(100% - 18px), transparent); }
+
+/* 古い見た目のまま残っていた画面(設定・データ・クレジット・部屋など)をネオンにそろえる */
+#app.neon input[type=range], #app.neon input[type=checkbox], .st-card input, .st-foot input { accent-color: var(--n-cyan); }
+#app.neon .panel input[type=text], #app.neon #data-text, #app.neon #credits-text, #app.neon #join-code, #app.neon #fr-code-in { background: rgba(8,12,36,.85); border: 1px solid var(--n-line); border-radius: 0; }
+#app.neon .panel h2, #profile h2, #items h2, #rules h2, #news h2, #friends h2 { color: #fff; text-shadow: 0 0 8px rgba(255,79,216,.6); }
+#app.neon .home-row .n-btn { min-width: 130px; }
+.st-more { min-width: 300px; font-size: 14px; color: var(--n-dim); }
+.st-more summary { cursor: pointer; padding: 6px 0; }
+.st-more[open] { display: flex; flex-direction: column; gap: 8px; }
+.st-more label { font-size: 14px; }
+.notice-box .n-btn, .fr-invite .n-btn { min-width: 140px; }
+
+/* バトル: 待っている間の大きな名前は消す(絵と一緒に薄くなって読めなかった)。「未選択」を読める色に。右上のボタンを押しやすく */
+#battle:not(.playing) .hero-name { opacity: 0; }
+.unit .pick.empty { opacity: 1; color: #c8d2f5; }
+#battle .chip { min-height: max(7cqh, 34px); }
+#battle .top { top: max(1.5cqh, 6px); }   /* 右上のボタンが上の端に付かないように */
+.result-btns { display: flex; gap: 2cqw; }
+
+/* 覚醒石変換: 枠は中身の高さに合わせる */
+.st-grid { flex: 0 1 auto; }
+
+/* メニュー: フレンドの札はアイコン */
+.m-pic-friends .n-ic { width: 46px; height: 46px; margin-bottom: 22px; color: var(--n-pink); filter: drop-shadow(0 0 8px rgba(255,79,216,.7)); }
+
+/* 再レビュー(2026-12-16)の直し */
+/* ガチャ結果: 名前は絵の上に重ねて、顔が切れないように */
+.gacha-card:not(.candy) { position: relative; }
+.gacha-card:not(.candy) .portrait { position: absolute; inset: 0; }
+.gacha-card:not(.candy) .portrait .pic { background-position: 50% 15%; }
+.gacha-card:not(.candy) .gc-info { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(transparent, rgba(0,0,0,.85) 40%); padding-top: 14px; }
+@media (max-height: 380px) { .gacha-result-ov { gap: 6px; padding-top: 8px; } .gr-foot .n-btn { min-height: 38px; } }
+/* チーム編成: 押せないときも文字が読めるように。案内を目立たせる */
+#teams-use:disabled:not(.using) { opacity: .6; }
+#teams-msg.guide { color: var(--n-cyan); font-weight: 800; }
+/* ガチャ詳細のタブも、お知らせと同じ選び方の見た目に */
+.gd-tab.on { background: #1a1f45; border-color: #ffd24a; box-shadow: inset 4px 0 0 #ffd24a; color: #fff6d0; }
+/* フレンド: 「更新」を主ボタンの色に、知らせの文を読みやすく */
+#fr-msg { font-size: 14px; color: #ffd24a; }

@@ -6,7 +6,7 @@ import { portrait } from './portrait.js';
 import { awakenStone, icon, skillIcon } from './icons.js';
 import { onLongPress, showCharDetail } from './char-detail.js';
 import { describeSkill, traitInfo, comboText } from './describe.js';
-import { openModal } from './modal.js';
+import { openModal, toast } from './modal.js';
 import { powerOf, byPower } from '../game/power.js';
 import { MAX_AWAKEN, SHARD_PRICE, awakenTo, exchange, stonesOf, stonesSpent, stonesNeeded } from '../game/awaken.js';
 
@@ -38,7 +38,7 @@ function holdRepeat(btn, fn) {
   btn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } });
 }
 
-export function openRoster({ show, getSave, setSave, audio, onDeep = null, start = null, onBack = null, setBack = () => {} }) {
+export function openRoster({ show, getSave, setSave, audio, onDeep = null, start = null, onBack = null, setBack = () => {}, goGacha = null }) {
   let current = start && getSave().roster[start] ? start : null;   // null = 一覧
   const change = next => { if (next !== getSave()) { setSave(next); audio?.playSe('se-tap'); } render(); };
 
@@ -48,7 +48,13 @@ export function openRoster({ show, getSave, setSave, audio, onDeep = null, start
     head.append(el('span', 'cs-count', `手持ち ${byPower(save).length}体`), el('span', 'cs-wallet', `聖晶 ${save.shards || 0}`));
     const grid = el('div', 'cs-grid');
     const ids = byPower(save);
-    if (!ids.length) grid.append(el('p', 'empty', 'まだキャラがいません。ガチャで仲間を集めましょう'));
+    if (!ids.length) {
+      // 空のとき: 文と、ガチャへ進むボタン(2026-12-16 レビュー)
+      const e = el('div', 'empty');
+      e.append(el('p', null, 'まだキャラがいません。ガチャで仲間を集めましょう'));
+      if (goGacha) { const g = el('button', 'n-btn primary', 'ガチャへ'); g.onclick = () => { audio?.playSe('se-tap'); goGacha(); }; e.append(g); }
+      grid.append(e);
+    }
     for (const id of ids) {
       const c = CHARACTERS[id], own = save.roster[id];
       const b = el('button', `cs-card ${c.rank.toLowerCase()}`);
@@ -166,7 +172,7 @@ export function openRoster({ show, getSave, setSave, audio, onDeep = null, start
     const rows = [];
     for (const k of STAT_KEYS) {
       const r = el('div', 'cs-pt');
-      const minus = el('button', 'cs-pm', '−'), plus = el('button', 'cs-pm', '+'), val = el('b'), sub = el('small');
+      const minus = el('button', 'n-btn cs-pm', '−'), plus = el('button', 'n-btn cs-pm', '+'), val = el('b'), sub = el('small');
       holdRepeat(minus, () => step(k, -1));
       holdRepeat(plus, () => step(k, 1));
       rows.push({ k, minus, plus, val, sub });
@@ -211,7 +217,9 @@ export function openRoster({ show, getSave, setSave, audio, onDeep = null, start
     audio?.playSe('se-tap');
     const id = current, own0 = getSave().roster[id];
     const max = Math.min(getSave().candy, candyToMax(own0));
-    let qty = max ? 1 : 0;
+    // 最初に選ぶ数は「次の Lv に届く数」(1個では Lv が変わらず、効き目が無いように見えるので。2026-12-16 レビュー)
+    const lv0 = levelOf(own0.exp);
+    let qty = max ? Math.min(max, Math.max(1, Math.ceil((lv0.need - lv0.into) / GROWTH.expPerCandy))) : 0;
     const box = el('div', 'cs-pop');
     const cmp = el('div', 'cs-cmp');
     const num = el('b', 'cs-qty');
@@ -219,11 +227,11 @@ export function openRoster({ show, getSave, setSave, audio, onDeep = null, start
     const note = el('p', 'cs-note');
     const update = () => {
       const now = levelOf(own0.exp), after = levelOf(own0.exp + qty * GROWTH.expPerCandy);
-      cmp.replaceChildren(el('span', null, `Lv ${now.level}`), el('i', null, '▶'), el('b', null, `Lv ${after.level}`));
+      cmp.replaceChildren(el('span', null, `Lv ${now.level}`), el('i', null, '▶'), el('b', null, `Lv ${after.level}`), el('small', 'cs-gain', `経験値 +${qty * GROWTH.expPerCandy}`));
       num.textContent = `飴 ${qty}個`;
       note.textContent = max === 0
         ? (now.need ? '飴がありません(ガチャ・CPU戦で手に入る)' : 'Lv50(最大)です')
-        : `手持ち ${getSave().candy}個${after.need ? `・次の Lv まであと ${after.need - after.into}` : '・最大'}`;
+        : `手持ち ${getSave().candy}個${after.need ? `・強化後、Lv ${after.level + 1} まであと ${after.need - after.into}` : '・強化後は最大'}`;
       minus.disabled = qty <= 1;
       plus.disabled = all.disabled = qty >= max;
     };
@@ -235,10 +243,13 @@ export function openRoster({ show, getSave, setSave, audio, onDeep = null, start
     box.append(cmp, row, note);
     update();
     openModal({ title: 'Lv強化', body: box, actions: [
-      { label: 'あげる', primary: true, onClick: () => {
+      { label: '強化する', primary: true, disabled: max === 0, onClick: () => {
+        const before = levelOf(getSave().roster[id].exp).level;
         const next = feedCandy(getSave(), id, qty);
         if (next === getSave()) return true;
         setSave(next); audio?.playSe('se-buff'); render();
+        const after = levelOf(next.roster[id].exp).level;
+        toast(after > before ? `${CHARACTERS[id].name} が Lv ${after} になりました` : `${CHARACTERS[id].name} の経験値 +${qty * GROWTH.expPerCandy}`);
         return true;
       } },
       { label: 'キャンセル' },
@@ -279,19 +290,22 @@ export function openRoster({ show, getSave, setSave, audio, onDeep = null, start
       note.classList.toggle('ng', own.awaken < MAX_AWAKEN && have < need);
       box.replaceChildren(cmp, mat, row, ex, note);
       goBtn = { need, have, max: own.awaken >= MAX_AWAKEN };
+      if (modal) modal.buttons[0].disabled = goBtn.max || have < need;
     };
-    let goBtn = null;
+    let goBtn = null, modal = null;
     draw();
-    openModal({ title: '覚醒', body: box, actions: [
+    modal = openModal({ title: '覚醒', body: box, actions: [
       { label: '覚醒する', primary: true, onClick: () => {
         if (goBtn.max || goBtn.have < goBtn.need) return false;
         const next = awakenTo(getSave(), id, target);
         if (next === getSave()) return false;
         setSave(next); audio?.playSe('se-buff'); render();
+        toast(`${c.name} が覚醒 ${target} になりました`);
         return true;
       } },
       { label: 'キャンセル' },
     ] });
+    modal.buttons[0].disabled = goBtn.max || goBtn.have < goBtn.need;
   }
 
   function render() {

@@ -16,7 +16,7 @@ const restart = (node, cls) => { node.classList.remove(cls); void node.offsetWid
 
 // バトル画面。shown は表示の基準、picker は自分の選択。
 // 再生中(play)は、canSkip(練習)ならタップで今のキャラの行動を飛ばす。オンライン対戦は飛ばさない
-export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = null, settings = { speed: 1, muted: false }, onSettings = () => {}, canSkip = true, resultNote = () => '', onSurrender = null, surrenderText = '降参しますか？ 負けになります' }) {
+export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = null, settings = { speed: 1, muted: false }, onSettings = () => {}, canSkip = true, resultNote = () => '', onSurrender = null, surrenderText = '降参しますか？ 負けになります', leaveLabel = 'もどる', onRetry = null }) {
   let shown = state;
   let picker = createPicker(state, mySide);
   let phase = 'pick';               // pick | wait | play | over
@@ -460,12 +460,16 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     const win = shown.winner === mySide;
     const r = el('div', 'result ' + (shown.winner === 'draw' ? 'draw' : win ? 'win' : 'lose'),
       shown.winner === 'draw' ? '引き分け' : win ? '勝利!' : '敗北…');
-    const home = el('button', 'primary', 'ホームに戻る');
+    // 決着のボタン: 行き先に合わせた文字(「ホームに戻る」と書いてホームに戻らなかったので。2026-12-16 レビュー)。CPU戦は「もう一度戦う」も
+    const home = el('button', onRetry ? '' : 'primary', leaveLabel);
     home.addEventListener('click', () => onLeave());
     if (reason) r.append(el('div', 'result-note', reason));
     const note = resultNote();   // 石 +100 など
     if (note) r.append(el('div', 'result-note', note));
-    r.append(home);
+    const row = el('div', 'result-btns');
+    if (onRetry) { const again = el('button', 'primary', 'もう一度戦う'); again.addEventListener('click', () => onRetry()); row.append(again); }
+    row.append(home);
+    r.append(row);
     root.append(r);
     audio?.playBgm(shown.winner === 'draw' || !win ? 'bgm-lose' : 'bgm-win', { loop: false });
   }

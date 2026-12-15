@@ -15,7 +15,8 @@ const ERR = e => {
   if (c.includes('popup-closed') || c.includes('cancelled-popup')) return '連携をやめました';
   if (c.includes('unavailable') || c.includes('network')) return '通信できません。電波を確かめてください';
   if (c.includes('permission')) return 'サーバーに断られました(設定を確かめてください)';
-  return 'うまくいきませんでした' + (c ? `(${c})` : '');
+  // どれにも当てはまらないとき: 次にすることまで書く(2026-12-16 レビュー)
+  return 'フレンド機能につながりませんでした。電波を確かめて「更新」を押してください' + (c ? `(${c})` : '');
 };
 
 export function createFriends({ show, getSave, setSave, audio, storage, canPopup, onTeamBattle, onRealtime, onAccept, onBack = () => show('home'), onRequests = () => {} }) {

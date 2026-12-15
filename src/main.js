@@ -52,6 +52,8 @@ function updateSettings(next) {
 }
 
 // ---- セーブデータ ----
+// 初めて開いた(まだセーブが無い)か。初めての人には更新履歴(お知らせ)を自動で開かない(2026-12-16 レビュー)
+const firstRun = (() => { try { return !storage?.getItem(SAVE_KEY); } catch { return false; } })();
 let save = loadSave(storage);
 const getSave = () => save;
 let warnedNewer = false;
@@ -107,6 +109,7 @@ function show(id) {
   $('topbar').hidden = !tabbed;
   $('topbar-title').textContent = TITLES[id] ?? '';
   setBack(null);   // 上の帯の戻る矢印は、開いた画面が出すときだけ
+  if (id === 'practice') setBack(() => { audio.playSe('se-tap'); show('arena'); });   // CPU戦はバトルの入口へ(画面の中の「もどる」はやめた。2026-12-16 レビュー)
   $('menu-btn').hidden = !tabbed || id === 'home';   // ホームは右の列にメニューがある
   $('home-profile').hidden = id !== 'home';          // ホームだけ、上の帯の左にプロフィール
   drawWallet();
@@ -135,7 +138,8 @@ function goDeep(charId) {
 }
 let view = null;   // 開いている「キャラクター強化」「覚醒石変換」(別のタブで保存されたら描き直す)
 function openTab(id) {
-  const ctx = { show, getSave, setSave, audio };
+  // goGacha / goTeams: 空のときやガチャの後に、次の画面へ進むボタン用
+  const ctx = { show, getSave, setSave, audio, goGacha: () => openTab('gacha'), goTeams: () => { teamsFrom = 'upgrade'; openTab('teams'); }, needTeam: () => !activeTeam(save) };
   view = null;
   if (id === 'gacha') openGacha(ctx);
   else if (id === 'roster') view = openRoster({ ...ctx, onDeep: DEEP_READY ? goDeep : null, onBack: toUpgrade, setBack });
@@ -144,13 +148,22 @@ function openTab(id) {
   else show(id);
 }
 $('menu-btn').append(icon('menu'));
-document.querySelector('#menu .m-pic-news').append(icon('news'));
+document.querySelector('#menu .m-pic-news:not(.m-pic-friends)').append(icon('news'));
+document.querySelector('#menu .m-pic-friends').append(icon('friends'));
 for (const b of $('tabbar').querySelectorAll('button')) {
   b.prepend(icon(b.dataset.icon));
   b.addEventListener('click', () => { audio.playSe('se-tap'); openTab(b.dataset.tab); });
 }
-$('menu-btn').addEventListener('click', () => { audio.playSe('se-tap'); show('menu'); });
-$('menu-close').addEventListener('click', () => openTab(lastTab));
+// メニューを開く前の上の帯の戻る矢印。閉じたら、作り直さずに元の画面と矢印を出す
+// (キャラの詳細・選びかけの編成・覚醒石のチェックが消えないように。2026-12-16 レビュー)
+// セーブがメニューの間に変わったら(データの読み込み・別のタブ)、古い画面を出さずに作り直す
+let menuBack = null, saveAtMenu = null;
+$('menu-btn').addEventListener('click', () => { audio.playSe('se-tap'); menuBack = $('topbar-back').onclick; saveAtMenu = save; show('menu'); });
+$('menu-close').addEventListener('click', () => {
+  const back = menuBack; menuBack = null;
+  if (back && lastTab !== 'practice' && save === saveAtMenu) { show(lastTab); setBack(back); }
+  else openTab(lastTab);
+});
 
 // CPU戦タブ: 使う編成を顔で見せる・CPU の強さ(Lv1〜10)を選ぶ
 const CPU_KEY = 'cb-cpu-level';
@@ -179,7 +192,7 @@ function renderPracticeTeam() {
   $('cpu-plus').disabled = cpuLv >= CPU_MAX;
   const mine = myTotal();
   $('cpu-note').textContent = ids
-    ? `自分のチームの戦闘力 ${mine} / 相手の目安 約${Math.max(0, mine + cpuLevel(cpuLv).gap)}。勝ったときの星片 ×${Math.round(cpuStoneMult(cpuLv) * (hardOn() ? HARD_STONE_MULT : 1) * 10) / 10}`
+    ? `自分のチームの戦闘力 ${mine} / 相手の目安 約${Math.max(0, mine + cpuLevel(cpuLv).gap)}\n勝ったときの星片 ×${Math.round(cpuStoneMult(cpuLv) * (hardOn() ? HARD_STONE_MULT : 1) * 10) / 10}`
     : 'Lv が上がるほど相手は強く、技の選び方も賢くなります(編成なしでは星片は増えません)';
   $('btn-practice').disabled = false;
   renderHard();
@@ -209,7 +222,7 @@ function renderHard() {
   $('hard-name').textContent = `縛り: ${r.name}`;
   $('hard-text').textContent = `${r.text}。CPU は強い組み合わせで賢く来る。勝てば星片さらに ×${HARD_STONE_MULT}`;
   const p = hard.on ? hardProblem() : '';
-  $('hard-msg').textContent = p ? `${p}。「編成」で縛りに合う3人にしてください` : '';
+  $('hard-msg').textContent = p ? `${p}。「編成を変える」で縛りに合う3人にしてください` : '';
   $('btn-practice').disabled = !!p;
 }
 $('hard-toggle').addEventListener('click', () => { hard.on = !hard.on; saveHard(); audio.playSe('se-tap'); renderPracticeTeam(); });
@@ -255,7 +268,7 @@ const homeGo = (id, f) => $(id).addEventListener('click', () => { if (justShown(
 homeGo('btn-home-battle', () => openTab('arena'));
 homeGo('btn-home-gacha', () => openTab('gacha'));
 homeGo('btn-home-teams', () => { teamsFrom = 'home'; openTab('teams'); });
-homeGo('btn-home-menu', () => show('menu'));
+homeGo('btn-home-menu', () => { menuBack = null; show('menu'); });
 for (const b of document.querySelectorAll('#home .h-sidebtn')) b.prepend(icon(b.dataset.icon));
 
 // ホームに「使う編成」を出す
@@ -265,7 +278,12 @@ function renderHomeTeam(warn = '') {
   box.classList.toggle('warn', !!warn);
   box.textContent = warn || (ids
     ? `使う編成 ${activeSlot(save) + 1}: ${ids.map(id => CHARACTERS[id].name + (CHARACTERS[id].rank === 'SSR' ? '(SSR)' : '')).join('・')}`
-    : '編成なし(ガチャで仲間を集めて「編成」で3人選んでください)');
+    : ownedIds(save).length < 3 ? 'まずは「ガチャ」で仲間を集めよう' : '次は「編成」で3人選ぼう(選んだらバトルへ)');
+  // 編成が無い間は、次に押すボタンを光らせる(初めての人が迷わないように。2026-12-16 レビュー)
+  const guide = !warn && !ids;
+  box.classList.toggle('guide', guide);
+  $('btn-home-gacha').classList.toggle('n-glow', guide && ownedIds(save).length < 3);
+  $('btn-home-teams').classList.toggle('n-glow', guide && ownedIds(save).length >= 3);
 }
 // 練習・対戦に使うチーム。編成が無ければ null
 const myFighters = () => { const ids = activeTeam(save); return ids ? fightersOf(save, ids) : null; };
@@ -333,7 +351,7 @@ function startPractice() {
   const owned = !!myFighters();   // 編成なし(手持ちでないランダムな3人)の練習は、勝っても負けても何も変わらない
   if (owned) beginMatch(mine.map(f => f.charId), 'cpu');   // 途中で閉じたら次に開いたとき負け
   runCpuBattle({
-    state, smart: lvl.smart, back: 'practice',
+    state, smart: lvl.smart, back: 'practice', leaveLabel: 'CPU戦にもどる', retry: startPractice,
     onEnd: st => {
       if (!owned) return '';
       let note = settle(mine.map(f => f.charId), st, 'A', cpuStoneMult(level) * (isHard ? HARD_STONE_MULT : 1));
@@ -349,7 +367,7 @@ function startPractice() {
 }
 
 // CPU が B を動かすバトル(CPU戦・フレンドの編成との対戦)。onEnd(決着した state) と onSurrender(負けにした state) は結果画面の1行を返す
-function runCpuBattle({ state, smart, back, onEnd, onSurrender }) {
+function runCpuBattle({ state, smart, back, onEnd, onSurrender, leaveLabel = 'もどる', retry = null }) {
   // 相手(CPU)は必殺技が撃てれば撃ち、それ以外は使える技からランダム
   const cpu = s => submit(s, 'B', cpuCommands(s.state, 'B', Math.random, { smart }), Date.now()).session;
   let session = cpu(createSession(state, Date.now()));
@@ -380,8 +398,11 @@ function runCpuBattle({ state, smart, back, onEnd, onSurrender }) {
       note = onSurrender({ ...session.state, winner: 'B' }) || '';
       screen.endMatch('B', '降参しました');
     },
-    onLeave: () => { clearInterval(loop); screen.destroy(); back === 'friends' ? openFriendsTab() : show(back); audio.playBgm('bgm-home'); },
+    onLeave: leave,
+    leaveLabel,
+    onRetry: retry ? () => { leave(); retry(); } : null,
   });
+  function leave() { clearInterval(loop); screen.destroy(); back === 'friends' ? openFriendsTab() : show(back); audio.playBgm('bgm-home'); }
   const loop = setInterval(() => {
     if (playing) return;
     handle(tick(session, Date.now(), { A: screen.currentCommands() }));
@@ -400,21 +421,19 @@ document.addEventListener('pointerdown', () => {
 }, { capture: true });
 
 $('btn-practice').addEventListener('click', startPractice);
-$('practice-back').addEventListener('click', () => { audio.playSe('se-tap'); show('arena'); });
+$('practice-teams').addEventListener('click', () => { audio.playSe('se-tap'); teamsFrom = 'practice'; openTab('teams'); });
 
 // ---- バトルの入口(2026-12-15 UI 大改善): CPU戦・オンライン対戦・フレンド ----
-$('arena-cpu-desc').textContent = `強さを Lv1〜${CPU_MAX} から選べる。勝つと星片がもらえる`;
+$('arena-cpu-desc').textContent = `強さは Lv1〜${CPU_MAX}・勝つと星片`;
 // カードの絵: 手持ちの SSR から(足りなければ全キャラから)重ならない3人。起動中は同じ3人
 let arenaPics = null;
-// メニューの札の絵: プロフィールは自分のアイコンのキャラ、フレンドは持っている(無ければ誰か)SSR。開くたびには変えない
-let menuFriendPic = null;
+// メニューの札の絵: プロフィールは自分のアイコンのキャラ
 function drawMenu() {
   const pic = (id, c) => $(id).querySelector('.m-pic').replaceChildren(...(c ? [portrait({ ...CHARACTERS[c], charId: c }, 'bust')] : []));
   const shown = Object.keys(CHARACTERS).filter(id => !CHARACTERS[id].hidden);
   const owned = ownedIds(save).filter(id => !CHARACTERS[id].hidden);
   pic('btn-profile', save.profile.icon || owned[0] || shown[0]);
-  menuFriendPic ??= (owned.filter(id => CHARACTERS[id].rank === 'SSR')[0] || shown.filter(id => CHARACTERS[id].rank === 'SSR')[1] || shown[0]);
-  pic('btn-friends-menu', menuFriendPic);
+  // フレンドの札は、プロフィールの絵と見分けられるようにアイコン(2026-12-16 レビュー)
 }
 // 強化・編成の入口: 左にキャラ(手持ちからランダム)、右に「キャラクター強化」「チーム編成」の札と「覚醒石変換」
 let upgradePics = null;
@@ -440,7 +459,7 @@ function drawUpgrade() {
 $('up-roster').addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); openTab('roster'); });
 $('up-teams').addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); teamsFrom = 'upgrade'; openTab('teams'); });
 $('up-stones').addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); openTab('stones'); });
-let teamsFrom = 'upgrade';   // 編成の「もどる」で戻る所(ホーム・強化・編成・バトル)
+let teamsFrom = 'upgrade';   // 編成の「もどる」で戻る所(ホーム・強化・編成・バトル・CPU戦・ガチャ)
 function drawArena() {
   if (!arenaPics) {
     const shown = Object.keys(CHARACTERS).filter(id => !CHARACTERS[id].hidden);
@@ -569,7 +588,7 @@ const friends = createFriends({
       addResult(pairId(f.me, f.uid), { mode: 'team', winner: winnerUid(st.winner, { A: f.me, B: f.uid }) }).catch(() => {});
       return [`${f.name}さんとの編成戦の記録に入りました`, settleFriend(st, 'A', 'friendTeam', surrendered)].filter(Boolean).join('・');
     };
-    runCpuBattle({ state: createBattle(mine, f.defense.fighters), smart: 1, back: 'friends', onEnd: record(false), onSurrender: record(true) });
+    runCpuBattle({ state: createBattle(mine, f.defense.fighters), smart: 1, back: 'friends', leaveLabel: 'フレンドにもどる', onEnd: record(false), onSurrender: record(true) });
   },
 });
 const openFriendsTab = () => friends.reopen();
@@ -583,10 +602,7 @@ $('btn-friends').addEventListener('click', () => { audio.playSe('se-tap'); frien
 if (FRIENDS_READY) friends.init();
 
 // ---- データの書き出し・読み込み ----
-let pendingImport = null;   // 置き換える前に1回確かめる
-const resetImport = () => { pendingImport = null; $('data-import').textContent = '読み込む'; };
-$('btn-data').addEventListener('click', () => { $('data-text').value = ''; $('data-status').textContent = ''; resetImport(); show('data'); });
-$('data-text').addEventListener('input', resetImport);
+$('btn-data').addEventListener('click', () => { $('data-text').value = ''; $('data-status').textContent = ''; show('data'); });
 $('data-export').addEventListener('click', async () => {
   const box = $('data-text');
   box.value = exportSave(save);
@@ -595,21 +611,16 @@ $('data-export').addEventListener('click', async () => {
   catch { $('data-status').textContent = '表示された文字をすべてコピーして保存してください'; }
 });
 const summary = s => `星片 ${s.stones}・手持ち ${ownedIds(s).length} 体・飴 ${s.candy} 個`;
-let importArmedAt = 0;
+// 置き換えは取り返しがつかないので、今と読み込む後の中身を並べたポップアップで確かめる(2026-12-16 レビュー)
 $('data-import').addEventListener('click', () => {
-  if (pendingImport) {
-    if (Date.now() - importArmedAt < 800) return;   // 素早い2回押しで、確かめずに置き換えないように
-    setSave(pendingImport);
-    $('data-status').textContent = `読み込みました(${summary(pendingImport)})`;
-    resetImport();
-    return;
-  }
   const r = importSave($('data-text').value);
   if (!r.ok) { $('data-status').textContent = '読み込めませんでした: ' + r.error; return; }
-  pendingImport = r.save;
-  importArmedAt = Date.now();
-  $('data-import').textContent = '置き換える';
-  $('data-status').textContent = `今のデータ(${summary(save)})を、読み込むデータ(${summary(r.save)})に置き換えます。よければ「置き換える」を押してください`;
+  const p = document.createElement('p');
+  p.textContent = `今のデータ(${summary(save)})を、読み込むデータ(${summary(r.save)})に置き換えます。今のデータは消えます。`;
+  openModal({ title: 'データを置き換える', body: p, actions: [
+    { label: '置き換える', primary: true, onClick: () => { setSave(r.save); $('data-status').textContent = `読み込みました(${summary(r.save)})`; } },
+    { label: 'キャンセル' },
+  ] });
 });
 
 
@@ -645,9 +656,11 @@ for (const id of ['turn-app', 'turn-key']) {
 
 // ---- クレジット ----
 // プロフィール(2026-12-14)。ID はフレンドコード
-const openMyProfile = () => openProfile({ show, getSave, setSave, audio, code: () => friends.myCode() });
-$('btn-profile').addEventListener('click', openMyProfile);
-$('home-profile').addEventListener('click', () => { audio.playSe('se-tap'); openMyProfile(); });
+let profileFrom = 'menu';   // プロフィールの「もどる」で戻る所(ホームの上の帯から開いたらホーム)
+const openMyProfile = from => { profileFrom = from; openProfile({ show, getSave, setSave, audio, code: () => friends.myCode() }); };
+$('btn-profile').addEventListener('click', () => openMyProfile('menu'));
+$('home-profile').addEventListener('click', () => { audio.playSe('se-tap'); openMyProfile('home'); });
+$('profile').querySelector('.back').addEventListener('click', () => show(profileFrom));
 function renderHomeProfile() { $('home-profile').replaceChildren(profileBadge(save.profile, rankOf(save.playerExp).rank)); }
 
 // 持ち物(2026-12-14): 石・飴・聖晶と、キャラごとの覚醒石
@@ -657,9 +670,9 @@ $('btn-items').addEventListener('click', () => {
   const stones = save.awakenStones || {};
   $('it-main').replaceChildren(
     item('stone', '星片', save.stones, 'ガチャを引く(1回 10)'),
-    item('candy', '飴', save.candy, 'キャラ画面で経験値 +100'),
+    item('candy', '飴', save.candy, 'キャラクター強化の Lv強化で経験値 +100'),
     item('shard', '聖晶', save.shards || 0, '覚醒石と交換(SR 50・SSR 200)'),
-    item('awk', '覚醒石(合計)', Object.values(stones).reduce((a, n) => a + n, 0), 'キャラ画面で覚醒・砕く'));
+    item('awk', '覚醒石(合計)', Object.values(stones).reduce((a, n) => a + n, 0), 'キャラクター強化で覚醒・覚醒石変換で砕く'));
   const ids = Object.keys(CHARACTERS).filter(id => !CHARACTERS[id].hidden && (stones[id] || save.roster[id]))
     .sort((a, b) => (stones[b] || 0) - (stones[a] || 0) || CHARACTERS[a].name.localeCompare(CHARACTERS[b].name, 'ja'));
   $('it-list').replaceChildren(...(ids.length ? ids.map(id => {
@@ -684,7 +697,13 @@ $('btn-rules').addEventListener('click', () => {
   }));
   open(book[0]);
   show('rules');
+  fadeTabs(tabs);
 });
+// タブの列に続きがあるときだけ、下の端をぼかす(一番下まで来たら外す)
+function fadeTabs(box) {
+  const f = () => box.classList.toggle('more', box.scrollHeight - box.scrollTop - box.clientHeight > 2);
+  box.onscroll = f; f();
+}
 // ---- お知らせ(更新履歴)。最後に開いたときの先頭の id を覚えて、新しいものに印を付ける ----
 const NEWS_KEY = 'cb-news-seen';
 const newsSeen = () => { try { return localStorage.getItem(NEWS_KEY); } catch { return null; } };
@@ -734,6 +753,7 @@ function openNews(from) {
   }));
   pick('all');
   show('news');
+  fadeTabs(tabs);
 }
 $('btn-news').addEventListener('click', () => { audio.playSe('se-tap'); openNews('home'); });
 $('btn-news-menu').addEventListener('click', () => openNews('menu'));
@@ -749,14 +769,16 @@ $('btn-credits').addEventListener('click', async () => {
   } catch { box.textContent = 'なし'; }
 });
 
-for (const b of document.querySelectorAll('.panel .back, #rules .back, #items .back, #profile .back')) b.addEventListener('click', () => show('menu'));
+for (const b of document.querySelectorAll('.panel .back, #rules .back, #items .back')) b.addEventListener('click', () => show('menu'));
 
 // ---- ホーム画面に追加の案内(ブラウザで開いているときだけ) ----
 const installed = ['fullscreen', 'standalone'].some(m => window.matchMedia?.(`(display-mode: ${m})`).matches) || navigator.standalone === true;
 $('install-hint').hidden = installed;
 show('home');
 // アプリを開いたとき、まだ読んでいないお知らせがあれば先に出す(2026-12-15)。「もどる」でホームへ
-if (unreadCount(NEWS, newsSeen()) > 0) openNews('home');
+// 初めての人には開かず、今までの分を読んだことにする(前からの変更の話は、初めての人には分からないので)
+if (firstRun) { try { localStorage.setItem(NEWS_KEY, NEWS[0].id); } catch { /* 無視 */ } drawNewsBadge(); }
+else if (unreadCount(NEWS, newsSeen()) > 0) openNews('home');
 // 前回の対戦が途中で終わっていたら負けにする(途中切断は負け)
 {
   const p = settleStale(save);

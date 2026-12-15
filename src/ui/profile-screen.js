@@ -54,7 +54,7 @@ export function openProfile({ show, getSave, setSave, audio, code = () => '' }) 
     }
     const nameIn = el('input'); nameIn.maxLength = PROFILE_NAME_MAX; nameIn.value = p.name; nameIn.placeholder = `${PROFILE_NAME_MAX}文字まで`;
     const comIn = el('input'); comIn.maxLength = COMMENT_MAX; comIn.value = p.comment; comIn.placeholder = `${COMMENT_MAX}文字まで`;
-    const saveBtn = el('button', 'primary', '保存');
+    const saveBtn = el('button', 'n-btn primary', '保存');
     saveBtn.onclick = () => {
       const s2 = getSave();
       setSave({ ...s2, profile: { ...s2.profile, name: clean(nameIn.value, PROFILE_NAME_MAX), comment: clean(comIn.value, COMMENT_MAX) } });
