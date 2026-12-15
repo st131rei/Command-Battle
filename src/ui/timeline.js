@@ -1,5 +1,6 @@
 import { getUnit } from '../battle/state.js';
 import { formatEvent, formatGroup, lateTitle } from './log.js';
+import { BALANCE } from '../data/balance.js';
 
 // イベント列 → 時間つきの手順(beat)の列。画面はこれを順に再生するだけ
 export const BEAT_MS = { lunge: 800, cutin: 1500, hit: 900, faint: 600, info: 700, end: 800, banner: 1800 };
@@ -44,6 +45,7 @@ export function iconsOf(unit) {
   for (const d of unit.dots || []) count[d.kind] = (count[d.kind] || 0) + 1;
   for (const [kind, n] of Object.entries(count)) out.push({ label: DOT_ICON[kind] || '毒', arrow: '', sub: n > 1 ? `×${n}` : '', cls: `dot ${kind}` });
   if (unit.healBlock > 0) out.push({ label: '癒', arrow: '✕', sub: unit.healBlock, cls: 'block' });
+  if (unit.caffeine > 0) out.push({ label: 'カ', arrow: '', sub: `${unit.caffeine}/${BALANCE.caffeineLimit}`, cls: 'caffeine' });
   return out;
 }
 // 4つまで表示。それより多いときは page(2秒ごとに +1)で4つずつ切り替える
@@ -95,11 +97,12 @@ export function buildTimeline(events, state, mySide, speed = 1) {
       if (t === 'damage') { fx.push({ type: 'shake', unit: e.target }, { type: 'number', unit: e.target, amount: e.amount, kind: e.crit ? 'crit' : 'damage' }); patch.push(set(e.target, { hp: e.hp })); }
       if (t === 'heal') { fx.push({ type: 'number', unit: e.unit, amount: e.amount, kind: 'heal' }); patch.push(set(e.unit, { hp: e.hp })); }
       if (t === 'cure') { fx.push({ type: 'aura', unit: e.unit, dir: 'up' }); patch.push(set(e.unit, { dots: [] })); }
+      if (t === 'soften') { fx.push({ type: 'aura', unit: e.unit, dir: 'up' }); patch.push(set(e.unit, { dots: e.dots })); }
       if (t === 'mod') { fx.push({ type: 'aura', unit: e.unit, dir: e.mult > 1 ? 'up' : 'down' }); patch.push(modPatch(e)); }
       if (t === 'status') { fx.push({ type: 'aura', unit: e.unit, dir: 'down' }); patch.push(statusPatch(e)); }
     }
     const se = t === 'damage' ? (g.some(e => e.crit) || inSpecial ? 'se-hit-strong' : 'se-hit')
-      : t === 'heal' || t === 'cure' ? 'se-heal' : t === 'mod' && e0.mult > 1 ? 'se-buff' : 'se-debuff';
+      : t === 'heal' || t === 'cure' || t === 'soften' ? 'se-heal' : t === 'mod' && e0.mult > 1 ? 'se-buff' : 'se-debuff';
     beats.push({
       ms: Math.round((t === 'damage' || t === 'heal' ? BEAT_MS.hit : BEAT_MS.info) / speed),
       line: formatGroup(g, work, mySide), history: g.map(e => formatEvent(e, work, mySide)).filter(Boolean),
@@ -167,6 +170,15 @@ export function buildTimeline(events, state, mySide, speed = 1) {
       case 'cure':
         push(e, BEAT_MS.info, { fx: [{ type: 'aura', unit: e.unit, dir: 'up' }], patch: [set(e.unit, { dots: [] })], se: 'se-heal' });
         break;
+      case 'soften':
+        push(e, BEAT_MS.info, { fx: [{ type: 'aura', unit: e.unit, dir: 'up' }], patch: [set(e.unit, { dots: e.dots })], se: 'se-heal' });
+        break;
+      case 'extend':
+        push(e, BEAT_MS.info, { fx: [{ type: 'aura', unit: e.unit, dir: 'down' }], patch: [set(e.unit, { dots: e.dots })], se: 'se-debuff' });
+        break;
+      case 'caffeine':
+        push(e, BEAT_MS.info, { patch: [set(e.unit, { caffeine: e.count })], se: e.addicted ? 'se-debuff' : null });
+        break;
       case 'faint':
         push(e, BEAT_MS.faint, {
           fx: [{ type: 'down', unit: e.unit }], patch: [set(e.unit, { alive: false })],
@@ -174,7 +186,9 @@ export function buildTimeline(events, state, mySide, speed = 1) {
         });
         break;
       case 'trait':
-        if (e.hp != null) {
+        if (e.trait === 'transfer') {
+          push(e, BEAT_MS.info, { fx: [{ type: 'aura', unit: e.unit, dir: 'up' }], patch: [set(e.unit, { mods: e.mods, healBlock: e.healBlock })], se: 'se-buff' });
+        } else if (e.hp != null) {
           push(e, BEAT_MS.hit, {
             fx: [{ type: 'revive', unit: e.unit }, { type: 'number', unit: e.unit, amount: e.hp, kind: 'heal' }],
             patch: [set(e.unit, { hp: e.hp, alive: true })],
@@ -237,7 +251,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
 }
 
 // まとめられる種類と、まとめたコマの後ろに回してよい種類
-const GROUPABLE = new Set(['damage', 'heal', 'cure', 'mod', 'status']);
+const GROUPABLE = new Set(['damage', 'heal', 'cure', 'soften', 'mod', 'status']);
 const DEFERRABLE = new Set(['faint', 'gauge', 'trait', 'retarget']);
 const targetOf = e => (e.type === 'damage' ? e.target : e.unit);
 const sameKind = (a, b) => a.type === b.type && (a.type !== 'mod' || (a.stat === b.stat && (a.mult > 1) === (b.mult > 1)))

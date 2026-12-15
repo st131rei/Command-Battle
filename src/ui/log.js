@@ -29,6 +29,7 @@ export function formatGroup(g, state, mySide) {
     }
     case 'heal': return line(`${who}の HP が回復`, 'good');
     case 'cure': return line(`${who}の継続ダメージが治った`, 'good');
+    case 'soften': return line(`${who}の毒・やけどの効果量が半減した`, 'good');
     case 'mod': {
       const up = e0.mult > 1;
       return line(`${who}の${STAT_NAMES[e0.stat] || e0.stat}が${up ? '上がった' : '下がった'}`, up ? 'good' : 'bad');
@@ -54,6 +55,10 @@ export function formatEvent(e, state, mySide) {
       return line(`${e.crit ? '会心! ' : ''}${n(e.target)}に ${e.amount} ダメージ`, e.crit ? 'crit' : 'damage');
     case 'heal': return line(`${n(e.unit)}の HP が ${e.amount} 回復`, 'good');
     case 'cure': return line(`${n(e.unit)}の継続ダメージが治った`, 'good');
+    case 'soften': return line(`${n(e.unit)}の毒・やけどの効果量が半減した`, 'good');
+    case 'extend': return line(`${n(e.unit)}の継続ダメージが長引いた`, 'bad');
+    case 'caffeine':
+      return e.addicted ? line(`${n(e.unit)}はカフェイン中毒になった`, 'bad') : line(`${n(e.unit)}のカフェイン ${e.count}/${BALANCE.caffeineLimit}`, 'info');
     case 'late': return line(`${lateTitle(e)}ダメージ量が${e.mult}倍になる！`, 'combo');
     case 'judge': return line(judgeText(e, mySide), 'combo');
     case 'faint': return line(`${n(e.unit)}は倒れた`, 'bad');
@@ -76,11 +81,15 @@ export function formatEvent(e, state, mySide) {
     case 'combo': return line(`${e.side === mySide ? '' : '相手の'}連携!`, 'combo');
     case 'comboBonus': return line(`${n(e.unit)}の連携ボーナス: ${e.text}`, 'friendship');
     case 'trait': {
+      if (e.trait === 'transfer') {
+        const what = e.removed === 'healBlock' ? '回復無効' : `${STAT_NAMES[e.removed.stat] || e.removed.stat}ダウン`;
+        return line(`${n(e.unit)}の特性:乗り換え上手 ${what}を解いた`, 'trait');
+      }
       const t = {
         reviveOnce: '{u}は立ち上がった!', poisonImmune: '{u}は毒を受けつけない',
         counterChance: '{u}の特性:反撃', anchor: '{u}の特性:アンカー(最後に全力で動く)',
         holyLight: '{u}の特性:聖なる光! もう一度', small: '{u}の特性:スモール! もう一度動く',
-        mpRegen: '{u}の特性:MP回復+', decoy: '{u}の特性:身代わり'
+        mpRegen: '{u}の特性:MP回復+'
       }[e.trait];
       return t ? line(t.replace('{u}', n(e.unit)), 'trait') : null;
     }

@@ -437,6 +437,7 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
 .ic.dot.devour { background: radial-gradient(circle at 35% 30%, #ff9ac0, #a01f55); }
 .ic.block { background: radial-gradient(circle at 35% 30%, #9aa3b8, #3b4256); }
 .ic.block i { color: #ff6a6a; }
+.ic.caffeine { background: radial-gradient(circle at 35% 30%, #c89060, #5a3418); }
 
 /* 状態変化の線: up は赤い線が下から上へ、down は青い線が上から下へ */
 .aura { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; z-index: 3; }

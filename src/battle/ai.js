@@ -1,3 +1,4 @@
+import { BALANCE } from '../data/balance.js';
 import { aliveUnits, enemySide, skillsOf, canUseSkill } from './state.js';
 
 // CPU の技選び(CPU戦の相手・自動対戦)。
@@ -26,7 +27,10 @@ function thinkFor(state, u, rng) {
   const allies = aliveUnits(state, u.side), foes = aliveUnits(state, enemySide(u.side));
   const weakest = [...foes].sort((a, b) => a.hp - b.hp)[0];
   const hurt = [...allies].sort((a, b) => hpRate(a) - hpRate(b))[0];
-  const target = sk => (sk.target === 'enemy' ? weakest?.id ?? null : sk.target === 'ally' ? hurt?.id ?? null : null);
+  // 触媒: 継続ダメージ(1ターン分の合計)が一番多い敵
+  const dotSum = x => x.dots.reduce((a, d) => a + d.dmg, 0);
+  const soaked = [...foes].sort((a, b) => dotSum(b) - dotSum(a))[0];
+  const target = sk => (sk.kind === 'catalyst' ? soaked?.id ?? null : sk.target === 'enemy' ? weakest?.id ?? null : sk.target === 'ally' ? hurt?.id ?? null : null);
   if (canUseSkill(u, 3)) return { skill: 3, target: target(skillsOf(u)[3]) };
 
   const value = sk => {
@@ -39,7 +43,8 @@ function thinkFor(state, u, rng) {
       }
       case 'heal': {
         const need = sk.target === 'allyAll' ? allies.filter(a => hpRate(a) < 0.6).length : hpRate(sk.target === 'self' ? u : hurt) < 0.5 ? 1 : 0;
-        const dots = allies.some(a => a.dots.length) && sk.cure ? 40 : 0;
+        const dots = allies.some(a => a.dots.length) && sk.cure ? 40
+          : sk.soften && allies.some(a => a.dots.some(d => BALANCE.softenKinds.includes(d.kind) && !d.halved)) ? 25 : 0;
         return need ? 90 + 40 * need + dots : dots ? 50 : 10;
       }
       case 'buff': {
@@ -48,7 +53,13 @@ function thinkFor(state, u, rng) {
       }
       case 'debuff': return foes.some(x => !hasMod(x, sk.stat, false)) ? 75 + 10 * n : 15;
       case 'healBlock': return foes.some(x => !x.healBlock) ? 70 : 10;
-      case 'guard': return allies.some(a => a !== u && hpRate(a) < 0.4) && hpRate(u) > 0.5 ? 95 : 20;
+      case 'guard': {
+        const base = allies.some(a => a !== u && hpRate(a) < 0.4) && hpRate(u) > 0.5 ? 95 : 20;
+        // 死ぬ気でかばう: 相手に全体攻撃の技を持つキャラがいれば上げる
+        const wideFoe = sk.wide && foes.some(f => skillsOf(f).some(x => x.target === 'enemyAll' && (x.kind === 'attack' || x.kind === 'poison')));
+        return base + (wideFoe ? 20 : 0);
+      }
+      case 'catalyst': { const sum = soaked ? dotSum(soaked) : 0; return sum > 0 ? 60 + sum : 5; }
       case 'counter': return hpRate(u) > 0.5 ? 55 : 20;
       case 'mp': return allies.some(a => a.mp < 15) ? 70 : 15;
       default: return 50;

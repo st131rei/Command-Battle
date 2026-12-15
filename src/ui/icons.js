@@ -27,7 +27,7 @@ export const ICONS = {
 };
 // 技の種類 → アイコン
 export const skillIcon = sk => (sk.kind === 'buff' && sk.stat === 'gauge' ? 'gauge'
-  : { attack: 'attack', guard: 'guard', heal: 'heal', poison: 'poison', buff: 'buff', debuff: 'debuff', gauge: 'gauge', counter: 'counter', mp: 'mp', healBlock: 'debuff', reaction: 'counter' }[sk.kind] || 'attack');
+  : { attack: 'attack', guard: 'guard', heal: 'heal', poison: 'poison', buff: 'buff', debuff: 'debuff', gauge: 'gauge', counter: 'counter', mp: 'mp', healBlock: 'debuff', catalyst: 'poison', extendDots: 'poison' }[sk.kind] || 'attack');
 
 const NS = 'http://www.w3.org/2000/svg';
 export function icon(name) {
