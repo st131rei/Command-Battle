@@ -31,7 +31,7 @@ import { activeTeam, activeSlot, fightersOf, randomTeam } from './game/teams.js'
 
 const $ = id => document.getElementById(id);
 // 公開の直後は、ブラウザが古い index.html と新しいプログラムを混ぜて読むことがある。画面の部品が足りなければ1回だけ読み込み直す
-if (!$('topbar') || !$('arena')) {
+if (!$('topbar') || !$('arena') || !$('btn-friends-menu') || !$('deep')) {
   let again = false;
   try { again = !sessionStorage.getItem('cb-reloaded'); if (again) sessionStorage.setItem('cb-reloaded', '1'); } catch { /* 読み込み直さない */ }
   if (again) location.reload();
