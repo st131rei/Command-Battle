@@ -22,7 +22,8 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
   let uid = null, google = false, profile = null, booted = null;
   let beat = null, unwatch = null, lastDefense = '';
   let list = [];   // [{ uid, name, seen, defense, record }] / 承認待ち: { uid, pending: true, code }
-  let reqs = [];   // 自分あてのフレンド申請 [{ uid, name }]
+  let reqs = [];   // 自分あての申請 [{ uid, name }]
+  let loaded = false;   // 一覧を一度でも読めたか(読む前に「まだフレンドがいません」と出して、消えたように見せない)
   const names = new Map();   // uid → 名前(申し込みの表示に使う。申し込みに書かれた名前は信用しない)
   const enabled = () => { try { return storage?.getItem(ON_KEY) === '1'; } catch { return false; } };
   const enable = () => { try { storage?.setItem(ON_KEY, '1'); } catch { /* 無視 */ } };
@@ -226,12 +227,14 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
       return { uid: fid, name: p?.name || '(名前なし)', seen: p?.seen, pub: p?.pub || {}, defense: validDefense(p?.defense) ? p.defense : null, record: tally(rs, uid) };
     }));
     list.sort((a, b) => (!!a.pending - !!b.pending) || (b.seen || 0) - (a.seen || 0));
+    loaded = true;
     renderList();
   }
 
   function renderList() {
     const box = $('fr-list');
     if (!profile) { box.replaceChildren(el('p', 'empty', '名前を決めると、フレンドコードが作られます')); return; }
+    if (!loaded) { box.replaceChildren(el('p', 'empty', 'フレンドを読み込んでいます…')); return; }
     if (!list.length && !reqs.length) { box.replaceChildren(el('p', 'empty', 'まだフレンドがいません。フレンドコードを送って申請しましょう')); return; }
     const now = Date.now();
     // 自分あての申請(承認 / 断る)
@@ -292,11 +295,12 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
     }), ...pendRows);
   }
 
-  function render() { renderMe(); renderList(); if (profile) loadList().catch(e => msg(ERR(e))); }
+  const loadFailed = e => { msg(ERR(e)); if (!loaded) $('fr-list').replaceChildren(el('p', 'empty', 'フレンドを読み込めませんでした。「更新」を押してください(フレンドは消えていません)')); };
+  function render() { renderMe(); renderList(); if (profile) loadList().catch(loadFailed); }
 
   $('fr-add').onclick = addByCode;
   $('fr-back').onclick = () => { onBack(); };   // 開いた所(ホーム・バトルの入口)に戻る
-  $('fr-reload').onclick = () => { if (profile) { msg(''); loadList().catch(e => msg(ERR(e))); } };
+  $('fr-reload').onclick = () => { if (profile) { msg(''); loadList().catch(loadFailed); } };
 
   return {
     // 前にプロフィールを作った端末なら、開いたときに自動でつなぐ
