@@ -11,7 +11,7 @@ import { cpuCommands } from './battle/ai.js';
 import { CPU_MAX, cpuLevel, buildCpuTeam, cpuStoneMult, hardBand } from './game/cpu.js';
 import { powerOfStats } from './game/power.js';
 import { rulebook } from './ui/rulebook.js';
-import { NEWS, unreadCount } from './game/news.js';
+import { NEWS, NEWS_CATS, newsOf, unreadCount } from './game/news.js';
 import { recordBattle, resultOf, rankText, rankOf } from './game/profile.js';
 import { openProfile, profileBadge } from './ui/profile-screen.js';
 import { createFriends } from './ui/friends-screen.js';
@@ -687,20 +687,35 @@ function openNews(from) {
   const unread = unreadCount(NEWS, newsSeen());
   try { localStorage.setItem(NEWS_KEY, NEWS[0].id); } catch { /* 覚えられなくても読める */ }
   drawNewsBadge();
-  const tabs = $('news-tabs'), body = $('news-body');
+  const tabs = $('news-tabs'), body = $('news-body'), cats = $('news-cats');
+  const fresh = new Set(NEWS.slice(0, unread).map(n => n.id));
+  const tag = cat => { const t = document.createElement('span'); t.className = `nw-tag c-${cat}`; t.textContent = NEWS_CATS[cat]; return t; };
   const open = n => {
     for (const b of tabs.children) b.classList.toggle('on', b.dataset.id === n.id);
-    const h = document.createElement('div'); h.className = 'gd-h'; h.textContent = `${n.date.replace(/-/g, '/')}  ${n.title}`;
+    const h = document.createElement('div'); h.className = 'gd-h'; h.append(tag(n.cat), ` ${n.date.replace(/-/g, '/')}  ${n.title}`);
     body.replaceChildren(h, ...n.body.map(t => { const p = document.createElement('p'); p.textContent = '・' + t; return p; }));
     body.scrollTop = 0;
   };
-  tabs.replaceChildren(...NEWS.map((n, i) => {
-    const b = document.createElement('button'); b.dataset.id = n.id; b.onclick = () => open(n);
-    b.textContent = `${n.date.slice(5).replace('-', '/')} ${n.title}`;
-    if (i < unread) b.classList.add('new');
+  // 種類で絞る(すべて・新機能・開催情報・バグ修正・仕様変更)
+  const pick = cat => {
+    for (const b of cats.children) b.classList.toggle('on', b.dataset.cat === cat);
+    const list = newsOf(NEWS, cat);
+    tabs.replaceChildren(...list.map(n => {
+      const b = document.createElement('button'); b.dataset.id = n.id; b.onclick = () => { audio.playSe('se-tap'); open(n); };
+      b.append(tag(n.cat), ` ${n.date.slice(5).replace('-', '/')} ${n.title}`);
+      if (fresh.has(n.id)) b.classList.add('new');
+      return b;
+    }));
+    if (list.length) open(list[0]);
+    else { const p = document.createElement('p'); p.className = 'nw-empty'; p.textContent = cat === 'event' ? '今、開催中のものはありません。' : 'この種類のお知らせはまだありません。'; body.replaceChildren(p); }
+  };
+  cats.replaceChildren(...['all', ...Object.keys(NEWS_CATS)].map(cat => {
+    const b = document.createElement('button'); b.dataset.cat = cat; b.textContent = cat === 'all' ? 'すべて' : NEWS_CATS[cat];
+    if (newsOf(NEWS, cat).some(n => fresh.has(n.id))) b.classList.add('new');
+    b.onclick = () => { audio.playSe('se-tap'); pick(cat); };
     return b;
   }));
-  open(NEWS[0]);
+  pick('all');
   show('news');
 }
 $('btn-news').addEventListener('click', () => { audio.playSe('se-tap'); openNews('home'); });

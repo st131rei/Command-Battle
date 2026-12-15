@@ -488,3 +488,15 @@
   .cs-chip { padding: 2px 5px; }
 }
 .cs-stats { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .cs-st b { min-width: 0; }
+
+/* ===== お知らせの種類(2026-12-15) ===== */
+.nw-side { width: 32%; }
+.nw-cats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; flex: none; }
+.nw-cats button { position: relative; min-height: 30px; padding: 2px 4px; font-size: 12px; font-weight: 900; background: #1b1f4a; border: 1px solid #3a4670; color: #c8d2f5; }
+.nw-cats button.on { background: linear-gradient(90deg, #ff4fd8, #7a5cff); border-color: transparent; color: #fff; }
+.nw-cats button.new::after { content: ''; position: absolute; top: 3px; right: 3px; width: 7px; height: 7px; border-radius: 50%; background: #ff4d6d; }
+.nw-tag { display: inline-block; padding: 0 5px; font-size: 10px; font-weight: 900; border: 1px solid currentColor; vertical-align: 1px; }
+.c-feature { color: #3ff0ff; } .c-event { color: #ffd166; } .c-fix { color: #7dffa8; } .c-change { color: #ff8fd8; }
+.rb-tabs button { text-align: left; font-size: 13px; }
+.nw-empty { color: #8f9bc4; margin-top: 14px !important; }
+@media (max-width: 620px) { .nw-cats { grid-template-columns: repeat(2, 1fr); } .nw-cats button { min-height: 26px; font-size: 11px; } }

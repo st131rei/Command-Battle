@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { unreadCount, NEWS } from '../src/game/news.js';
+import { unreadCount, NEWS, NEWS_CATS, newsOf } from '../src/game/news.js';
 
 const list = [{ id: 'c' }, { id: 'b' }, { id: 'a' }];   // 新しい順
 
@@ -31,7 +31,26 @@ test('お知らせ: 画面の新しい見た目(第1弾)で、星片の名前の
   const ui = NEWS.find(n => n.id === '2026-12-15-ui');
   assert.ok(ui.body.some(t => t.includes('星片')));
 });
-test('お知らせ: 先頭はメニューとおまかせ', () => {
-  assert.equal(NEWS[0].id, '2026-12-15-menu');
-  assert.ok(NEWS[0].body.some(t => t.includes('おまかせ')));
+test('お知らせ: メニューとおまかせのお知らせがある', () => {
+  assert.ok(NEWS.find(n => n.id === '2026-12-15-menu').body.some(t => t.includes('おまかせ')));
+});
+test('お知らせ: 先頭は「強化・編成」タブ(覚醒石変換の場所を知らせる)', () => {
+  assert.equal(NEWS[0].id, '2026-12-15-upgrade');
+  assert.ok(NEWS[0].body.some(t => t.includes('覚醒石変換')));
+});
+
+test('お知らせの種類: 新機能・開催情報・バグ修正・仕様変更の4つで、どのお知らせもどれか1つ', () => {
+  assert.deepEqual(Object.keys(NEWS_CATS), ['feature', 'event', 'fix', 'change']);
+  assert.deepEqual(Object.values(NEWS_CATS), ['新機能', '開催情報', 'バグ修正', '仕様変更']);
+  for (const n of NEWS) assert.ok(Object.hasOwn(NEWS_CATS, n.cat), n.id);
+});
+test('お知らせの種類で絞る: all は全部、ほかはその種類だけ(順番はそのまま)', () => {
+  const l = [{ id: 'c', cat: 'fix' }, { id: 'b', cat: 'feature' }, { id: 'a', cat: 'fix' }];
+  assert.deepEqual(newsOf(l, 'all').map(n => n.id), ['c', 'b', 'a']);
+  assert.deepEqual(newsOf(l, 'fix').map(n => n.id), ['c', 'a']);
+  assert.deepEqual(newsOf(l, 'event'), []);
+});
+test('お知らせ: メニューの更新に混ざっていたフレンドの読み込みの修正は「バグ修正」に分ける', () => {
+  assert.ok(!NEWS.find(n => n.id === '2026-12-15-menu').body.some(t => t.includes('フレンド画面')));
+  assert.equal(NEWS.find(n => n.id === '2026-12-15-friendfix').cat, 'fix');
 });
