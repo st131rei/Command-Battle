@@ -248,7 +248,7 @@ $('home-stage').addEventListener('keydown', e => { if (e.key === 'Enter' || e.ke
 const homeGo = (id, f) => $(id).addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); f(); });
 homeGo('btn-home-battle', () => openTab('arena'));
 homeGo('btn-home-gacha', () => openTab('gacha'));
-homeGo('btn-home-teams', () => openTab('teams'));
+homeGo('btn-home-teams', () => { teamsFrom = 'home'; openTab('teams'); });
 homeGo('btn-home-menu', () => show('menu'));
 for (const b of document.querySelectorAll('#home .h-sidebtn')) b.prepend(icon(b.dataset.icon));
 
@@ -427,9 +427,10 @@ function drawUpgrade() {
   put($('up-teams').querySelector('.a-pic'), upgradePics[2]);
 }
 $('up-roster').addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); openTab('roster'); });
-$('up-teams').addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); openTab('teams'); });
+$('up-teams').addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); teamsFrom = 'upgrade'; openTab('teams'); });
 $('up-stones').addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); openTab('stones'); });
-$('teams-back').addEventListener('click', () => { audio.playSe('se-tap'); openTab('upgrade'); });
+let teamsFrom = 'upgrade';   // 編成の「もどる」で戻る所(ホーム・強化・編成・バトル)
+$('teams-back').addEventListener('click', () => { audio.playSe('se-tap'); openTab(teamsFrom); });
 function drawArena() {
   if (!arenaPics) {
     const shown = Object.keys(CHARACTERS).filter(id => !CHARACTERS[id].hidden);
@@ -473,7 +474,7 @@ function online(mode, initialCode = '', extra = {}) {
     // バトルの入口から: その場で知らせて、編成へ案内する
     const p = document.createElement('p');
     p.textContent = '対戦するには、先に「編成」で3人選んでください。';
-    openModal({ title: 'オンライン対戦', body: p, actions: [{ label: '編成へ', primary: true, onClick: () => openTab('teams') }, { label: 'キャンセル' }] });
+    openModal({ title: 'オンライン対戦', body: p, actions: [{ label: '編成へ', primary: true, onClick: () => { teamsFrom = 'arena'; openTab('teams'); } }, { label: 'キャンセル' }] });
     return;
   }
   if (!team) {
@@ -689,10 +690,11 @@ function openNews(from) {
   drawNewsBadge();
   const tabs = $('news-tabs'), body = $('news-body'), cats = $('news-cats');
   const fresh = new Set(NEWS.slice(0, unread).map(n => n.id));
+  const newMark = () => { const t = document.createElement('span'); t.className = 'nw-new'; t.textContent = 'new!!'; return t; };
   const tag = cat => { const t = document.createElement('span'); t.className = `nw-tag c-${cat}`; t.textContent = NEWS_CATS[cat]; return t; };
   const open = n => {
     for (const b of tabs.children) b.classList.toggle('on', b.dataset.id === n.id);
-    const h = document.createElement('div'); h.className = 'gd-h'; h.append(tag(n.cat), ` ${n.date.replace(/-/g, '/')}  ${n.title}`);
+    const h = document.createElement('div'); h.className = 'gd-h'; if (fresh.has(n.id)) h.append(newMark()); h.append(tag(n.cat), ` ${n.date.replace(/-/g, '/')}  ${n.title}`);
     body.replaceChildren(h, ...n.body.map(t => { const p = document.createElement('p'); p.textContent = '・' + t; return p; }));
     body.scrollTop = 0;
   };
@@ -702,8 +704,8 @@ function openNews(from) {
     const list = newsOf(NEWS, cat);
     tabs.replaceChildren(...list.map(n => {
       const b = document.createElement('button'); b.dataset.id = n.id; b.onclick = () => { audio.playSe('se-tap'); open(n); };
+      if (fresh.has(n.id)) { b.classList.add('new'); b.append(newMark()); }
       b.append(tag(n.cat), ` ${n.date.slice(5).replace('-', '/')} ${n.title}`);
-      if (fresh.has(n.id)) b.classList.add('new');
       return b;
     }));
     if (list.length) open(list[0]);

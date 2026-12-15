@@ -1,7 +1,7 @@
 import { CHARACTERS } from '../data/characters.js';
 import { SHARD_PER_STONE, crushable, crushMany, stonesOf } from '../game/awaken.js';
 import { awakenStone } from './icons.js';
-import { openModal } from './modal.js';
+import { openModal, closeModals } from './modal.js';
 
 // 覚醒石変換(2026-12-15 UI 段階②): キャラごとの覚醒石を札で並べ、チェックしたものをまとめて砕いて聖晶にする
 const $ = id => document.getElementById(id);
@@ -14,6 +14,7 @@ export function openStones({ show, getSave, setSave, audio, onBack }) {
   let first = true;
 
   function render() {
+    const scroll = $('stones').querySelector('.st-grid')?.scrollTop || 0;
     const save = getSave();
     const ids = Object.keys(save.awakenStones || {}).filter(id => Object.hasOwn(CHARACTERS, id) && stonesOf(save, id) > 0)
       .sort((a, b) => ORDER(a) - ORDER(b) || CHARACTERS[a].name.localeCompare(CHARACTERS[b].name, 'ja') || a.localeCompare(b));
@@ -67,9 +68,11 @@ export function openStones({ show, getSave, setSave, audio, onBack }) {
     };
     foot.append(el('span', 'st-shards', `聖晶 ${save.shards || 0}${gain ? ` → ${(save.shards || 0) + gain}` : ''}`), all, kp, go);
     $('stones').replaceChildren(head, grid, foot);
+    grid.scrollTop = scroll;
   }
 
   render();
   show('stones');
-  return { refresh: render };
+  // 別のタブで変わったら、古い数で出した確認は閉じる
+  return { refresh: () => { closeModals(); render(); } };
 }

@@ -500,3 +500,7 @@
 .rb-tabs button { text-align: left; font-size: 13px; }
 .nw-empty { color: #8f9bc4; margin-top: 14px !important; }
 @media (max-width: 620px) { .nw-cats { grid-template-columns: repeat(2, 1fr); } .nw-cats button { min-height: 26px; font-size: 11px; } }
+.cs-note.ng { color: #ff8fa3; }
+/* お知らせ: 読んでいないものに new!! */
+.nw-new { display: inline-block; margin-right: 5px; padding: 0 5px; font-size: 11px; font-weight: 900; font-style: italic; color: #fff; background: #ff3d6e; box-shadow: 0 0 8px rgba(255,61,110,.7); vertical-align: 1px; }
+.rb-tabs button.new::after { content: none; }

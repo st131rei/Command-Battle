@@ -8,7 +8,7 @@ import { onLongPress, showCharDetail } from './char-detail.js';
 import { describeSkill, traitInfo, comboText } from './describe.js';
 import { openModal } from './modal.js';
 import { powerOf, byPower } from '../game/power.js';
-import { MAX_AWAKEN, SHARD_PRICE, awakenTo, exchange, stonesOf, stonesSpent } from '../game/awaken.js';
+import { MAX_AWAKEN, SHARD_PRICE, awakenTo, exchange, stonesOf, stonesSpent, stonesNeeded } from '../game/awaken.js';
 
 // キャラクター強化(2026-12-15 UI 段階②): キャラの一覧 → 詳細(左に絵・レア度・属性、右に Lv・覚醒・深層・ステータス・技と特性)。
 // Lv アップと覚醒はポップアップ
@@ -272,9 +272,11 @@ export function openRoster({ show, getSave, setSave, audio, onDeep = null, start
       all.onclick = () => { target = reach; draw(); };
       row.append(minus, el('b', 'cs-qty', `覚醒段階 ${target}/${MAX_AWAKEN}`), plus, all);
       const ex = el('button', 'n-btn cs-ex', `聖晶 ${SHARD_PRICE[c.rank]} で覚醒石1個と交換(手持ち ${sv.shards || 0})`);
-      ex.disabled = (sv.shards || 0) < SHARD_PRICE[c.rank];
+      // 覚醒に使い切れない分は交換できない(交換しても砕くと損になるので)
+      ex.disabled = c.hidden || (sv.shards || 0) < SHARD_PRICE[c.rank] || have >= stonesNeeded(own);
       ex.onclick = () => { const next = exchange(getSave(), id); if (next !== getSave()) { setSave(next); audio?.playSe('se-tap'); render(); draw(); } };
-      const note = el('p', 'cs-note', own.awaken >= MAX_AWAKEN ? '覚醒は最大です' : '覚醒1段階ごとに、全ステータス +6.5%。覚醒石はガチャで同じキャラが出ると手に入ります');
+      const note = el('p', 'cs-note', own.awaken >= MAX_AWAKEN ? '覚醒は最大です' : have < need ? `覚醒石があと ${need - have}個 足りません(ガチャで同じキャラが出る・聖晶と交換で手に入ります)` : '覚醒1段階ごとに、全ステータス +6.5%');
+      note.classList.toggle('ng', own.awaken < MAX_AWAKEN && have < need);
       box.replaceChildren(cmp, mat, row, ex, note);
       goBtn = { need, have, max: own.awaken >= MAX_AWAKEN };
     };
