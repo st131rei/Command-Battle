@@ -356,7 +356,7 @@ test('ターンの最初は必ず先頭のキャラ(生きている中で一番�
 });
 
 // ---- 特性スモール(2回行動)・アンカー ----
-import { toggleAnchor, isSecondStage } from '../src/ui/picker.js';
+import { toggleAnchor, isSecondStage, toggleStage } from '../src/ui/picker.js';
 
 test('スモール: 1回目を決めると同じキャラの2回目に移り、2回目を決めると次のキャラへ', () => {
   const s = battle();
@@ -405,6 +405,34 @@ test('アンカー: 「最後に動く」の切り替えは特性を持つキャ
   const n = createPicker(s, 'A', p);
   assert.equal(commandsOf(n).A0.anchor, true);
   assert.equal(commandsOf(toggleAnchor(s, n, 'A0')).A0.anchor, undefined);
+});
+
+test('スモール: 前のターンの1回目だけ引き継いだときも、次のターンは1回目から選び直せる', () => {
+  const s = battle();
+  const a0 = getUnit(s, 'A0'); a0.trait2 = 'small';
+  a0.hp = Math.floor(a0.stats.hp * 0.5);                // HP 80%未満: 2回目なし
+  let p = twice(s, createPicker(s, 'A'), 1);            // 1回目 かばう
+  for (const id of ['A1', 'A2']) p = twice(s, focus(s, p, id), 1);
+  a0.hp = a0.stats.hp;                                  // 次のターンは2回動ける
+  const n = createPicker(s, 'A', p);
+  assert.equal(currentUnit(n), 'A0');
+  assert.equal(isSecondStage(n), false);
+  const m = chooseTarget(s, chooseSkill(s, n, 0), 'B1'); // 1回目をタックルに変えられる
+  assert.deepEqual(commandsOf(m).A0, { skill: 0, target: 'B1' });
+  assert.equal(isSecondStage(m), true);
+});
+
+test('スモール: 2回目を選んでいる途中でも、1回目に戻って選び直せる', () => {
+  const s = battle();
+  getUnit(s, 'A0').trait2 = 'small';
+  let p = twice(s, createPicker(s, 'A'), 1);             // 1回目 かばう → 2回目へ
+  assert.equal(isSecondStage(p), true);
+  p = toggleStage(s, p);
+  assert.equal(isSecondStage(p), false);
+  p = chooseTarget(s, chooseSkill(s, p, 0), 'B1');
+  assert.deepEqual(commandsOf(p).A0, { skill: 0, target: 'B1' });
+  assert.equal(isSecondStage(p), true);                  // 1回目を決め直すと2回目へ
+  assert.equal(isSecondStage(toggleStage(s, focus(s, p, 'A1'))), false);   // スモールでないキャラは変わらない
 });
 
 test('スモール: 2回目の途中で他のキャラに切り替えて戻ると、2回目から選び直せる', () => {

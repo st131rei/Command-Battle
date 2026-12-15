@@ -26,9 +26,16 @@ export function createPicker(state, side, prev = null) {
     picks[id] = { ...first };
     if (smallActive(u) && second && !(second.skill === 3 && first.skill === 3) && valid(u, second, u.mp - costOf(u, first.skill))) picks[id].second = { ...second };
   }
-  // ターンの最初は必ず先頭のキャラから(選び済みでも)
-  const stage = stageFor(state, picks, order[0]);
-  return { ...p, picks, index: 0, stage, pendingSkill: pendingOf(state, p, picks, 0, stage) };
+  // ターンの最初は必ず先頭のキャラの1回目から(選び済みでも。2回目だけにすると1回目を選び直せない)
+  return { ...p, picks, index: 0, stage: 0, pendingSkill: pendingOf(state, p, picks, 0, 0) };
+}
+
+// スモール: 1回目と2回目のどちらを選ぶかを切り替える(2回目は1回目を決めてから)
+export function toggleStage(state, p) {
+  const id = currentUnit(p);
+  if (!id || !needsSecond(state, id) || !p.picks[id]) return p;
+  const stage = p.stage ? 0 : 1;
+  return { ...p, stage, pendingSkill: pendingOf(state, p, p.picks, p.index, stage) };
 }
 
 // スモールで1回目だけ決まっているキャラは2回目から選ぶ

@@ -1,5 +1,6 @@
 import { getUnit, aliveUnits, skillsOf } from './state.js';
 import { normalizeCommands, actionOrder, resolveTarget } from './commands.js';
+import { effectiveStat } from './damage.js';
 import { applySkill, endOfTurn, addGauge, lateMultiplier } from './effects.js';
 import { announceTrait } from './traits.js';
 import { pick } from './rng.js';
@@ -121,7 +122,7 @@ export function resolveTurn(input, commands, rng) {
     if (c.skill === 3 || c.second?.skill === 3) count[side].push(id);
   }
   // 連携: 同じ側で必殺技を選んだキャラは、その中で一番早いキャラの番にまとめて続けて撃つ
-  // (アンカーで最後を選んだキャラは最後のまま。スモールの2回目は自分の番に動く)
+  // (アンカーで最後を選んだキャラは最後のまま。スモールの2回目は自分の番に動く。ただし最初に動く技は最初に)
   const order = actionOrder(state, norm, rng);
   const anchoredOf = id => { const c = norm[id]; return !!c.anchor && !skillsOf(getUnit(state, id))[c.skill]?.first; };
   const grouped = id => norm[id].skill === 3 && !anchoredOf(id);
@@ -131,10 +132,27 @@ export function resolveTurn(input, commands, rng) {
     if (cmd.skill === 3) fireSpecial(ctx, id, cmd, fired, usedPairs, count, extraMult);
     else act(ctx, id, cmd, extraMult === 1 ? {} : { mult: extraMult });
   };
+  // スモールの2回目に「誰よりも先に動く」技(かばう SSR)を選んだら、2回目だけ最初に動く(1回目は自分の番)
+  const firstOf = (id, cmd) => !!skillsOf(getUnit(state, id))[cmd.skill]?.first;
+  // 動く順: 最初に動く組(1回目が最初に動く技のキャラと、2回目だけ最初に動くキャラを素早さ順)→ 残りの順番
+  const earlySecond = new Set(order.filter(id => norm[id].second && firstOf(id, norm[id].second) && !firstOf(id, norm[id])));
+  const front = order.filter(id => firstOf(id, norm[id]) || earlySecond.has(id))
+    .map((id, i) => ({ id, i, spd: effectiveStat(getUnit(state, id), 'spd') }))
+    .sort((a, b) => b.spd - a.spd || a.i - b.i)
+    .map(({ id }) => ({ id, onlySecond: earlySecond.has(id) }));
+  const steps = [...front, ...order.filter(id => !firstOf(id, norm[id])).map(id => ({ id }))];
   turnLoop:
-  for (const id of order) {
+  for (const { id, onlySecond } of steps) {
     const u = getUnit(state, id);
     const c = norm[id];
+    if (onlySecond) {
+      if (u.alive) {
+        announceTrait(ctx, u, 'small');
+        runCmd(id, c.second);
+        if (checkWinner(ctx)) break;
+      }
+      continue;
+    }
     if (!specialDone.has(id)) {
       if (grouped(id)) {
         // この側で最初の必殺技: 同じ側の必殺技を素早さ順にまとめて撃つ
@@ -149,7 +167,7 @@ export function resolveTurn(input, commands, rng) {
         if (checkWinner(ctx)) break;
       }
     }
-    if (c.second && u.alive) {
+    if (c.second && u.alive && !earlySecond.has(id)) {
       announceTrait(ctx, u, 'small');
       runCmd(id, c.second);
       if (checkWinner(ctx)) break;

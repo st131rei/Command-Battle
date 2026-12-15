@@ -6,7 +6,7 @@ import { portrait } from './portrait.js';
 import { BALANCE } from '../data/balance.js';
 import { skillSummary, describeSkill, traitInfo, statLines } from './describe.js';
 import {
-  createPicker, currentUnit, skillOptions, chooseSkill, targetOptions, suggestedTarget, tapUnit, toggleAnchor, isSecondStage, isComplete, commandsOf,
+  createPicker, currentUnit, skillOptions, chooseSkill, targetOptions, suggestedTarget, tapUnit, toggleAnchor, toggleStage, isSecondStage, isComplete, commandsOf,
 } from './picker.js';
 
 const LONG_PRESS_MS = 450;
@@ -194,9 +194,10 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
       traitBtn.className = 'trait-ctl anchor' + (on ? ' on' : '');
       traitBtn.disabled = false;
     } else if (cu && smallActive(cu)) {
-      traitBtn.textContent = isSecondStage(picker) ? '2回目の技' : '1回目の技';
+      // タップで1回目と2回目を切り替える(1回目を決めてから)
+      traitBtn.textContent = isSecondStage(picker) ? '2回目の技 ⇄' : picker.picks[cur] ? '1回目の技 ⇄' : '1回目の技';
       traitBtn.className = 'trait-ctl small' + (isSecondStage(picker) ? ' on' : '');
-      traitBtn.disabled = true;
+      traitBtn.disabled = !picker.picks[cur];
     }
     doneBtn.hidden = !(phase === 'pick' || phase === 'wait');
     doneBtn.disabled = phase !== 'pick' || !isComplete(shown, picker);
@@ -225,7 +226,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     const cur = phase === 'pick' ? currentUnit(picker) : null;
     if (!cur) return;
     audio?.playSe('se-tap');
-    picker = toggleAnchor(shown, picker, cur);
+    picker = toggleStage(shown, toggleAnchor(shown, picker, cur));
     draw();
   });
   doneBtn.addEventListener('click', () => {
