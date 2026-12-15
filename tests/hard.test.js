@@ -20,3 +20,8 @@ test('裏モードの縛り: 5種類。合っていれば空、合っていな�
   assert.notEqual(check('low-power', ['kazuma-ssr', 'naoto-ssr', 'usukura-ssr']), '');
   assert.equal(hardRule('???').id, 'sr-only');
 });
+
+test('裏モード: 前の版で選んでいた縛り「友情技なし」(no-pair)は、置き換えた「かばうなし」になる', () => {
+  assert.equal(hardRule('no-pair').id, 'no-guard');
+  assert.equal(hardRule('unknown').id, HARD_RULES[0].id);
+});

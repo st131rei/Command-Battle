@@ -1,7 +1,7 @@
 import { CHARACTERS } from '../data/characters.js';
 import { powerOf } from './power.js';
 
-// 裏モード(CPU戦のハードモード): 編成に「縛り」を付けて戦う。CPU は必ず賢く、強い組み合わせで来る。勝てば石 ×1.5
+// 裏モード(CPU戦のハードモード): 編成に「縛り」を付けて戦う。CPU は必ず賢く、強い組み合わせで来る。勝てば星片 ×1.5
 // CPU Lv7 以上に一度勝つと出てくる(save.hardUnlocked)
 export const HARD_UNLOCK_LEVEL = 7;
 export const HARD_STONE_MULT = 1.5;
@@ -22,4 +22,6 @@ export const HARD_RULES = [
   { id: 'low-power', name: '戦闘力 3000 以下', text: 'チームの戦闘力の合計が 3000 以下',
     check: (save, ids) => { const t = ids.reduce((a, id) => a + powerOf(id, save.roster[id]), 0); return t <= 3000 ? '' : `チームの戦闘力が ${t} です`; } },
 ];
-export const hardRule = id => HARD_RULES.find(r => r.id === id) || HARD_RULES[0];
+// 2026-12-15 に「友情技なし」(no-pair)を「かばうなし」(no-guard)に置き換えた。前の版で選んでいた人はそちらにする
+const RENAMED = { 'no-pair': 'no-guard' };
+export const hardRule = id => HARD_RULES.find(r => r.id === (RENAMED[id] || id)) || HARD_RULES[0];
