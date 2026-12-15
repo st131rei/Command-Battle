@@ -64,3 +64,10 @@ test('CPU: 触媒は継続ダメージの多い敵を狙う', () => {
   const cmd = cpuCommands(s, 'A', () => 0.5, { smart: 1 }).A0;
   assert.deepEqual(cmd, { skill: 2, target: 'B1' });
 });
+
+test('ルールブック: 遊べるキャラが持たない特性「浄化」は載せない', async () => {
+  const { rulebook } = await import('../src/ui/rulebook.js');
+  const all = rulebook().flatMap(c => c.blocks.flatMap(b => [b.h, ...b.p])).join('\n');
+  assert.ok(!all.includes('浄化'));
+  assert.ok(all.includes('乗り換え上手') && all.includes('予習済み'));
+});

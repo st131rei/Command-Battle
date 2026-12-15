@@ -14,7 +14,7 @@ import { traitInfo } from './describe.js';
 
 // ルールブック(2026-12-14 ユーザーの指示)。数値はゲームの設定値から作るので、調整してもずれない
 const pct = x => `${Math.round(x * 1000) / 10}%`;
-const TRAITS = ['reviveOnce', 'poisonImmune', 'counterChance', 'regen', 'tough', 'cleanse', 'prepared', 'transfer', 'anchor', 'holyLight', 'small', 'mpRegen'];
+const TRAITS = ['reviveOnce', 'poisonImmune', 'counterChance', 'regen', 'tough', 'prepared', 'transfer', 'anchor', 'holyLight', 'small', 'mpRegen'];
 
 // [{ id, title, blocks: [{ h, p: [...] }] }]
 export function rulebook() {
@@ -76,7 +76,7 @@ export function rulebook() {
       { h: '継続ダメージ', p: ['ターンの終わりに、かけた人の(かけた時点の)攻撃 × 倍率 のダメージを受ける。防御は関係ない。',
         ...Object.values(d).map(x => `${x.name}: 攻撃 × ${x.ratio}、${x.turns}ターン${x === d.devour ? '(与えたぶん、かけた人が回復する)' : ''}`),
         '同じ種類でも、重ねてかけるとそれぞれ別に数える(ダメージが足される)。',
-        '治療の技で全部消せる。特性「タフネス」は半分、「毒無効」は毒にならない、「浄化」のキャラがいると味方の継続ダメージが1ターン早く切れる。',
+        '治療の技で全部消せる。特性「タフネス」は半分、「毒無効」は毒にならない。',
         '半減(まつむら SSR のグレープ乾杯): かかっている毒・やけどの効果量を半分にする。一度半分にしたものは、もう一度かけても半分のまま。あとからかかった毒・やけどは元の強さ。',
         '触媒(うすくら SSR): 敵1体の継続ダメージを、その場でもう1回受けさせる。残りターンは減らない。',
         '劇薬(うすくらの連携ボーナス): 敵の継続ダメージが、それぞれ1ターン長く続く。'] },
