@@ -46,26 +46,35 @@
       <div id="fr-list" class="fr-list"></div>
     </section>
     <section id="practice" class="screen" hidden>
-      <h2>CPU戦</h2>
-      <div id="practice-team" class="practice-team"></div>
-      <div class="cpu-level">
-        <span>CPU の強さ</span>
-        <button id="cpu-minus" class="qbtn" aria-label="弱く">−</button>
-        <b id="cpu-lv">Lv 1</b>
-        <button id="cpu-plus" class="qbtn" aria-label="強く">＋</button>
-        <span id="cpu-desc" class="cpu-desc"></span>
-      </div>
-      <p id="cpu-note" class="note"></p>
-      <div id="hard-box" class="hard-box" hidden>
-        <button id="hard-toggle" class="hard-toggle">裏モード OFF</button>
-        <div id="hard-rule-row" class="hard-rule-row">
-          <button id="hard-prev" class="qbtn" aria-label="前の縛り">◀</button>
-          <div class="hard-rule"><b id="hard-name"></b><span id="hard-text"></span></div>
-          <button id="hard-next" class="qbtn" aria-label="次の縛り">▶</button>
+      <div class="p-left n-frame">
+        <div class="p-head"><span class="n-tag cyan">使う編成</span><span id="practice-power" class="p-power"></span></div>
+        <div id="practice-team" class="practice-team"></div>
+        <div class="p-foot">
+          <button id="practice-back" class="n-btn">もどる</button>
+          <button id="btn-practice" class="n-btn primary p-start">戦う</button>
         </div>
-        <p id="hard-msg" class="hard-msg"></p>
       </div>
-      <button id="btn-practice" class="primary">CPU戦開始</button>
+      <div class="p-right">
+        <div class="cpu-level n-frame">
+          <span class="p-label">CPU の強さ</span>
+          <div class="p-lv">
+            <button id="cpu-minus" class="n-btn p-step" aria-label="弱く">−</button>
+            <b id="cpu-lv">Lv 1</b>
+            <button id="cpu-plus" class="n-btn p-step" aria-label="強く">＋</button>
+          </div>
+          <span id="cpu-desc" class="cpu-desc"></span>
+          <p id="cpu-note" class="p-note"></p>
+        </div>
+        <div id="hard-box" class="hard-box n-frame" hidden>
+          <button id="hard-toggle" class="hard-toggle">裏モード OFF</button>
+          <div id="hard-rule-row" class="hard-rule-row">
+            <button id="hard-prev" class="n-btn p-step" aria-label="前の縛り">◀</button>
+            <div class="hard-rule"><b id="hard-name"></b><span id="hard-text"></span></div>
+            <button id="hard-next" class="n-btn p-step" aria-label="次の縛り">▶</button>
+          </div>
+          <p id="hard-msg" class="hard-msg"></p>
+        </div>
+      </div>
     </section>
     <section id="menu" class="screen panel" hidden>
       <h2>メニュー</h2>
@@ -176,7 +185,11 @@
       <button id="lobby-cancel" class="back-like">やめる</button>
     </section>
     <section id="battle" class="screen" hidden></section>
-    <section id="arena" class="screen" hidden></section>
+    <section id="arena" class="screen" hidden>
+      <button id="arena-cpu" class="a-card"><div class="a-pic"></div><div class="a-text"><span class="n-tag">ひとりで</span><b>CPU戦</b><small id="arena-cpu-desc"></small></div></button>
+      <button id="arena-online" class="a-card"><div class="a-pic"></div><div class="a-text"><span class="n-tag cyan">ふたりで</span><b>オンライン対戦</b><small>部屋を作る・コードで入る</small></div></button>
+      <button id="arena-friends" class="a-card"><div class="a-pic"></div><div class="a-text"><span class="n-tag">フレンドと</span><b>フレンド</b><small>リアルタイム対戦・編成戦</small></div></button>
+    </section>
     <header id="topbar" class="n-topbar" hidden>
       <button id="home-profile" class="home-profile" aria-label="プロフィール" hidden></button>
       <div id="topbar-title" class="n-title"></div>

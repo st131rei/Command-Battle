@@ -18,7 +18,7 @@ const ERR = e => {
   return 'うまくいきませんでした' + (c ? `(${c})` : '');
 };
 
-export function createFriends({ show, getSave, setSave, audio, storage, canPopup, onTeamBattle, onRealtime, onAccept }) {
+export function createFriends({ show, getSave, setSave, audio, storage, canPopup, onTeamBattle, onRealtime, onAccept, onBack = () => show('home') }) {
   let uid = null, google = false, profile = null, booted = null;
   let beat = null, unwatch = null, lastDefense = '';
   let list = [];   // [{ uid, name, seen, defense, record }] / 承認待ち: { uid, pending: true, code }
@@ -282,7 +282,7 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
   function render() { renderMe(); renderList(); if (profile) loadList().catch(e => msg(ERR(e))); }
 
   $('fr-add').onclick = addByCode;
-  $('fr-back').onclick = () => { show('home'); };
+  $('fr-back').onclick = () => { onBack(); };   // 開いた所(ホーム・バトルの入口)に戻る
   $('fr-reload').onclick = () => { if (profile) { msg(''); loadList().catch(e => msg(ERR(e))); } };
 
   return {

@@ -96,6 +96,7 @@ function show(id) {
   if (!tabbed && id !== 'friends') { try { friends.hideInvite(); } catch { /* 起動直後はまだ無い */ } }
   if (id === 'home') renderHomeTeam();
   if (id === 'practice') renderPracticeTeam();
+  if (id === 'arena') drawArena();
 }
 function openTab(id) {
   const ctx = { show, getSave, setSave, audio };
@@ -121,14 +122,18 @@ function renderPracticeTeam() {
   const ids = activeTeam(save);
   const box = $('practice-team');
   const el = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; if (text != null) e.textContent = text; return e; };
-  if (!ids) box.replaceChildren(el('p', 'note', '編成なし(自分もランダムな3人で戦います。勝っても負けても星片とレベルは変わりません)'));
+  const team = myFighters();
+  if (!ids) box.replaceChildren(el('p', 'p-empty', '編成なし(自分もランダムな3人で戦います。勝っても負けても星片とレベルは変わりません)'));
   else {
-    box.replaceChildren(...ids.map(id => {
-      const d = el('div', 'pt-member');
-      d.append(portrait({ ...CHARACTERS[id], charId: id }, 'face'), el('span', 'nm', `${CHARACTERS[id].name} ${CHARACTERS[id].rank}`));
+    box.replaceChildren(...team.map(f => {
+      const c = CHARACTERS[f.charId], d = el('div', 'pt-member');
+      const info = el('div', 'pt-info');
+      info.append(el('span', 'rk ' + c.rank.toLowerCase(), c.rank), el('b', 'nm', c.name), el('span', 'pw', `戦闘力 ${powerOfStats(f.charId, f.stats)}`));
+      d.append(portrait({ ...c, charId: f.charId }, 'bust'), info);
       return d;
     }));
   }
+  $('practice-power').textContent = ids ? `合計 戦闘力 ${myTotal()}` : '';
   $('cpu-lv').textContent = `Lv ${cpuLv}`;
   $('cpu-desc').textContent = cpuWord(cpuLv);
   $('cpu-minus').disabled = cpuLv <= 1;
@@ -139,7 +144,7 @@ function renderPracticeTeam() {
     : 'Lv が上がるほど相手は強く、技の選び方も賢くなります(編成なしでは星片は増えません)';
   $('btn-practice').disabled = false;
   renderHard();
-  $('btn-practice').textContent = hardOn() ? '裏モードで開始' : 'CPU戦開始';
+  $('btn-practice').textContent = hardOn() ? '裏モードで戦う' : '戦う';
 }
 // 裏モード: CPU Lv7 以上に勝つと出てくる。縛りを選んで戦う(選んだものは覚えておく)
 const HARD_KEY = 'cb-hard';
@@ -356,6 +361,37 @@ document.addEventListener('pointerdown', () => {
 }, { capture: true });
 
 $('btn-practice').addEventListener('click', startPractice);
+$('practice-back').addEventListener('click', () => { audio.playSe('se-tap'); show('arena'); });
+
+// ---- バトルの入口(2026-12-15 UI 大改善): CPU戦・オンライン対戦・フレンド ----
+$('arena-cpu-desc').textContent = `Lv1〜${CPU_MAX} の強さを選ぶ。勝つと星片`;
+// カードの絵: 手持ちの SSR から(足りなければ全キャラから)重ならない3人。起動中は同じ3人
+let arenaPics = null;
+function drawArena() {
+  if (!arenaPics) {
+    const shown = Object.keys(CHARACTERS).filter(id => !CHARACTERS[id].hidden);
+    const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+    const ssr = shuffle(ownedIds(save).filter(id => !CHARACTERS[id].hidden && CHARACTERS[id].rank === 'SSR'));
+    const rest = shuffle(shown.filter(id => CHARACTERS[id].rank === 'SSR' && !ssr.includes(id)));
+    arenaPics = [...ssr, ...rest].slice(0, 3);
+  }
+  ['arena-cpu', 'arena-online', 'arena-friends'].forEach((id, i) => {
+    const c = arenaPics[i];
+    $(id).querySelector('.a-pic').replaceChildren(...(c ? [portrait({ ...CHARACTERS[c], charId: c }, 'bust')] : []));
+  });
+}
+$('arena-cpu').addEventListener('click', () => { audio.playSe('se-tap'); show('practice'); });
+$('arena-friends').addEventListener('click', () => { audio.playSe('se-tap'); friendsFrom = 'arena'; friends.open(); });
+$('arena-online').addEventListener('click', () => {
+  audio.playSe('se-tap');
+  const p = document.createElement('p');
+  p.textContent = '部屋を作って部屋コードを相手に伝えるか、相手から聞いたコードで入ります。2人とも最新の版で遊んでください。';
+  openModal({ title: 'オンライン対戦', body: p, actions: [
+    { label: '部屋を作る', primary: true, onClick: () => { online('host', '', { back: 'arena' }); } },
+    { label: 'コードで入る', primary: true, onClick: () => { online('join', '', { back: 'arena' }); } },
+    { label: 'キャンセル' },
+  ] });
+});
 
 // ---- オンライン対戦 ----
 // 通信(TURN)の設定。リポジトリには置かず、端末に保存する
@@ -408,7 +444,9 @@ function friendMatch(friend) {
   };
 }
 const teamFirst = () => { friends.reopen(); $('fr-msg').textContent = '先に「編成」で3人選んでください'; };
+let friendsFrom = 'home';
 const friends = createFriends({
+  onBack: () => show(friendsFrom),
   show, getSave, setSave, audio, storage,
   canPopup: () => onTabScreen() || !$('friends').hidden,
   onRealtime: f => {
@@ -455,7 +493,8 @@ const openFriendsTab = () => friends.reopen();
 // サーバーのルールを入れて2人で通しの確認が済むまで、フレンドのボタンは出さない(2026-12-14)
 const FRIENDS_READY = true;
 $('btn-friends').hidden = !FRIENDS_READY;
-$('btn-friends').addEventListener('click', () => { audio.playSe('se-tap'); friends.open(); });
+$('arena-friends').hidden = !FRIENDS_READY;
+$('btn-friends').addEventListener('click', () => { audio.playSe('se-tap'); friendsFrom = 'home'; friends.open(); });
 if (FRIENDS_READY) friends.init();
 
 // ---- データの書き出し・読み込み ----
