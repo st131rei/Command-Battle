@@ -38,16 +38,14 @@ function holdRepeat(btn, fn) {
   btn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } });
 }
 
-export function openRoster({ show, getSave, setSave, audio, onDeep = null, start = null, onBack = null }) {
+export function openRoster({ show, getSave, setSave, audio, onDeep = null, start = null, onBack = null, setBack = () => {} }) {
   let current = start && getSave().roster[start] ? start : null;   // null = 一覧
   const change = next => { if (next !== getSave()) { setSave(next); audio?.playSe('se-tap'); } render(); };
 
   // ---- 一覧 ----
   function renderList(save) {
     const head = el('div', 'cs-head');
-    const back = el('button', 'n-btn cs-back', 'もどる');
-    back.onclick = () => { audio?.playSe('se-tap'); onBack?.(); };
-    head.append(back, el('span', 'cs-count', `手持ち ${byPower(save).length}体`), el('span', 'cs-wallet', `飴 ${save.candy}・聖晶 ${save.shards || 0}`));
+    head.append(el('span', 'cs-count', `手持ち ${byPower(save).length}体`), el('span', 'cs-wallet', `聖晶 ${save.shards || 0}`));
     const grid = el('div', 'cs-grid');
     const ids = byPower(save);
     if (!ids.length) grid.append(el('p', 'empty', 'まだキャラがいません。ガチャで仲間を集めましょう'));
@@ -66,10 +64,11 @@ export function openRoster({ show, getSave, setSave, audio, onDeep = null, start
     $('roster').replaceChildren(head, grid);
   }
 
-  // ---- 詳細 ----
+  // ---- 詳細(スクロールしない): 左に絵、右に数字・ステータス(見るだけ)・技と特性・ボタン ----
+  // ポイントの振り分けは「ステータス」のポップアップで行う
   function renderDetail(save) {
     const ids = byPower(save), at = ids.indexOf(current);
-    const c = CHARACTERS[current], own = save.roster[current], lv = levelOf(own.exp);
+    const c = CHARACTERS[current], own = save.roster[current], lv = levelOf(own.exp), st = statsOf(current, own);
 
     // 左: 絵・レア度・属性・名前・前後
     const left = el('div', 'cs-left');
@@ -87,67 +86,18 @@ export function openRoster({ show, getSave, setSave, audio, onDeep = null, start
       b.onclick = () => { audio?.playSe('se-tap'); current = ids[(at + dir + ids.length) % ids.length]; render(); };
       return b;
     };
-    const back = el('button', 'n-btn cs-back', '一覧へ');
-    back.onclick = () => { audio?.playSe('se-tap'); current = null; render(); };
-    left.append(pic, name, nav(-1, 'prev', '前のキャラ'), nav(1, 'next', '次のキャラ'), back);
+    left.append(pic, name, nav(-1, 'prev', '前のキャラ'), nav(1, 'next', '次のキャラ'));
 
-    // 右上: Lv・覚醒・深層・戦闘力
+    // 右上: Lv・覚醒・深層
     const top = el('div', 'cs-top');
-    const big = (label, value, sub, cls = '') => { const d = el('div', `cs-num ${cls}`); d.append(el('span', null, label), el('b', null, value), sub ? el('small', null, sub) : ''); return d; };
-    top.append(big('Lv', `${lv.level}`, `/${GROWTH.maxLevel}`),
-      big('覚醒', `${own.awaken}`, `/${MAX_AWAKEN}`, 'awk'));
+    const big = (label, value, sub, cls = '') => { const d = el('div', `cs-num ${cls}`); d.append(el('span', null, label), el('b', null, value), el('small', null, sub)); return d; };
+    top.append(big('Lv', `${lv.level}`, `/${GROWTH.maxLevel}`), big('覚醒', `${own.awaken}`, `/${MAX_AWAKEN}`, 'awk'));
     if (onDeep) top.append(big('深層解放', `${deepOf(own).filter(Boolean).length}`, `/${DEEP.slots}`, 'deep'));
-    const pw = big('戦闘力', '', '', 'pw');
-    top.append(pw);
 
-    // ステータスの表(ポイントの −/+・おまかせ・振り直し)
+    // ステータス(見るだけ)
     const table = el('div', 'cs-stats n-frame');
-    const thead = el('div', 'cs-st-head');
-    const leftEl = el('b');
-    const ptLabel = el('span', 'cs-pts');
-    ptLabel.append('残りポイント ', leftEl);
-    const auto = el('button', 'cs-mini', 'おまかせ');
-    const reset = el('button', 'cs-mini', '振り直し');
-    thead.append(ptLabel, auto, reset);
-    table.append(thead);
-    const rows = [];
-    for (const k of STAT_KEYS) {
-      const row = el('div', 'cs-st');
-      const minus = el('button', 'cs-pm', '−'), plus = el('button', 'cs-pm', '+'), val = el('b'), sub = el('small');
-      holdRepeat(minus, () => step(k, -1));
-      holdRepeat(plus, () => step(k, 1));
-      rows.push({ k, minus, plus, val, sub });
-      const nm = el('span', 'cs-st-name');
-      nm.append(el('span', null, LABEL[k]), sub);
-      row.append(nm, val, minus, plus);
-      table.append(row);
-    }
-    // 押している間は画面を作り直さず、数字とボタンだけ書き換える
-    const refresh = () => {
-      const sv = getSave(), o = sv.roster[current], stt = statsOf(current, o);
-      pw.querySelector('b').textContent = String(powerOf(current, o));
-      leftEl.textContent = pointsLeft(o);
-      ptLabel.classList.toggle('has', pointsLeft(o) > 0);
-      for (const { k, minus, plus, val, sub } of rows) {
-        val.textContent = stt[k];
-        const n = o.points?.[k] || 0;
-        sub.textContent = `${n ? `+${n}` : ''}${stt[k] >= Math.round(capOf(current, k) * (1 + GROWTH.awakenBonus * (o.awaken || 0))) ? ' 上限' : ''}`;
-        minus.disabled = !(o.points?.[k] > 0);
-        plus.disabled = assign(sv, current, k, 1) === sv;   // 残りポイントが無い・上限
-      }
-      reset.disabled = STAT_KEYS.every(k => !o.points?.[k]);
-      auto.disabled = STAT_KEYS.every(k => assign(sv, current, k, 1) === sv);   // 1つも振れない
-    };
-    const step = (k, d) => {
-      const sv = getSave(), next = assign(sv, current, k, d);
-      if (next === sv) return false;
-      setSave(next);
-      audio?.playSe('se-tap');
-      refresh();
-      return assign(next, current, k, d) !== next;   // まだ続けられるか
-    };
-    auto.onclick = () => change(autoAssign(getSave(), current));
-    reset.onclick = () => change(resetPoints(getSave(), current));
+    const row = (label, value, cls = '') => { const r = el('div', `cs-st ${cls}`); r.append(el('span', null, label), el('b', null, String(value))); return r; };
+    table.append(row('戦闘力', powerOf(current, own), 'pw'), ...STAT_KEYS.map(k => row(LABEL[k], st[k])));
 
     // 技と特性のアイコン(押すと説明)
     const kit = el('div', 'cs-kit n-frame');
@@ -157,16 +107,14 @@ export function openRoster({ show, getSave, setSave, audio, onDeep = null, start
       b.setAttribute('aria-label', sk.name);
       b.append(icon(skillIcon(sk)), el('small', null, i === 3 ? '必殺' : sk.mp ? `MP${sk.mp}` : 'MP0'));
       b.onclick = () => {
-        const body = [el('p', null, describeSkill(sk))];
-        if (i === 3) body.push(el('p', 'cs-note', `必殺ゲージ ${c.gaugeMax} で使える`));
-        else body.push(el('p', 'cs-note', `MP ${sk.mp || 0}`));
+        const body = [el('p', null, describeSkill(sk)), el('p', 'cs-note', i === 3 ? `必殺ゲージ ${c.gaugeMax} で使える` : `MP ${sk.mp || 0}`)];
         const combo = i === 3 ? comboText(sk) : null;
         if (combo) body.push(el('p', 'cs-note', combo));
         openModal({ title: sk.name, body, actions: [{ label: '閉じる', primary: true }] });
       };
       skRow.append(b);
     });
-    const trRow = el('div', 'cs-icons');
+    const trRow = el('div', 'cs-icons tr');
     for (const t of [c.trait, c.trait2].map(traitInfo).filter(Boolean)) {
       const b = el('button', 'cs-ic tr');
       b.setAttribute('aria-label', t.name);
@@ -176,34 +124,86 @@ export function openRoster({ show, getSave, setSave, audio, onDeep = null, start
     }
     kit.append(el('div', 'cs-kit-t', '技'), skRow, el('div', 'cs-kit-t', '特性'), trRow);
 
-    // 下: 持ち物と大きいボタン
+    // 下: 覚醒石と大きいボタン(飴は上の帯に出ているので出さない)
     const foot = el('div', 'cs-foot');
-    const chip = (cls, label, value, onClick) => {
-      const b = el(onClick ? 'button' : 'div', `cs-chip ${cls}`);
-      if (cls === 'stone') b.append(awakenStone(current));
-      b.append(el('span', null, label), el('b', null, String(value)));
-      if (onClick) b.onclick = onClick;
+    const stone = el('button', 'cs-chip stone');
+    stone.append(awakenStone(current), el('span', null, '覚醒石'), el('b', null, String(stonesOf(save, current))));
+    stone.onclick = () => openAwaken();
+    const act = (label, onClick, { off = false, mark = false, cls = '' } = {}) => {
+      const b = el('button', `n-btn cs-act ${cls}`, label);
+      b.disabled = off;
+      if (mark) b.append(el('i', 'cs-mark', '!'));
+      b.onclick = onClick;
       return b;
     };
-    const lvBtn = el('button', 'n-btn cs-act', 'Lv強化');
-    lvBtn.disabled = !lv.need;
-    lvBtn.onclick = () => openLevel();
-    const awkBtn = el('button', 'n-btn cs-act', '覚醒');
-    awkBtn.disabled = own.awaken >= MAX_AWAKEN;
-    awkBtn.onclick = () => openAwaken();
-    foot.append(chip('candy', '飴', save.candy, () => openLevel()), chip('stone', '覚醒石', stonesOf(save, current), () => openAwaken()), lvBtn, awkBtn);
-    if (onDeep) {
-      const dp = el('button', 'n-btn primary cs-act', '深層解放');
-      dp.onclick = () => { audio?.playSe('se-tap'); onDeep(current); };
-      foot.append(dp);
-    }
+    foot.append(stone,
+      act('Lv強化', () => openLevel(), { off: !lv.need, mark: lv.need > 0 && save.candy > 0 }),
+      act('覚醒', () => openAwaken(), { off: own.awaken >= MAX_AWAKEN, mark: own.awaken < MAX_AWAKEN && stonesOf(save, current) >= stonesSpent(own.awaken + 1) - stonesSpent(own.awaken) }),
+      act('ステータス', () => openPoints(), { mark: pointsLeft(own) > 0 }));
+    if (onDeep) foot.append(act('深層解放', () => { audio?.playSe('se-tap'); onDeep(current); }, { cls: 'primary' }));
 
     const right = el('div', 'cs-right');
     const mid = el('div', 'cs-mid');
     mid.append(table, kit);
     right.append(top, mid, foot);
     $('roster').replaceChildren(left, right);
+  }
+
+  // ---- ステータス: ポイントを −/+(長押しで連続)・おまかせ・振り直し ----
+  function openPoints() {
+    audio?.playSe('se-tap');
+    const id = current;
+    const box = el('div', 'cs-pts-pop');
+    const head = el('div', 'cs-st-head');
+    const leftEl = el('b');
+    const ptLabel = el('span', 'cs-pts');
+    ptLabel.append('残りポイント ', leftEl);
+    const pw = el('span', 'cs-pts-pw');
+    const auto = el('button', 'n-btn cs-mini', 'おまかせ');
+    const reset = el('button', 'n-btn cs-mini', '振り直し');
+    head.append(ptLabel, pw, auto, reset);
+    const grid = el('div', 'cs-pts-grid');
+    const rows = [];
+    for (const k of STAT_KEYS) {
+      const r = el('div', 'cs-pt');
+      const minus = el('button', 'cs-pm', '−'), plus = el('button', 'cs-pm', '+'), val = el('b'), sub = el('small');
+      holdRepeat(minus, () => step(k, -1));
+      holdRepeat(plus, () => step(k, 1));
+      rows.push({ k, minus, plus, val, sub });
+      const nm = el('span', 'cs-pt-name');
+      nm.append(el('span', null, LABEL[k]), sub);
+      r.append(nm, val, minus, plus);
+      grid.append(r);
+    }
+    const refresh = () => {
+      const sv = getSave(), o = sv.roster[id], stt = statsOf(id, o);
+      leftEl.textContent = pointsLeft(o);
+      ptLabel.classList.toggle('has', pointsLeft(o) > 0);
+      pw.textContent = `戦闘力 ${powerOf(id, o)}`;
+      for (const { k, minus, plus, val, sub } of rows) {
+        val.textContent = stt[k];
+        const n = o.points?.[k] || 0;
+        const capped = stt[k] >= Math.round(capOf(id, k) * (1 + GROWTH.awakenBonus * (o.awaken || 0)));
+        sub.textContent = `${n ? `+${n}` : ''}${capped ? ' 上限' : ''}`;
+        minus.disabled = !(o.points?.[k] > 0);
+        plus.disabled = assign(sv, id, k, 1) === sv;
+      }
+      reset.disabled = STAT_KEYS.every(k => !o.points?.[k]);
+      auto.disabled = STAT_KEYS.every(k => assign(sv, id, k, 1) === sv);
+    };
+    const step = (k, d) => {
+      const sv = getSave(), next = assign(sv, id, k, d);
+      if (next === sv) return false;
+      setSave(next);
+      audio?.playSe('se-tap');
+      refresh();
+      return assign(next, id, k, d) !== next;
+    };
+    auto.onclick = () => { const sv = getSave(), next = autoAssign(sv, id); if (next !== sv) { setSave(next); audio?.playSe('se-tap'); } refresh(); };
+    reset.onclick = () => { const sv = getSave(), next = resetPoints(sv, id); if (next !== sv) { setSave(next); audio?.playSe('se-tap'); } refresh(); };
+    box.append(head, grid);
     refresh();
+    openModal({ title: 'ステータス', body: box, actions: [], onClose: () => { stopHold(); render(); } });
   }
 
   // ---- Lv強化(飴): 使う数を −/+(長押しで連続)・最大で選ぶ。Lv a ▶ b ----
@@ -299,10 +299,12 @@ export function openRoster({ show, getSave, setSave, audio, onDeep = null, start
     const save = getSave();
     if (current && !save.roster[current]) current = null;
     $('roster').classList.toggle('cs-detail', !!current);
+    // 上の帯の「キャラクター強化」の左の矢印: 詳細なら一覧へ、一覧なら強化・編成へ
+    setBack(() => { audio?.playSe('se-tap'); if (current) { current = null; render(); } else onBack?.(); });
     if (current) renderDetail(save); else renderList(save);
   }
 
-  render();
   show('roster');
+  render();
   return { refresh: render };
 }

@@ -106,6 +106,7 @@ function show(id) {
   $('tabbar').hidden = !tabbed;
   $('topbar').hidden = !tabbed;
   $('topbar-title').textContent = TITLES[id] ?? '';
+  setBack(null);   // 上の帯の戻る矢印は、開いた画面が出すときだけ
   $('menu-btn').hidden = !tabbed || id === 'home';   // ホームは右の列にメニューがある
   $('home-profile').hidden = id !== 'home';          // ホームだけ、上の帯の左にプロフィール
   drawWallet();
@@ -123,18 +124,22 @@ function show(id) {
 // 深層解放(2026-12-15): 高難度コンテンツ(深層の雫が手に入る)と一緒に公開するまで隠す
 const DEEP_READY = false;
 const toUpgrade = () => openTab('upgrade');
+// 上の帯のタイトルの左の戻る矢印(2026-12-15)。fn が null なら隠す
+// (押したときの処理はボタンに持たせる。show() がこの行より先に呼ばれても困らないように)
+function setBack(fn) { const b = $('topbar-back'); b.onclick = fn || null; b.hidden = !fn; }
+$('topbar-back').append(icon('back'));
 function goDeep(charId) {
   const ctx = { show, getSave, setSave, audio };
-  openDeep({ ...ctx, charId, onBack: () => { view = openRoster({ ...ctx, onDeep: goDeep, start: charId, onBack: toUpgrade }); } });
+  openDeep({ ...ctx, charId, onBack: () => { view = openRoster({ ...ctx, onDeep: goDeep, start: charId, onBack: toUpgrade, setBack }); } });
 }
 let view = null;   // 開いている「キャラクター強化」「覚醒石変換」(別のタブで保存されたら描き直す)
 function openTab(id) {
   const ctx = { show, getSave, setSave, audio };
   view = null;
   if (id === 'gacha') openGacha(ctx);
-  else if (id === 'roster') view = openRoster({ ...ctx, onDeep: DEEP_READY ? goDeep : null, onBack: toUpgrade });
-  else if (id === 'teams') openTeams(ctx);
-  else if (id === 'stones') view = openStones({ ...ctx, onBack: toUpgrade });
+  else if (id === 'roster') view = openRoster({ ...ctx, onDeep: DEEP_READY ? goDeep : null, onBack: toUpgrade, setBack });
+  else if (id === 'teams') { openTeams(ctx); setBack(() => { audio.playSe('se-tap'); openTab(teamsFrom); }); }
+  else if (id === 'stones') view = openStones({ ...ctx, onBack: toUpgrade, setBack });
   else show(id);
 }
 $('menu-btn').append(icon('menu'));
@@ -430,7 +435,6 @@ $('up-roster').addEventListener('click', () => { if (justShown()) return; audio.
 $('up-teams').addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); teamsFrom = 'upgrade'; openTab('teams'); });
 $('up-stones').addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); openTab('stones'); });
 let teamsFrom = 'upgrade';   // 編成の「もどる」で戻る所(ホーム・強化・編成・バトル)
-$('teams-back').addEventListener('click', () => { audio.playSe('se-tap'); openTab(teamsFrom); });
 function drawArena() {
   if (!arenaPics) {
     const shown = Object.keys(CHARACTERS).filter(id => !CHARACTERS[id].hidden);

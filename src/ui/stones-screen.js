@@ -8,7 +8,7 @@ const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const ORDER = id => (CHARACTERS[id].rank === 'SSR' ? 0 : 1);
 
-export function openStones({ show, getSave, setSave, audio, onBack }) {
+export function openStones({ show, getSave, setSave, audio, onBack, setBack = () => {} }) {
   let keep = true;              // 覚醒に必要な分を含めない
   const checked = new Set();    // チェックしたキャラ
   let first = true;
@@ -22,9 +22,7 @@ export function openStones({ show, getSave, setSave, audio, onBack }) {
     for (const id of [...checked]) if (!ids.includes(id)) checked.delete(id);
 
     const head = el('div', 'st-head');
-    const back = el('button', 'n-btn cs-back', 'もどる');
-    back.onclick = () => { audio?.playSe('se-tap'); onBack(); };
-    head.append(back, el('span', 'st-help', 'チェックした覚醒石をまとめて砕いて、聖晶にします(SR 1個=聖晶5・SSR 1個=聖晶20)'));
+    head.append(el('span', 'st-help', 'チェックした覚醒石をまとめて砕いて、聖晶にします(SR 1個=聖晶5・SSR 1個=聖晶20)'));
 
     const grid = el('div', 'st-grid n-frame');
     if (!ids.length) grid.append(el('p', 'empty', '覚醒石を持っていません。ガチャで同じキャラが出ると手に入ります'));
@@ -71,8 +69,9 @@ export function openStones({ show, getSave, setSave, audio, onBack }) {
     grid.scrollTop = scroll;
   }
 
-  render();
   show('stones');
+  setBack(() => { audio?.playSe('se-tap'); onBack(); });
+  render();
   // 別のタブで変わったら、古い数で出した確認は閉じる
   return { refresh: () => { closeModals(); render(); } };
 }
