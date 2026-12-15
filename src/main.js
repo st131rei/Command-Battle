@@ -29,6 +29,14 @@ import { HOME_LINES, homeCharId, pickLine, homeVoiceCue } from './game/home.js';
 import { activeTeam, activeSlot, fightersOf, randomTeam } from './game/teams.js';
 
 const $ = id => document.getElementById(id);
+// 公開の直後は、ブラウザが古い index.html と新しいプログラムを混ぜて読むことがある。画面の部品が足りなければ1回だけ読み込み直す
+if (!$('topbar') || !$('arena')) {
+  let again = false;
+  try { again = !sessionStorage.getItem('cb-reloaded'); if (again) sessionStorage.setItem('cb-reloaded', '1'); } catch { /* 読み込み直さない */ }
+  if (again) location.reload();
+  throw new Error('index.html が古い版です。読み込み直してください');
+}
+try { sessionStorage.removeItem('cb-reloaded'); } catch { /* 無視 */ }
 const fighter = id => ({ charId: id, stats: { ...CHARACTERS[id].base } });
 const storage = (() => { try { return window.localStorage; } catch { return null; } })();
 
@@ -59,8 +67,11 @@ window.addEventListener('storage', e => {
   if (e.key !== SAVE_KEY) return;
   save = loadSave(storage);
   // 開いている画面を読み直した内容で描き直す
+  // ホームとバトルの入口は数と文字だけ直す(キャラを選び直したり、警告やポップアップを消したりしない)
   const open = [...TABS, ...Object.keys(TAB_OF)].find(t => !$(t).hidden);
-  if (open) openTab(open);
+  drawWallet();
+  if (open === 'home') { renderHomeProfile(); if (!$('home-team').classList.contains('warn')) renderHomeTeam(); }
+  else if (open && open !== 'arena') openTab(open);
 });
 
 // ---- 画面とタブ ----
@@ -77,11 +88,16 @@ function drawWallet() {
   $('topbar-stars').textContent = String(save.stones);
   $('topbar-candy').textContent = String(save.candy);
 }
+// 画面を出した時刻。出した直後の押し(2回押しの2回目)を、新しい画面のボタンが拾わないように
+let shownAt = 0;
+const justShown = () => Date.now() - shownAt < 350;
 function show(id) {
   closeModals();
+  for (const o of document.querySelectorAll('.cd-overlay')) o.remove();   // ガチャ詳細・キャラ詳細の重ね表示も閉じる
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
   const tabbed = withTabs(id);
-  if (TABS.includes(id)) lastTab = id;
+  if (tabbed) lastTab = id;   // CPU戦の画面からメニューを開いて閉じたら CPU戦に戻る
+  shownAt = Date.now();
   $('app').classList.toggle('tabbed', tabbed);
   $('app').classList.toggle('neon', id !== 'battle');
   $('tabbar').hidden = !tabbed;
@@ -92,7 +108,7 @@ function show(id) {
   drawWallet();
   const tab = TAB_OF[id] || id;
   for (const b of $('tabbar').querySelectorAll('button')) b.classList.toggle('on', b.dataset.tab === tab);
-  if (id === 'home') { renderHomeProfile(); renderHomeChar(); }
+  if (id === 'home') { renderHomeProfile(); renderHomeChar(); try { friends.countRequests(); } catch { /* 起動直後はまだ無い */ } }
   // 対戦の申し込みは、タブの画面とフレンドの画面でだけ出す(対戦中などに残らないように)
   if (!tabbed && id !== 'friends') { try { friends.hideInvite(); } catch { /* 起動直後はまだ無い */ } }
   if (id === 'home') renderHomeTeam();
@@ -203,7 +219,7 @@ function sayHome(voice) {
   $('home-speaker').textContent = CHARACTERS[homeChar].name;
   $('home-line').textContent = lines[homeLine];
   $('home-bubble').classList.remove('pop'); void $('home-bubble').offsetWidth; $('home-bubble').classList.add('pop');
-  if (voice) audio.playVoice(friend, homeVoiceCue(homeLine));
+  if (voice) { audio.playSe('se-tap'); audio.playVoice(friend, homeVoiceCue(homeLine)); }   // 声のファイルがまだ無くても、押した音は鳴る
 }
 function renderHomeChar() {
   homeChar = homeCharId(save);
@@ -213,7 +229,7 @@ function renderHomeChar() {
 }
 $('home-stage').addEventListener('click', () => sayHome(true));
 $('home-stage').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sayHome(true); } });
-const homeGo = (id, f) => $(id).addEventListener('click', () => { audio.playSe('se-tap'); f(); });
+const homeGo = (id, f) => $(id).addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); f(); });
 homeGo('btn-home-battle', () => openTab('arena'));
 homeGo('btn-home-gacha', () => openTab('gacha'));
 homeGo('btn-home-teams', () => openTab('teams'));
@@ -365,7 +381,7 @@ $('btn-practice').addEventListener('click', startPractice);
 $('practice-back').addEventListener('click', () => { audio.playSe('se-tap'); show('arena'); });
 
 // ---- バトルの入口(2026-12-15 UI 大改善): CPU戦・オンライン対戦・フレンド ----
-$('arena-cpu-desc').textContent = `Lv1〜${CPU_MAX} の強さを選ぶ。勝つと星片`;
+$('arena-cpu-desc').textContent = `強さを Lv1〜${CPU_MAX} から選べる。勝つと星片がもらえる`;
 // カードの絵: 手持ちの SSR から(足りなければ全キャラから)重ならない3人。起動中は同じ3人
 let arenaPics = null;
 function drawArena() {
@@ -381,15 +397,16 @@ function drawArena() {
     $(id).querySelector('.a-pic').replaceChildren(...(c ? [portrait({ ...CHARACTERS[c], charId: c }, 'bust')] : []));
   });
 }
-$('arena-cpu').addEventListener('click', () => { audio.playSe('se-tap'); show('practice'); });
-$('arena-friends').addEventListener('click', () => { audio.playSe('se-tap'); friendsFrom = 'arena'; friends.open(); });
+$('arena-cpu').addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); show('practice'); });
+$('arena-friends').addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); friendsFrom = 'arena'; friends.open(); });
 $('arena-online').addEventListener('click', () => {
+  if (justShown()) return;
   audio.playSe('se-tap');
   const p = document.createElement('p');
   p.textContent = '部屋を作って部屋コードを相手に伝えるか、相手から聞いたコードで入ります。2人とも最新の版で遊んでください。';
   openModal({ title: 'オンライン対戦', body: p, actions: [
     { label: '部屋を作る', primary: true, onClick: () => { online('host', '', { back: 'arena' }); } },
-    { label: 'コードで入る', primary: true, onClick: () => { online('join', '', { back: 'arena' }); } },
+    { label: 'コードで入る', onClick: () => { online('join', '', { back: 'arena' }); } },
     { label: 'キャンセル' },
   ] });
 });
@@ -406,6 +423,13 @@ function saveTurn(t) { try { storage?.setItem(TURN_KEY, JSON.stringify(t)); } ca
 function online(mode, initialCode = '', extra = {}) {
   const team = myFighters();
   if (busyElsewhere()) return;
+  if (!team && !initialCode) {
+    // バトルの入口から: その場で知らせて、編成へ案内する
+    const p = document.createElement('p');
+    p.textContent = '対戦するには、先に「編成」で3人選んでください。';
+    openModal({ title: 'オンライン対戦', body: p, actions: [{ label: '編成へ', primary: true, onClick: () => openTab('teams') }, { label: 'キャンセル' }] });
+    return;
+  }
   if (!team) {
     show('home');
     renderHomeTeam(initialCode
@@ -448,6 +472,7 @@ const teamFirst = () => { friends.reopen(); $('fr-msg').textContent = '先に「
 let friendsFrom = 'home';
 const friends = createFriends({
   onBack: () => show(friendsFrom),
+  onRequests: n => { $('friends-badge').hidden = !n; $('friends-badge').textContent = String(n); },
   show, getSave, setSave, audio, storage,
   canPopup: () => onTabScreen() || !$('friends').hidden,
   onRealtime: f => {

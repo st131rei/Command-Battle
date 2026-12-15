@@ -5,6 +5,7 @@ import { icon } from './icons.js';
 // × ・背景・Esc で閉じると onClose
 // 開いているポップアップ。画面が変わったら closeModals() で全部閉じる(部屋の画面などの上に残らないように)
 const open = new Set();
+let seq = 0;
 export function closeModals() { for (const m of [...open]) m.close(); }
 
 export function openModal({ title, body, actions = [], onClose = null }) {
@@ -13,12 +14,16 @@ export function openModal({ title, body, actions = [], onClose = null }) {
   const box = document.createElement('div');
   box.className = 'n-modal-box';
   box.setAttribute('role', 'dialog');
-  box.setAttribute('aria-label', title);
+  box.setAttribute('aria-modal', 'true');
+  const titleId = `n-modal-t${++seq}`;
+  box.setAttribute('aria-labelledby', titleId);
+  const before = document.activeElement;
 
   const head = document.createElement('div');
   head.className = 'n-modal-head';
   const t = document.createElement('div');
   t.className = 'n-title';
+  t.id = titleId;
   t.textContent = title;
   const x = document.createElement('button');
   x.className = 'n-iconbtn';
@@ -38,10 +43,19 @@ export function openModal({ title, body, actions = [], onClose = null }) {
     closed = true;
     open.delete(handle);
     root.remove();
+    try { before?.focus?.(); } catch { /* 無視 */ }
     document.removeEventListener('keydown', onKey);
   };
   const cancel = () => { if (closed) return; close(); onClose?.(); };
-  const onKey = e => { if (e.key === 'Escape') cancel(); };
+  const onKey = e => {
+    if (e.key === 'Escape') cancel();
+    // Tab の移動はポップアップの中だけで回す
+    if (e.key === 'Tab') {
+      const items = [...box.querySelectorAll('button')];
+      const i = items.indexOf(document.activeElement);
+      if (i < 0 || (e.shiftKey ? i === 0 : i === items.length - 1)) { e.preventDefault(); items[e.shiftKey ? items.length - 1 : 0]?.focus(); }
+    }
+  };
   for (const a of actions) {
     const b = document.createElement('button');
     b.className = 'n-btn' + (a.primary ? ' primary' : '');
@@ -66,5 +80,6 @@ export function openModal({ title, body, actions = [], onClose = null }) {
   document.body.append(root);
   const handle = { close };
   open.add(handle);
+  (foot.querySelector('.primary') || x).focus();
   return handle;
 }

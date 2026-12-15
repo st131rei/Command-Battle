@@ -215,3 +215,16 @@
   #app.tabbed #gacha .gs-char { font-size: 20px; }
   #app.tabbed #gacha .gs-panel { gap: 3px; bottom: 8px; }
 }
+
+/* ===== レビューの指摘(2026-12-15) ===== */
+/* フレンドからの対戦の申し込みは、ポップアップより上に出す */
+.fr-invite { z-index: 85; }
+/* ホームのキャラは押せることを見せる */
+.h-hint { display: block; margin-top: 2px; text-align: right; font-size: 11px; font-weight: 800; color: var(--n-cyan); opacity: .8; }
+.h-stage:focus-visible { outline: 2px solid var(--n-cyan); outline-offset: -4px; }
+.n-modal .n-iconbtn { width: 44px; height: 40px; }
+/* 裏モードの欄があるときも、押す所は 44×40 以上 */
+#practice.with-hard .p-step, .hard-rule-row .p-step { min-height: 40px; min-width: 44px; }
+#practice.with-hard .p-start { letter-spacing: .08em; font-size: 18px; }
+.a-card .a-pic, .a-card .a-text { display: block; }
+.a-card .a-text { display: flex; }

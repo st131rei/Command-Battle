@@ -11,15 +11,16 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Command-Battle">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="ui.css">
+<!-- ?v= は公開のたびに変える(古い画面と新しいプログラムが混ざらないように) -->
+<link rel="stylesheet" href="style.css?v=20261215a">
+<link rel="stylesheet" href="ui.css?v=20261215a">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js" integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR" crossorigin="anonymous"></script>
 </head>
 <body>
   <div id="app">
     <section id="home" class="screen">
       <div id="home-stage" class="h-stage" role="button" tabindex="0" aria-label="キャラに話しかける"></div>
-      <div id="home-bubble" class="h-bubble"><b id="home-speaker"></b><p id="home-line"></p></div>
+      <div id="home-bubble" class="h-bubble"><b id="home-speaker"></b><p id="home-line"></p><small class="h-hint">タップで話す ▶</small></div>
       <div class="h-main">
         <button id="btn-home-battle" class="h-battle"><span class="h-battle-t">バトル</span><small>CPU戦・オンライン・フレンド</small></button>
         <div class="h-sub">
@@ -31,7 +32,7 @@
       </div>
       <div class="h-side">
         <button id="btn-news" class="h-sidebtn" data-icon="news">お知らせ<span id="news-badge" class="n-badge" hidden></span></button>
-        <button id="btn-friends" class="h-sidebtn" data-icon="friends">フレンド</button>
+        <button id="btn-friends" class="h-sidebtn" data-icon="friends">フレンド<span id="friends-badge" class="n-badge" hidden></span></button>
         <button id="btn-home-menu" class="h-sidebtn" data-icon="menu">メニュー</button>
       </div>
     </section>
@@ -186,9 +187,9 @@
     </section>
     <section id="battle" class="screen" hidden></section>
     <section id="arena" class="screen" hidden>
-      <button id="arena-cpu" class="a-card"><div class="a-pic"></div><div class="a-text"><span class="n-tag">ひとりで</span><b>CPU戦</b><small id="arena-cpu-desc"></small></div></button>
-      <button id="arena-online" class="a-card"><div class="a-pic"></div><div class="a-text"><span class="n-tag cyan">ふたりで</span><b>オンライン対戦</b><small>部屋を作る・コードで入る</small></div></button>
-      <button id="arena-friends" class="a-card"><div class="a-pic"></div><div class="a-text"><span class="n-tag">フレンドと</span><b>フレンド</b><small>リアルタイム対戦・編成戦</small></div></button>
+      <button id="arena-cpu" class="a-card"><span class="a-pic"></span><span class="a-text"><span class="n-tag">ひとりで</span><b>CPU戦</b><small id="arena-cpu-desc"></small></span></button>
+      <button id="arena-online" class="a-card"><span class="a-pic"></span><span class="a-text"><span class="n-tag cyan">ふたりで</span><b>オンライン対戦</b><small>部屋を作る・コードで入る</small></span></button>
+      <button id="arena-friends" class="a-card"><span class="a-pic"></span><span class="a-text"><span class="n-tag">フレンドと</span><b>フレンド対戦</b><small>リアルタイム対戦・編成戦</small></span></button>
     </section>
     <header id="topbar" class="n-topbar" hidden>
       <button id="home-profile" class="home-profile" aria-label="プロフィール" hidden></button>
@@ -209,6 +210,6 @@
   <div id="fr-invite" class="fr-invite" hidden><div class="notice-box"><p id="fr-invite-text"></p><div class="home-row"><button id="fr-invite-ok" class="primary">受ける</button><button id="fr-invite-no">断る</button></div></div></div>
   <div id="notice" hidden><div class="notice-box"><p id="notice-text"></p><button id="notice-home" class="primary">ホームに戻る</button></div></div>
   <div id="rotate"><p>スマホを横にしてね</p></div>
-  <script type="module" src="src/main.js"></script>
+  <script type="module" src="src/main.js?v=20261215a"></script>
 </body>
 </html>

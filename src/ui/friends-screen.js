@@ -18,7 +18,7 @@ const ERR = e => {
   return 'うまくいきませんでした' + (c ? `(${c})` : '');
 };
 
-export function createFriends({ show, getSave, setSave, audio, storage, canPopup, onTeamBattle, onRealtime, onAccept, onBack = () => show('home') }) {
+export function createFriends({ show, getSave, setSave, audio, storage, canPopup, onTeamBattle, onRealtime, onAccept, onBack = () => show('home'), onRequests = () => {} }) {
   let uid = null, google = false, profile = null, booted = null;
   let beat = null, unwatch = null, lastDefense = '';
   let list = [];   // [{ uid, name, seen, defense, record }] / 承認待ち: { uid, pending: true, code }
@@ -89,8 +89,20 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
     clearInterval(beat);
     beat = setInterval(heartbeat, HEARTBEAT_MS);
     heartbeat();
+    countRequests();
     unwatch?.();
     unwatch = await fb.watchInvites(onInvites);
+  }
+  // 自分あての申請(まだフレンドでない人から)の数をホームの印に出す。読むのは起動時・一覧を読んだとき・ホームに戻ったとき(1分に1回まで)
+  const pendingOf = (mine, rq) => rq.filter(q => !mine.some(m => m.uid === q.uid));
+  let countedAt = 0;
+  async function countRequests() {
+    if (!profile) return;
+    countedAt = Date.now();
+    try {
+      const [mine, rq] = await Promise.all([fb.friendIds(), fb.requests()]);
+      onRequests(pendingOf(mine, rq).length);
+    } catch { /* 数が出ないだけ */ }
   }
   // 画面を裏に回したら、すぐオフラインにする(最後の知らせから90秒オンラインのまま残らないように)
   const goAway = () => { if (profile) fb.saveProfile({ seen: 0 }).catch(() => {}); };
@@ -204,7 +216,8 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
   async function loadList() {
     const [mine, rq] = await Promise.all([fb.friendIds(), fb.requests().catch(() => [])]);
     // 申請は新しい順に 20 件まで(大量に来ても画面が埋まらないように)
-    reqs = rq.filter(q => !mine.some(m => m.uid === q.uid)).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 20)
+    onRequests(pendingOf(mine, rq).length);
+    reqs = pendingOf(mine, rq).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 20)
       .map(q => ({ uid: q.uid, name: cleanName(q.name) || '(名前なし)' }));
     list = await Promise.all(mine.map(async ({ uid: fid, code }) => {
       if (!(await fb.isMutual(fid).catch(() => false))) return { uid: fid, pending: true, code };   // 相手がまだ承認していない
@@ -288,6 +301,7 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
   return {
     // 前にプロフィールを作った端末なら、開いたときに自動でつなぐ
     init() { if (enabled()) boot().catch(() => {}); },
+    countRequests() { if (Date.now() - countedAt > 60 * 1000) countRequests(); },
     async open() {
       show('friends');
       msg('つないでいます…');

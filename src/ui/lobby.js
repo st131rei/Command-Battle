@@ -138,7 +138,7 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
 
   // ---- 画面の準備 ----
   show('lobby');
-  $('lobby-title').textContent = title || (mode === 'host' ? '部屋を作る' : '部屋に入る');
+  $('lobby-title').textContent = title || (mode === 'host' ? '部屋を作る' : 'コードで入る');
   $('lobby-host').hidden = mode !== 'host';
   $('lobby-join').hidden = mode !== 'join';
   $('lobby-link').hidden = true;
