@@ -228,3 +228,36 @@
 #practice.with-hard .p-start { letter-spacing: .08em; font-size: 18px; }
 .a-card .a-pic, .a-card .a-text { display: block; }
 .a-card .a-text { display: flex; }
+
+/* ===== 小さい画面(高さ 380 以下)では上下の帯を細くして、中身の高さを取る ===== */
+@media (max-height: 380px) {
+  :root { --top-h: 40px; --tab-h: 48px; }
+  .n-coin { height: 28px; }
+  .tabbar.n-tabbar button .n-ic { width: 21px; height: 21px; }
+  /* 裏モードの欄: 理由の文を縛りの文より先に出し、説明は隠す */
+  #practice.with-hard .p-note { display: none; }
+  .hard-msg { order: 1; } .hard-rule-row { order: 2; }
+}
+.cpu-desc { white-space: nowrap; }
+.a-text b { word-break: keep-all; overflow-wrap: anywhere; }
+@media (max-width: 620px) { .a-text b { font-size: 20px; } }
+/* 押す所の大きさ */
+.n-topbar .menu-btn { width: 44px; height: 38px; }
+.hard-toggle { min-height: 40px; }
+#app.tabbed #gacha .gs-info button { min-height: 36px; }
+
+/* ===== とても小さい画面(高さ 340 以下、初代 iPhone SE の横など) ===== */
+@media (max-height: 340px) {
+  .h-main { gap: 6px; width: min(38%, 300px); }
+  .h-battle { min-height: 62px; } .h-battle-t { font-size: 24px; }
+  .h-sub .n-btn { min-height: 40px; padding: 6px 8px; font-size: 15px; white-space: nowrap; }
+  .h-team.hint { display: none; }
+  .h-sidebtn { height: 50px; } .h-side { gap: 6px; }
+  #app.tabbed #gacha .gs-desc, #app.tabbed #gacha .gs-until { display: none; }
+  #app.tabbed #gacha .gs-panel { top: 6px; bottom: 6px; }
+  #practice.with-hard #hard-text { display: none; }
+  #practice.with-hard .p-lv b { font-size: 18px; }
+  #practice.with-hard .cpu-level, .hard-box { padding: 4px 8px; }
+  .hard-box { gap: 2px; }
+  #practice:not([hidden]) { padding: 6px 10px 8px; gap: 10px; }
+}
