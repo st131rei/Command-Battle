@@ -704,8 +704,13 @@ function openNews(from) {
     const list = newsOf(NEWS, cat);
     tabs.replaceChildren(...list.map(n => {
       const b = document.createElement('button'); b.dataset.id = n.id; b.onclick = () => { audio.playSe('se-tap'); open(n); };
-      if (fresh.has(n.id)) { b.classList.add('new'); b.append(newMark()); }
-      b.append(tag(n.cat), ` ${n.date.slice(5).replace('-', '/')} ${n.title}`);
+      // 1行目: new!!・種類・日付、2行目: 題(長ければ2行まで)
+      const top = document.createElement('span'); top.className = 'nw-top';
+      if (fresh.has(n.id)) { b.classList.add('new'); top.append(newMark()); }
+      const date = document.createElement('small'); date.textContent = n.date.slice(5).replace('-', '/');
+      top.append(tag(n.cat), date);
+      const title = document.createElement('span'); title.className = 'nw-title'; title.textContent = n.title;
+      b.append(top, title);
       return b;
     }));
     if (list.length) open(list[0]);

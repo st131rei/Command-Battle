@@ -504,3 +504,14 @@
 /* お知らせ: 読んでいないものに new!! */
 .nw-new { display: inline-block; margin-right: 5px; padding: 0 5px; font-size: 11px; font-weight: 900; font-style: italic; color: #fff; background: #ff3d6e; box-shadow: 0 0 8px rgba(255,61,110,.7); vertical-align: 1px; }
 .rb-tabs button.new::after { content: none; }
+/* お知らせの一覧: 縮んで文字がはみ出し重なっていたのを直す(2026-12-15) */
+.nw-side .rb-tabs button { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: 3px; min-height: 0; height: auto; padding: 6px 8px; text-align: left; line-height: 1.3; }
+.nw-top { display: flex; align-items: center; gap: 5px; }
+.nw-top small { margin-left: auto; font-size: 11px; color: #9fb0d8; font-weight: 700; }
+.nw-top .nw-new, .nw-top .nw-tag { margin: 0; }
+.nw-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; }
+.rb-tabs button.on .nw-top small { color: #fff6d0; }
+#news-body .gd-h { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; line-height: 1.35; }
+#news-body .gd-h .nw-new, #news-body .gd-h .nw-tag { margin: 0; flex: none; }
+.nw-tag, .nw-new { white-space: nowrap; flex: none; }
+@media (max-width: 620px) { .nw-side { width: 36%; } .nw-side .rb-tabs button { padding: 5px 6px; } .nw-title { font-size: 12px; } }
