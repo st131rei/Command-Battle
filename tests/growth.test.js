@@ -117,3 +117,26 @@ test('振れる数を超えて保存されたポイントは使わない(未振�
   const s = resetPoints(withChar({ points: over.points }), 'p1-sr');
   assert.equal(pointsLeft(s.roster['p1-sr']), 0);
 });
+
+// ---- おまかせ(2026-12-15) ----
+import { autoAssign } from '../src/game/growth.js';
+import { STAT_VALUE } from '../src/data/power.js';
+test('autoAssign: 残りのポイントを全部振り、手で振った分は減らさない', () => {
+  const s = withChar({ exp: expFor(10), points: { hp: 0, mp: 0, atk: 2, def: 0, spd: 1, foc: 0 } });
+  const next = autoAssign(s, 'p1-sr');
+  const o = next.roster['p1-sr'];
+  assert.equal(pointsLeft(o), 0);
+  assert.ok(o.points.atk >= 2 && o.points.spd >= 1);
+});
+test('autoAssign: 上限を超えて振らない(一番価値の高いステータスから埋める)', () => {
+  const s = withChar({ exp: expFor(50) });
+  const o = autoAssign(s, 'p1-sr').roster['p1-sr'];
+  const best = STAT_KEYS.reduce((a, k) => (STAT_VALUE[k] * GROWTH.perPoint[k] > STAT_VALUE[a] * GROWTH.perPoint[a] ? k : a));
+  assert.ok(o.points[best] > 0);
+  const st = statsOf('p1-sr', { ...o, awaken: 0 });
+  for (const k of STAT_KEYS) assert.ok(st[k] <= capOf('p1-sr', k), k);
+});
+test('autoAssign: 振るポイントが無ければ同じ save', () => {
+  const s = withChar({ exp: 0 });
+  assert.equal(autoAssign(s, 'p1-sr'), s);
+});

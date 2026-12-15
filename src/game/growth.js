@@ -1,4 +1,5 @@
 import { CHARACTERS } from '../data/characters.js';
+import { STAT_VALUE } from '../data/power.js';
 
 // 育成の計算(DOM に触れない)。数値を直すときは GROWTH だけ触る
 export const GROWTH = {
@@ -90,3 +91,14 @@ export const assign = (save, id, stat, delta) => update(save, id, own => {
 
 export const zeroPoints = () => Object.fromEntries(STAT_KEYS.map(k => [k, 0]));
 export const resetPoints = (save, id) => update(save, id, own => ({ ...own, points: zeroPoints() }));
+
+// おまかせ(2026-12-15): 残りのポイントを1つずつ、戦闘力が一番上がるステータスに振る(上限のものは飛ばす)。手で振った分は変えない
+export function autoAssign(save, id) {
+  let s = save;
+  for (;;) {
+    const order = [...STAT_KEYS].sort((a, b) => STAT_VALUE[b] * GROWTH.perPoint[b] - STAT_VALUE[a] * GROWTH.perPoint[a]);
+    const next = order.reduce((acc, k) => (acc !== s ? acc : assign(s, id, k, 1)), s);
+    if (next === s) return s;
+    s = next;
+  }
+}

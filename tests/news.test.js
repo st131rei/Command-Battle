@@ -27,7 +27,11 @@ test('お知らせのデータ: 新しい順、id は重ならず、日付・題
   assert.deepEqual(dates, [...dates].sort().reverse());
 });
 
-test('お知らせ: 先頭は画面の新しい見た目(第1弾)で、星片の名前の変更を知らせる', () => {
-  assert.equal(NEWS[0].id, '2026-12-15-ui');
-  assert.ok(NEWS[0].body.some(t => t.includes('星片')));
+test('お知らせ: 画面の新しい見た目(第1弾)で、星片の名前の変更を知らせる', () => {
+  const ui = NEWS.find(n => n.id === '2026-12-15-ui');
+  assert.ok(ui.body.some(t => t.includes('星片')));
+});
+test('お知らせ: 先頭はメニューとおまかせ', () => {
+  assert.equal(NEWS[0].id, '2026-12-15-menu');
+  assert.ok(NEWS[0].body.some(t => t.includes('おまかせ')));
 });

@@ -1,5 +1,5 @@
 import { CHARACTERS } from '../data/characters.js';
-import { STAT_KEYS, GROWTH, levelOf, pointsLeft, statsOf, feedCandy, candyToMax, assign, resetPoints, capOf } from '../game/growth.js';
+import { STAT_KEYS, GROWTH, levelOf, pointsLeft, statsOf, feedCandy, candyToMax, assign, resetPoints, capOf, autoAssign } from '../game/growth.js';
 import { portrait } from './portrait.js';
 import { awakenStone } from './icons.js';
 import { onLongPress, showCharDetail } from './char-detail.js';
@@ -92,6 +92,7 @@ export function openRoster({ show, getSave, setSave, audio }) {
     const stats = el('div', 'rd-stats');
     const rows = [];
     const reset = el('button', null, '振り直し');
+    const auto = el('button', 'rd-auto', 'おまかせ');   // 残りのポイントを、戦闘力が一番上がる順に振る
     // ポイントの −/+ は長押しで連続。押している間は画面を作り直さず、数字とボタンだけ書き換える
     const refresh = () => {
       const sv = getSave(), o = sv.roster[current], stt = statsOf(current, o);
@@ -106,6 +107,7 @@ export function openRoster({ show, getSave, setSave, audio }) {
         plus.disabled = assign(sv, current, k, 1) === sv;   // 残りポイントが無い・上限
       }
       reset.disabled = STAT_KEYS.every(k => !o.points?.[k]);
+      auto.disabled = autoAssign(sv, current) === sv;
     };
     const step = (k, d) => {
       const sv = getSave(), next = assign(sv, current, k, d);
@@ -128,10 +130,11 @@ export function openRoster({ show, getSave, setSave, audio }) {
     }
     refresh();
     reset.onclick = () => change(resetPoints(getSave(), current));
+    auto.onclick = () => { audio?.playSe('se-tap'); change(autoAssign(getSave(), current)); };
     const sec = (title, ...body) => { const d = el('section', 'rd-sec'); const t = el('div', 'rd-sec-title'); t.append(...(Array.isArray(title) ? title : [el('span', null, title)])); d.append(t, ...body); return d; };
     const main = el('div', 'rd-main');
     main.append(head,
-      sec([el('span', null, 'ステータス(ポイントを振る・長押しで連続)'), reset], stats),
+      sec([el('span', null, 'ステータス(ポイントを振る・長押しで連続)'), auto, reset], stats),
       sec('レベル', ...[line, bar, candyBox(save, own)].filter(Boolean)),
       sec('覚醒', awakenBox(save, own)));
     const pic = el('div', 'rd-pic');
