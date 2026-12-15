@@ -138,7 +138,7 @@ test('データ: 調整後の技と特性', () => {
   assert.equal(C['matsumura-ssr'].skills[2].soften, true);
   assert.ok(!C['matsumura-ssr'].skills[2].cure);
   assert.deepEqual([C['ogata-ssr'].skills[1].name, C['ogata-ssr'].skills[1].takeMult, C['ogata-ssr'].skills[1].wide, C['ogata-ssr'].skills[1].mp], ['死ぬ気でかばう', 1.2, true, 10]);
-  assert.ok(C['ogata-ssr'].skills[3].also.some(a => a.dot === 'devour' && a.sure && a.turns === 2 && a.target === 'enemyAll'));
+  assert.ok(C['ogata-ssr'].skills[3].also.some(a => a.dot === 'devour' && a.sure && a.turns === 1 && a.target === 'enemyAll'));
   for (const r of ['sr', 'ssr']) { assert.equal(C['yamaguchi-' + r].trait, 'prepared'); assert.equal(C['usukura-' + r].trait, 'transfer'); }
   assert.equal(C['yamaguchi-ssr'].skills[3].also.find(a => a.kind === 'healBlock').turns, 2);
   assert.equal(C['yamaguchi-sr'].skills[3].combo.also[0].name, 'ノート共有');

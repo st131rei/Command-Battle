@@ -121,7 +121,7 @@ const REAL = [
     atk('体当たり', 100, 'enemy', 0, [dot('食らいつく', 'devour', 'enemy', 0.3)]),
     { ...guard('死ぬ気でかばう'), first: true, takeMult: 1.2, wide: true },
     heal('おかわり', 'self', 0.35, 15, { cure: true }),
-    combo(atk('食べ放題スタンピード', 170, 'enemyAll', 0, [heal('満腹', 'self', 0.25), dot('食べ放題', 'devour', 'enemyAll', 1, 0, { sure: true, turns: 2 })]), '味方全体の防御 ×1.25', buff('大盛りの壁', 'allyAll', 'def', 1.25)),
+    combo(atk('食べ放題スタンピード', 170, 'enemyAll', 0, [heal('満腹', 'self', 0.25), dot('食べ放題', 'devour', 'enemyAll', 1, 0, { sure: true, turns: 1 })]), '味方全体の防御 ×1.25', buff('大盛りの壁', 'allyAll', 'def', 1.25)),
   ]),
   // やまぐち: 支援。頭が良い天才。本を読む(速読)
   char('yamaguchi', 'やまぐち', 'SR', b(360, 70, 60, 65, 90, 80), 80, 'prepared', [
