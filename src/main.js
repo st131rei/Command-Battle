@@ -738,8 +738,8 @@ for (const b of document.querySelectorAll('.panel .back, #rules .back, #items .b
 const installed = ['fullscreen', 'standalone'].some(m => window.matchMedia?.(`(display-mode: ${m})`).matches) || navigator.standalone === true;
 $('install-hint').hidden = installed;
 show('home');
-// アプリを開いたら、まずお知らせを出す(2026-12-15)。「もどる」でホームへ
-openNews('home');
+// アプリを開いたとき、まだ読んでいないお知らせがあれば先に出す(2026-12-15)。「もどる」でホームへ
+if (unreadCount(NEWS, newsSeen()) > 0) openNews('home');
 // 前回の対戦が途中で終わっていたら負けにする(途中切断は負け)
 {
   const p = settleStale(save);
