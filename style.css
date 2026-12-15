@@ -129,7 +129,6 @@ button.primary { background: #3d6df2; font-size: 20px; padding: 12px 32px; }
 .cutin .band { position: absolute; left: -10%; right: -10%; top: 22%; height: 56%; transform: rotate(-6deg); display: flex; align-items: center; gap: 3cqw; padding: 0 14%;
   background: linear-gradient(90deg, #3a0b00, #ff6a00 45%, #3a0b00); box-shadow: 0 0 4cqw #ff6a00; animation: ci-band var(--ci-ms, 1500ms) ease-out forwards; }
 .cutin.combo .band { background: linear-gradient(90deg, #00203a, #1aa3ff 45%, #00203a); box-shadow: 0 0 4cqw #1aa3ff; }
-.cutin.friendship .band { background: linear-gradient(90deg, #3a002a, #ff4fb8 45%, #3a002a); box-shadow: 0 0 4cqw #ff4fb8; }
 .cutin.theirs .band { filter: hue-rotate(-25deg) saturate(1.2); }
 .cutin .ci-pic { width: 34cqw; height: 120%; flex: none; }
 .cutin .ci-pic .portrait, .cutin .ci-pic .pic { width: 100%; height: 100%; background-size: contain; background-repeat: no-repeat; background-position: 50% 30%; }

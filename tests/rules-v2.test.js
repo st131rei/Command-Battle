@@ -120,18 +120,6 @@ test('ターンの終わりに MP +10(最大まで)、MP回復+ は +15', () => 
   assert.equal(getUnit(r.state, 'A2').mp, getUnit(r.state, 'A2').stats.mp);
 });
 
-// ---- 連携 ----
-test('連携: 2人なら2人とも ×1.2、3人なら3人とも ×1.3', () => {
-  const s = battle([spd(100), spd(90), spd(80)], tank);
-  const alone = id => dmg(resolveTurn((full(s, id), s), { ...aGuard, ...bGuard, [id]: { skill: 3, target: 'B1' } }, mid).events, id)[0];
-  const base = { A0: alone('A0'), A1: alone('A1'), A2: alone('A2') };
-  const two = resolveTurn(s, { ...bGuard, A0: { skill: 3, target: 'B1' }, A1: { skill: 3, target: 'B1' }, A2: { skill: 1 } }, mid).events;
-  for (const id of ['A0', 'A1']) assert.ok(Math.abs(dmg(two, id)[0] / base[id] - 1.2) < 0.02, id);
-  const three = resolveTurn(s, { ...bGuard, A0: { skill: 3, target: 'B1' }, A1: { skill: 3, target: 'B1' }, A2: { skill: 3, target: 'B1' } }, mid).events;
-  for (const id of ['A0', 'A1', 'A2']) assert.ok(Math.abs(dmg(three, id)[0] / base[id] - 1.3) < 0.02, id);
-  assert.deepEqual(three.filter(e => e.type === 'combo').map(e => [e.count, e.mult]), [[3, 1.3], [3, 1.3], [3, 1.3]]);
-});
-
 // ---- アンカー ----
 test('アンカー: 「最後に動く」を選ぶと全員の後に動き、ダメージ ×1.5。選ばなければ普段どおり', () => {
   const s = battle([{ stats: { spd: 100, atk: 1000 } }, spd(90), spd(80)], tank);

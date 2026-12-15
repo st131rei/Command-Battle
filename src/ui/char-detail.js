@@ -1,6 +1,6 @@
-import { CHARACTERS, FRIENDSHIPS } from '../data/characters.js';
+import { CHARACTERS } from '../data/characters.js';
 import { levelOf, statsOf, STAT_KEYS, maxStatsOf, GROWTH } from '../game/growth.js';
-import { describeSkill, traitInfo, synergyText } from './describe.js';
+import { describeSkill, traitInfo, comboText } from './describe.js';
 import { powerOfStats } from '../game/power.js';
 import { portrait } from './portrait.js';
 
@@ -27,7 +27,6 @@ export function onLongPress(node, onLong) {
   node.addEventListener('contextmenu', e => e.preventDefault());
 }
 
-const friendName = f => Object.values(CHARACTERS).find(c => c.friend === f)?.name ?? f;
 
 // own: 手持ちのデータ(育成後のステータスで出す)。無ければ Lv1 の基本値
 // opts.max: ガチャの「獲得詳細」。Lv50・覚醒5 の理論値で出す
@@ -56,14 +55,11 @@ export function showCharDetail(charId, own = null, opts = {}) {
     r.append(top, el('div', null, describeSkill(sk)));
     return r;
   });
-  const fr = FRIENDSHIPS.filter(f => f.pair.includes(c.friend)).map(f => {
-    const other = f.pair.find(p => p !== c.friend);
-    return el('div', 'cd-row', `${friendName(other)}と: 「${f.skill.name}」${synergyText(f) ? '・' + synergyText(f) : ''}`);
-  });
+  const bonus = c.skills[3].combo ? [el('div', 'cd-row', `「${c.skills[3].name}」に ${c.skills[3].combo.text}`)] : [];
   const note = opts.max ? [el('div', 'cd-note', '※ Lv50・覚醒5 で、それぞれのステータスにポイントを上限まで振ったときの値です(ポイントの合計には上限があるので、全部同時には届きません)')] : [];
   if (opts.title) box.classList.add('titled');
   main.append(...(opts.title ? [el('div', 'cd-head', opts.title)] : []), h, power, stats, ...note, sec('特性', traits.length ? traits : [el('div', 'cd-row', 'なし')]), sec('技', skills),
-    sec('友情技(相方と同じターンに必殺技)', fr.length ? fr : [el('div', 'cd-row', 'なし')]));
+    sec('連携ボーナス(仲間と同じターンに必殺技)', bonus.length ? bonus : [el('div', 'cd-row', 'なし')]));
   const close = el('button', 'cd-close', '閉じる');
   const done = () => ov.remove();
   close.onclick = done;

@@ -54,9 +54,9 @@ test('cover / counter / stance', () => {
   assert.deepEqual(f({ type: 'stance', unit: 'A1', stance: 'counter' }), { text: '仮Bは反撃の構え', kind: 'info' });
 });
 
-test('combo / friendship', () => {
-  assert.deepEqual(f({ type: 'combo', side: 'A', count: 2, mult: 1.2 }), { text: '連携! ×1.2', kind: 'combo' });
-  assert.deepEqual(f({ type: 'friendship', units: ['A0', 'A1'], name: '仮・友情アタック' }), { text: '友情技「仮・友情アタック」!', kind: 'friendship' });
+test('combo / comboBonus', () => {
+  assert.deepEqual(f({ type: 'combo', side: 'A', count: 2 }), { text: '連携!', kind: 'combo' });
+  assert.deepEqual(f({ type: 'comboBonus', unit: 'A0', text: '敵全体の防御 ×0.8' }), { text: '仮Aの連携ボーナス: 敵全体の防御 ×0.8', kind: 'friendship' });
 });
 
 test('trait の知らせ', () => {
@@ -79,7 +79,6 @@ test('未知の type は null', () => {
 });
 
 test('連携・友情技は相手側なら「相手の」が付く', () => {
-  assert.equal(f({ type: 'combo', side: 'B', count: 2, mult: 1.2 }).text, '相手の連携! ×1.2');
-  assert.equal(f({ type: 'friendship', units: ['B0', 'B1'], name: '友' }).text, '相手の友情技「友」!');
-  assert.equal(f({ type: 'combo', side: 'B', count: 2, mult: 1.2 }, 'B').text, '連携! ×1.2');
+  assert.equal(f({ type: 'combo', side: 'B', count: 2 }).text, '相手の連携!');
+  assert.equal(f({ type: 'combo', side: 'B', count: 2 }, 'B').text, '連携!');
 });

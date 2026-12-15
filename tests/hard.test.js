@@ -14,8 +14,8 @@ test('裏モードの縛り: 5種類。合っていれば空、合っていな�
   assert.notEqual(check('one-ssr', ['nakata-ssr', 'ogata-ssr', 'sugai-sr']), '');
   assert.match(check('no-heal', ['kazuma-sr', 'ogata-sr', 'sugai-sr']), /かずま/);
   assert.equal(check('no-heal', ['usukura-sr', 'sugai-sr', 'naoto-sr']), '');
-  assert.match(check('no-pair', ['naoto-sr', 'sugai-sr', 'ogata-sr']), /友情技/);   // なおと+すがい は友情技の組
-  assert.equal(check('no-pair', ['naoto-sr', 'ogata-sr', 'kinpara-sr']), '');
+  assert.match(check('no-guard', ['naoto-sr', 'sugai-sr', 'ogata-sr']), /おがた/);   // おがたはかばうを持つ
+  assert.equal(check('no-guard', ['naoto-sr', 'sugai-sr', 'kinpara-sr']), '');
   assert.equal(check('low-power', ['sugai-sr', 'kinpara-sr', 'yamaguchi-sr']), '');
   assert.notEqual(check('low-power', ['kazuma-ssr', 'naoto-ssr', 'usukura-ssr']), '');
   assert.equal(hardRule('???').id, 'sr-only');

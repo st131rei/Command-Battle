@@ -2,7 +2,7 @@ import * as fb from '../net/firebase.js';
 import { CHARACTERS } from '../data/characters.js';
 import { rankOf, MODES } from '../game/profile.js';
 import { profileBadge } from './profile-screen.js';
-import { makeFriendCode, normalizeFriendCode, formatCode, cleanName, pairId, isOnline, defenseOf, validDefense, tally, recordText, inviteFresh, HEARTBEAT_MS, NAME_MAX } from '../game/friends.js';
+import { makeFriendCode, normalizeFriendCode, formatCode, cleanName, pairId, isOnline, defenseOf, validDefense, tally, recordText, inviteFresh, HEARTBEAT_MS, LIST_REFRESH_MS, NAME_MAX } from '../game/friends.js';
 
 // フレンド画面と、裏で動く部分(最後に開いた時刻・防衛編成の送信、申し込みの受け取り)。2026-12-14
 // 一度プロフィールを作った端末だけ、アプリを開いたときに自動でつなぐ
@@ -92,7 +92,15 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
     unwatch?.();
     unwatch = await fb.watchInvites(onInvites);
   }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) heartbeat(); });
+  // 画面を裏に回したら、すぐオフラインにする(最後の知らせから90秒オンラインのまま残らないように)
+  const goAway = () => { if (profile) fb.saveProfile({ seen: 0 }).catch(() => {}); };
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) { heartbeat(); refreshShown(); } else goAway();
+  });
+  window.addEventListener('pagehide', goAway);
+  // フレンド画面を開いている間は一覧を読み直す(開いたときのオンライン表示のまま古くならないように)
+  const refreshShown = () => { if (profile && !document.hidden && !$('friends').hidden) loadList().catch(() => {}); };
+  setInterval(refreshShown, LIST_REFRESH_MS);
 
   // ---- 画面 ----
   function renderMe() {

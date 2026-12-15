@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { applySkill, endOfTurn } from '../src/battle/effects.js';
 import { getUnit } from '../src/battle/state.js';
 import { resolveTurn } from '../src/battle/turn.js';
-import { FRIENDSHIPS, CHARACTERS } from '../src/data/characters.js';
+import { CHARACTERS } from '../src/data/characters.js';
 import { createBattle } from '../src/battle/state.js';
 import { calcDamage } from '../src/battle/damage.js';
 import { battle, spd, unit } from './helpers.js';
@@ -69,21 +69,6 @@ test('追加効果: 本体で相手が倒れたら、その相手への追加効
     also: [{ name: 'p', kind: 'poison', target: 'enemy', chance: 1, mp: 0 }] }, 'B1');
   assert.equal(getUnit(s, 'B1').alive, false);
   assert.ok(!ctx.events.some(e => e.type === 'status'));
-});
-
-test('友情技の追加効果も働く', () => {
-  const saved = FRIENDSHIPS[0].skill;
-  FRIENDSHIPS[0].skill = { name: '友情回復', kind: 'attack', target: 'enemyAll', power: 50, mp: 0,
-    also: [{ name: '回復', kind: 'heal', target: 'allyAll', ratio: 0.5, mp: 0 }] };
-  try {
-    const tank = [spd(30), spd(20), spd(10)].map(x => ({ ...x, stats: { ...x.stats, hp: 9999, def: 9999 } }));
-    const s = battle([{ charId: 'p1-ssr', stats: { spd: 100 } }, spd(90), spd(80)], tank);
-    for (const id of ['A0', 'A1']) getUnit(s, id).gauge = getUnit(s, id).gaugeMax;
-    getUnit(s, 'A2').hp = 10;
-    const { events } = resolveTurn(s, { A0: { skill: 3, target: 'B1' }, A1: { skill: 3, target: 'B1' } }, () => 0.5);
-    assert.ok(events.some(e => e.type === 'friendship'));
-    assert.ok(events.some(e => e.type === 'heal' && e.unit === 'A2'));
-  } finally { FRIENDSHIPS[0].skill = saved; }
 });
 
 test('特性「再生」: ターン終了時に最大 HP の 4% 回復', () => {

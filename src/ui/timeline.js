@@ -114,7 +114,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
   for (const item of queue) {
     if (item.group) { pushGroup(item.group); continue; }
     const e = item;
-    const lead = e.type === 'combo' || e.type === 'friendship' || e.type === 'synergy' || (e.type === 'trait' && LEAD_IN_TRAITS.has(e.trait));
+    const lead = e.type === 'combo' || e.type === 'comboBonus' || (e.type === 'trait' && LEAD_IN_TRAITS.has(e.trait));
     const starts = lead || e.type === 'action' || e.type === 'late' || e.type === 'judge' || e.type === 'end' || (e.type === 'dot' && prevType !== 'dot');
     if (starts && !leadIn) pendingHead = true;
     leadIn = lead;
@@ -122,8 +122,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
     if (e.type === 'action') lastActor = e.actor;
     if (e.type === 'counter') lastActor = e.unit;
     switch (e.type) {
-      case 'combo': if (variant !== 'friendship') variant = 'combo'; break;
-      case 'friendship': variant = 'friendship'; break;
+      case 'combo': variant = 'combo'; break;
       case 'action': {
         if (e.skillIndex === 3) {
           inSpecial = true;
@@ -198,7 +197,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
         if (e.gain) push(e, BEAT_MS.info, { patch: [set(e.unit, { mp: e.mp })], se: 'se-heal' });
         else beats.push({ ms: 0, line: null, fx: [], patch: [set(e.unit, { mp: e.mp })], voice: null, se: null, waitVoice: false });
         break;
-      case 'synergy':
+      case 'comboBonus':
         push(e, BEAT_MS.info, { se: 'se-combo' });
         break;
       case 'healBlocked': case 'noEffect':

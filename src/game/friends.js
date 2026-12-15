@@ -8,6 +8,7 @@ export const CODE_LEN = 8;
 export const NAME_MAX = 12;
 export const ONLINE_MS = 90 * 1000;    // 最後に開いてからこれ以内ならオンライン
 export const HEARTBEAT_MS = 45 * 1000;
+export const LIST_REFRESH_MS = 30 * 1000;   // フレンド画面を開いている間、一覧を読み直す間隔
 export const INVITE_MS = 60 * 1000;    // 申し込みの有効時間
 
 export const makeFriendCode = rng => Array.from({ length: CODE_LEN }, () => CODE_CHARS[Math.floor(rng() * CODE_CHARS.length)]).join('');

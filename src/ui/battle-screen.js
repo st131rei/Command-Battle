@@ -387,7 +387,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
         const band = el('div', 'band');
         const pic = el('div', 'ci-pic');
         pic.append(portrait(u, 'bust'));
-        const label = { special: '必殺技', combo: '連携!', friendship: '友情技!' }[f.variant];
+        const label = { special: '必殺技', combo: '連携!' }[f.variant];
         const txt = el('div', 'ci-text');
         txt.append(el('div', 'ci-label', `${u.side === mySide ? '' : '相手の'}${u.name}の${label}`), el('div', 'ci-name', f.name));
         band.append(pic, txt);

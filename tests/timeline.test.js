@@ -51,15 +51,15 @@ test('必殺はカットイン 1500ms・special の声・se-cutin、必殺中の
   assert.equal(b[3].se, 'se-hit');
 });
 
-test('連携の直後の必殺は combo、友情技なら friendship・se-combo、combo/friendship 自体は beat にならない', () => {
+test('連携の直後の必殺は combo・se-combo、連携ボーナスは1行出し、combo 自体は beat にならない', () => {
   const sp = actor => ({ type: 'action', actor, skillIndex: 3, name: '必殺', mp: 0 });
   const b = buildTimeline([
-    sp('A0'), { type: 'combo', side: 'A', count: 2, mult: 1.2 }, sp('A2'),
-    { type: 'combo', side: 'A', count: 3, mult: 1.4 }, { type: 'friendship', units: ['A0', 'A1'], name: '友情' }, sp('A1'),
+    sp('A0'), { type: 'combo', side: 'A', count: 2 }, sp('A2'),
+    { type: 'combo', side: 'A', count: 2 }, { type: 'comboBonus', unit: 'A1', text: '敵全体の防御 ×0.8' }, sp('A1'),
   ], s, 'A');
-  assert.equal(b.length, 3);
-  assert.deepEqual(b.map(x => x.fx[0].variant), ['special', 'combo', 'friendship']);
-  assert.deepEqual(b.map(x => x.se), ['se-cutin', 'se-combo', 'se-combo']);
+  assert.equal(b.length, 4);
+  assert.deepEqual(b.filter(x => x.fx[0]?.type === 'cutin').map(x => x.fx[0].variant), ['special', 'combo', 'combo']);
+  assert.deepEqual(b.map(x => x.se), ['se-cutin', 'se-combo', 'se-combo', 'se-combo']);
 });
 
 test('倒れる: down・alive=false・faint の声', () => {
@@ -299,7 +299,7 @@ test('head: 行動の始まり(連携・特性の知らせが前にあればそ�
     act('A0'), dmg('B0'),
     { type: 'trait', unit: 'A1', trait: 'anchor' }, act('A1'), dmg('B0'),
     { type: 'trait', unit: 'A1', trait: 'holyLight' }, dmg('B0'),
-    { type: 'combo', side: 'A', count: 2, mult: 1.2 }, spAct('A2'), dmg('B0'),
+    { type: 'combo', side: 'A', count: 2 }, spAct('A2'), dmg('B0'),
     { type: 'dot', unit: 'B0', kind: 'poison', amount: 5, hp: 10, dots: [] },
     { type: 'dot', unit: 'B1', kind: 'poison', amount: 5, hp: 10, dots: [] },
     { type: 'end', winner: 'A' },

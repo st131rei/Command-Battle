@@ -5,7 +5,6 @@ export const BALANCE = {
   critMultiplier: 1.5,
   critPerFocus: 1 / 400, critMax: 0.5,   // 会心率 = min(critMax, foc × critPerFocus)
   gauge: { action: 15, hit: 10, kill: 15 },   // 技を使う(攻撃・支援・弱体…)1回 +15、被弾1回 +10、敵を倒すと +15
-  combo: [1, 1.2, 1.3],       // そのターンにその側で必殺技を撃つ人数 n のとき、撃った全員に掛ける倍率
   // 継続ダメージ: ターンの終わりに、かけた人の(かけた時点の)攻撃 × ratio。turns ターン続き、重ねると足される
   dots: {
     poison: { name: '毒', ratio: 0.5, turns: 3 },

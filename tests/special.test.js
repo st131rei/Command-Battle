@@ -26,7 +26,7 @@ test('連携: 間に速い通常の技のキャラがいても、必殺技は一
   const { events } = resolveTurn(s, { ...bGuard, A0: { skill: 3, target: 'B1' }, A1: { skill: 3, target: 'B1' } }, mid);
   assert.deepEqual(actions(events).map(e => e.actor), ['A0', 'A1', 'A2', 'B0', 'B1', 'B2']);
   const c = events.find(e => e.type === 'combo');
-  assert.deepEqual(c, { type: 'combo', side: 'A', count: 2, mult: 1.2 });
+  assert.deepEqual(c, { type: 'combo', side: 'A', count: 2 });
 });
 
 test('ゲージ不足の必殺技は技1になる', () => {
@@ -35,26 +35,15 @@ test('ゲージ不足の必殺技は技1になる', () => {
   assert.equal(actions(events).find(e => e.actor === 'A0').skillIndex, 0);
 });
 
-test('同じ側の2人が必殺技 → combo イベント、2発目のダメージが単独より大きい', () => {
-  const s = battle([spd(100), spd(90), spd(80)], tank);
-  full(s, 'A0', 'A1');
-  const alone = resolveTurn(s, { ...bGuard, A1: { skill: 3, target: 'B1' } }, mid).events;
-  const both = resolveTurn(s, { ...bGuard, A0: { skill: 3, target: 'B1' }, A1: { skill: 3, target: 'B1' } }, mid).events;
-  const c = both.find(e => e.type === 'combo');
-  assert.deepEqual(c, { type: 'combo', side: 'A', count: 2, mult: 1.2 });
-  assert.ok(both.indexOf(c) < both.findIndex(e => e.type === 'action' && e.actor === 'A1'));
-  const ratio = dmg(both, 'A1')[0] / dmg(alone, 'A1')[0];
-  assert.ok(Math.abs(ratio - 1.2) < 0.02, `ratio ${ratio}`);
-});
-
-test('3人で連携すると 1.3倍', () => {
+test('連携しても必殺技のダメージは変わらない(人数による倍率はない)', () => {
   const s = battle([spd(100), spd(90), spd(80)], tank);
   full(s, 'A0', 'A1', 'A2');
-  const alone = resolveTurn(s, { ...bGuard, A2: { skill: 3, target: 'B1' } }, mid).events;
+  const alone = resolveTurn(s, { ...bGuard, A1: { skill: 3, target: 'B1' } }, mid).events;
   const all = resolveTurn(s, { ...bGuard, A0: { skill: 3, target: 'B1' }, A1: { skill: 3, target: 'B1' }, A2: { skill: 3, target: 'B1' } }, mid).events;
-  assert.ok(all.some(e => e.type === 'combo' && e.count === 3 && e.mult === 1.3));
-  const ratio = dmg(all, 'A2')[0] / dmg(alone, 'A2')[0];
-  assert.ok(Math.abs(ratio - 1.3) < 0.02, `ratio ${ratio}`);
+  const c = all.find(e => e.type === 'combo');
+  assert.deepEqual(c, { type: 'combo', side: 'A', count: 3 });
+  assert.ok(all.indexOf(c) < all.findIndex(e => e.type === 'action' && e.actor === 'A0'));
+  assert.equal(dmg(all, 'A1')[0], dmg(alone, 'A1')[0]);
 });
 
 test('相手側の必殺技は連携に数えない', () => {
@@ -64,24 +53,33 @@ test('相手側の必殺技は連携に数えない', () => {
   assert.ok(!events.some(e => e.type === 'combo'));
 });
 
-test('友情ペアが同じターンに必殺技 → 2発目が友情技に変わる', () => {
+const bonusOf = (events, unit) => events.find(e => e.type === 'comboBonus' && e.unit === unit);
+const defDown = (state, id) => getUnit(state, id).mods.some(m => m.stat === 'def' && m.mult === 0.8);
+
+test('連携ボーナス: 連携で撃った必殺技には、そのキャラの連携ボーナスが付く', () => {
   const s = battle([{ charId: 'p1-ssr', stats: { spd: 100 } }, spd(90), spd(80)], tank);
   full(s, 'A0', 'A1');
-  const { events } = resolveTurn(s, { ...bGuard, A0: { skill: 3, target: 'B1' }, A1: { skill: 3, target: 'B1' } }, mid);
-  const f = events.find(e => e.type === 'friendship');
-  assert.deepEqual(f, { type: 'friendship', units: ['A0', 'A1'], name: '仮・友情アタック' });
-  const a1 = actions(events).find(e => e.actor === 'A1');
-  assert.equal(a1.name, '仮・友情アタック');
-  assert.deepEqual(events.filter(e => e.type === 'damage' && e.actor === 'A1').map(e => e.target).sort(), ['B0', 'B1', 'B2']);
-  assert.ok(events.some(e => e.type === 'combo' && e.count === 2));
+  const r = resolveTurn(s, { ...bGuard, A0: { skill: 3 }, A1: { skill: 3, target: 'B1' } }, mid);
+  assert.deepEqual(bonusOf(r.events, 'A0'), { type: 'comboBonus', unit: 'A0', text: '敵全体の防御 ×0.8' });
+  for (const id of ['B0', 'B1', 'B2']) assert.ok(defDown(r.state, id), id);
+  assert.equal(bonusOf(r.events, 'A1'), undefined);   // 連携ボーナスのないキャラ
+  assert.ok(!r.events.some(e => e.type === 'friendship' || e.type === 'synergy'));
 });
 
-test('友情ペアでない2人は友情技にならない(連携のみ)', () => {
-  const s = battle([spd(100), { charId: 'p3-ssr', stats: { spd: 90 } }, spd(80)], tank);
-  full(s, 'A0', 'A1');
-  const { events } = resolveTurn(s, { ...bGuard, A0: { skill: 3, target: 'B1' }, A1: { skill: 3, target: 'B1' } }, mid);
-  assert.ok(!events.some(e => e.type === 'friendship'));
-  assert.ok(events.some(e => e.type === 'combo'));
+test('連携ボーナス: 1人で撃った必殺技には付かない', () => {
+  const s = battle([{ charId: 'p1-ssr', stats: { spd: 100 } }, spd(90), spd(80)], tank);
+  full(s, 'A0');
+  const r = resolveTurn(s, { ...bGuard, A0: { skill: 3 } }, mid);
+  assert.equal(bonusOf(r.events, 'A0'), undefined);
+  assert.ok(!defDown(r.state, 'B0'));
+});
+
+test('連携ボーナス: 遊べるキャラは全員、必殺技に連携ボーナスを持つ', async () => {
+  const { CHARACTERS, playableIds } = await import('../src/data/characters.js');
+  for (const id of playableIds()) {
+    const c = CHARACTERS[id].skills[3].combo;
+    assert.ok(c && typeof c.text === 'string' && c.text && Array.isArray(c.also) && c.also.length, id);
+  }
 });
 
 test('必殺技を撃つとゲージが0に戻る(その行動のぶん +15 だけ溜まる)', () => {
@@ -89,23 +87,6 @@ test('必殺技を撃つとゲージが0に戻る(その行動のぶん +15 だ�
   full(s, 'A0');
   const { state } = resolveTurn(s, { ...bGuard, A0: { skill: 3, target: 'B1' }, A1: { skill: 1 }, A2: { skill: 1 } }, mid);
   assert.equal(getUnit(state, 'A0').gauge, 15);
-});
-
-import { FRIENDSHIPS } from '../src/data/characters.js';
-
-test('友情技の対象の種類が元の必殺技と違っても、ちゃんと当たる', () => {
-  const saved = FRIENDSHIPS[0].skill;
-  FRIENDSHIPS[0].skill = { name: '単体友情', kind: 'attack', target: 'enemy', power: 200, mp: 0 };
-  try {
-    // A0 = p2-sr(単体の必殺)が先、A1 = p1-ssr(全体の必殺 → target null)が2発目
-    const s = battle([spd(100), { charId: 'p1-ssr', stats: { spd: 90 } }, spd(80)], tank);
-    full(s, 'A0', 'A1');
-    const { events } = resolveTurn(s, { ...bGuard, A0: { skill: 3, target: 'B1' }, A1: { skill: 3 } }, mid);
-    assert.ok(events.some(e => e.type === 'friendship'));
-    assert.equal(events.filter(e => e.type === 'damage' && e.actor === 'A1').length, 1);
-  } finally {
-    FRIENDSHIPS[0].skill = saved;
-  }
 });
 
 test('連携: 一番早い必殺のキャラが番の前に倒れても、残りは次に早い必殺のキャラの番にまとめて撃つ', () => {
@@ -127,7 +108,7 @@ test('連携: アンカーで最後を選んだキャラの必殺技は最後の
   assert.equal(events.filter(e => e.type === 'combo').every(e => e.count === 2), true);
 });
 
-test('見直し: 連携の倍率は、撃つ前に倒れた仲間を数えない', async () => {
+test('見直し: 連携は、撃つ前に倒れた仲間を数えない', async () => {
   const { createBattle } = await import('../src/battle/state.js');
   const { resolveTurn } = await import('../src/battle/turn.js');
   const { makeRng } = await import('../src/battle/rng.js');
@@ -136,7 +117,7 @@ test('見直し: 連携の倍率は、撃つ前に倒れた仲間を数えない
   const st = createBattle([f('kinpara-sr'), f('kazuma-sr'), f('kazuma-sr')], [f('sugai-ssr'), f('kazuma-sr'), f('kazuma-sr')]);
   st.units[0].hp = 1; st.units[0].gauge = 80; st.units[1].gauge = 80;
   const r = resolveTurn(st, { A0: { skill: 3, target: 'B0' }, A1: { skill: 3 }, B0: { skill: 0, target: 'A0' } }, makeRng(1));
-  // A0 は撃つ前に倒れ、A1 だけが撃つ: 連携(×1.2)にはならない
+  // A0 は撃つ前に倒れ、A1 だけが撃つ: 連携にはならない
   const fainted = r.events.findIndex(e => e.type === 'faint' && e.unit === 'A0');
   assert.ok(fainted >= 0);
   assert.ok(!r.events.slice(0, fainted).some(e => e.type === 'action' && e.actor === 'A0'));

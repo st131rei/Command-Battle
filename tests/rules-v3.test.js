@@ -4,7 +4,7 @@ import { resolveTurn } from '../src/battle/turn.js';
 import { getUnit } from '../src/battle/state.js';
 import { applySkill, addGauge, endOfTurn } from '../src/battle/effects.js';
 import { BALANCE } from '../src/data/balance.js';
-import { CHARACTERS, FRIENDSHIPS } from '../src/data/characters.js';
+import { CHARACTERS } from '../src/data/characters.js';
 import { battle } from './helpers.js';
 
 // バランス③(docs/superpowers/specs/2026-12-13-balance-v3-rewards-design.md)
@@ -129,18 +129,13 @@ test('作用・反作用: 必ず最後に動き、このターン受けた単体
   assert.ok(r2.events.some(e => e.type === 'noEffect' && e.actor === 'A0'));
 });
 
-test('相乗効果: 13組すべてにあり、友情技が出ると追加効果が乗る', () => {
-  assert.equal(FRIENDSHIPS.filter(f => f.synergy).length, 13);
+test('連携ボーナス(まつむら SR + かずま SR): 2人とも自分のボーナスが付く', () => {
   const s = battle([{ charId: 'matsumura-sr', ...tough }, { charId: 'kazuma-sr', ...tough }, tough], [tough, tough, tough]);
   for (const id of ['A0', 'A1']) { const u = getUnit(s, id); u.gauge = u.gaugeMax; u.mp = 0; }
   const r = resolveTurn(s, { A0: { skill: 3, target: 'B0' }, A1: { skill: 3 }, A2: { skill: 1 }, B0: { skill: 1 }, B1: { skill: 1 }, B2: { skill: 1 } }, mid);
-  assert.ok(r.events.some(e => e.type === 'synergy' && e.text === '味方全体の MP +20'));
-  assert.ok(r.events.some(e => e.type === 'mp' && e.gain));
-});
-
-test('相乗効果のダメージ倍率: まつむら+きんぱら は友情技のダメージ1.4倍', () => {
-  const fr = FRIENDSHIPS.find(f => f.pair.includes('matsumura') && f.pair.includes('kinpara'));
-  assert.equal(fr.synergy.mult, 1.4);
+  const bonus = r.events.filter(e => e.type === 'comboBonus').map(e => e.unit).sort();
+  assert.deepEqual(bonus, ['A0', 'A1']);
+  assert.ok(r.events.some(e => e.type === 'mp' && e.gain));   // かずま SR: 味方全体の MP
 });
 
 import { cpuCommands } from '../src/battle/ai.js';

@@ -32,6 +32,10 @@ function checkSkill(s, where, errs, nested = false) {
   if (s.kind === 'heal' && !(isNum(s.ratio) && s.ratio > 0 && s.ratio <= 1)) errs.push(`${where}: ratio が不正`);
   if (s.dot !== undefined && (s.kind !== 'poison' || !DOTS.includes(s.dot))) errs.push(`${where}: dot が不正`);
   if (s.cure !== undefined && typeof s.cure !== 'boolean') errs.push(`${where}: cure が不正`);
+  if (s.combo !== undefined) {
+    if (nested || !s.combo || typeof s.combo.text !== 'string' || !s.combo.text || !Array.isArray(s.combo.also) || !s.combo.also.length) errs.push(`${where}: combo が不正`);
+    else s.combo.also.forEach((x, i) => checkSkill(x, `${where}.combo[${i}]`, errs, true));
+  }
   if (s.also !== undefined) {
     if (nested) errs.push(`${where}: 追加効果の中に追加効果は書けない`);
     else if (!Array.isArray(s.also)) errs.push(`${where}: also が配列でない`);
@@ -40,13 +44,11 @@ function checkSkill(s, where, errs, nested = false) {
 }
 
 // 問題の説明の配列を返す。空なら正常
-export function validateData(chars, friendships) {
+export function validateData(chars) {
   const errs = [];
-  const friends = new Set();
   for (const [key, c] of Object.entries(chars)) {
     if (c.id !== key) errs.push(`${key}: id とキーが一致しない`);
     if (typeof c.friend !== 'string' || !c.friend) errs.push(`${key}: friend がない`);
-    else friends.add(c.friend);
     if (c.rank !== 'SR' && c.rank !== 'SSR') errs.push(`${key}: rank が不正`);
     for (const st of STATS) if (!(isNum(c.base?.[st]) && c.base[st] > 0)) errs.push(`${key}: base.${st} が不正`);
     if (!(isNum(c.gaugeMax) && c.gaugeMax > 0)) errs.push(`${key}: gaugeMax が不正`);
@@ -59,17 +61,7 @@ export function validateData(chars, friendships) {
     c.skills.forEach((s, i) => checkSkill(s, `${key}.skills[${i}]`, errs));
     if (c.skills[0]?.mp !== 0) errs.push(`${key}: 技1の mp が 0 でない`);
     if (c.skills[3]?.mp !== 0) errs.push(`${key}: 必殺技の mp が 0 でない`);
+    c.skills.slice(0, 3).forEach((s, i) => { if (s?.combo !== undefined) errs.push(`${key}.skills[${i}]: 連携ボーナスは必殺技だけ`); });
   }
-  friendships.forEach((f, i) => {
-    if (!Array.isArray(f.pair) || f.pair.length !== 2) { errs.push(`友情技[${i}]: pair が不正`); return; }
-    for (const p of f.pair) if (!friends.has(p)) errs.push(`友情技[${i}]: 存在しない friend ${p}`);
-    checkSkill(f.skill, `友情技[${i}]`, errs);
-    if (f.synergy !== undefined) {
-      const sy = f.synergy;
-      if (typeof sy.text !== 'string' || !sy.text) errs.push(`友情技[${i}]: 相乗効果の text がない`);
-      if (sy.mult !== undefined && !(isNum(sy.mult) && sy.mult > 0)) errs.push(`友情技[${i}]: 相乗効果の mult が不正`);
-      (sy.also || []).forEach((x, j) => checkSkill(x, `友情技[${i}].synergy[${j}]`, errs, true));
-    }
-  });
   return errs;
 }

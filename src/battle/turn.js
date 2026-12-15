@@ -4,7 +4,6 @@ import { effectiveStat } from './damage.js';
 import { applySkill, endOfTurn, addGauge, lateMultiplier } from './effects.js';
 import { announceTrait } from './traits.js';
 import { pick } from './rng.js';
-import { FRIENDSHIPS } from '../data/characters.js';
 import { BALANCE } from '../data/balance.js';
 
 function checkWinner(ctx) {
@@ -35,12 +34,6 @@ function act(ctx, id, cmd, opts = {}) {
   const skillIndex = cmd.skill;
   const skill = opts.skill || skillsOf(u)[skillIndex];
   let target = skill.target === 'enemy' || skill.target === 'ally' ? cmd.target : null;
-  // 友情技は元の必殺技と対象の種類が違うことがある。合わなければ選び直す
-  if (opts.skill && (skill.target === 'enemy' || skill.target === 'ally')) {
-    const t = getUnit(state, target);
-    if (!t || !t.alive) target = resolveTarget(state, u, skill, target, rng);
-    else if ((skill.target === 'enemy') === (t.side === u.side)) target = resolveTarget(state, u, skill, null, rng);
-  }
   if (target) {
     const t = getUnit(state, target);
     if (!t.alive) {
@@ -57,7 +50,7 @@ function act(ctx, id, cmd, opts = {}) {
     events.push({ type: 'gauge', unit: id, value: 0 });
   }
   applySkill(ctx, u, skill, target, opts);
-  // 特性「聖なる光」: 攻撃の技(必殺技・友情技を除く)のあと、確率で同じ技をもう1回(MP なし・行動ゲージなし)
+  // 特性「聖なる光」: 攻撃の技(必殺技を除く)のあと、確率で同じ技をもう1回(MP なし・行動ゲージなし)
   const attacks = skill.kind === 'attack' || (skill.kind === 'poison' && skill.power > 0);   // 威力のある毒の技も攻撃
   if (u.alive && u.trait2 === 'holyLight' && skillIndex !== 3 && !opts.skill && attacks && rng() < BALANCE.holyChance) {
     const again = target && !getUnit(state, target).alive ? resolveTarget(state, u, skill, null, rng) : target;
@@ -69,36 +62,24 @@ function act(ctx, id, cmd, opts = {}) {
   addGauge(ctx, u, BALANCE.gauge.action);   // 技を使ったら(攻撃に限らず)+15(必殺技も、0 に戻したあと +15)
 }
 
-// 必殺技: そのターンにその側で必殺技を選んだ人数で連携倍率を決め、撃った全員に掛ける(撃つのは一番早い必殺のキャラの番にまとめて)。
-// 友情ペアなら2発目を友情技に差し替える(間に通常の技が挟まっても数える)。fired / usedPairs はターン内で共有する
-function fireSpecial(ctx, id, cmd, fired, usedPairs, count, extraMult) {
+// 必殺技: そのターンにその側で2人以上が必殺技を選んでいれば連携。撃つのは一番早い必殺のキャラの番にまとめて。
+// 連携で撃った必殺技には、そのキャラの連携ボーナス(skill.combo の追加効果)が付く。fired はターン内で共有する
+function fireSpecial(ctx, id, cmd, fired, count, extraMult) {
   const u = getUnit(ctx.state, id);
   if (!u.alive) return;
   const mine = fired[u.side];
   // 連携の人数: 必殺技を選んだ仲間のうち、もう撃った人と、まだ生きていてこれから撃つ人(撃つ前に倒れた人は数えない)
-  const n = Math.max(1, count[u.side].filter(x => getUnit(ctx.state, x).alive || mine.some(p => p.id === x)).length);
-  const opts = { mult: BALANCE.combo[Math.min(n, BALANCE.combo.length) - 1] * extraMult };
-  let partner = null, f = null;
-  for (const p of mine) {
-    f = FRIENDSHIPS.findIndex(fr => !usedPairs.has(u.side + fr.pair.join()) &&
-      fr.pair.includes(u.friend) && fr.pair.includes(p.friend) && u.friend !== p.friend);
-    if (f >= 0) { partner = p; break; }
-  }
-  if (n >= 2) ctx.events.push({ type: 'combo', side: u.side, count: n, mult: BALANCE.combo[Math.min(n, BALANCE.combo.length) - 1] });
-  if (partner) {
-    const fr = FRIENDSHIPS[f];
-    usedPairs.add(u.side + fr.pair.join());
-    opts.skill = fr.skill;
-    ctx.events.push({ type: 'friendship', units: [partner.id, u.id], name: fr.skill.name });
-    // 相乗効果: 組ごとの追加効果・ダメージ倍率
-    const syn = fr.synergy;
-    if (syn) {
-      if (syn.also) opts.skill = { ...fr.skill, also: [...(fr.skill.also || []), ...syn.also] };
-      if (syn.mult) opts.mult *= syn.mult;
-      ctx.events.push({ type: 'synergy', side: u.side, text: syn.text });
+  const n = Math.max(1, count[u.side].filter(x => getUnit(ctx.state, x).alive || mine.includes(x)).length);
+  const opts = extraMult === 1 ? {} : { mult: extraMult };
+  if (n >= 2) {
+    ctx.events.push({ type: 'combo', side: u.side, count: n });
+    const sk = skillsOf(u)[3];
+    if (sk.combo) {
+      opts.skill = { ...sk, also: [...(sk.also || []), ...sk.combo.also] };
+      ctx.events.push({ type: 'comboBonus', unit: id, text: sk.combo.text });
     }
   }
-  mine.push(u);
+  mine.push(id);
   act(ctx, id, cmd, opts);
 }
 
@@ -115,7 +96,7 @@ export function resolveTurn(input, commands, rng) {
     ctx.events.push(ev);
   }
   const norm = normalizeCommands(state, commands, rng);
-  const fired = { A: [], B: [] }, usedPairs = new Set();
+  const fired = { A: [], B: [] };
   const count = { A: [], B: [] };   // その側で必殺技を選んだキャラ(連携の倍率)
   for (const [id, c] of Object.entries(norm)) {
     const side = getUnit(state, id).side;
@@ -129,7 +110,7 @@ export function resolveTurn(input, commands, rng) {
   const specialDone = new Set();
   const runCmd = (id, cmd) => {
     const extraMult = anchoredOf(id) ? BALANCE.anchorMult : 1;
-    if (cmd.skill === 3) fireSpecial(ctx, id, cmd, fired, usedPairs, count, extraMult);
+    if (cmd.skill === 3) fireSpecial(ctx, id, cmd, fired, count, extraMult);
     else act(ctx, id, cmd, extraMult === 1 ? {} : { mult: extraMult });
   };
   // スモールの2回目に「誰よりも先に動く」技(かばう SSR)を選んだら、2回目だけ最初に動く(1回目は自分の番)

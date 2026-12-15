@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TARGET_LABEL, skillSummary, describeSkill, traitInfo, statLines } from '../src/ui/describe.js';
-import { CHARACTERS, FRIENDSHIPS } from '../src/data/characters.js';
+import { CHARACTERS } from '../src/data/characters.js';
 import { unit } from './helpers.js';
 
 // characters.js と同じ形の技
@@ -53,8 +53,8 @@ test('statLines: 重なった倍率を掛け合わせる', () => {
   assert.deepEqual(statLines(u)[1], { key: 'def', label: '防御', base: 80, now: 80, mods: [] });
 });
 
-test('全キャラの全技・友情技で説明と要約が空でなく、undefined や NaN を含まない', () => {
-  const all = [...Object.values(CHARACTERS).flatMap(c => c.skills), ...FRIENDSHIPS.map(f => f.skill)];
+test('全キャラの全技で説明と要約が空でなく、undefined や NaN を含まない', () => {
+  const all = [...Object.values(CHARACTERS).flatMap(c => c.skills)];
   for (const sk of all) {
     for (const txt of [describeSkill(sk), skillSummary(sk)]) {
       assert.ok(txt && !/undefined|NaN|null/.test(txt), `${sk.name}: ${txt}`);

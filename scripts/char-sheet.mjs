@@ -1,7 +1,7 @@
 // キャラ性能一覧(Markdown)を標準出力に書き出す: node scripts/char-sheet.mjs > 一覧.md
 // 勝率の列は scripts/balance-sim.mjs の自動対戦で毎回計算する
 const R = new URL('../src/', import.meta.url).href;
-const { CHARACTERS, FRIENDSHIPS } = await import(R + 'data/characters.js');
+const { CHARACTERS } = await import(R + 'data/characters.js');
 const { BALANCE } = await import(R + 'data/balance.js');
 const { GROWTH, capOf, STAT_KEYS, expToMax } = await import(R + 'game/growth.js');
 const { describeSkill, traitInfo } = await import(R + 'ui/describe.js');
@@ -25,7 +25,7 @@ L.push(`- **ダメージ**: 威力/100 × 攻撃 × 100/(100+防御) × ${BALANC
 L.push(`- **会心**: 確率 = 集中 ÷ ${1 / BALANCE.critPerFocus}(最大 ${BALANCE.critMax * 100}%)、ダメージ ×${BALANCE.critMultiplier}`);
 L.push(`- **状態異常・弱体の成功率**: 技の確率 + 集中 ÷ ${1 / BALANCE.statusChanceFocus}(${BALANCE.statusChanceMin * 100}〜${BALANCE.statusChanceMax * 100}%)`);
 L.push(`- **必殺ゲージ**: 技を使う(攻撃・支援・弱体など)1回 +${BALANCE.gauge.action}、被弾1回 +${BALANCE.gauge.hit}、敵を倒すと +${BALANCE.gauge.kill}。満タンは SR 80、SSR は必殺技の強さで 100〜130`);
-L.push(`- **連携**: 同じターン・同じ側で2人が必殺技を撃つと全員 ×${BALANCE.combo[1]}、3人なら全員 ×${BALANCE.combo[2]}`);
+L.push('- **連携**: 同じターン・同じ側で2人以上が必殺技を撃つと、それぞれの必殺技に連携ボーナスが付く(倍率なし)');
 L.push(`- **MP**: ターンの終わりに +${BALANCE.mpRegen}(特性 MP回復+ は +${BALANCE.mpRegenTrait})`);
 L.push(`- **継続ダメージ**: ターン終わりに「かけた人の攻撃 × 倍率」(防御無視・重ねがけ可)。${Object.values(BALANCE.dots).map(d => `${d.name} ×${d.ratio}・${d.turns}ターン`).join(' / ')}。食撃は与えたぶんかけた人が回復`);
 L.push(`- **回復**: 回復技の回復量は一律 ×${BALANCE.healScale}(表の%は掛けたあとの値)。回復無効化の間は HP が回復しない`);
@@ -54,11 +54,8 @@ for (const id of ids) {
   L.push(`### ${c.name} ${c.rank}(${[c.trait, c.trait2].filter(Boolean).map(t => traitInfo(t).name).join('・')})`, '');
   L.push('| | 技 | MP | 効果 |', '|---|---|---|---|');
   c.skills.forEach((s, i) => L.push(`| ${i === 3 ? '必殺' : '技' + (i + 1)} | ${s.name} | ${i === 3 ? 'ゲージ ' + c.gaugeMax : s.mp || '—'} | ${describeSkill(s).replace(/\|/g, '/')} |`));
+  if (c.skills[3].combo) L.push(`| 連携 | ${c.skills[3].name} | — | 連携ボーナス: ${c.skills[3].combo.text} |`);
   L.push('');
 }
-L.push('## 友情技(ペアの2人が同じターンに必殺技を撃つと、2発目がこれに変わる)', '');
-L.push('| ペア | 友情技 | 効果 | 相乗効果 |', '|---|---|---|---|');
-for (const f of FRIENDSHIPS.filter(f => !f.pair.includes('p1'))) L.push(`| ${name(f.pair[0])} + ${name(f.pair[1])} | ${f.skill.name} | ${describeSkill(f.skill).replace(/\|/g, '/')} | ${f.synergy?.text ?? '—'} |`);
-L.push('');
 L.push('## 修正したいこと(ここに書く)', '', '- ', '');
 process.stdout.write(L.join('\n'));

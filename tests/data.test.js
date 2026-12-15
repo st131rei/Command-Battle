@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CHARACTERS, FRIENDSHIPS } from '../src/data/characters.js';
+import { CHARACTERS } from '../src/data/characters.js';
 import { validateData } from '../src/data/validate.js';
 
 const clone = x => structuredClone(x);
@@ -8,7 +8,7 @@ const withChar = (id, change) => { const c = clone(CHARACTERS); change(c[id]); r
 const firstId = Object.keys(CHARACTERS)[0];
 
 test('仮キャラのデータに問題がない', () => {
-  assert.deepEqual(validateData(CHARACTERS, FRIENDSHIPS), []);
+  assert.deepEqual(validateData(CHARACTERS), []);
 });
 
 test('仮キャラ(テスト用・hidden)は3人 × SR/SSR の6体', () => {
@@ -20,34 +20,35 @@ test('仮キャラ(テスト用・hidden)は3人 × SR/SSR の6体', () => {
 });
 
 test('検出: 技が4つでない', () => {
-  assert.ok(validateData(withChar(firstId, c => c.skills.pop()), FRIENDSHIPS).length > 0);
+  assert.ok(validateData(withChar(firstId, c => c.skills.pop())).length > 0);
 });
 
 test('検出: skills[0] の mp が 0 でない', () => {
-  assert.ok(validateData(withChar(firstId, c => { c.skills[0].mp = 5; }), FRIENDSHIPS).length > 0);
+  assert.ok(validateData(withChar(firstId, c => { c.skills[0].mp = 5; })).length > 0);
 });
 
 test('検出: 必殺技の mp が 0 でない', () => {
-  assert.ok(validateData(withChar(firstId, c => { c.skills[3].mp = 5; }), FRIENDSHIPS).length > 0);
+  assert.ok(validateData(withChar(firstId, c => { c.skills[3].mp = 5; })).length > 0);
 });
 
 test('検出: 未知の特性 / kind / target、回復と追加効果の不正', () => {
-  assert.ok(validateData(withChar(firstId, c => { c.trait = 'fly'; }), FRIENDSHIPS).length > 0);
-  assert.ok(validateData(withChar(firstId, c => { c.skills[1].kind = 'fly'; }), FRIENDSHIPS).length > 0);
-  assert.ok(validateData(withChar(firstId, c => { c.skills[1].target = 'everyone'; }), FRIENDSHIPS).length > 0);
-  assert.ok(validateData(withChar(firstId, c => { c.skills[1] = { name: 'h', kind: 'heal', target: 'ally', ratio: 0, mp: 5 }; }), FRIENDSHIPS).length > 0);
-  assert.ok(validateData(withChar(firstId, c => { c.skills[1].also = [{ name: 'x', kind: 'fly', target: 'self', mp: 0 }]; }), FRIENDSHIPS).length > 0);
-  assert.ok(validateData(withChar(firstId, c => { c.skills[1].also = [{ name: 'x', kind: 'guard', target: 'self', mp: 0, also: [] }]; }), FRIENDSHIPS).length > 0);
-  assert.deepEqual(validateData(withChar(firstId, c => { c.skills[1] = { name: 'h', kind: 'heal', target: 'ally', ratio: 0.3, cure: true, mp: 5, also: [{ name: 'g', kind: 'gauge', target: 'ally', amount: 10, mp: 0 }] }; }), FRIENDSHIPS), []);
+  assert.ok(validateData(withChar(firstId, c => { c.trait = 'fly'; })).length > 0);
+  assert.ok(validateData(withChar(firstId, c => { c.skills[1].kind = 'fly'; })).length > 0);
+  assert.ok(validateData(withChar(firstId, c => { c.skills[1].target = 'everyone'; })).length > 0);
+  assert.ok(validateData(withChar(firstId, c => { c.skills[1] = { name: 'h', kind: 'heal', target: 'ally', ratio: 0, mp: 5 }; })).length > 0);
+  assert.ok(validateData(withChar(firstId, c => { c.skills[1].also = [{ name: 'x', kind: 'fly', target: 'self', mp: 0 }]; })).length > 0);
+  assert.ok(validateData(withChar(firstId, c => { c.skills[1].also = [{ name: 'x', kind: 'guard', target: 'self', mp: 0, also: [] }]; })).length > 0);
+  assert.deepEqual(validateData(withChar(firstId, c => { c.skills[1] = { name: 'h', kind: 'heal', target: 'ally', ratio: 0.3, cure: true, mp: 5, also: [{ name: 'g', kind: 'gauge', target: 'ally', amount: 10, mp: 0 }] }; })), []);
 });
 
-test('検出: 友情技ペアが存在しない friend を指す', () => {
-  const f = clone(FRIENDSHIPS); f[0].pair = ['p1', 'p9'];
-  assert.ok(validateData(CHARACTERS, f).length > 0);
+test('検出: 連携ボーナスの形が不正', () => {
+  assert.ok(validateData(withChar(firstId, c => { c.skills[3].combo = { text: '', also: [] }; })).length > 0);
+  assert.ok(validateData(withChar(firstId, c => { c.skills[3].combo = { text: 'x', also: [{ name: 'x', kind: 'fly', target: 'self', mp: 0 }] }; })).length > 0);
+  assert.ok(validateData(withChar(firstId, c => { c.skills[1].combo = { text: 'x', also: [{ name: 'g', kind: 'gauge', target: 'ally', amount: 10, mp: 0 }] }; })).length > 0);   // 必殺技だけ
 });
 
 test('検出: id とキーが一致しない', () => {
-  assert.ok(validateData(withChar(firstId, c => { c.id = 'zzz'; }), FRIENDSHIPS).length > 0);
+  assert.ok(validateData(withChar(firstId, c => { c.id = 'zzz'; })).length > 0);
 });
 
 test('仮キャラで全特性・全技種類・全体範囲が使われている', () => {
@@ -79,7 +80,7 @@ test('仮キャラの素早さは6体すべて異なる(行動順のテストが
 });
 
 test('検出: face と flip の不正(省略や正しい値はエラーなし)', () => {
-  const v = change => validateData(withChar(firstId, change), FRIENDSHIPS);
+  const v = change => validateData(withChar(firstId, change));
   assert.deepEqual(v(c => { c.face = { x: 40, y: 10 }; c.flip = true; }), []);
   assert.deepEqual(v(c => { c.face = { x: 120, y: 10 }; }), [`${firstId}: face が不正`]);
   assert.deepEqual(v(c => { c.face = { x: 'a' }; }), [`${firstId}: face が不正`]);
@@ -111,15 +112,6 @@ test('友人9人 × SR/SSR の18体が遊べるキャラ', async () => {
     assert.ok(!c.hidden);
   }
   assert.ok(ids.every(id => !id.startsWith('p')));
-});
-
-test('友情技: 10組以上、ペアは実在する友人どうし(仮キャラ以外)', () => {
-  const real = FRIENDSHIPS.filter(f => !f.pair.some(p => p.startsWith('p')));
-  assert.ok(real.length >= 10, String(real.length));
-  const friends = new Set(Object.values(CHARACTERS).filter(c => !c.hidden).map(c => c.friend));
-  for (const f of real) for (const p of f.pair) assert.ok(friends.has(p), p);
-  const keys = real.map(f => [...f.pair].sort().join());
-  assert.equal(new Set(keys).size, keys.length);
 });
 
 test('SSR は同じ友人の SR よりステータスの合計が高い', () => {

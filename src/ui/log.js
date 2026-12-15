@@ -67,18 +67,14 @@ export function formatEvent(e, state, mySide) {
       return BALANCE.dots[e.status] ? line(`${n(e.unit)}は${dotName(e.status)}になった`, 'bad') : null;
     case 'healBlocked': return line(`${n(e.unit)}は回復できない`, 'info');
     case 'noEffect': return line('しかし何も起きなかった', 'info');
-    case 'synergy': return line(`${e.side === mySide ? '' : '相手の'}相乗効果! ${e.text}`, 'friendship');
     case 'mp': return e.gain ? line(`${n(e.unit)}の MP が回復した`, 'good') : null;
     case 'dot': return line(`${n(e.unit)}は${dotName(e.kind)}で ${e.amount} ダメージ`, 'bad');
     case 'cover': return line(`${n(e.guard)}が${n(e.for)}をかばった`, 'info');
     case 'counter': return line(`${n(e.unit)}の反撃!`, 'action');
     case 'stance':
       return line(e.stance === 'guard' ? `${n(e.unit)}は味方をかばう構え` : `${n(e.unit)}は反撃の構え`, 'info');
-    case 'combo': return line(`${e.side === mySide ? '' : '相手の'}連携! ×${e.mult}`, 'combo');
-    case 'friendship': {
-      const theirs = getUnit(state, e.units[0])?.side !== mySide;
-      return line(`${theirs ? '相手の' : ''}友情技「${e.name}」!`, 'friendship');
-    }
+    case 'combo': return line(`${e.side === mySide ? '' : '相手の'}連携!`, 'combo');
+    case 'comboBonus': return line(`${n(e.unit)}の連携ボーナス: ${e.text}`, 'friendship');
     case 'trait': {
       const t = {
         reviveOnce: '{u}は立ち上がった!', poisonImmune: '{u}は毒を受けつけない',

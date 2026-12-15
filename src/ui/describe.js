@@ -64,10 +64,8 @@ export function describeSkill(sk) {
   return [s, ...(sk.also || []).map(describeSkill)].join('。');
 }
 
-// 友情技の相乗効果の説明(無ければ null)
-export function synergyText(fr) {
-  return fr.synergy ? `相乗効果: ${fr.synergy.text}` : null;
-}
+// 必殺技の連携ボーナスの説明(無ければ null)
+export const comboText = sk => (sk?.combo ? `連携ボーナス: ${sk.combo.text}` : null);
 
 export function traitInfo(trait) {
   switch (trait) {
