@@ -1,7 +1,7 @@
 import { BALANCE } from '../data/balance.js';
 import { aliveUnits, enemySide } from './state.js';
 import { calcDamage, effectiveStat } from './damage.js';
-import { tryRevive, blocksPoison, rollCounterTrait, announceTrait } from './traits.js';
+import { tryRevive, blocksPoison, rollCounterTrait } from './traits.js';
 
 export function addGauge(ctx, unit, amount) {
   if (!unit.alive) return;
@@ -31,17 +31,10 @@ export function lateMultiplier(turn) {
   return suddenFirst + Math.floor((turn - suddenStart) / suddenEvery) * suddenStep;
 }
 
-// opts.single: 敵からの単体攻撃(作用・反作用の記録と、特性「身代わり」のやけどに使う)
 export function dealDamage(ctx, actor, target, power, opts = {}) {
   const mult = (opts.mult ?? 1) * (opts.takeMult ?? 1) * lateMultiplier(ctx.state.turn);
   const { amount, crit } = calcDamage(actor, target, power, ctx.rng, { ...opts, mult });
   ctx.events.push({ type: 'damage', actor: actor.id, target: target.id, amount, crit, hp: Math.max(0, target.hp - amount) });
-  if (opts.single && !opts.isCounter) {
-    target.takenSingle += amount;
-    if (target.trait === 'decoy' && actor.alive) {   // 知らせは身代わりのときだけ(続けて2回出さない)
-      addDot(ctx, target, actor, 'burn', BALANCE.decoyBurnTurns, BALANCE.decoyBurnRatio);
-    }
-  }
   const killed = applyHpLoss(ctx, target, amount);
   if (killed) addGauge(ctx, actor, BALANCE.gauge.kill);
   addGauge(ctx, target, BALANCE.gauge.hit);
@@ -63,16 +56,11 @@ function targetsOf(ctx, actor, skill, targetId) {
   }
 }
 
-// 単体の攻撃(attack / poison)は、相手側に身代わりがいればそちらが受ける。
-// かばうの構えが優先。いなければ特性「身代わり」のキャラが確率で受ける
+// 単体の攻撃(attack / poison)は、相手側にかばうの構えの味方がいればそちらが受ける
 function coverTarget(ctx, actor, skill, target) {
   if (skill.target !== 'enemy' || (skill.kind !== 'attack' && skill.kind !== 'poison')) return target;
   const mates = aliveUnits(ctx.state, target.side).filter(u => u.id !== target.id);
-  let guard = mates.find(u => u.guarding);
-  if (!guard) {
-    const decoy = mates.find(u => u.trait === 'decoy');
-    if (decoy && ctx.rng() < BALANCE.decoyChance) { guard = decoy; announceTrait(ctx, decoy, 'decoy'); }
-  }
+  const guard = mates.find(u => u.guarding);
   if (!guard) return target;
   ctx.events.push({ type: 'cover', guard: guard.id, for: target.id });
   return guard;
@@ -129,8 +117,7 @@ export function applySkill(ctx, actor, skill, targetId, opts = {}) {
     if (skill.target === 'enemy' || skill.target === 'ally') hitId = t.id;
     // かばった相手が受けるダメージの倍率(かばう SSR は 1.3、死ぬ気でかばうは 1.2)
     const takeMult = t !== t0 ? t.guardMult : 1;
-    const hit = skill.target === 'enemy' ? { ...opts, single: true, takeMult, pierce: skill.pierce }
-      : { ...opts, takeMult, pierce: skill.pierce };
+    const hit = { ...opts, takeMult, pierce: skill.pierce };
     switch (skill.kind) {
       case 'attack':
         dealDamage(ctx, actor, t, skill.power, hit);
@@ -175,14 +162,6 @@ export function applySkill(ctx, actor, skill, targetId, opts = {}) {
         t.healBlock = Math.max(t.healBlock, skill.turns);
         ctx.events.push({ type: 'status', unit: t.id, status: 'healBlock', turns: t.healBlock });
         break;
-      case 'reaction': {   // 作用・反作用: このターン受けた単体攻撃のダメージ × ratio(防御無視・会心なし)
-        const amount = Math.round(actor.takenSingle * skill.ratio);
-        if (amount <= 0) { ctx.events.push({ type: 'noEffect', actor: actor.id }); break; }
-        ctx.events.push({ type: 'damage', actor: actor.id, target: t.id, amount, crit: false, hp: Math.max(0, t.hp - amount) });
-        if (applyHpLoss(ctx, t, amount)) addGauge(ctx, actor, BALANCE.gauge.kill);
-        addGauge(ctx, t, BALANCE.gauge.hit);
-        break;
-      }
       case 'catalyst': {   // 触媒: かかっている継続ダメージを、その場でもう1回分(残りターンは減らない)
         if (!t.dots.length) { ctx.events.push({ type: 'noEffect', actor: actor.id }); break; }
         const now = dotsOf(t);
@@ -257,6 +236,5 @@ export function endOfTurn(ctx) {
     u.guardMult = 1;
     u.guardWide = false;
     u.countering = false;
-    u.takenSingle = 0;
   }
 }

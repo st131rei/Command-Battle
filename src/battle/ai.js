@@ -51,7 +51,6 @@ function thinkFor(state, u, rng) {
       case 'guard': return allies.some(a => a !== u && hpRate(a) < 0.4) && hpRate(u) > 0.5 ? 95 : 20;
       case 'counter': return hpRate(u) > 0.5 ? 55 : 20;
       case 'mp': return allies.some(a => a.mp < 15) ? 70 : 15;
-      case 'reaction': return 60;
       default: return 50;
     }
   };

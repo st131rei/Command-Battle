@@ -36,11 +36,11 @@ test('回復無効化: 回復技・再生を止め、ターンの終わりに1�
   assert.ok(u.hp > 100);
 });
 
-test('やまぐち SSR の必殺: 敵全体に回復無効化3ターン(必ず)と味方全体の集中1.5倍', () => {
+test('やまぐち SSR の必殺: 敵全体に回復無効化2ターン(必ず)と味方全体の集中1.5倍', () => {
   const s = battle([{ charId: 'yamaguchi-ssr' }, tough, tough], [tough, tough, tough]);
   const ctx = ctxOf(s, () => 0.99);   // 確率の判定があれば外れる値
   applySkill(ctx, getUnit(s, 'A0'), CHARACTERS['yamaguchi-ssr'].skills[3], null);
-  for (const id of ['B0', 'B1', 'B2']) assert.equal(getUnit(s, id).healBlock, 3);
+  for (const id of ['B0', 'B1', 'B2']) assert.equal(getUnit(s, id).healBlock, 2);   // 2026-12-16 3 から 2 に
   assert.ok(getUnit(s, 'A1').mods.some(m => m.stat === 'foc' && m.mult === 1.5));
 });
 
@@ -50,6 +50,7 @@ test('速読: 味方全体の必殺ゲージの上昇量が1.2倍(3ターン)', 
   applySkill(ctx, getUnit(s, 'A0'), CHARACTERS['yamaguchi-ssr'].skills[1], null);
   const a1 = getUnit(s, 'A1');
   assert.deepEqual(a1.mods.find(m => m.stat === 'gauge'), { stat: 'gauge', mult: 1.2, turns: 3 });
+  a1.gauge = 0;   // 特性「予習済み」の開始時のゲージを外す
   addGauge(ctx, a1, 15);
   assert.equal(a1.gauge, 18);
 });
@@ -59,25 +60,6 @@ test('完全攻略: 敵全体の防御0.8倍と味方全体の攻撃1.2倍', () 
   applySkill(ctxOf(s, () => 0), getUnit(s, 'A0'), CHARACTERS['yamaguchi-ssr'].skills[2], null);
   assert.ok(getUnit(s, 'B2').mods.some(m => m.stat === 'def' && m.mult === 0.8));
   assert.ok(getUnit(s, 'A2').mods.some(m => m.stat === 'atk' && m.mult === 1.2));
-});
-
-test('身代わり(うすくら): 30%で味方への単体攻撃を代わりに受け、攻撃した相手をやけど3ターン', () => {
-  const s = battle([{}, {}, {}], [tough, { charId: 'usukura-sr', ...tough }, tough]);
-  const ctx = ctxOf(s, () => 0.1);   // 30% に入る
-  applySkill(ctx, getUnit(s, 'A0'), { name: 'a', kind: 'attack', target: 'enemy', power: 100, mp: 0 }, 'B0');
-  assert.ok(ctx.events.some(e => e.type === 'cover' && e.guard === 'B1' && e.for === 'B0'));
-  const burn = getUnit(s, 'A0').dots;
-  assert.equal(burn.length, 1);
-  assert.equal(burn[0].kind, 'burn');
-  assert.equal(burn[0].turns, 3);
-  assert.equal(burn[0].from, 'B1');
-  // 30% から外れれば、狙われた相手がそのまま受ける
-  const t = battle([{}, {}, {}], [tough, { charId: 'usukura-sr', ...tough }, tough]);
-  const c2 = ctxOf(t, () => 0.5);
-  applySkill(c2, getUnit(t, 'A0'), { name: 'a', kind: 'attack', target: 'enemy', power: 100, mp: 0 }, 'B0');
-  assert.ok(!c2.events.some(e => e.type === 'cover'));
-  assert.equal(getUnit(t, 'A0').dots.length, 0);
-  assert.equal(CHARACTERS['usukura-ssr'].trait, 'decoy');
 });
 
 test('かばう(なかた SSR): 誰よりも先に動き、代わりに受けるダメージは1.3倍', () => {
@@ -111,22 +93,6 @@ test('カフェインチャージ: 選んだ敵をやけど3ターン(必ず)、
   assert.equal(d.length, 1);
   assert.deepEqual([d[0].kind, d[0].turns], ['burn', 3]);
   assert.ok(getUnit(s, 'A1').mods.some(m => m.stat === 'atk' && m.mult === 1.2));
-});
-
-test('作用・反作用: 必ず最後に動き、このターン受けた単体攻撃のダメージ×1.2を与える', () => {
-  const s = battle([{ charId: 'usukura-ssr', stats: { spd: 999, hp: 99999 } }, tough, tough], [tough, tough, tough]);
-  getUnit(s, 'A0').trait = null;   // 身代わりの判定を外す
-  const r = resolveTurn(s, { A0: { skill: 2, target: 'B2' }, A1: { skill: 0, target: 'B0' }, A2: { skill: 0, target: 'B0' }, B0: { skill: 0, target: 'A0' }, B1: { skill: 0, target: 'A0' }, B2: { skill: 1 } }, mid);
-  assert.equal(actors(r.events).at(-1), 'A0');
-  const taken = r.events.filter(e => e.type === 'damage' && e.target === 'A0').reduce((a, e) => a + e.amount, 0);
-  const back = r.events.filter(e => e.type === 'damage' && e.actor === 'A0');
-  assert.equal(back.length, 1);
-  assert.equal(back[0].target, 'B2');
-  assert.equal(back[0].amount, Math.round(taken * 1.2));
-  // 受けていなければ何も起きない
-  const t = battle([{ charId: 'usukura-ssr', stats: { spd: 999 } }, {}, {}]);
-  const r2 = resolveTurn(t, { A0: { skill: 2, target: 'B2' }, A1: { skill: 1 }, A2: { skill: 1 }, B0: { skill: 1 }, B1: { skill: 1 }, B2: { skill: 1 } }, mid);
-  assert.ok(r2.events.some(e => e.type === 'noEffect' && e.actor === 'A0'));
 });
 
 test('連携ボーナス(まつむら SR + かずま SR): 2人とも自分のボーナスが付く', () => {

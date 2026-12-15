@@ -14,7 +14,7 @@ function makeUnit(f, side, i) {
     deep: { dmgUp: deepNum(f, 'dmgUp'), dmgDown: deepNum(f, 'dmgDown'), crit: deepNum(f, 'crit'), mpStart: deepNum(f, 'mpStart'), gauge: deepNum(f, 'gauge') },
     gauge: 0, gaugeMax: t.gaugeMax,
     mods: [], dots: [], guarding: false, countering: false,
-    healBlock: 0, takenSingle: 0, guardMult: 1, guardWide: false,
+    healBlock: 0, guardMult: 1, guardWide: false,
     caffeine: 0,   // カフェインチャージを使った回数(中毒で 0 に戻る)
     traitUsed: false, alive: true,
   };

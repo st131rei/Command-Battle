@@ -1,7 +1,7 @@
-export const TRAITS = ['reviveOnce', 'poisonImmune', 'counterChance', 'regen', 'tough', 'cleanse', 'decoy'];
+export const TRAITS = ['reviveOnce', 'poisonImmune', 'counterChance', 'regen', 'tough', 'cleanse', 'prepared', 'transfer'];
 export const TRAITS2 = ['anchor', 'holyLight', 'small', 'mpRegen'];
 export const DOTS = ['poison', 'bruise', 'shock', 'devour', 'burn'];
-export const KINDS = ['attack', 'buff', 'debuff', 'poison', 'guard', 'counter', 'gauge', 'heal', 'mp', 'healBlock', 'reaction'];
+export const KINDS = ['attack', 'buff', 'debuff', 'poison', 'guard', 'counter', 'gauge', 'heal', 'mp', 'healBlock', 'catalyst', 'extendDots'];
 export const TARGETS = ['enemy', 'enemyAll', 'ally', 'allyAll', 'self'];
 const STATS = ['hp', 'mp', 'atk', 'def', 'spd', 'foc'];
 const MOD_STATS = ['atk', 'def', 'spd', 'foc'];
@@ -25,7 +25,7 @@ function checkSkill(s, where, errs, nested = false) {
   if ((s.kind === 'debuff' || s.kind === 'poison') && !(isNum(s.chance) && s.chance >= 0 && s.chance <= 1)) errs.push(`${where}: chance が不正`);
   if ((s.kind === 'gauge' || s.kind === 'mp') && !(isNum(s.amount) && s.amount > 0)) errs.push(`${where}: amount が不正`);
   if (s.kind === 'healBlock' && !(Number.isInteger(s.turns) && s.turns > 0)) errs.push(`${where}: turns が不正`);
-  if (s.kind === 'reaction' && !(isNum(s.ratio) && s.ratio > 0)) errs.push(`${where}: ratio が不正`);
+  if (s.kind === 'extendDots' && !(Number.isInteger(s.amount) && s.amount > 0)) errs.push(`${where}: amount が不正`);
   if (s.kind === 'poison' && s.turns !== undefined && !(Number.isInteger(s.turns) && s.turns > 0)) errs.push(`${where}: turns が不正`);
   for (const f of ['sure', 'first', 'last']) if (s[f] !== undefined && typeof s[f] !== 'boolean') errs.push(`${where}: ${f} が不正`);
   if (s.takeMult !== undefined && !(isNum(s.takeMult) && s.takeMult > 0)) errs.push(`${where}: takeMult が不正`);

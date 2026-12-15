@@ -27,9 +27,6 @@ export const BALANCE = {
   reviveRatio: 0.3,
   counterPower: 60,
   counterTraitChance: 0.2,
-  decoyChance: 0.15,         // 特性「身代わり」: 味方への単体攻撃を代わりに受ける確率
-  decoyBurnTurns: 3,         // 特性「身代わり」: 単体攻撃を受けたら相手をやけどにするターン数
-  decoyBurnRatio: 0.2,       // 特性「身代わり」のやけどの強さ(うすくらの攻撃 × これ)。技のやけどより弱い
   healScale: 0.7,
   atkBuffCap: Infinity,       // 攻撃の強化を重ねたときの上限(強化の分だけ)。2026-12-13 一度 1.5 にしたが元に戻した(上限なし)
   atkBuffScale: 1,            // 攻撃の強化技の上がり幅に掛ける。2026-12-13 一度 0.5 にしたが元に戻した            // 回復技の回復量の倍率(データを作るときに掛ける)   // 特性「確率カウンター」

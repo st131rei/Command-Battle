@@ -107,7 +107,7 @@ const REAL = [
   char('nakata', 'なかた', 'SSR', b(540, 60, 110, 105, 100, 50), 110, 'regen', [
     atk('ショルダータックル', 100),
     { ...guard('かばう'), first: true, takeMult: 1.3 },
-    dot('カフェインチャージ', 'burn', 'enemy', 1, 15, { sure: true, turns: 3, also: [buff('カフェイン', 'allyAll', 'atk', 1.2)] }),
+    dot('カフェインチャージ', 'burn', 'enemy', 1, 15, { sure: true, turns: 3, caffeine: true, also: [buff('カフェイン', 'allyAll', 'atk', 1.2)] }),
     combo(atk('ラストオーダー', 180, 'enemyAll', 0, [buff('おかわり自由', 'allyAll', 'def', 1.3), dot('淹れたて', 'burn', 'enemyAll', 0.3)]), '味方全体の必殺ゲージ +20', gauge('閉店後のまかない', 'allyAll', 20)),
   ]),
   // おがた: タンク。大柄でよく食べる。馬が好き
@@ -119,35 +119,35 @@ const REAL = [
   ]),
   char('ogata', 'おがた', 'SSR', b(680, 50, 95, 125, 50, 30), 120, 'reviveOnce', [
     atk('体当たり', 100, 'enemy', 0, [dot('食らいつく', 'devour', 'enemy', 0.3)]),
-    { ...guard('かばう'), first: true, takeMult: 1.3 },
+    { ...guard('死ぬ気でかばう'), first: true, takeMult: 1.2, wide: true },
     heal('おかわり', 'self', 0.35, 15, { cure: true }),
-    combo(atk('食べ放題スタンピード', 170, 'enemyAll', 0, [heal('満腹', 'self', 0.25)]), '味方全体の防御 ×1.25', buff('大盛りの壁', 'allyAll', 'def', 1.25)),
+    combo(atk('食べ放題スタンピード', 170, 'enemyAll', 0, [heal('満腹', 'self', 0.25), dot('食べ放題', 'devour', 'enemyAll', 1, 0, { sure: true, turns: 2 })]), '味方全体の防御 ×1.25', buff('大盛りの壁', 'allyAll', 'def', 1.25)),
   ]),
   // やまぐち: 支援。頭が良い天才。本を読む(速読)
-  char('yamaguchi', 'やまぐち', 'SR', b(360, 70, 60, 65, 90, 80), 80, 'cleanse', [
+  char('yamaguchi', 'やまぐち', 'SR', b(360, 70, 60, 65, 90, 80), 80, 'prepared', [
     atk('本の角', 90),
     gauge('速読', 'ally', 30, 10),
     debuff('弱点の分析', 'enemy', 'def', 0.8, 0.9, 15),
-    combo(atk('ひらめき', 180, 'enemy', 0, [gauge('知恵のおすそわけ', 'allyAll', 25)]), '味方全体の必殺ゲージ +15', gauge('予習済み', 'allyAll', 15)),
+    combo(atk('ひらめき', 180, 'enemy', 0, [gauge('知恵のおすそわけ', 'allyAll', 25)]), '味方全体の必殺ゲージ +15', gauge('ノート共有', 'allyAll', 15)),
   ]),
-  char('yamaguchi', 'やまぐち', 'SSR', b(430, 90, 80, 80, 105, 110), 110, 'cleanse', [
+  char('yamaguchi', 'やまぐち', 'SSR', b(430, 90, 80, 80, 105, 110), 110, 'prepared', [
     atk('本の角', 90),
     buff('速読', 'allyAll', 'gauge', 1.2, 10, 3),
     { ...debuff('完全攻略', 'enemyAll', 'def', 0.8, 0.8, 20), also: [buff('攻略法', 'allyAll', 'atk', 1.2)] },
-    combo(atk('天才の方程式', 160, 'enemyAll', 0, [healBlock('論破', 'enemyAll', 3), buff('冴えわたる', 'allyAll', 'foc', 1.5)]), '敵全体の防御 ×0.8', sure(debuff('証明終了', 'enemyAll', 'def', 0.8, 1))),
+    combo(atk('天才の方程式', 160, 'enemyAll', 0, [healBlock('論破', 'enemyAll', 2), buff('冴えわたる', 'allyAll', 'foc', 1.5)]), '敵全体の防御 ×0.8', sure(debuff('証明終了', 'enemyAll', 'def', 0.8, 1))),
   ]),
   // うすくら: トリッキー。物知りで電車好き。科学・物理を使う
-  char('usukura', 'うすくら', 'SR', b(360, 70, 75, 60, 85, 70), 80, 'decoy', [
+  char('usukura', 'うすくら', 'SR', b(360, 70, 75, 60, 85, 70), 80, 'transfer', [
     atk('フラスコ投げ', 100),
     poison('謎の薬品', 'enemy', 0.8, 10),
     debuff('慣性の法則', 'enemy', 'spd', 0.7, 0.85, 15),
-    combo(atk('急行列車アタック', 220, 'enemy', 0, [dot('感電', 'shock', 'enemy', 0.8)]), '敵1体を電気3ターン(必ず)', dot('高圧電流', 'shock', 'enemy', 1, 0, { sure: true, turns: 3 })),
+    combo(atk('急行列車アタック', 220, 'enemy', 0, [dot('感電', 'shock', 'enemy', 0.8)]), '劇薬(敵1体の継続ダメージが1ターン長く続く)', { name: '劇薬', kind: 'extendDots', target: 'enemy', amount: 1, mp: 0 }),
   ]),
-  char('usukura', 'うすくら', 'SSR', b(440, 90, 100, 75, 95, 95), 110, 'decoy', [
+  char('usukura', 'うすくら', 'SSR', b(440, 90, 100, 75, 95, 95), 110, 'transfer', [
     atk('フラスコ投げ', 100),
     poison('化学反応', 'enemyAll', 0.6, 20),
-    { name: '作用・反作用', kind: 'reaction', target: 'enemy', ratio: 1.2, mp: 10, last: true },
-    combo(atk('超電導リニア', 180, 'enemyAll', 0, [debuff('急ブレーキ', 'enemyAll', 'spd', 0.8, 0.8), dot('放電', 'shock', 'enemyAll', 0.7)]), '敵全体を電気3ターン(必ず)', dot('大放電', 'shock', 'enemyAll', 1, 0, { sure: true, turns: 3 })),
+    { name: '触媒', kind: 'catalyst', target: 'enemy', mp: 25 },
+    combo(atk('超電導リニア', 180, 'enemyAll', 0, [debuff('急ブレーキ', 'enemyAll', 'spd', 0.8, 0.8), dot('放電', 'shock', 'enemyAll', 0.7)]), '劇薬(敵全体の継続ダメージが1ターン長く続く)', { name: '劇薬', kind: 'extendDots', target: 'enemyAll', amount: 1, mp: 0 }),
   ]),
   // きんぱら: 攻め。格闘家で銃も使う
   char('kinpara', 'きんぱら', 'SR', b(380, 40, 100, 70, 90, 50), 80, 'counterChance', [
@@ -210,8 +210,8 @@ const REAL = [
   ]),
   char('matsumura', 'まつむら', 'SSR', b(520, 60, 115, 105, 90, 65), 120, 'reviveOnce', [
     atk('掌底', 100),
-    counter('化勁'),
-    heal('グレープ乾杯', 'allyAll', 0.12, 20, { cure: true, also: [buff('乾杯!', 'allyAll', 'atk', 1.15)] }),
+    { ...atk('発勁', 130, 'enemy', 15), pierce: true },
+    heal('グレープ乾杯', 'allyAll', 0.12, 20, { soften: true, also: [buff('乾杯!', 'allyAll', 'atk', 1.15)] }),
     combo(atk('紫電葡萄拳', 170, 'enemyAll', 0, [heal('ブドウの力', 'allyAll', 0.1)]), '味方全体の攻撃 ×1.2', buff('ブドウの宴', 'allyAll', 'atk', 1.2)),
   ]),
 ];

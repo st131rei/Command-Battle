@@ -46,7 +46,7 @@ function smallSecond(state, u, first, c, rng) {
 }
 
 // 行動順: 必殺技も通常の技も区別せず実効素早さの降順(同値は乱数)。アンカーで「最後に動く」を選んだキャラは全員の後
-// 行動の順: 最初に動く技(かばう SSR)→ 速さの高い順 → 最後に動く(アンカー・作用・反作用)
+// 行動の順: 最初に動く技(かばう SSR)→ 速さの高い順 → 最後に動く(アンカー・last の技)
 export function actionOrder(state, normalized, rng) {
   return Object.keys(normalized).map(id => {
     const u = getUnit(state, id);

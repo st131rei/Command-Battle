@@ -131,3 +131,21 @@ test('カフェイン: 3回目で効果のあと中毒(回復無効2ターン)�
   assert.equal(getUnit(r.state, 'A0').caffeine, 0);
   assert.equal(getUnit(r.state, 'A0').healBlock, 1);   // 2 を付けて、このターンの終わりに 1 減った
 });
+
+test('データ: 調整後の技と特性', () => {
+  const C = CHARACTERS;
+  assert.deepEqual([C['matsumura-ssr'].skills[1].name, C['matsumura-ssr'].skills[1].power, C['matsumura-ssr'].skills[1].mp, C['matsumura-ssr'].skills[1].pierce], ['発勁', 130, 15, true]);
+  assert.equal(C['matsumura-ssr'].skills[2].soften, true);
+  assert.ok(!C['matsumura-ssr'].skills[2].cure);
+  assert.deepEqual([C['ogata-ssr'].skills[1].name, C['ogata-ssr'].skills[1].takeMult, C['ogata-ssr'].skills[1].wide, C['ogata-ssr'].skills[1].mp], ['死ぬ気でかばう', 1.2, true, 10]);
+  assert.ok(C['ogata-ssr'].skills[3].also.some(a => a.dot === 'devour' && a.sure && a.turns === 2 && a.target === 'enemyAll'));
+  for (const r of ['sr', 'ssr']) { assert.equal(C['yamaguchi-' + r].trait, 'prepared'); assert.equal(C['usukura-' + r].trait, 'transfer'); }
+  assert.equal(C['yamaguchi-ssr'].skills[3].also.find(a => a.kind === 'healBlock').turns, 2);
+  assert.equal(C['yamaguchi-sr'].skills[3].combo.also[0].name, 'ノート共有');
+  assert.deepEqual([C['usukura-ssr'].skills[2].kind, C['usukura-ssr'].skills[2].mp], ['catalyst', 25]);
+  assert.equal(C['usukura-ssr'].skills[3].combo.also[0].target, 'enemyAll');
+  assert.equal(C['usukura-sr'].skills[3].combo.also[0].target, 'enemy');
+  assert.equal(C['nakata-ssr'].skills[2].caffeine, true);
+  assert.deepEqual(validateData(CHARACTERS), []);
+});
+
