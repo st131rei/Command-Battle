@@ -111,6 +111,7 @@ export function openGacha({ show, getSave, setSave, audio }) {
     $('gs-desc').textContent = cur.pickup
       ? `SSR「${c.name}」の出る確率アップ！ SSR が出たら ${PICKUP_SHARE * 100}% で${c.name}。${tr ? `特性「${tr.name}」。` : ''}`
       : `SSR ${RATES.SSR * 100}%・SR ${RATES.SR * 100}%。すべてのキャラクターが同じ確率で出ます。`;
+    fitPanel();
   };
   const render = () => {
     const s = getSave();
@@ -145,4 +146,20 @@ export function openGacha({ show, getSave, setSave, audio }) {
   drawBanner();
   render();
   show('gacha');
+  fitPanel();
+}
+
+// 文字が大きめの端末で中身が入りきらないときは、説明を隠して引くボタンを見せる(説明は「ガチャ詳細」にもある)
+// 途中で切れた文を見せないよう、行の途中で切らずに丸ごと隠す
+function fitPanel() {
+  const panel = document.querySelector('#gacha .gs-panel'), desc = document.getElementById('gs-desc');
+  if (!panel || !desc) return;
+  desc.hidden = false;
+  if (panel.scrollHeight > panel.clientHeight + 1) desc.hidden = true;
+}
+let fitWatch = null;
+if (typeof ResizeObserver === 'function' && typeof document !== 'undefined') {
+  fitWatch = new ResizeObserver(() => { if (!document.getElementById('gacha')?.hidden) fitPanel(); });
+  const p = document.querySelector('#gacha .gs-panel');
+  if (p) fitWatch.observe(p);
 }

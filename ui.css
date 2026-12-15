@@ -515,3 +515,28 @@
 #news-body .gd-h .nw-new, #news-body .gd-h .nw-tag { margin: 0; flex: none; }
 .nw-tag, .nw-new { white-space: nowrap; flex: none; }
 @media (max-width: 620px) { .nw-side { width: 36%; } .nw-side .rb-tabs button { padding: 5px 6px; } .nw-title { font-size: 12px; } }
+
+/* ===== ガチャ: 文字が大きめの端末でも引くボタンが切れないように(2026-12-15) ===== */
+#gacha .gs-panel > * { flex: none; }
+#gacha .gs-desc { flex: 0 1 auto; min-height: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+#gacha .gs-pull { margin-top: auto; padding-bottom: 2px; }
+@media (max-height: 420px) {
+  #app.tabbed #gacha .gs-banner { font-size: 18px; padding: 1px 12px; }
+  #app.tabbed #gacha .gs-char { font-size: 20px; }
+  #app.tabbed #gacha .gs-panel { gap: 3px; top: 8px; bottom: 8px; }
+  #gacha .gs-info button { padding: 3px 10px; }
+  #gacha .gs-btn { padding: 4px 12px; font-size: 16px; }
+}
+/* ガチャの一覧の札・大きい絵: 顔が切れないよう、絵の上の方を見せる */
+.gb-pic { top: -4%; height: 150%; }
+.gb-pic .portrait .pic { background-position: 50% 6% !important; }
+.gs-pic { top: 0; height: 125%; }
+
+/* ===== 編成: 名前とLv・戦闘力を2行に分ける(4文字の名前で折り返して崩れていた) ===== */
+.pool-item .pi-name { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+.pi-top { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+.pi-top .rk { margin: 0; font-size: 12px; }
+.pi-top b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; }
+.pool-item .pi-name .pw { white-space: nowrap; font-size: 11px; color: #c8d2f5; overflow: hidden; text-overflow: ellipsis; }
+#gacha .gs-desc { display: block; -webkit-line-clamp: unset; overflow: visible; flex: none; }
+#gacha .gs-desc[hidden] { display: none; }
