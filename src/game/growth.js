@@ -1,5 +1,6 @@
 import { CHARACTERS } from '../data/characters.js';
 import { STAT_VALUE } from '../data/power.js';
+import { deepStatPct, DEEP_MAX_PCT } from './deep.js';
 
 // 育成の計算(DOM に触れない)。数値を直すときは GROWTH だけ触る
 export const GROWTH = {
@@ -14,6 +15,9 @@ export const GROWTH = {
 export const STAT_KEYS = ['hp', 'mp', 'atk', 'def', 'spd', 'foc'];
 // 理論値: Lv50・覚醒5 で、そのステータスにポイントを上限まで振ったときの値(ステータスごとの最大。全部同時には届かない)
 export const maxStatsOf = charId => Object.fromEntries(STAT_KEYS.map(k => [k, Math.round(capOf(charId, k) * (1 + GROWTH.awakenBonus * 5))]));
+
+// 深層解放も全部 SSR のときの理論値(オンラインのずる判定だけで使う。表示の理論値は maxStatsOf のまま)
+export const maxStatsWithDeep = charId => Object.fromEntries(STAT_KEYS.map(k => [k, Math.round(capOf(charId, k) * (1 + GROWTH.awakenBonus * 5 + DEEP_MAX_PCT))]));
 
 export function levelOf(exp) {
   let level = 1, rest = exp;
@@ -58,7 +62,7 @@ const rawStat = (charId, own, k) =>
 export function statsOf(charId, own) {
   // 振れる数を超えて保存されている(読み込んだデータ・数値の調整後)なら未振り扱い。振り直せば戻る
   if (pointsLeft(own) < 0) own = { ...own, points: {} };
-  const mul = 1 + GROWTH.awakenBonus * (own.awaken || 0);
+  const mul = 1 + GROWTH.awakenBonus * (own.awaken || 0) + deepStatPct(own);   // 深層解放の%も覚醒と同じく足す(2026-12-15)
   const out = {};
   for (const k of STAT_KEYS) out[k] = Math.round(rawStat(charId, own, k) * mul);
   return out;

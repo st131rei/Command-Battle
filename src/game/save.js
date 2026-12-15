@@ -1,3 +1,4 @@
+import { normalizeDeep } from './deep.js';
 import { CHARACTERS } from '../data/characters.js';
 import { stonesSpent } from './awaken.js';
 import { normalizeProfile } from './profile.js';
@@ -9,7 +10,7 @@ export const PULL_COST = 10;        // 1回 = 10 石
 export const START_STONES = 1000;   // 100連分
 const PREFIX = 'CB1:';
 
-export const newSave = () => ({ v: 1, stones: START_STONES, candy: 0, roster: {}, teams: [], mpRefunded: true, awakenStones: {}, shards: 0, awakenRefunded: true, ...normalizeProfile({}) });
+export const newSave = () => ({ v: 1, stones: START_STONES, candy: 0, drops: 0, roster: {}, teams: [], mpRefunded: true, awakenStones: {}, shards: 0, awakenRefunded: true, ...normalizeProfile({}) });
 
 const isObj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const intIn = (x, lo, hi, dflt) => (Number.isInteger(x) && x >= lo && x <= hi ? x : dflt);
@@ -23,12 +24,14 @@ function normalizePoints(p) {
 export const newOwned = () => ({ awaken: 0, exp: 0, points: normalizePoints() });
 
 function normalizeOwned(o) {
-  const { affection, ...r } = isObj(o) ? o : {};   // 愛情度は廃止(2026-12-13)。古いデータからは捨てる
+  const { affection, deep, ...r } = isObj(o) ? o : {};   // 愛情度は廃止(2026-12-13)。古いデータからは捨てる
+  const d = normalizeDeep(deep);   // 深層解放(2026-12-15)。未解放だけなら項目を作らない
   return {
     ...r,   // 新しい版で足された項目は残す
     awaken: clampInt(r.awaken, 0, 5, 0),
     exp: intIn(r.exp, 0, Number.MAX_SAFE_INTEGER, 0),
     points: normalizePoints(r.points),
+    ...(d ? { deep: d } : {}),
   };
 }
 
@@ -57,6 +60,7 @@ export function normalize(raw) {
     // 石が壊れていたら 0(最初の 1000 個をもう一度もらえないように)。項目が無い新しいデータだけ最初の石
     stones: 'stones' in raw ? intIn(raw.stones, 0, Number.MAX_SAFE_INTEGER, 0) : START_STONES,
     candy: intIn(raw.candy, 0, Number.MAX_SAFE_INTEGER, 0),
+    drops: intIn(raw.drops, 0, Number.MAX_SAFE_INTEGER, 0),   // 深層の雫(2026-12-15)
     roster,
     teams: Array.isArray(raw.teams) ? raw.teams : [],
     mpRefunded: true,
