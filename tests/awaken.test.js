@@ -86,3 +86,49 @@ test('覚醒5の SR は、覚醒0の SSR よりステータスが高い(同じ�
   assert.ok(sum(sr) > sum(ssr) * 0.95, `${sum(sr)} vs ${sum(ssr)}`);
   assert.ok(CHARACTERS['nakata-sr']);
 });
+
+// ---- 段階② 強化・編成(2026-12-15) ----
+import { awakenTo, stonesNeeded, crushable, crushMany } from '../src/game/awaken.js';
+import { ROLES, ROLE_NAMES } from '../src/data/characters.js';
+const S2 = (awaken, stones, extra = {}) => ({ ...newSave(), roster: { 'nakata-sr': { awaken, exp: 0, points: {} }, 'nakata-ssr': { awaken: 0, exp: 0, points: {} } }, awakenStones: { 'nakata-sr': stones }, ...extra });
+
+test('属性: 遊べるキャラは全員、5つの属性のどれか', () => {
+  assert.deepEqual(ROLES, ['attack', 'disrupt', 'support', 'defense', 'heal']);
+  for (const c of Object.values(CHARACTERS)) if (!c.hidden) assert.ok(ROLES.includes(c.role), c.id);
+  assert.equal(CHARACTERS['kazuma-ssr'].role, 'heal');
+  assert.equal(CHARACTERS['kinpara-sr'].role, 'attack');
+  assert.equal(ROLE_NAMES.disrupt, '妨害');
+});
+
+test('stonesNeeded: 残りの覚醒に要る石の数', () => {
+  assert.equal(stonesNeeded({ awaken: 0 }), 9);
+  assert.equal(stonesNeeded({ awaken: 3 }), 5);
+  assert.equal(stonesNeeded({ awaken: 5 }), 0);
+});
+
+test('awakenTo: 段階をまとめて上げる。石が足りなければ何もしない', () => {
+  const a = awakenTo(S2(1, 5), 'nakata-sr', 3);
+  assert.equal(a.roster['nakata-sr'].awaken, 3);
+  assert.equal(a.awakenStones['nakata-sr'], 2);   // 1→2 で1個、2→3 で2個
+  const s = S2(1, 2);
+  assert.equal(awakenTo(s, 'nakata-sr', 3), s);
+  assert.equal(awakenTo(s, 'nakata-sr', 1), s);
+  assert.equal(awakenTo(s, 'nakata-sr', 6), s);
+});
+
+test('crushable / crushMany: 覚醒に必要な分を残す・残さない。まとめて聖晶に', () => {
+  const s = { ...S2(3, 8), awakenStones: { 'nakata-sr': 8, 'nakata-ssr': 2 } };
+  assert.equal(crushable(s, 'nakata-sr', true), 3);    // 覚醒3 → 残り 2+3=5 を残す
+  assert.equal(crushable(s, 'nakata-sr', false), 8);
+  assert.equal(crushable(s, 'nakata-ssr', true), 0);   // 覚醒0 → 9 要る
+  const r = crushMany(s, ['nakata-sr', 'nakata-ssr'], true);
+  assert.equal(r.awakenStones['nakata-sr'], 5);
+  assert.equal(r.awakenStones['nakata-ssr'], 2);
+  assert.equal(r.shards, (s.shards || 0) + 3 * 5);
+  const all = crushMany(s, ['nakata-sr', 'nakata-ssr'], false);
+  assert.equal(all.shards, (s.shards || 0) + 8 * 5 + 2 * 20);
+  assert.equal(crushMany(s, [], false), s);
+  // 持っていないキャラの石: 覚醒に使えないので全部砕ける
+  const t = { ...newSave(), roster: {}, awakenStones: { 'ogata-sr': 3 } };
+  assert.equal(crushable(t, 'ogata-sr', true), 3);
+});

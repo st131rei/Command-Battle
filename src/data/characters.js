@@ -217,7 +217,11 @@ const REAL = [
 ];
 // 友人ごとの2つ目の特性(SR・SSR 共通)
 const PERK = { ogata: 'anchor', matsumura: 'anchor', naoto: 'holyLight', kinpara: 'holyLight', usukura: 'holyLight', nakata: 'small', yamaguchi: 'small', sugai: 'mpRegen', kazuma: 'mpRegen' };
-for (const c of REAL) CHARACTERS[c.id] = { ...c, trait2: PERK[c.friend] };
+// 属性(2026-12-15 ユーザー了承の表。技の中身から決めた。SR・SSR 共通)。育成画面に出す
+export const ROLES = ['attack', 'disrupt', 'support', 'defense', 'heal'];
+export const ROLE_NAMES = { attack: '攻撃', disrupt: '妨害', support: '支援', defense: '防御', heal: '回復' };
+const ROLE = { nakata: 'defense', ogata: 'defense', matsumura: 'defense', yamaguchi: 'support', sugai: 'support', usukura: 'disrupt', naoto: 'disrupt', kinpara: 'attack', kazuma: 'heal' };
+for (const c of REAL) CHARACTERS[c.id] = { ...c, trait2: PERK[c.friend], role: ROLE[c.friend] };
 
 // 遊べるキャラ(仮キャラを除く)。ガチャ・練習の相手はここから
 export const playableIds = () => Object.values(CHARACTERS).filter(c => !c.hidden).map(c => c.id);

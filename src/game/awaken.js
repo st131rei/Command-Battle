@@ -39,3 +39,24 @@ export function exchange(save, id) {
   if ((save.shards || 0) < price) return save;
   return { ...withStones(save, id, stonesOf(save, id) + 1), shards: save.shards - price };
 }
+
+// ---- 段階② 強化・編成(2026-12-15) ----
+// 残りの覚醒(今 → 5)に要る石の数
+export const stonesNeeded = own => stonesSpent(MAX_AWAKEN) - stonesSpent(own?.awaken || 0);
+// 覚醒 target までまとめて上げる。石が足りない・下げる・範囲外なら同じ save
+export function awakenTo(save, id, target) {
+  const own = save.roster[id];
+  if (!own || !Number.isInteger(target) || target <= own.awaken || target > MAX_AWAKEN) return save;
+  const cost = stonesSpent(target) - stonesSpent(own.awaken);
+  if (stonesOf(save, id) < cost) return save;
+  return { ...withStones(save, id, stonesOf(save, id) - cost), roster: { ...save.roster, [id]: { ...own, awaken: target } } };
+}
+// 砕ける数。keepNeeded: 持っているキャラの、残りの覚醒に要る分は残す
+export const crushable = (save, id, keepNeeded) =>
+  Math.max(0, stonesOf(save, id) - (keepNeeded && save.roster[id] ? stonesNeeded(save.roster[id]) : 0));
+// チェックしたキャラの石をまとめて砕く
+export function crushMany(save, ids, keepNeeded) {
+  let s = save;
+  for (const id of ids) { const n = crushable(s, id, keepNeeded); if (n > 0) s = crush(s, id, n); }
+  return s;
+}
