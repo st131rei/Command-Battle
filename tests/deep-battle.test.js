@@ -75,3 +75,10 @@ test('ずる判定: 深層ぶんまでのステータスは通し、超えたら
   assert.equal(knownFighter({ ...base, deep: { nope: 0.01 } }), false);
   assert.equal(knownFighter({ ...base, deep: 'x' }), false);
 });
+
+test('ずる判定: 特別なマスは 2 つなので、効果を 3 種類以上・合わせて 2 マス分を超えて持つことはできない', () => {
+  const base = { charId: ID, stats: { ...CHARACTERS[ID].base } };
+  assert.equal(knownFighter({ ...base, deep: { dmgUp: 0.08, crit: 0.08 } }), true);
+  assert.equal(knownFighter({ ...base, deep: { dmgUp: 0.03, crit: 0.05, gauge: 0.1 } }), false);
+  assert.equal(knownFighter({ ...base, deep: { dmgUp: 0.16, crit: 0.03 } }), false);
+});

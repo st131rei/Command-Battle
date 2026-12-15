@@ -107,7 +107,7 @@ export function openRoster({ show, getSave, setSave, audio, onDeep = null, start
         plus.disabled = assign(sv, current, k, 1) === sv;   // 残りポイントが無い・上限
       }
       reset.disabled = STAT_KEYS.every(k => !o.points?.[k]);
-      auto.disabled = autoAssign(sv, current) === sv;
+      auto.disabled = STAT_KEYS.every(k => assign(sv, current, k, 1) === sv);   // 1つも振れない
     };
     const step = (k, d) => {
       const sv = getSave(), next = assign(sv, current, k, d);
@@ -130,7 +130,7 @@ export function openRoster({ show, getSave, setSave, audio, onDeep = null, start
     }
     refresh();
     reset.onclick = () => change(resetPoints(getSave(), current));
-    auto.onclick = () => { audio?.playSe('se-tap'); change(autoAssign(getSave(), current)); };
+    auto.onclick = () => change(autoAssign(getSave(), current));
     const sec = (title, ...body) => { const d = el('section', 'rd-sec'); const t = el('div', 'rd-sec-title'); t.append(...(Array.isArray(title) ? title : [el('span', null, title)])); d.append(t, ...body); return d; };
     const main = el('div', 'rd-main');
     main.append(head,

@@ -309,7 +309,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     const who = el('div', 'd-who');
     const nm = el('div', 'd-name');
     if (u.side !== mySide) nm.append(el('em', null, '相手'));
-    nm.append(el('span', null, u.name), el('small', null, `${u.rank}  Lv${u.level ?? 1}  戦闘力 ${powerOfStats(u.charId, u.stats)}`));
+    nm.append(el('span', null, u.name), el('small', null, `${u.rank}  Lv${u.level ?? 1}  戦闘力 ${powerOfStats(u.charId, u.stats, u.deep)}`));
     who.append(nm, bar('HP', 'hp', u.hp, u.stats.hp), bar('MP', 'mp', u.mp, u.stats.mp), bar('必殺', 'gauge' + (u.gauge >= u.gaugeMax ? ' full' : ''), u.gauge, u.gaugeMax));
     head.append(portrait(u, 'face'), who);
 

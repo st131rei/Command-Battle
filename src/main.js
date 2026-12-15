@@ -143,7 +143,7 @@ $('menu-close').addEventListener('click', () => openTab(lastTab));
 const CPU_KEY = 'cb-cpu-level';
 let cpuLv = (() => { try { return Math.min(CPU_MAX, Math.max(1, parseInt(localStorage.getItem(CPU_KEY), 10) || 1)); } catch { return 1; } })();
 const cpuWord = n => (n <= 2 ? 'やさしい' : n <= 4 ? 'ふつう' : n === 5 ? 'すこし強い' : n <= 7 ? '手ごわい' : n <= 9 ? 'かなり手ごわい' : '最強');
-const myTotal = () => (myFighters() || []).reduce((a, f) => a + powerOfStats(f.charId, f.stats), 0);
+const myTotal = () => (myFighters() || []).reduce((a, f) => a + powerOfStats(f.charId, f.stats, f.deep), 0);
 function renderPracticeTeam() {
   const ids = activeTeam(save);
   const box = $('practice-team');
@@ -154,7 +154,7 @@ function renderPracticeTeam() {
     box.replaceChildren(...team.map(f => {
       const c = CHARACTERS[f.charId], d = el('div', 'pt-member');
       const info = el('div', 'pt-info');
-      info.append(el('span', 'rk ' + c.rank.toLowerCase(), c.rank), el('b', 'nm', c.name), el('span', 'pw', `戦闘力 ${powerOfStats(f.charId, f.stats)}`));
+      info.append(el('span', 'rk ' + c.rank.toLowerCase(), c.rank), el('b', 'nm', c.name), el('span', 'pw', `戦闘力 ${powerOfStats(f.charId, f.stats, f.deep)}`));
       d.append(portrait({ ...c, charId: f.charId }, 'bust'), info);
       return d;
     }));
@@ -315,7 +315,7 @@ function startPractice() {
   const level = cpuLv;
   // 裏モード: CPU は必ず賢く、強い組み合わせの上位から
   const lvl = isHard ? { ...cpuLevel(level), smart: 1, band: hardBand(cpuLevel(level).band) } : cpuLevel(level);
-  const total = mine.reduce((a, f) => a + powerOfStats(f.charId, f.stats), 0);
+  const total = mine.reduce((a, f) => a + powerOfStats(f.charId, f.stats, f.deep), 0);
   const state = createBattle(mine, buildCpuTeam(total + lvl.gap, Math.random, lvl));
   const owned = !!myFighters();   // 編成なし(手持ちでないランダムな3人)の練習は、勝っても負けても何も変わらない
   if (owned) beginMatch(mine.map(f => f.charId), 'cpu');   // 途中で閉じたら次に開いたとき負け

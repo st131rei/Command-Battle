@@ -1,3 +1,4 @@
+import { deepEffects } from '../game/deep.js';
 import { CHARACTERS } from '../data/characters.js';
 import { levelOf, statsOf, STAT_KEYS, maxStatsOf, GROWTH } from '../game/growth.js';
 import { describeSkill, traitInfo, comboText } from './describe.js';
@@ -43,7 +44,7 @@ export function showCharDetail(charId, own = null, opts = {}) {
   h.append(el('span', 'rk ' + c.rank.toLowerCase(), c.rank + ' '), document.createTextNode(c.name),
     el('small', null, opts.max ? `  Lv${GROWTH.maxLevel}/${GROWTH.maxLevel}  覚醒5/5  必殺ゲージ ${c.gaugeMax}` : `  Lv${own ? levelOf(own.exp).level : 1}${own?.awaken ? ` 覚醒${own.awaken}` : ''}  必殺ゲージ ${c.gaugeMax}`));
   const power = el('div', 'cd-power');
-  power.append(el('span', null, opts.max ? '戦闘力(理論値)' : '戦闘力'), el('b', null, String(powerOfStats(charId, st))));
+  power.append(el('span', null, opts.max ? '戦闘力(理論値)' : '戦闘力'), el('b', null, String(powerOfStats(charId, st, own && !opts.max ? deepEffects(own) : null))));
   const stats = el('div', 'cd-stats');
   for (const k of STAT_KEYS) { const r = el('div'); r.append(el('span', null, LABEL[k]), el('b', null, String(st[k]))); stats.append(r); }
   const sec = (title, rows) => { const d = el('div', 'cd-sec'); d.append(el('div', 'cd-title', title), ...rows); return d; };

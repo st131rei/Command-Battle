@@ -20,9 +20,13 @@ export function tileText(tile, slot) {
 export function openDeep({ show, getSave, setSave, audio, charId, onBack }) {
   let slot = 0;
   const rng = Math.random;
+  // 押した直後(画面を描き直した直後)の 2 回目の押しは無視する(解放のすぐ後に引き直しを押してしまわないように)
+  let quietUntil = 0;
+  const quiet = () => Date.now() < quietUntil;
 
   function commit(next, se = 'se-buff') {
     if (next === getSave()) return false;
+    quietUntil = Date.now() + 400;
     setSave(next); audio?.playSe(se); render(); return true;
   }
 
@@ -63,13 +67,14 @@ export function openDeep({ show, getSave, setSave, audio, charId, onBack }) {
     if (!tile) {
       const u = el('button', 'n-btn primary', '解放する');
       u.disabled = drops < unlockCost(slot);
-      u.onclick = () => commit(unlockTile(getSave(), charId, slot, rng));
+      u.onclick = () => { if (!quiet()) commit(unlockTile(getSave(), charId, slot, rng)); };
       btns.append(u);
       if (drops < unlockCost(slot)) cost.append(el('small', 'dp-warn', '深層の雫が足りません(高難度コンテンツで手に入ります)'));
     } else {
       const one = el('button', 'n-btn', '引き直す');
       one.disabled = candy < rerollCost(slot);
       one.onclick = () => {
+        if (quiet()) return;
         const go = () => commit(rerollTile(getSave(), charId, slot, rng));
         if (tile.rank === 'R') { go(); return; }
         const p = el('p', null, `今の効果「${tile.rank} ${tileText(tile, slot)}」は消えて、新しい結果に置き換わります。飴 ${rerollCost(slot)}個を使いますか？`);
@@ -77,7 +82,7 @@ export function openDeep({ show, getSave, setSave, audio, charId, onBack }) {
       };
       const many = el('button', 'n-btn primary', 'まとめて引く');
       many.disabled = candy < rerollCost(slot);
-      many.onclick = () => bulk();
+      many.onclick = () => { if (!quiet()) bulk(); };
       btns.append(one, many);
     }
     wrap.append(title, body, need, cost, btns);
@@ -116,10 +121,12 @@ export function openDeep({ show, getSave, setSave, audio, charId, onBack }) {
     all.onclick = () => { max = cap; upd(); };
     cnt.append(minus, num, plus, all);
     box.append(cnt);
+    const warn = el('p', 'dp-warn');
+    box.append(warn);
     upd();
     openModal({ title: 'まとめて引く', body: box, actions: [
       { label: '引く', primary: true, onClick: () => {
-        if (!ranks.size || (special && !kinds.size)) return false;   // 条件が空なら何もしない
+        if (!ranks.size || (special && !kinds.size)) { warn.textContent = special ? 'レアリティと効果を1つ以上選んでください' : 'レアリティを1つ以上選んでください'; return false; }
         const r = rerollUntil(getSave(), charId, slot, rng, { ranks: [...ranks], kinds: [...kinds], max });
         if (!r.tries) return true;
         setSave(r.save); audio?.playSe(r.hit ? 'se-buff' : 'se-tap'); render();
