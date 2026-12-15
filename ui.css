@@ -84,3 +84,57 @@
 .n-modal-foot .n-btn { min-width: 150px; }
 @keyframes n-fade { from { opacity: 0; } }
 @keyframes n-pop { from { transform: scale(.94); opacity: 0; } }
+
+/* ===== ホーム ===== */
+/* 上の帯のプロフィール(ホームだけ) */
+.n-topbar .home-profile { position: static; padding: 0; background: none; border: 0; }
+.n-topbar .home-profile[hidden] { display: none; }
+.n-topbar .pf-badge { background: rgba(8,12,36,.85); border: 1px solid var(--n-line); border-radius: 0; padding: 2px 14px 2px 2px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+.n-topbar .pf-ic { border-radius: 0; clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); width: 32px; height: 32px; }
+.n-topbar .pf-bt span { color: var(--n-cyan); font-size: 11px; font-weight: 800; }
+
+#home:not([hidden]) { position: relative; display: block; overflow: hidden; }
+/* キャラ: 左〜中央に大きく。端をぼかす */
+.h-stage { position: absolute; left: 2%; top: -6px; bottom: 0; width: 46%; cursor: pointer; outline: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 80%, transparent), linear-gradient(0deg, transparent, #000 18%);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 80%, transparent), linear-gradient(0deg, transparent, #000 18%); mask-composite: intersect; }
+.h-stage .portrait { width: 100%; height: 100%; }
+.h-stage .portrait .pic { background-size: cover; background-position: 50% 12%; transition: transform .25s; }
+.h-stage:active .portrait .pic { transform: scale(1.02); }
+/* 吹き出し: 絵の右下に重ねる */
+.h-bubble { position: absolute; left: 4%; bottom: 12px; width: min(42%, 400px); padding: 10px 16px 12px; z-index: 2;
+  background: rgba(10,14,44,.88); border: 1px solid rgba(255,79,216,.55); box-shadow: 0 0 16px rgba(255,79,216,.25);
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); }
+.h-bubble b { display: inline-block; font-size: 13px; color: var(--n-pink); letter-spacing: .08em; margin-bottom: 2px; }
+.h-bubble p { margin: 0; font-size: 15px; line-height: 1.5; font-weight: 700; }
+.h-bubble.pop { animation: n-pop .2s ease-out; }
+/* 右: 大きなバトルと、ガチャ・編成 */
+.h-main { position: absolute; right: 110px; top: 50%; transform: translateY(-50%); width: min(34%, 340px); display: flex; flex-direction: column; gap: 12px; z-index: 1; }
+.h-battle { position: relative; min-height: 104px; padding: 10px 20px; border: 0; border-radius: 0; color: #fff; background: var(--n-grad);
+  clip-path: polygon(18px 0, 100% 0, calc(100% - 18px) 100%, 0 100%); box-shadow: 0 0 24px rgba(255,79,216,.4);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.h-battle::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, rgba(255,255,255,.1) 0 2px, transparent 2px 14px); }
+.h-battle-t { position: relative; font-size: 34px; font-weight: 900; letter-spacing: .3em; text-indent: .3em; text-shadow: 0 2px 0 rgba(0,0,0,.35), 0 0 14px rgba(255,255,255,.5); }
+.h-battle small { position: relative; font-size: 12px; font-weight: 800; letter-spacing: .06em; opacity: .9; }
+.h-battle:active { filter: brightness(1.2); transform: translateY(1px); }
+.h-sub { display: flex; gap: 10px; }
+.h-sub .n-btn { flex: 1; min-height: 48px; font-size: 17px; }
+.h-team { margin: 0; font-size: 12px; color: var(--n-dim); text-align: center; line-height: 1.4; }
+.h-team.warn { color: #ff9a7a; font-weight: 800; }
+.h-team.hint { color: #ffd24a; }
+/* 右端の縦の列 */
+.h-side { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 10px; z-index: 1; }
+.h-sidebtn { position: relative; width: 84px; height: 66px; padding: 4px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  font-size: 12px; font-weight: 800; color: var(--n-ink); background: rgba(10,14,44,.85); border: 1px solid var(--n-line); border-radius: 0; overflow: visible;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+.h-sidebtn .n-ic { width: 26px; height: 26px; color: var(--n-cyan); }
+.h-sidebtn:active { filter: brightness(1.3); }
+.h-sidebtn[hidden] { display: none; }
+.h-sidebtn .n-badge { top: 4px; right: 6px; }
+/* 小さい画面(iPhone SE 横 667×375 など) */
+@media (max-width: 720px), (max-height: 380px) {
+  .h-battle { min-height: 84px; } .h-battle-t { font-size: 28px; }
+  .h-sidebtn { width: 72px; height: 56px; } .h-main { right: 94px; }
+  .h-bubble p { font-size: 13px; }
+}

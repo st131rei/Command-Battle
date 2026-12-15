@@ -25,6 +25,7 @@ import { openTeams } from './ui/team-screen.js';
 import { portrait } from './ui/portrait.js';
 import { icon } from './ui/icons.js';
 import { openModal } from './ui/modal.js';
+import { HOME_LINES, homeCharId, pickLine, homeVoiceCue } from './game/home.js';
 import { activeTeam, activeSlot, fightersOf, randomTeam } from './game/teams.js';
 
 const $ = id => document.getElementById(id);
@@ -86,10 +87,11 @@ function show(id) {
   $('topbar').hidden = !tabbed;
   $('topbar-title').textContent = TITLES[id] ?? '';
   $('menu-btn').hidden = !tabbed || id === 'home';   // ホームは右の列にメニューがある
+  $('home-profile').hidden = id !== 'home';          // ホームだけ、上の帯の左にプロフィール
   drawWallet();
   const tab = TAB_OF[id] || id;
   for (const b of $('tabbar').querySelectorAll('button')) b.classList.toggle('on', b.dataset.tab === tab);
-  if (id === 'home') renderHomeProfile();
+  if (id === 'home') { renderHomeProfile(); renderHomeChar(); }
   // 対戦の申し込みは、タブの画面とフレンドの画面でだけ出す(対戦中などに残らないように)
   if (!tabbed && id !== 'friends') { try { friends.hideInvite(); } catch { /* 起動直後はまだ無い */ } }
   if (id === 'home') renderHomeTeam();
@@ -183,6 +185,34 @@ const setCpuLv = n => {
 };
 $('cpu-minus').addEventListener('click', () => setCpuLv(cpuLv - 1));
 $('cpu-plus').addEventListener('click', () => setCpuLv(cpuLv + 1));
+
+// ---- ホームのキャラとセリフ(2026-12-15 UI 大改善) ----
+// 開くたびにキャラを決め(プロフィールのアイコン → 無ければランダム)、絵を押すと次のセリフと声(声のファイルが無ければ文字だけ)
+let homeChar = null, homeLine = -1;
+function sayHome(voice) {
+  const friend = CHARACTERS[homeChar].friend, lines = HOME_LINES[friend] || [];
+  if (!lines.length) { $('home-bubble').hidden = true; return; }
+  homeLine = pickLine(lines.length, homeLine);
+  $('home-bubble').hidden = false;
+  $('home-speaker').textContent = CHARACTERS[homeChar].name;
+  $('home-line').textContent = lines[homeLine];
+  $('home-bubble').classList.remove('pop'); void $('home-bubble').offsetWidth; $('home-bubble').classList.add('pop');
+  if (voice) audio.playVoice(friend, homeVoiceCue(homeLine));
+}
+function renderHomeChar() {
+  homeChar = homeCharId(save);
+  homeLine = -1;
+  $('home-stage').replaceChildren(portrait({ ...CHARACTERS[homeChar], charId: homeChar }, 'bust'));
+  sayHome(false);
+}
+$('home-stage').addEventListener('click', () => sayHome(true));
+$('home-stage').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sayHome(true); } });
+const homeGo = (id, f) => $(id).addEventListener('click', () => { audio.playSe('se-tap'); f(); });
+homeGo('btn-home-battle', () => openTab('arena'));
+homeGo('btn-home-gacha', () => openTab('gacha'));
+homeGo('btn-home-teams', () => openTab('teams'));
+homeGo('btn-home-menu', () => show('menu'));
+for (const b of document.querySelectorAll('#home .h-sidebtn')) b.prepend(icon(b.dataset.icon));
 
 // ホームに「使う編成」を出す
 function renderHomeTeam(warn = '') {
@@ -458,8 +488,6 @@ $('data-import').addEventListener('click', () => {
   $('data-status').textContent = `今のデータ(${summary(save)})を、読み込むデータ(${summary(r.save)})に置き換えます。よければ「置き換える」を押してください`;
 });
 
-$('btn-host').addEventListener('click', () => online('host'));
-$('btn-join').addEventListener('click', () => online('join'));
 
 // 招待リンクで開かれたとき: 通信設定を保存し、アドレス欄から鍵を消してから参加画面へ
 function openInvite() {
