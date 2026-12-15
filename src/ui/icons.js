@@ -28,3 +28,14 @@ export function icon(name) {
   svg.append(p);
   return svg;
 }
+
+// キャラごとの覚醒石の絵(2026-12-15、scripts/make-awaken-stones.ps1 で作る)
+export const awakenStoneSrc = charId => `assets/ui/awaken/${charId}.png`;
+export function awakenStone(charId) {
+  const img = document.createElement('img');
+  img.className = 'n-awk';
+  img.alt = '覚醒石';
+  img.src = awakenStoneSrc(charId);
+  img.addEventListener('error', () => { img.style.visibility = 'hidden'; }, { once: true });
+  return img;
+}

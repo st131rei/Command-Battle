@@ -23,7 +23,7 @@ import { openGacha } from './ui/gacha-screen.js';
 import { openRoster } from './ui/roster-screen.js';
 import { openTeams } from './ui/team-screen.js';
 import { portrait } from './ui/portrait.js';
-import { icon } from './ui/icons.js';
+import { icon, awakenStone } from './ui/icons.js';
 import { openModal } from './ui/modal.js';
 import { HOME_LINES, homeCharId, pickLine, homeVoiceCue } from './game/home.js';
 import { activeTeam, activeSlot, fightersOf, randomTeam } from './game/teams.js';
@@ -579,7 +579,7 @@ $('btn-items').addEventListener('click', () => {
     .sort((a, b) => (stones[b] || 0) - (stones[a] || 0) || CHARACTERS[a].name.localeCompare(CHARACTERS[b].name, 'ja'));
   $('it-list').replaceChildren(...(ids.length ? ids.map(id => {
     const c = CHARACTERS[id], row = mk('div', 'it-row' + (stones[id] ? '' : ' none'));
-    row.append(portrait({ ...c, charId: id }, 'face'), mk('span', 'rk ' + c.rank.toLowerCase(), c.rank), mk('span', 'it-nm', c.name), mk('b', null, `${stones[id] || 0}個`));
+    row.append(awakenStone(id), mk('span', 'rk ' + c.rank.toLowerCase(), c.rank), mk('span', 'it-nm', c.name), mk('b', null, `${stones[id] || 0}個`));
     return row;
   }) : [mk('p', 'empty', 'まだありません。同じキャラがガチャで出るともらえます')]));
   show('items');

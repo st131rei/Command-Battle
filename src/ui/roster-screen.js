@@ -1,6 +1,7 @@
 import { CHARACTERS } from '../data/characters.js';
 import { STAT_KEYS, GROWTH, levelOf, pointsLeft, statsOf, feedCandy, candyToMax, assign, resetPoints, capOf } from '../game/growth.js';
 import { portrait } from './portrait.js';
+import { awakenStone } from './icons.js';
 import { onLongPress, showCharDetail } from './char-detail.js';
 import { powerOf, byPower } from '../game/power.js';
 import { MAX_AWAKEN, SHARD_PER_STONE, SHARD_PRICE, awaken, awakenCost, crush, exchange, stonesOf } from '../game/awaken.js';
@@ -145,6 +146,7 @@ export function openRoster({ show, getSave, setSave, audio }) {
     const c = CHARACTERS[current], have = stonesOf(save, current), cost = awakenCost(own);
     const wrap = el('div', 'rd-awaken');
     const info = el('span', 'aw-info', `覚醒石 ${have}個`);
+    info.prepend(awakenStone(current));
     const up = el('button', 'primary', cost == null ? '覚醒 最大' : `覚醒する(覚醒石 ${cost}個)`);
     up.disabled = cost == null || have < cost;
     up.onclick = () => { const next = awaken(getSave(), current); if (next !== getSave()) { setSave(next); audio?.playSe('se-buff'); render(); } };

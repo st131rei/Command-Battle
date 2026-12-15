@@ -7,3 +7,13 @@ test('アイコン: タブ・ホームで使う9つがそろう', () => {
     assert.ok(typeof ICONS[n] === 'string' && ICONS[n].trim(), n);
   }
 });
+
+test('覚醒石の絵: 隠しでない全キャラ分の画像がある', async () => {
+  const { existsSync } = await import('node:fs');
+  const { CHARACTERS } = await import('../src/data/characters.js');
+  const { awakenStoneSrc } = await import('../src/ui/icons.js');
+  for (const id of Object.keys(CHARACTERS).filter(id => !CHARACTERS[id].hidden)) {
+    assert.equal(awakenStoneSrc(id), `assets/ui/awaken/${id}.png`);
+    assert.ok(existsSync(new URL(`../${awakenStoneSrc(id)}`, import.meta.url)), id);
+  }
+});

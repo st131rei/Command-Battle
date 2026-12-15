@@ -453,7 +453,8 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
 
 /* 覚醒(キャラ画面) */
 .rd-awaken { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; background: #1a1430; border: 1px solid #4a3a7a; border-radius: 8px; padding: 5px 8px; font-size: 13px; }
-.rd-awaken .aw-info { color: #e3c4ff; font-weight: 800; min-width: 6em; }
+.rd-awaken .aw-info { color: #e3c4ff; font-weight: 800; min-width: 6em; display: inline-flex; align-items: center; gap: 4px; }
+.rd-awaken .aw-info .n-awk { width: 34px; height: 34px; margin: -6px 0; }
 .rd-awaken button { padding: 6px 10px; font-size: 13px; }
 .gacha-card.stone .tag { color: #e3b4ff; font-weight: 800; }
 
@@ -551,7 +552,7 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
 .it-title { font-size: 14px; font-weight: 900; color: #ffe0a0; }
 .it-list { overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; align-content: start; min-height: 0; }
 .it-row { display: flex; align-items: center; gap: 6px; background: #141a2e; border-radius: 8px; padding: 3px 8px 3px 3px; font-size: 13px; }
-.it-row .portrait { width: 32px; height: 32px; border-radius: 6px; overflow: hidden; flex: none; }
+.it-row .n-awk { width: 40px; height: 40px; flex: none; margin: -4px 0; }
 .it-row .it-nm { flex: 1; }
 .it-row b { color: #e3b4ff; }
 .it-row.none { opacity: .55; }
