@@ -91,3 +91,43 @@ test('ふつうのかばう(wide なし)は全体攻撃をかばわない', () =
   applySkill(ctx, getUnit(s, 'B0'), { name: 'x', kind: 'attack', target: 'enemyAll', power: 100, mp: 0 }, null);
   assert.equal(ctx.events.filter(e => e.type === 'cover').length, 0);
 });
+
+test('予習済み: 開始時に味方全員の必殺ゲージ +20、相手は 0', () => {
+  const t = createBattle([fighter({ charId: 'yamaguchi-sr' }), fighter({}), fighter({})], [fighter({}), fighter({}), fighter({})]);
+  assert.deepEqual(t.units.filter(u => u.side === 'A').map(u => u.gauge), [20, 20, 20]);
+  assert.deepEqual(t.units.filter(u => u.side === 'B').map(u => u.gauge), [0, 0, 0]);
+});
+
+test('乗り換え上手: ターンの始めに弱体か回復無効をランダムに1つ解く', () => {
+  const s = battle();
+  const u = getUnit(s, 'A0'); u.trait = 'transfer';
+  u.mods = [{ stat: 'atk', mult: 1.2, turns: 2 }, { stat: 'spd', mult: 0.8, turns: 2 }]; u.healBlock = 2;
+  const cmds = { A0: { skill: 0, target: 'B0' }, A1: { skill: 0, target: 'B0' }, A2: { skill: 0, target: 'B0' }, B0: { skill: 0, target: 'A1' }, B1: { skill: 0, target: 'A1' }, B2: { skill: 0, target: 'A1' } };
+  const r = resolveTurn(s, cmds, () => 0.99);   // 候補 [速さ×0.8, 回復無効] の後ろ = 回復無効
+  const ev = r.events.find(e => e.type === 'trait' && e.trait === 'transfer');
+  assert.equal(ev.removed, 'healBlock');
+  const a0 = getUnit(r.state, 'A0');
+  assert.ok(a0.mods.some(m => m.stat === 'atk'));   // 強化は解かない
+  assert.ok(a0.mods.some(m => m.stat === 'spd'));
+});
+
+test('乗り換え上手: 解けるものが無ければ乱数を使わない', () => {
+  const cmds = { A0: { skill: 0, target: 'B0' }, A1: { skill: 0, target: 'B0' }, A2: { skill: 0, target: 'B0' }, B0: { skill: 0, target: 'A1' }, B1: { skill: 0, target: 'A1' }, B2: { skill: 0, target: 'A1' } };
+  const plain = battle(), withTrait = battle();
+  getUnit(withTrait, 'A0').trait = 'transfer';
+  const a = resolveTurn(plain, cmds, makeRng(7)), b = resolveTurn(withTrait, cmds, makeRng(7));
+  assert.deepEqual(b.events.filter(e => e.type === 'damage').map(e => e.amount), a.events.filter(e => e.type === 'damage').map(e => e.amount));
+});
+
+test('カフェイン: 3回目で効果のあと中毒(回復無効2ターン)、数は0に戻る', () => {
+  let s = battle([{ charId: 'nakata-ssr', stats: { hp: 99999, mp: 999 } }, tough, tough], [tough, tough, tough]);
+  getUnit(s, 'A0').mp = 999;
+  const cmds = { A0: { skill: 2, target: 'B0' }, A1: { skill: 0, target: 'B0' }, A2: { skill: 0, target: 'B0' }, B0: { skill: 0, target: 'A1' }, B1: { skill: 0, target: 'A1' }, B2: { skill: 0, target: 'A1' } };
+  for (const n of [1, 2]) { s = resolveTurn(s, cmds, mid).state; assert.equal(getUnit(s, 'A0').caffeine, n); }
+  const r = resolveTurn(s, cmds, mid);
+  assert.ok(r.events.some(e => e.type === 'caffeine' && e.addicted));
+  const i = r.events.findIndex(e => e.type === 'caffeine' && e.addicted), j = r.events.findIndex(e => e.type === 'status' && e.unit === 'B0');
+  assert.ok(j < i, 'やけどが先、中毒が後');
+  assert.equal(getUnit(r.state, 'A0').caffeine, 0);
+  assert.equal(getUnit(r.state, 'A0').healBlock, 1);   // 2 を付けて、このターンの終わりに 1 減った
+});

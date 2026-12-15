@@ -50,6 +50,7 @@ function act(ctx, id, cmd, opts = {}) {
     events.push({ type: 'gauge', unit: id, value: 0 });
   }
   applySkill(ctx, u, skill, target, opts);
+  if (skill.caffeine && u.alive) caffeine(ctx, u);
   // 特性「聖なる光」: 攻撃の技(必殺技を除く)のあと、確率で同じ技をもう1回(MP なし・行動ゲージなし)
   const attacks = skill.kind === 'attack' || (skill.kind === 'poison' && skill.power > 0);   // 威力のある毒の技も攻撃
   if (u.alive && u.trait2 === 'holyLight' && skillIndex !== 3 && !opts.skill && attacks && rng() < BALANCE.holyChance) {
@@ -60,6 +61,31 @@ function act(ctx, id, cmd, opts = {}) {
     }
   }
   addGauge(ctx, u, BALANCE.gauge.action);   // 技を使ったら(攻撃に限らず)+15(必殺技も、0 に戻したあと +15)
+}
+
+// カフェインチャージ: 使うたびに数え、決まった回数でカフェイン中毒(自分が回復無効)
+function caffeine(ctx, u) {
+  u.caffeine += 1;
+  ctx.events.push({ type: 'caffeine', unit: u.id, count: u.caffeine });
+  if (u.caffeine < BALANCE.caffeineLimit) return;
+  u.caffeine = 0;
+  u.healBlock = Math.max(u.healBlock, BALANCE.caffeineBlockTurns);
+  ctx.events.push({ type: 'caffeine', unit: u.id, count: 0, addicted: true });
+  ctx.events.push({ type: 'status', unit: u.id, status: 'healBlock', turns: u.healBlock });
+}
+
+// 特性「乗り換え上手」: ターンの始めに、自分の弱体(倍率 < 1)と回復無効の中からランダムに1つ解く。無ければ乱数を使わない
+function transfer(ctx) {
+  for (const u of ctx.state.units) {
+    if (!u.alive || u.trait !== 'transfer') continue;
+    const options = [...u.mods.filter(m => m.mult < 1), ...(u.healBlock > 0 ? ['healBlock'] : [])];
+    if (!options.length) continue;
+    const pickOne = options[Math.min(options.length - 1, Math.floor(ctx.rng() * options.length))];
+    if (pickOne === 'healBlock') u.healBlock = 0;
+    else u.mods = u.mods.filter(m => m !== pickOne);
+    const removed = pickOne === 'healBlock' ? 'healBlock' : { stat: pickOne.stat, mult: pickOne.mult };
+    ctx.events.push({ type: 'trait', unit: u.id, trait: 'transfer', removed, mods: u.mods.map(m => ({ ...m })), healBlock: u.healBlock });
+  }
 }
 
 // 必殺技: そのターンにその側で2人以上が必殺技を選んでいれば連携。撃つのは一番早い必殺のキャラの番にまとめて。
@@ -95,6 +121,7 @@ export function resolveTurn(input, commands, rng) {
     if (t === lastTurn) ev.last = true;
     ctx.events.push(ev);
   }
+  transfer(ctx);
   const norm = normalizeCommands(state, commands, rng);
   const fired = { A: [], B: [] };
   const count = { A: [], B: [] };   // その側で必殺技を選んだキャラ(連携の倍率)

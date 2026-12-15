@@ -15,17 +15,21 @@ function makeUnit(f, side, i) {
     gauge: 0, gaugeMax: t.gaugeMax,
     mods: [], dots: [], guarding: false, countering: false,
     healBlock: 0, takenSingle: 0, guardMult: 1, guardWide: false,
+    caffeine: 0,   // カフェインチャージを使った回数(中毒で 0 に戻る)
     traitUsed: false, alive: true,
   };
 }
 
 // Fighter = { charId, stats, level? }(育成・愛情度の補正後の値。level が無い・不正なら 1)
 export function createBattle(teamA, teamB) {
-  return {
-    turn: 1,
-    units: [...teamA.map((f, i) => makeUnit(f, 'A', i)), ...teamB.map((f, i) => makeUnit(f, 'B', i))],
-    winner: null,
-  };
+  const units = [...teamA.map((f, i) => makeUnit(f, 'A', i)), ...teamB.map((f, i) => makeUnit(f, 'B', i))];
+  // 特性「予習済み」: その側の全員の必殺ゲージを最初からためておく(同じ側に何人いても1回)
+  for (const side of ['A', 'B']) {
+    const mine = units.filter(u => u.side === side);
+    if (!mine.some(u => u.trait === 'prepared')) continue;
+    for (const u of mine) u.gauge = Math.min(u.gaugeMax, u.gauge + BALANCE.preparedGauge);
+  }
+  return { turn: 1, units, winner: null };
 }
 
 export const getUnit = (state, id) => state.units.find(u => u.id === id);
