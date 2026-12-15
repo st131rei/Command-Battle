@@ -261,3 +261,40 @@
   .hard-box { gap: 2px; }
   #practice:not([hidden]) { padding: 6px 10px 8px; gap: 10px; }
 }
+
+/* ===== メニュー: 大きい札(絵つき)と小さいボタン ===== */
+#menu:not([hidden]) { display: flex; align-items: center; justify-content: center; padding: 10px 14px; overflow-y: auto;
+  background: radial-gradient(ellipse at 50% 40%, rgba(122,92,255,.18), transparent 70%); }
+.m-panel { position: relative; width: min(760px, 100%); display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 26px 22px 16px;
+  border: 1px solid var(--n-line); background: linear-gradient(170deg, rgba(27,31,90,.92), rgba(12,8,36,.94));
+  clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);
+  box-shadow: inset 0 0 40px rgba(122,92,255,.15); }
+.m-title { position: absolute; top: 0; left: 50%; transform: translateX(-50%); margin: 0; padding: 3px 40px; font-size: 16px; font-weight: 900; letter-spacing: .3em;
+  background: linear-gradient(90deg, var(--n-pink), var(--n-purple)); clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
+.m-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: 100%; }
+.m-card { position: relative; height: 112px; padding: 0; overflow: visible; border: 1px solid var(--n-line); border-radius: 0; color: #fff; background: #120a32; }
+.m-card[hidden] { display: none; }
+.m-card .m-pic { position: absolute; inset: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.m-card .m-pic .portrait { width: 100%; height: 100%; }
+.m-card .m-pic .portrait .pic { background-position: 50% 12%; }
+.m-card::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(0deg, rgba(6,8,30,.95) 10%, rgba(6,8,30,.2) 55%, transparent 75%); box-shadow: inset 0 0 0 1px rgba(63,240,255,.15); }
+.m-card b { position: absolute; left: 0; right: 0; bottom: 8px; z-index: 1; font-size: 17px; font-weight: 900; letter-spacing: .08em; text-shadow: 0 0 10px rgba(122,92,255,.9), 0 2px 0 rgba(0,0,0,.6); }
+.m-card .n-badge { z-index: 2; }
+.m-card:active { filter: brightness(1.2); }
+.m-pic-items { background: url(assets/ui/star-shard-card.jpg) center / cover; }
+.m-pic-news { background: radial-gradient(circle at 50% 40%, rgba(255,79,216,.35), transparent 65%), linear-gradient(160deg, #2a1660, #0d0a2a); }
+.m-pic-news .n-ic { width: 46px; height: 46px; margin-bottom: 22px; color: var(--n-cyan); filter: drop-shadow(0 0 8px rgba(63,240,255,.7)); }
+.m-row { display: flex; gap: 12px; justify-content: center; width: 100%; }
+.m-row .n-btn { flex: 0 1 220px; min-height: 46px; font-size: 16px; }
+.m-row.m-small .n-btn { flex-basis: 250px; min-height: 40px; font-size: 14px; }
+.m-close { min-width: 160px; min-height: 44px; margin-top: 2px; }
+@media (max-height: 380px) {
+  .m-panel { gap: 8px; padding: 22px 16px 10px; }
+  .m-card { height: 92px; }
+  .m-row .n-btn { min-height: 42px; } .m-row.m-small .n-btn { min-height: 38px; }
+}
+@media (max-width: 620px) {
+  .m-cards { gap: 8px; } .m-card b { font-size: 14px; letter-spacing: 0; }
+  .m-row.m-small .n-btn { font-size: 13px; }
+}

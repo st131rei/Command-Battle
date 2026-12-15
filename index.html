@@ -77,16 +77,19 @@
         </div>
       </div>
     </section>
-    <section id="menu" class="screen panel" hidden>
-      <h2>メニュー</h2>
-      <button id="btn-profile" class="menu-item">プロフィール</button>
-      <button id="btn-items" class="menu-item">持ち物</button>
-      <button id="btn-news-menu" class="menu-item">お知らせ</button>
-      <button id="btn-rules" class="menu-item">ルールブック</button>
-      <button id="btn-settings" class="menu-item">設定</button>
-      <button id="btn-data" class="menu-item">データの書き出し・読み込み</button>
-      <button id="btn-credits" class="menu-item">クレジット</button>
-      <button id="menu-close" class="back-like">閉じる</button>
+    <section id="menu" class="screen" hidden>
+      <div class="m-panel">
+        <h2 class="m-title">メニュー</h2>
+        <div class="m-cards">
+          <button id="btn-profile" class="m-card"><span class="m-pic"></span><b>プロフィール</b></button>
+          <button id="btn-friends-menu" class="m-card"><span class="m-pic"></span><b>フレンド</b><span id="menu-friends-badge" class="n-badge" hidden></span></button>
+          <button id="btn-items" class="m-card"><span class="m-pic m-pic-items"></span><b>持ち物</b></button>
+          <button id="btn-news-menu" class="m-card"><span class="m-pic m-pic-news"></span><b>お知らせ</b><span id="menu-news-badge" class="n-badge" hidden></span></button>
+        </div>
+        <div class="m-row"><button id="btn-rules" class="n-btn">ルールブック</button><button id="btn-settings" class="n-btn">設定</button></div>
+        <div class="m-row m-small"><button id="btn-data" class="n-btn">データの書き出し・読み込み</button><button id="btn-credits" class="n-btn">クレジット</button></div>
+        <button id="menu-close" class="n-btn m-close">閉じる</button>
+      </div>
     </section>
     <section id="settings" class="screen panel" hidden>
       <h2>設定</h2>

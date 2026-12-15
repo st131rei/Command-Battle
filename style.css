@@ -322,8 +322,6 @@ button.primary { background: #3d6df2; font-size: 20px; padding: 12px 32px; }
 #app { box-sizing: border-box; position: relative; }
 .tabbar { position: absolute; left: env(safe-area-inset-left); right: env(safe-area-inset-right); bottom: env(safe-area-inset-bottom); height: var(--tab-h); display: grid; grid-template-columns: repeat(5, 1fr); background: #0e1220; border-top: 1px solid #2a3350; z-index: 20; }
 .tabbar[hidden] { display: none; }
-#menu .menu-item { min-width: 280px; min-height: 46px; font-size: 17px; }
-#menu .back-like { min-width: 140px; min-height: 44px; }
 
 /* 画面のキャラ絵(バトル以外) */
 .portrait { position: relative; }

@@ -108,6 +108,7 @@ function show(id) {
   drawWallet();
   const tab = TAB_OF[id] || id;
   for (const b of $('tabbar').querySelectorAll('button')) b.classList.toggle('on', b.dataset.tab === tab);
+  if (id === 'menu') drawMenu();
   if (id === 'home') { renderHomeProfile(); renderHomeChar(); try { friends.countRequests(); } catch { /* 起動直後はまだ無い */ } }
   // 対戦の申し込みは、タブの画面とフレンドの画面でだけ出す(対戦中などに残らないように)
   if (!tabbed && id !== 'friends') { try { friends.hideInvite(); } catch { /* 起動直後はまだ無い */ } }
@@ -123,6 +124,7 @@ function openTab(id) {
   else show(id);
 }
 $('menu-btn').append(icon('menu'));
+document.querySelector('#menu .m-pic-news').append(icon('news'));
 for (const b of $('tabbar').querySelectorAll('button')) {
   b.prepend(icon(b.dataset.icon));
   b.addEventListener('click', () => { audio.playSe('se-tap'); openTab(b.dataset.tab); });
@@ -384,6 +386,16 @@ $('practice-back').addEventListener('click', () => { audio.playSe('se-tap'); sho
 $('arena-cpu-desc').textContent = `強さを Lv1〜${CPU_MAX} から選べる。勝つと星片がもらえる`;
 // カードの絵: 手持ちの SSR から(足りなければ全キャラから)重ならない3人。起動中は同じ3人
 let arenaPics = null;
+// メニューの札の絵: プロフィールは自分のアイコンのキャラ、フレンドは持っている(無ければ誰か)SSR。開くたびには変えない
+let menuFriendPic = null;
+function drawMenu() {
+  const pic = (id, c) => $(id).querySelector('.m-pic').replaceChildren(...(c ? [portrait({ ...CHARACTERS[c], charId: c }, 'bust')] : []));
+  const shown = Object.keys(CHARACTERS).filter(id => !CHARACTERS[id].hidden);
+  const owned = ownedIds(save).filter(id => !CHARACTERS[id].hidden);
+  pic('btn-profile', save.profile.icon || owned[0] || shown[0]);
+  menuFriendPic ??= (owned.filter(id => CHARACTERS[id].rank === 'SSR')[0] || shown.filter(id => CHARACTERS[id].rank === 'SSR')[1] || shown[0]);
+  pic('btn-friends-menu', menuFriendPic);
+}
 function drawArena() {
   if (!arenaPics) {
     const shown = Object.keys(CHARACTERS).filter(id => !CHARACTERS[id].hidden);
@@ -472,7 +484,7 @@ const teamFirst = () => { friends.reopen(); $('fr-msg').textContent = '先に「
 let friendsFrom = 'home';
 const friends = createFriends({
   onBack: () => show(friendsFrom),
-  onRequests: n => { $('friends-badge').hidden = !n; $('friends-badge').textContent = String(n); },
+  onRequests: n => { for (const b of [$('friends-badge'), $('menu-friends-badge')]) { b.hidden = !n; b.textContent = String(n); } },
   show, getSave, setSave, audio, storage,
   canPopup: () => onTabScreen() || !$('friends').hidden,
   onRealtime: f => {
@@ -519,6 +531,8 @@ const openFriendsTab = () => friends.reopen();
 // サーバーのルールを入れて2人で通しの確認が済むまで、フレンドのボタンは出さない(2026-12-14)
 const FRIENDS_READY = true;
 $('btn-friends').hidden = !FRIENDS_READY;
+$('btn-friends-menu').hidden = !FRIENDS_READY;
+$('btn-friends-menu').addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); friendsFrom = 'menu'; friends.open(); });
 $('arena-friends').hidden = !FRIENDS_READY;
 $('btn-friends').addEventListener('click', () => { audio.playSe('se-tap'); friendsFrom = 'home'; friends.open(); });
 if (FRIENDS_READY) friends.init();
@@ -631,8 +645,7 @@ const NEWS_KEY = 'cb-news-seen';
 const newsSeen = () => { try { return localStorage.getItem(NEWS_KEY); } catch { return null; } };
 function drawNewsBadge() {
   const n = unreadCount(NEWS, newsSeen());
-  $('news-badge').hidden = !n;
-  $('news-badge').textContent = String(n);
+  for (const b of [$('news-badge'), $('menu-news-badge')]) { b.hidden = !n; b.textContent = String(n); }
 }
 let newsFrom = 'home';
 function openNews(from) {
