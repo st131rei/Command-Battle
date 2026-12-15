@@ -502,7 +502,7 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
 .gacha-card.stone .tag { color: #e3b4ff; font-weight: 800; }
 
 /* ルールブック */
-#rules:not([hidden]) { display: flex; gap: 10px; padding: 8px 10px; height: 100%; box-sizing: border-box; }
+#rules:not([hidden]), #news:not([hidden]) { display: flex; gap: 10px; padding: 8px 10px; height: 100%; box-sizing: border-box; }
 .rb-side { width: 22%; min-width: 140px; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
 .rb-side h2 { margin: 0 0 2px; font-size: 18px; }
 .rb-tabs { display: flex; flex-direction: column; gap: 5px; overflow-y: auto; min-height: 0; flex: 1; }
@@ -640,3 +640,9 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
 .fr-head .pf-badge { padding-right: 10px; }
 .fr-cm { font-size: 11px; color: #f0e6d0; }
 .pf-info .rd-bar { flex: none; height: 8px; }
+
+/* お知らせ */
+.news-btn { position: relative; min-width: 160px; min-height: 40px; }
+.news-badge { position: absolute; top: -7px; right: -7px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #e0344f; color: #fff; font-size: 12px; font-weight: 900; line-height: 20px; }
+.news-badge[hidden] { display: none; }
+.rb-tabs button.new::after { content: 'NEW'; margin-left: 6px; font-size: 10px; color: #ff6b81; }

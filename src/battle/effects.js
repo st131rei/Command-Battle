@@ -179,7 +179,7 @@ export function applySkill(ctx, actor, skill, targetId, opts = {}) {
         break;
     }
   }
-  // 追加効果: 本体のあとに、同じ対象指定で順に(連携倍率などは本体だけ)
+  // 追加効果: 本体のあとに、同じ対象指定で順に(アンカーの倍率などは本体だけ)
   for (const extra of skill.also || []) {
     if (!actor.alive) break;
     // 本体と同じ種類の単体対象なら本体が実際に当たった相手へ(身代わりの判定はもうしない)

@@ -24,6 +24,7 @@
         <button id="btn-join" class="primary">部屋に入る</button>
       </div>
       <button id="btn-friends" class="primary friends-btn">フレンド</button>
+      <button id="btn-news" class="news-btn">お知らせ<span id="news-badge" class="news-badge" hidden></span></button>
       <p id="home-team" class="note"></p>
       <p id="install-hint" class="note hint" hidden>ホーム画面に追加すると、全画面で遊べます</p>
     </section>
@@ -63,6 +64,7 @@
       <h2>メニュー</h2>
       <button id="btn-profile" class="menu-item">プロフィール</button>
       <button id="btn-items" class="menu-item">持ち物</button>
+      <button id="btn-news-menu" class="menu-item">お知らせ</button>
       <button id="btn-rules" class="menu-item">ルールブック</button>
       <button id="btn-settings" class="menu-item">設定</button>
       <button id="btn-data" class="menu-item">データの書き出し・読み込み</button>
@@ -90,6 +92,10 @@
     <section id="rules" class="screen" hidden>
       <div class="rb-side"><h2>ルールブック</h2><div id="rb-tabs" class="rb-tabs"></div><button class="back">もどる</button></div>
       <div id="rb-body" class="rb-body"></div>
+    </section>
+    <section id="news" class="screen" hidden>
+      <div class="rb-side"><h2>お知らせ</h2><div id="news-tabs" class="rb-tabs"></div><button class="back">もどる</button></div>
+      <div id="news-body" class="rb-body"></div>
     </section>
     <section id="credits" class="screen panel" hidden>
       <h2>クレジット</h2>

@@ -11,6 +11,7 @@ import { cpuCommands } from './battle/ai.js';
 import { CPU_MAX, cpuLevel, buildCpuTeam, cpuStoneMult, hardBand } from './game/cpu.js';
 import { powerOfStats } from './game/power.js';
 import { rulebook } from './ui/rulebook.js';
+import { NEWS, unreadCount } from './game/news.js';
 import { recordBattle, resultOf, rankText, rankOf } from './game/profile.js';
 import { openProfile, profileBadge } from './ui/profile-screen.js';
 import { createFriends } from './ui/friends-screen.js';
@@ -513,6 +514,40 @@ $('btn-rules').addEventListener('click', () => {
   open(book[0]);
   show('rules');
 });
+// ---- お知らせ(更新履歴)。最後に開いたときの先頭の id を覚えて、新しいものに印を付ける ----
+const NEWS_KEY = 'cb-news-seen';
+const newsSeen = () => { try { return localStorage.getItem(NEWS_KEY); } catch { return null; } };
+function drawNewsBadge() {
+  const n = unreadCount(NEWS, newsSeen());
+  $('news-badge').hidden = !n;
+  $('news-badge').textContent = String(n);
+}
+let newsFrom = 'home';
+function openNews(from) {
+  newsFrom = from;
+  const unread = unreadCount(NEWS, newsSeen());
+  try { localStorage.setItem(NEWS_KEY, NEWS[0].id); } catch { /* 覚えられなくても読める */ }
+  drawNewsBadge();
+  const tabs = $('news-tabs'), body = $('news-body');
+  const open = n => {
+    for (const b of tabs.children) b.classList.toggle('on', b.dataset.id === n.id);
+    const h = document.createElement('div'); h.className = 'gd-h'; h.textContent = `${n.date.replace(/-/g, '/')}  ${n.title}`;
+    body.replaceChildren(h, ...n.body.map(t => { const p = document.createElement('p'); p.textContent = '・' + t; return p; }));
+    body.scrollTop = 0;
+  };
+  tabs.replaceChildren(...NEWS.map((n, i) => {
+    const b = document.createElement('button'); b.dataset.id = n.id; b.onclick = () => open(n);
+    b.textContent = `${n.date.slice(5).replace('-', '/')} ${n.title}`;
+    if (i < unread) b.classList.add('new');
+    return b;
+  }));
+  open(NEWS[0]);
+  show('news');
+}
+$('btn-news').addEventListener('click', () => { audio.playSe('se-tap'); openNews('home'); });
+$('btn-news-menu').addEventListener('click', () => openNews('menu'));
+$('news').querySelector('.back').addEventListener('click', () => show(newsFrom));
+drawNewsBadge();
 $('btn-credits').addEventListener('click', async () => {
   show('credits');
   const box = $('credits-text');
