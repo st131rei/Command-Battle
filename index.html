@@ -148,17 +148,21 @@
         <button id="gacha-result-close" class="cd-close">閉じる</button>
       </div>
     </section>
-    <section id="roster" class="screen" hidden>
-      <div class="roster-list">
-        <div class="roster-head"><span>キャラ</span><span>飴 <b id="roster-candy">0</b> 聖晶 <b id="roster-shards">0</b></span></div>
-        <div id="roster-items"></div>
+    <section id="upgrade" class="screen" hidden>
+      <div class="u-left"><div id="upgrade-pic" class="u-pic"></div><div class="h-bubble u-bubble"><b id="upgrade-speaker"></b><p>育てたいキャラを選んでね。チームの組み合わせも大事だよ</p></div></div>
+      <div class="u-right">
+        <button id="up-roster" class="a-card u-card"><span class="a-pic"></span><span class="a-text"><span class="n-tag">育てる</span><b>キャラクター強化</b><small>Lv・覚醒・ステータス</small></span></button>
+        <button id="up-teams" class="a-card u-card"><span class="a-pic"></span><span class="a-text"><span class="n-tag cyan">組む</span><b>チーム編成</b><small>3人の編成を3つまで</small></span></button>
+        <button id="up-stones" class="n-btn u-small">覚醒石変換</button>
       </div>
-      <div id="roster-detail" class="roster-detail"></div>
     </section>
+    <section id="roster" class="screen" hidden></section>
+    <section id="stones" class="screen" hidden></section>
     <section id="teams" class="screen" hidden>
       <div class="teams-top">
         <div id="teams-tabs" class="teams-tabs"></div>
         <button id="teams-use" class="primary">この編成を使う</button>
+        <button id="teams-back" class="n-btn">もどる</button>
       </div>
       <div id="teams-slots" class="teams-slots"></div>
       <p id="teams-msg" class="note"></p>
@@ -206,8 +210,7 @@
     <nav id="tabbar" class="tabbar n-tabbar" hidden>
       <button data-tab="home" data-icon="home">ホーム</button>
       <button data-tab="gacha" data-icon="gacha">ガチャ</button>
-      <button data-tab="roster" data-icon="chara">キャラ</button>
-      <button data-tab="teams" data-icon="team">編成</button>
+      <button data-tab="upgrade" data-icon="team">強化・編成</button>
       <button data-tab="arena" data-icon="battle">バトル</button>
     </nav>
   </div>

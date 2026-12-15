@@ -22,6 +22,7 @@ import { aliveUnits } from './battle/state.js';
 import { openGacha } from './ui/gacha-screen.js';
 import { openRoster } from './ui/roster-screen.js';
 import { openDeep } from './ui/deep-screen.js';
+import { openStones } from './ui/stones-screen.js';
 import { openTeams } from './ui/team-screen.js';
 import { portrait } from './ui/portrait.js';
 import { icon, awakenStone } from './ui/icons.js';
@@ -31,7 +32,7 @@ import { activeTeam, activeSlot, fightersOf, randomTeam } from './game/teams.js'
 
 const $ = id => document.getElementById(id);
 // 公開の直後は、ブラウザが古い index.html と新しいプログラムを混ぜて読むことがある。画面の部品が足りなければ1回だけ読み込み直す
-if (!$('topbar') || !$('arena') || !$('btn-friends-menu') || !$('deep')) {
+if (!$('topbar') || !$('arena') || !$('btn-friends-menu') || !$('deep') || !$('upgrade')) {
   let again = false;
   try { again = !sessionStorage.getItem('cb-reloaded'); if (again) sessionStorage.setItem('cb-reloaded', '1'); } catch { /* 読み込み直さない */ }
   if (again) location.reload();
@@ -72,15 +73,16 @@ window.addEventListener('storage', e => {
   const open = [...TABS, ...Object.keys(TAB_OF)].find(t => !$(t).hidden);
   drawWallet();
   if (open === 'home') { renderHomeProfile(); if (!$('home-team').classList.contains('warn')) renderHomeTeam(); }
-  else if (open && open !== 'arena') openTab(open);
+  else if ((open === 'roster' || open === 'stones') && view) view.refresh();
+  else if (open && open !== 'arena' && open !== 'deep') openTab(open);
 });
 
 // ---- 画面とタブ ----
 // 下のタブで切り替える画面。右上の ≡ はメニュー(設定・データ・クレジット)
 // 2026-12-15 UI 大改善: 「対戦」「CPU戦」のタブを「バトル」(arena)にまとめた。CPU戦(practice)はバトルの中の画面で、タブと上の帯は出したまま
-const TABS = ['home', 'gacha', 'roster', 'teams', 'arena'];
-const TAB_OF = { practice: 'arena', deep: 'roster' };
-const TITLES = { home: '', gacha: 'ガチャ', roster: 'キャラ', teams: '編成', arena: 'バトル', practice: 'CPU戦', deep: '深層解放' };
+const TABS = ['home', 'gacha', 'upgrade', 'arena'];   // 2026-12-15 段階②: キャラ・編成を「強化・編成」にまとめた
+const TAB_OF = { practice: 'arena', roster: 'upgrade', teams: 'upgrade', stones: 'upgrade', deep: 'upgrade' };
+const TITLES = { upgrade: '強化・編成', roster: 'キャラクター強化', teams: 'チーム編成', stones: '覚醒石変換', home: '', gacha: 'ガチャ', arena: 'バトル', practice: 'CPU戦', deep: '深層解放' };
 const withTabs = id => TABS.includes(id) || Object.hasOwn(TAB_OF, id);
 let lastTab = 'home';
 const onTabScreen = () => TABS.some(t => !$(t).hidden) || Object.keys(TAB_OF).some(t => !$(t).hidden);
@@ -116,18 +118,23 @@ function show(id) {
   if (id === 'home') renderHomeTeam();
   if (id === 'practice') renderPracticeTeam();
   if (id === 'arena') drawArena();
+  if (id === 'upgrade') drawUpgrade();
 }
 // 深層解放(2026-12-15): 高難度コンテンツ(深層の雫が手に入る)と一緒に公開するまで隠す
 const DEEP_READY = false;
+const toUpgrade = () => openTab('upgrade');
 function goDeep(charId) {
   const ctx = { show, getSave, setSave, audio };
-  openDeep({ ...ctx, charId, onBack: () => openRoster({ ...ctx, onDeep: goDeep, start: charId }) });
+  openDeep({ ...ctx, charId, onBack: () => { view = openRoster({ ...ctx, onDeep: goDeep, start: charId, onBack: toUpgrade }); } });
 }
+let view = null;   // 開いている「キャラクター強化」「覚醒石変換」(別のタブで保存されたら描き直す)
 function openTab(id) {
   const ctx = { show, getSave, setSave, audio };
+  view = null;
   if (id === 'gacha') openGacha(ctx);
-  else if (id === 'roster') openRoster({ ...ctx, onDeep: DEEP_READY ? goDeep : null });
+  else if (id === 'roster') view = openRoster({ ...ctx, onDeep: DEEP_READY ? goDeep : null, onBack: toUpgrade });
   else if (id === 'teams') openTeams(ctx);
+  else if (id === 'stones') view = openStones({ ...ctx, onBack: toUpgrade });
   else show(id);
 }
 $('menu-btn').append(icon('menu'));
@@ -403,6 +410,26 @@ function drawMenu() {
   menuFriendPic ??= (owned.filter(id => CHARACTERS[id].rank === 'SSR')[0] || shown.filter(id => CHARACTERS[id].rank === 'SSR')[1] || shown[0]);
   pic('btn-friends-menu', menuFriendPic);
 }
+// 強化・編成の入口: 左にキャラ(手持ちからランダム)、右に「キャラクター強化」「チーム編成」の札と「覚醒石変換」
+let upgradePics = null;
+function drawUpgrade() {
+  const shown = Object.keys(CHARACTERS).filter(id => !CHARACTERS[id].hidden);
+  const owned = ownedIds(save).filter(id => !CHARACTERS[id].hidden);
+  const pool = owned.length ? owned : shown;
+  if (!upgradePics) {   // 3枚は違うキャラ(足りなければ全キャラから足す)
+    const mix = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+    upgradePics = [...mix(pool), ...mix(shown.filter(id => !pool.includes(id)))].slice(0, 3);
+  }
+  const put = (box, c) => box.replaceChildren(portrait({ ...CHARACTERS[c], charId: c }, 'bust'));
+  put($('upgrade-pic'), upgradePics[0]);
+  $('upgrade-speaker').textContent = CHARACTERS[upgradePics[0]].name;
+  put($('up-roster').querySelector('.a-pic'), upgradePics[1]);
+  put($('up-teams').querySelector('.a-pic'), upgradePics[2]);
+}
+$('up-roster').addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); openTab('roster'); });
+$('up-teams').addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); openTab('teams'); });
+$('up-stones').addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); openTab('stones'); });
+$('teams-back').addEventListener('click', () => { audio.playSe('se-tap'); openTab('upgrade'); });
 function drawArena() {
   if (!arenaPics) {
     const shown = Object.keys(CHARACTERS).filter(id => !CHARACTERS[id].hidden);

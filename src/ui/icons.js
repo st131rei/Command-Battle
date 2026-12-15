@@ -10,7 +10,23 @@ export const ICONS = {
   friends: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.6 3.2-5.5 6.5-5.5 1.6 0 3 .4 4.1 1.2M18 13v7M14.5 16.5h7',
   menu: 'M4 6.5h16M4 12h16M4 17.5h16',
   close: 'M6 6l12 12M18 6 6 18',
+  // 技・特性(2026-12-15 段階②)
+  attack: 'M14.5 3.5H20.5V9.5L9 21 3 15zM5 13l6 6M3 21l2.5-2.5',
+  guard: 'M12 2.8 19.5 5.5v6c0 4.6-3.1 8.2-7.5 9.7C7.6 19.7 4.5 16.1 4.5 11.5v-6z',
+  heal: 'M9.5 3.5h5v6h6v5h-6v6h-5v-6h-6v-5h6z',
+  poison: 'M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11zM9.5 14.5a2.5 2.5 0 0 0 2.5 2.5',
+  buff: 'M12 20V5M5.5 11.5 12 5l6.5 6.5M5 20h14',
+  debuff: 'M12 4v15M5.5 12.5 12 19l6.5-6.5M5 4h14',
+  gauge: 'M13.5 2.5 5 13.5h6l-1.5 8 8.5-11h-6z',
+  counter: 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',
+  mp: 'M12 3.5l2.2 5 5.3.5-4 3.6 1.2 5.2L12 15l-4.7 2.8 1.2-5.2-4-3.6 5.3-.5zM12 21v0',
+  trait: 'M12 2.5 21 12l-9 9.5L3 12zM12 7.5 16.5 12 12 16.5 7.5 12z',
+  back: 'M15 5 8 12l7 7',
+  next: 'M9 5l7 7-7 7',
 };
+// 技の種類 → アイコン
+export const skillIcon = sk => (sk.kind === 'buff' && sk.stat === 'gauge' ? 'gauge'
+  : { attack: 'attack', guard: 'guard', heal: 'heal', poison: 'poison', buff: 'buff', debuff: 'debuff', gauge: 'gauge', counter: 'counter', mp: 'mp', healBlock: 'debuff', reaction: 'counter' }[sk.kind] || 'attack');
 
 const NS = 'http://www.w3.org/2000/svg';
 export function icon(name) {
