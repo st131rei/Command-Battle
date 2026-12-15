@@ -1,3 +1,4 @@
+import { deepEffects } from './deep.js';
 import { CHARACTERS, playableIds } from '../data/characters.js';
 import { statsOf, levelOf } from './growth.js';
 
@@ -42,9 +43,13 @@ export function activeTeam(save) {
   return teamsOf(save)[activeSlot(save)];
 }
 
-export const fightersOf = (save, ids) => ids.map(id => ({
-  charId: id, stats: statsOf(id, save.roster[id]), level: levelOf(save.roster[id].exp).level,
-}));
+// 深層解放の特別な効果は 0 でないものだけ deep に載せる(無ければ今までと同じ形)
+export const deepPayload = own => { const e = Object.entries(deepEffects(own)).filter(([, v]) => v > 0); return e.length ? Object.fromEntries(e) : null; };
+export const fightersOf = (save, ids) => ids.map(id => {
+  const f = { charId: id, stats: statsOf(id, save.roster[id]), level: levelOf(save.roster[id].exp).level };
+  const deep = deepPayload(save.roster[id]);
+  return deep ? { ...f, deep } : f;
+});
 
 // 練習の相手など: 遊べるキャラからランダムに3人(同じ友人は1人まで)
 export function randomTeam(rng) {

@@ -1,13 +1,17 @@
 import { CHARACTERS } from '../data/characters.js';
 import { BALANCE } from '../data/balance.js';
 
+// 深層解放の特別な効果(fighter.deep)。無い・おかしい値は 0
+const deepNum = (f, k) => { const v = f.deep?.[k]; return typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0; };
+
 function makeUnit(f, side, i) {
   const t = CHARACTERS[f.charId];
   return {
     id: side + i, side, charId: f.charId, friend: t.friend, name: t.name, rank: t.rank,
     level: Number.isInteger(f.level) && f.level >= 1 ? f.level : 1,
     trait: t.trait, trait2: t.trait2 ?? null,
-    stats: { ...f.stats }, hp: f.stats.hp, mp: Math.floor(f.stats.mp * BALANCE.mpStart),   // MP は最大の半分から
+    stats: { ...f.stats }, hp: f.stats.hp, mp: Math.floor(f.stats.mp * Math.min(1, BALANCE.mpStart + deepNum(f, 'mpStart'))),   // MP は最大の半分から(深層解放で増える)
+    deep: { dmgUp: deepNum(f, 'dmgUp'), dmgDown: deepNum(f, 'dmgDown'), crit: deepNum(f, 'crit'), mpStart: deepNum(f, 'mpStart'), gauge: deepNum(f, 'gauge') },
     gauge: 0, gaugeMax: t.gaugeMax,
     mods: [], dots: [], guarding: false, countering: false,
     healBlock: 0, takenSingle: 0, guardMult: 1,

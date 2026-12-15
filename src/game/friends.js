@@ -26,8 +26,8 @@ export const isOnline = (seen, now) => typeof seen === 'number' && now - seen < 
 export function defenseOf(save) {
   const ids = activeTeam(save);
   if (!ids) return null;
-  const fighters = fightersOf(save, ids).map(f => ({ charId: f.charId, stats: { ...f.stats } }));
-  return { fighters, power: fighters.reduce((a, f) => a + powerOfStats(f.charId, f.stats), 0) };
+  const fighters = fightersOf(save, ids).map(f => ({ charId: f.charId, stats: { ...f.stats }, ...(f.deep ? { deep: { ...f.deep } } : {}) }));
+  return { fighters, power: fighters.reduce((a, f) => a + powerOfStats(f.charId, f.stats, f.deep), 0) };
 }
 // サーバーから読んだ防衛編成が使えるか(古い版・壊れたデータで止まらないように)
 export const validDefense = d => !!d && Array.isArray(d.fighters) && d.fighters.length === 3

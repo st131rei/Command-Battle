@@ -7,7 +7,8 @@ export function addGauge(ctx, unit, amount) {
   if (!unit.alive) return;
   // 速読など: 必殺ゲージの上昇量の倍率(mods の stat 'gauge')
   const boost = unit.mods.filter(m => m.stat === 'gauge').reduce((a, m) => a * m.mult, 1);
-  const v = Math.min(unit.gaugeMax, unit.gauge + Math.round(amount * boost));
+  const g = unit.deep?.gauge || 0;   // 深層解放: たまりやすい(端数は切り捨て)
+  const v = Math.min(unit.gaugeMax, unit.gauge + (g ? Math.floor(amount * boost * (1 + g) + 1e-9) : Math.round(amount * boost)));
   if (v === unit.gauge) return;
   unit.gauge = v;
   ctx.events.push({ type: 'gauge', unit: unit.id, value: v });
