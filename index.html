@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Command-Battle">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ui.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js" integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -169,13 +170,20 @@
       <button id="lobby-cancel" class="back-like">やめる</button>
     </section>
     <section id="battle" class="screen" hidden></section>
-    <button id="menu-btn" class="menu-btn" aria-label="メニュー" hidden><i></i><i></i><i></i></button>
-    <nav id="tabbar" class="tabbar" hidden>
-      <button data-tab="home">対戦</button>
-      <button data-tab="gacha">ガチャ</button>
-      <button data-tab="roster">キャラ</button>
-      <button data-tab="teams">編成</button>
-      <button data-tab="practice">CPU戦</button>
+    <section id="arena" class="screen" hidden></section>
+    <header id="topbar" class="n-topbar" hidden>
+      <div id="topbar-title" class="n-title"></div>
+      <span class="n-spacer"></span>
+      <span class="n-coin star" title="星片"><i></i>星片<b id="topbar-stars">0</b></span>
+      <span class="n-coin candy" title="飴"><i></i>飴<b id="topbar-candy">0</b></span>
+      <button id="menu-btn" class="menu-btn" aria-label="メニュー" hidden></button>
+    </header>
+    <nav id="tabbar" class="tabbar n-tabbar" hidden>
+      <button data-tab="home" data-icon="home">ホーム</button>
+      <button data-tab="gacha" data-icon="gacha">ガチャ</button>
+      <button data-tab="roster" data-icon="chara">キャラ</button>
+      <button data-tab="teams" data-icon="team">編成</button>
+      <button data-tab="arena" data-icon="battle">バトル</button>
     </nav>
   </div>
   <div id="fr-invite" class="fr-invite" hidden><div class="notice-box"><p id="fr-invite-text"></p><div class="home-row"><button id="fr-invite-ok" class="primary">受ける</button><button id="fr-invite-no">断る</button></div></div></div>

@@ -324,16 +324,9 @@ button.primary { background: #3d6df2; font-size: 20px; padding: 12px 32px; }
 #home-team.warn { color: #ff9a7a; font-weight: 800; }
 
 /* ---- タブ・メニュー(2026-12-13) ---- */
-:root { --tab-h: 50px; }
 #app { box-sizing: border-box; position: relative; }
-#app.tabbed > .screen { height: calc(100% - var(--tab-h)); box-sizing: border-box; padding-right: 52px !important; }
 .tabbar { position: absolute; left: env(safe-area-inset-left); right: env(safe-area-inset-right); bottom: env(safe-area-inset-bottom); height: var(--tab-h); display: grid; grid-template-columns: repeat(5, 1fr); background: #0e1220; border-top: 1px solid #2a3350; z-index: 20; }
 .tabbar[hidden] { display: none; }
-.tabbar button { background: none; border-radius: 0; font-size: 15px; font-weight: 800; color: #8a93b0; border-top: 3px solid transparent; }
-.tabbar button.on { color: #fff; border-top-color: #3d6df2; background: #18203a; }
-.menu-btn { position: absolute; top: calc(env(safe-area-inset-top) + 8px); right: calc(env(safe-area-inset-right) + 8px); width: 42px; height: 42px; padding: 10px 9px; display: flex; flex-direction: column; justify-content: space-between; background: #2c3140; z-index: 21; }
-.menu-btn[hidden] { display: none; }
-.menu-btn i { display: block; height: 3px; border-radius: 2px; background: #e8ecff; }
 #menu .menu-item { min-width: 280px; min-height: 46px; font-size: 17px; }
 #menu .back-like { min-width: 140px; min-height: 44px; }
 

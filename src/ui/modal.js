@@ -1,0 +1,63 @@
+import { icon } from './icons.js';
+
+// 共通のポップアップ(2026-12-15 UI 大改善): 上に題名の帯と ×、中身、下に横並びのボタン
+// actions: [{ label, primary, onClick }]。onClick が false を返したら閉じない
+// × ・背景・Esc で閉じると onClose
+export function openModal({ title, body, actions = [], onClose = null }) {
+  const root = document.createElement('div');
+  root.className = 'n-modal';
+  const box = document.createElement('div');
+  box.className = 'n-modal-box';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-label', title);
+
+  const head = document.createElement('div');
+  head.className = 'n-modal-head';
+  const t = document.createElement('div');
+  t.className = 'n-title';
+  t.textContent = title;
+  const x = document.createElement('button');
+  x.className = 'n-iconbtn';
+  x.setAttribute('aria-label', '閉じる');
+  x.append(icon('close'));
+  head.append(t, x);
+
+  const main = document.createElement('div');
+  main.className = 'n-modal-body';
+  main.append(...[].concat(body ?? []));
+
+  const foot = document.createElement('div');
+  foot.className = 'n-modal-foot';
+  let closed = false;
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    root.remove();
+    document.removeEventListener('keydown', onKey);
+  };
+  const cancel = () => { if (closed) return; close(); onClose?.(); };
+  const onKey = e => { if (e.key === 'Escape') cancel(); };
+  for (const a of actions) {
+    const b = document.createElement('button');
+    b.className = 'n-btn' + (a.primary ? ' primary' : '');
+    b.textContent = a.label;
+    b.addEventListener('click', () => {
+      if (closed) return;
+      if (a.onClick) {
+        // 押した処理を動かしてから、このポップアップだけを閉じる(false を返したら開いたまま)
+        const keep = a.onClick() === false;
+        if (!keep) close();
+      } else cancel();
+    });
+    foot.append(b);
+  }
+  if (!actions.length) foot.hidden = true;
+
+  x.addEventListener('click', cancel);
+  root.addEventListener('click', e => { if (e.target === root) cancel(); });
+  document.addEventListener('keydown', onKey);
+  box.append(head, main, foot);
+  root.append(box);
+  document.body.append(root);
+  return { close };
+}

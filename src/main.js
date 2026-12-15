@@ -23,6 +23,8 @@ import { openGacha } from './ui/gacha-screen.js';
 import { openRoster } from './ui/roster-screen.js';
 import { openTeams } from './ui/team-screen.js';
 import { portrait } from './ui/portrait.js';
+import { icon } from './ui/icons.js';
+import { openModal } from './ui/modal.js';
 import { activeTeam, activeSlot, fightersOf, randomTeam } from './game/teams.js';
 
 const $ = id => document.getElementById(id);
@@ -44,6 +46,7 @@ const getSave = () => save;
 let warnedNewer = false;
 function setSave(next) {
   save = next;
+  drawWallet();
   if (writeSave(storage, save) || warnedNewer || !newerSaved(storage)) return;
   // 新しい版のページで保存されている: この古いページで遊んだ分は保存されないので、読み込み直してもらう
   warnedNewer = true;
@@ -55,23 +58,37 @@ window.addEventListener('storage', e => {
   if (e.key !== SAVE_KEY) return;
   save = loadSave(storage);
   // 開いている画面を読み直した内容で描き直す
-  const open = TABS.find(t => !$(t).hidden);
+  const open = [...TABS, ...Object.keys(TAB_OF)].find(t => !$(t).hidden);
   if (open) openTab(open);
 });
 
 // ---- 画面とタブ ----
 // 下のタブで切り替える画面。右上の ≡ はメニュー(設定・データ・クレジット)
-const TABS = ['home', 'gacha', 'roster', 'teams', 'practice'];
+// 2026-12-15 UI 大改善: 「対戦」「CPU戦」のタブを「バトル」(arena)にまとめた。CPU戦(practice)はバトルの中の画面で、タブと上の帯は出したまま
+const TABS = ['home', 'gacha', 'roster', 'teams', 'arena'];
+const TAB_OF = { practice: 'arena' };
+const TITLES = { home: '', gacha: 'ガチャ', roster: 'キャラ', teams: '編成', arena: 'バトル', practice: 'CPU戦' };
+const withTabs = id => TABS.includes(id) || Object.hasOwn(TAB_OF, id);
 let lastTab = 'home';
-const onTabScreen = () => TABS.some(t => !$(t).hidden);
+const onTabScreen = () => TABS.some(t => !$(t).hidden) || Object.keys(TAB_OF).some(t => !$(t).hidden);
+// 上の帯の数(星片・飴)。お金が動く所の後でも呼ぶ
+function drawWallet() {
+  $('topbar-stars').textContent = String(save.stones);
+  $('topbar-candy').textContent = String(save.candy);
+}
 function show(id) {
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
-  const tabbed = TABS.includes(id);
-  if (tabbed) lastTab = id;
+  const tabbed = withTabs(id);
+  if (TABS.includes(id)) lastTab = id;
   $('app').classList.toggle('tabbed', tabbed);
+  $('app').classList.toggle('neon', id !== 'battle');
   $('tabbar').hidden = !tabbed;
-  $('menu-btn').hidden = !tabbed;
-  for (const b of $('tabbar').querySelectorAll('button')) b.classList.toggle('on', b.dataset.tab === id);
+  $('topbar').hidden = !tabbed;
+  $('topbar-title').textContent = TITLES[id] ?? '';
+  $('menu-btn').hidden = !tabbed || id === 'home';   // ホームは右の列にメニューがある
+  drawWallet();
+  const tab = TAB_OF[id] || id;
+  for (const b of $('tabbar').querySelectorAll('button')) b.classList.toggle('on', b.dataset.tab === tab);
   if (id === 'home') renderHomeProfile();
   // 対戦の申し込みは、タブの画面とフレンドの画面でだけ出す(対戦中などに残らないように)
   if (!tabbed && id !== 'friends') { try { friends.hideInvite(); } catch { /* 起動直後はまだ無い */ } }
@@ -85,7 +102,9 @@ function openTab(id) {
   else if (id === 'teams') openTeams(ctx);
   else show(id);
 }
+$('menu-btn').append(icon('menu'));
 for (const b of $('tabbar').querySelectorAll('button')) {
+  b.prepend(icon(b.dataset.icon));
   b.addEventListener('click', () => { audio.playSe('se-tap'); openTab(b.dataset.tab); });
 }
 $('menu-btn').addEventListener('click', () => { audio.playSe('se-tap'); show('menu'); });
