@@ -1,6 +1,6 @@
 import { activeTeam, fightersOf } from './teams.js';
 import { powerOfStats } from './power.js';
-import { knownFighter } from '../net/host.js';
+import { knownFighter } from './fighter-check.js';
 
 // フレンドと PvP の、サーバーに依存しない部分(2026-12-14)。DOM・Firebase に触れない
 export const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // 見間違えやすい I・O・0・1 を除く
