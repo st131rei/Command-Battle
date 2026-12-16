@@ -61,3 +61,17 @@ test('強敵戦: 時間切れは画面の真ん中に出る', () => {
   const beats = buildTimeline(r.events, s, 'A');
   assert.ok(beats.some(b => (b.fx || []).some(f => f.type === 'banner' && f.text === '時間切れ！')));
 });
+
+test('強敵戦: 強敵と味方が同時に全滅したら、強敵を倒した A の勝ち(引き分けにしない)', () => {
+  // 全員の HP を 1 にして、終わりの継続ダメージで両方倒れる形
+  const s = createBattle(team(), [{ ...fighter(), hp: 1 }], { lastTurn: 10, raid: true });
+  for (const u of s.units) { u.hp = 1; u.dots.push({ kind: 'poison', dmg: 50, turns: 2, from: u.side === 'A' ? 'B0' : 'A0' }); }
+  const guardAll = st => Object.fromEntries(st.units.map(u => [u.id, { skill: 1, target: u.id }]));   // 全員かばう(攻撃しない)
+  const r = resolveTurn(s, guardAll(s), makeRng(1));
+  assert.ok(!r.state.units.some(u => u.alive));
+  assert.equal(r.state.winner, 'A');
+  // 普段の対戦は今までどおり引き分け
+  const t = createBattle(team(), team());
+  for (const u of t.units) { u.hp = 1; u.dots.push({ kind: 'poison', dmg: 50, turns: 2, from: u.side === 'A' ? 'B0' : 'A0' }); }
+  assert.equal(resolveTurn(t, guardAll(t), makeRng(1)).state.winner, 'draw');
+});

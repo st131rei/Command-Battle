@@ -67,3 +67,9 @@ export function equipCostume(save, charId, id) {
 }
 // そのキャラに使っているコスチュームの絵の場所。無ければ ''
 export const costumeOf = (save, charId) => { const id = cosmeticsOf(save).equip.costume?.[charId]; return id ? COSMETICS[id].img || '' : ''; };
+
+// ショップのその種類のタブに並べるもの: 売り物 + イベントなどで手に入れて持っているもの(売らないが、使う・外すはできる)
+export const shelfItems = (save, kind) => {
+  const sale = shopItems(kind);
+  return [...sale, ...cosmeticsOf(save).owned.filter(id => known(id) && COSMETICS[id].kind === kind && !sale.includes(id))];
+};

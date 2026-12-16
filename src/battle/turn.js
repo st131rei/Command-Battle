@@ -14,7 +14,8 @@ function checkWinner(ctx) {
   if (state.winner) return true;
   const a = aliveUnits(state, 'A').length, b = aliveUnits(state, 'B').length;
   if (a && b) return false;
-  state.winner = !a && !b ? 'draw' : a ? 'A' : 'B';
+  // 強敵戦: 強敵を倒したら、味方が同時に全滅していても A の勝ち(撃破を取りこぼさない。2026-12-16 レビュー)
+  state.winner = !a && !b ? (state.raid ? 'A' : 'draw') : a ? 'A' : 'B';
   ctx.events.push({ type: 'end', winner: state.winner });
   return true;
 }

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { COSMETICS, COSMETIC_KINDS } from '../src/data/cosmetics.js';
-import { cosmeticsOf, normalizeCosmetics, shopItems, buyCosmetic, equipCosmetic, equipped, cosmeticStyle } from '../src/game/shop.js';
+import { cosmeticsOf, normalizeCosmetics, shopItems, buyCosmetic, equipCosmetic, equipped, cosmeticStyle, grantCosmetic, titleText } from '../src/game/shop.js';
 import { newSave, normalize, newOwned } from '../src/game/save.js';
 import { powerOf } from '../src/game/power.js';
 
@@ -144,4 +144,13 @@ test('コスチューム: 持っているものをそのキャラにだけ使え
     const t = equipCostume(saveWith, 'sugai-ssr', id);
     assert.equal(costumeOf(normalize(JSON.parse(JSON.stringify(t))), 'sugai-ssr'), 'assets/chars/cos-test.jpg');
   } finally { delete COSMETICS[id]; }
+});
+
+test('レビュー: イベントで手に入れた見た目は、持っていればショップのその種類のタブに並んで使える', async () => {
+  const { shelfItems } = await import('../src/game/shop.js');
+  assert.ok(!shelfItems(newSave(), 'title').includes('t-w1-breaker'));   // 持っていなければ出ない(売り物ではない)
+  const s = grantCosmetic(newSave(), 't-w1-breaker');
+  assert.ok(shelfItems(s, 'title').includes('t-w1-breaker'));
+  assert.deepEqual(shelfItems(s, 'title').slice(0, shopItems('title').length), shopItems('title'));
+  assert.equal(titleText(equipCosmetic(s, 'title', 't-w1-breaker')), COSMETICS['t-w1-breaker'].text);
 });

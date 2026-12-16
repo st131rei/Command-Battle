@@ -83,6 +83,8 @@ export function medalsFor(save, ev, { damage, killed, ids }) {
 export function settleAttempt(save, ev, { damage, killed, ids }) {
   const st = evSave(save, ev), dmg = Math.max(0, Math.floor(damage) || 0);
   const medals = medalsFor(save, ev, { damage: dmg, killed, ids });
+  // すぐ降参(ダメージ 0・撃破なし)は数えない。挑戦回数のミッションを降参の連打で取れないように(2026-12-16 レビュー)
+  if (!killed && dmg === 0) return { save, medals, firstKill: null };
   const lv = st.boss.lv;
   let next = { ...st, attempts: st.attempts + 1, damage: st.damage + dmg, medals: st.medals + medals.total,
     withLimited: st.withLimited + ((ids || []).some(id => CHARACTERS[id]?.limited === ev.id) ? 1 : 0) };

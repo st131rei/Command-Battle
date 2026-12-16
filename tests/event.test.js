@@ -165,3 +165,14 @@ test('eventOf: id からイベント', () => {
   assert.equal(eventOf('w1').name, 'ウィンターカップ');
   assert.equal(eventOf('zz'), null);
 });
+
+test('レビュー: すぐ降参(ダメージ 0・撃破なし)は挑戦の回数に入らない', () => {
+  const s0 = newSave();
+  const r = settleAttempt(s0, EV, { damage: 0, killed: false, ids: ['sugai-ssr-w1'] });
+  assert.equal(evSave(r.save, EV).attempts, 0);
+  assert.equal(evSave(r.save, EV).withLimited, 0);
+  assert.equal(r.medals.total, 0);
+  const r2 = settleAttempt(s0, EV, { damage: 10, killed: false, ids: ['sugai-ssr-w1'] });
+  assert.equal(evSave(r2.save, EV).attempts, 1);
+  assert.equal(evSave(r2.save, EV).withLimited, 1);
+});

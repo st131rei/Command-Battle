@@ -1,5 +1,5 @@
 import { COSMETICS, COSMETIC_KINDS, COSMETIC_KIND_NAMES } from '../data/cosmetics.js';
-import { shopItems, owns, buyCosmetic, equipCosmetic, equipped, equipCostume, cosmeticsOf, COSTUME_KIND } from '../game/shop.js';
+import { shopItems, shelfItems, owns, buyCosmetic, equipCosmetic, equipped, equipCostume, cosmeticsOf, COSTUME_KIND } from '../game/shop.js';
 import { CHARACTERS, displayName } from '../data/characters.js';
 import { openModal, closeModals } from './modal.js';
 import { $, el } from './dom.js';
@@ -7,7 +7,7 @@ import { $, el } from './dom.js';
 // ショップ(2026-12-16): 飴で見た目(称号・背景・プレイマット…)を買う・使う。勝敗に影響しない
 // extraTabs: [{ id, name, render(box) }] 飴の売り場のほかに足すタブ(イベントの交換所など)
 export function openShop({ show, getSave, setSave, audio, setBack = () => {}, onBack, tab = null, extraTabs = [] }) {
-  const kinds = COSMETIC_KINDS.filter(k => shopItems(k).length);
+  const kinds = COSMETIC_KINDS.filter(k => shelfItems(getSave(), k).length);
   const tabs = [...kinds.map(k => ({ id: k, name: COSMETIC_KIND_NAMES[k] })), ...extraTabs];
   let cur = tabs.some(t => t.id === tab) ? tab : tabs[0].id;
 
@@ -54,7 +54,7 @@ export function openShop({ show, getSave, setSave, audio, setBack = () => {}, on
     const extra = extraTabs.find(t => t.id === cur);
     if (extra) { box.classList.add('sh-extra'); extra.render(box, render); }
     else {
-      for (const id of shopItems(cur)) {
+      for (const id of shelfItems(save, cur)) {
         const c = COSMETICS[id], have = owns(save, id), using = inUse(save, id);
         const card = el('button', 'sh-card' + (have ? ' have' : '') + (using ? ' using' : ''));
         card.append(sample(c), ...(c.kind === 'title' ? [] : [el('b', 'sh-name', c.name)]),   // 称号は見本が名前
