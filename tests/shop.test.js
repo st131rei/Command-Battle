@@ -9,14 +9,14 @@ const EMPTY = { owned: [], equip: { title: '', bg: '', mat: '' } };
 const first = kind => shopItems(kind)[0];
 const withCandy = n => ({ ...newSave(), candy: n });
 
-test('ショップ: 種類と品目の数(称号15・背景4・プレイマット4)。値段は 50〜800 の整数', () => {
+test('ショップ: 種類と品目の数(称号15・背景4・プレイマット4)。値段は 200〜2000 の整数', () => {
   assert.deepEqual(COSMETIC_KINDS, ['title', 'bg', 'mat', 'voice', 'costume']);
   assert.equal(shopItems('title').length, 15);
   assert.equal(shopItems('bg').length, 4);
   assert.equal(shopItems('mat').length, 4);
   for (const [id, c] of Object.entries(COSMETICS)) {
     assert.ok(COSMETIC_KINDS.includes(c.kind), id);
-    assert.ok(Number.isInteger(c.price) && c.price >= 50 && c.price <= 800, id);
+    assert.ok(Number.isInteger(c.price) && c.price >= 200 && c.price <= 2000, id);
     assert.ok(c.name, id);
     if (c.kind === 'title') assert.ok(c.text && c.text.length <= 12, id);
     if (c.kind === 'bg' || c.kind === 'mat') assert.match(c.css, /gradient/, id);
@@ -97,4 +97,10 @@ test('ショップ: normalize で持ち物が残る(書き出し・読み込み�
   const bg = first('bg');
   const s = equipCosmetic(buyCosmetic(withCandy(1000), bg), 'bg', bg);
   assert.deepEqual(cosmeticsOf(normalize(JSON.parse(JSON.stringify(s)))), cosmeticsOf(s));
+});
+
+test('値段(2026-12-16 見直し): 称号は元の4倍・背景は 500〜・プレイマットは 1000〜', () => {
+  assert.deepEqual(Object.fromEntries(['t-rookie', 't-candy', 't-veteran', 't-sudden'].map(id => [id, COSMETICS[id].price])), { 't-rookie': 200, 't-candy': 320, 't-veteran': 400, 't-sudden': 600 });
+  for (const id of shopItems('bg')) assert.ok(COSMETICS[id].price >= 500, id);
+  for (const id of shopItems('mat')) assert.ok(COSMETICS[id].price >= 1000, id);
 });

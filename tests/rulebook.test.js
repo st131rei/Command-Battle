@@ -7,8 +7,9 @@ test('ルールブック: 章がそろい、数値は設定値から出る', () 
   const r = rulebook();
   assert.deepEqual(r.map(x => x.id), ['flow', 'stats', 'damage', 'status', 'traits', 'grow', 'modes', 'online', 'shop', 'controls']);
   const text = JSON.stringify(r);
-  assert.ok(text.includes('称号: 15種類・飴 50〜150'));
-  assert.ok(text.includes('背景: 4種類・飴 300'));
+  assert.ok(text.includes('称号: 15種類・飴 200〜600'));
+  assert.ok(text.includes('背景: 4種類・飴 500〜800'));
+  assert.ok(text.includes('プレイマット: 4種類・飴 1000〜1500'));
   for (const x of Object.values(BALANCE.dots)) assert.ok(text.includes(`${x.name}: 攻撃 × ${x.ratio}、${x.turns}ターン`));
   assert.ok(text.includes(`${BALANCE.suddenStart}ターン目から`));
   assert.ok(!/undefined|NaN|Infinity/.test(text));
