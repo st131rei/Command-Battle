@@ -30,6 +30,7 @@ import { openModal, closeModals } from './ui/modal.js';
 import { HOME_LINES, homeCharId, pickLine, homeVoiceCue } from './game/home.js';
 import { activeTeam, activeSlot, fightersOf, randomTeam } from './game/teams.js';
 import { $ } from './ui/dom.js';
+import { readText, writeText } from './game/prefs.js';
 
 // 公開の直後は、ブラウザが古い index.html と新しいプログラムを混ぜて読むことがある。画面の部品が足りなければ1回だけ読み込み直す
 if (!$('topbar') || !$('arena') || !$('btn-friends-menu') || !$('deep') || !$('upgrade') || !$('event')) {
@@ -169,7 +170,7 @@ $('menu-close').addEventListener('click', () => {
 
 // CPU戦タブ: 使う編成を顔で見せる・CPU の強さ(Lv1〜10)を選ぶ
 const CPU_KEY = 'cb-cpu-level';
-let cpuLv = (() => { try { return Math.min(CPU_MAX, Math.max(1, parseInt(localStorage.getItem(CPU_KEY), 10) || 1)); } catch { return 1; } })();
+let cpuLv = Math.min(CPU_MAX, Math.max(1, parseInt(readText(storage, CPU_KEY), 10) || 1));
 const cpuWord = n => (n <= 2 ? 'やさしい' : n <= 4 ? 'ふつう' : n === 5 ? 'すこし強い' : n <= 7 ? '手ごわい' : n <= 9 ? 'かなり手ごわい' : '最強');
 const myTotal = () => (myFighters() || []).reduce((a, f) => a + powerOfStats(f.charId, f.stats, f.deep), 0);
 function renderPracticeTeam() {
@@ -202,9 +203,9 @@ function renderPracticeTeam() {
 }
 // 裏モード: CPU Lv7 以上に勝つと出てくる。縛りを選んで戦う(選んだものは覚えておく)
 const HARD_KEY = 'cb-hard';
-let hard = (() => { try { return JSON.parse(localStorage.getItem(HARD_KEY)) || {}; } catch { return {}; } })();
+let hard = (() => { try { return JSON.parse(readText(storage, HARD_KEY)) || {}; } catch { return {}; } })();
 hard = { on: hard.on === true, rule: hardRule(hard.rule).id };
-const saveHard = () => { try { localStorage.setItem(HARD_KEY, JSON.stringify(hard)); } catch { /* 無視 */ } };
+const saveHard = () => writeText(storage, HARD_KEY, JSON.stringify(hard));
 const hardOn = () => !!save.hardUnlocked && hard.on;
 // 裏モードで今の編成が縛りに合っているか。合っていなければ理由
 function hardProblem() {
@@ -238,7 +239,7 @@ $('hard-next').addEventListener('click', () => stepRule(1));
 
 const setCpuLv = n => {
   cpuLv = Math.min(CPU_MAX, Math.max(1, n));
-  try { localStorage.setItem(CPU_KEY, String(cpuLv)); } catch { /* 保存できなくても遊べる */ }
+  writeText(storage, CPU_KEY, String(cpuLv));
   audio.playSe('se-tap');
   renderPracticeTeam();
 };
@@ -300,11 +301,11 @@ const myFighters = () => { const ids = activeTeam(save); return ids ? fightersOf
 // ほかのタブは前回の対戦を負けにせず、新しい対戦も始めない
 const LIVE_KEY = 'cb-live';
 let liveId = '', liveTimer = null;
-const readLive = () => { try { return JSON.parse(storage?.getItem(LIVE_KEY) || 'null'); } catch { return null; } };
+const readLive = () => { try { return JSON.parse(readText(storage, LIVE_KEY) || 'null'); } catch { return null; } };
 const otherTabLive = () => matchLive(save, readLive(), Date.now()) && save.pendingMatch.id !== liveId;
 function beat() {
   if (!liveId || $('battle').hidden) { clearInterval(liveTimer); liveTimer = null; return; }
-  try { storage?.setItem(LIVE_KEY, JSON.stringify({ id: liveId, at: Date.now() })); } catch { /* 無視 */ }
+  writeText(storage, LIVE_KEY, JSON.stringify({ id: liveId, at: Date.now() }));
 }
 // 前回の対戦が途中で終わっていたら負けにする(ほかのタブで対戦中なら、そのまま)
 const settleStale = s => (otherTabLive() ? { save: s, note: '' } : settlePending(s));
@@ -492,10 +493,10 @@ $('arena-online').addEventListener('click', () => {
 // 通信(TURN)の設定。リポジトリには置かず、端末に保存する
 const TURN_KEY = 'cb-turn';
 function loadTurn() {
-  try { const t = JSON.parse(storage?.getItem(TURN_KEY) || '{}'); return { app: String(t.app || ''), key: String(t.key || '') }; }
+  try { const t = JSON.parse(readText(storage, TURN_KEY) || '{}'); return { app: String(t.app || ''), key: String(t.key || '') }; }
   catch { return { app: '', key: '' }; }
 }
-function saveTurn(t) { try { storage?.setItem(TURN_KEY, JSON.stringify(t)); } catch { /* 保存できなくても続ける */ } }
+function saveTurn(t) { writeText(storage, TURN_KEY, JSON.stringify(t)); }
 // extra: フレンド対戦のときの追加(startOnline の title・onCode・onCleanup・back と、friend: { uid, me })
 function online(mode, initialCode = '', extra = {}) {
   const team = myFighters();
@@ -707,7 +708,7 @@ function fadeTabs(box) {
 }
 // ---- お知らせ(更新履歴)。最後に開いたときの先頭の id を覚えて、新しいものに印を付ける ----
 const NEWS_KEY = 'cb-news-seen';
-const newsSeen = () => { try { return localStorage.getItem(NEWS_KEY); } catch { return null; } };
+const newsSeen = () => readText(storage, NEWS_KEY);
 function drawNewsBadge() {
   const n = unreadCount(NEWS, newsSeen());
   for (const b of [$('news-badge'), $('menu-news-badge')]) { b.hidden = !n; b.textContent = String(n); }
@@ -716,7 +717,7 @@ let newsFrom = 'home';
 function openNews(from) {
   newsFrom = from;
   const unread = unreadCount(NEWS, newsSeen());
-  try { localStorage.setItem(NEWS_KEY, NEWS[0].id); } catch { /* 覚えられなくても読める */ }
+  writeText(storage, NEWS_KEY, NEWS[0].id);   // 覚えられなくても読める
   drawNewsBadge();
   const tabs = $('news-tabs'), body = $('news-body'), cats = $('news-cats');
   const fresh = new Set(NEWS.slice(0, unread).map(n => n.id));
@@ -778,7 +779,7 @@ $('install-hint').hidden = installed;
 show('home');
 // アプリを開いたとき、まだ読んでいないお知らせがあれば先に出す(2026-12-15)。「もどる」でホームへ
 // 初めての人には開かず、今までの分を読んだことにする(前からの変更の話は、初めての人には分からないので)
-if (firstRun) { try { localStorage.setItem(NEWS_KEY, NEWS[0].id); } catch { /* 無視 */ } drawNewsBadge(); }
+if (firstRun) { writeText(storage, NEWS_KEY, NEWS[0].id); drawNewsBadge(); }
 else if (unreadCount(NEWS, newsSeen()) > 0) openNews('home');
 // 前回の対戦が途中で終わっていたら負けにする(途中切断は負け)
 {
