@@ -28,3 +28,15 @@ test('src の import はどれも、あるファイルの、出している名�
     }
   }
 });
+
+// 層の依存の向き(docs/adr/0001-layer-dependencies.md): data ← battle ← game ← net ← ui ← main.js
+const FORBIDDEN = { data: ['battle', 'game', 'net', 'ui'], battle: ['game', 'net', 'ui'], game: ['net', 'ui'], net: ['ui'] };
+test('層の依存の向きを守る(下の層は上の層を import しない)', () => {
+  for (const f of SRC) {
+    const layer = f.split('/')[1];
+    for (const m of text(f).matchAll(/from\s*'(\.[^']+)'/g)) {
+      const to = posix.normalize(posix.join(dirname(f), m[1])).split('/')[1];
+      assert.ok(!(FORBIDDEN[layer] || []).includes(to), `${f} → ${m[1]}(${layer} は ${to} を読まない)`);
+    }
+  }
+});
