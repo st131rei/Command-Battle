@@ -1,6 +1,8 @@
 import { CHARACTERS } from '../data/characters.js';
 import { PULL_COST, newOwned } from './save.js';
 import { MAX_AWAKEN } from './awaken.js';
+import { eventState } from './event.js';
+import { EVENTS } from '../data/events.js';
 
 // ガチャ: 抽選と重複の処理(DOM に触れない)
 export const RATES = { SSR: 0.03, SR: 0.10 };
@@ -16,7 +18,14 @@ const EPOCH = Date.UTC(2026, 11, 13, 15);   // 2026-12-14 0:00(日本時間)か�
 const DAY = 24 * 60 * 60 * 1000;
 export const pickupOrder = () => ofRank('SSR');
 // 今のガチャの一覧。now はミリ秒。どの端末でも同じ日なら同じピックアップになる
-export function banners(now = Date.now()) {
+// イベント開催中は、限定ガチャ(限定 SSR・限定 SR の確率アップ)を一番左に出す(2026-12-16)
+export function banners(now = Date.now(), events = EVENTS) {
+  const e = eventState(now, events);
+  const limited = e?.phase === 'open' ? [{ id: 'limited', name: '限定ガチャ', pickup: e.ev.limited.ssr, srPickup: e.ev.limited.sr, srShare: e.ev.gacha.srShare,
+    main: e.ev.limited.ssr, until: new Date(e.ends - 60 * 1000), ev: e.ev.id }] : [];
+  return [...limited, ...regularBanners(now)];
+}
+function regularBanners(now) {
   const order = pickupOrder(), k = Math.floor((now - EPOCH) / (PICKUP_DAYS * DAY));
   const idx = ((k % order.length) + order.length) % order.length;
   const until = new Date(EPOCH + (k + 1) * PICKUP_DAYS * DAY - 60 * 1000);
@@ -28,33 +37,41 @@ export function banners(now = Date.now()) {
 }
 
 // 1回分。opts.pickup: ピックアップの SSR / opts.sure: SR 以上確定(10回引くの10回目)
-export function rollOne(rng, { pickup = null, sure = false } = {}) {
+// opts.srPickup・srShare: SR が出たとき srShare の割合でこの SR(限定ガチャ)。限定キャラは恒常の一覧に無いので、外れたら恒常から
+export function rollOne(rng, { pickup = null, sure = false, srPickup = null, srShare = 0 } = {}) {
   const r = rng();
   const rank = sure ? (r < RATES.SSR ? 'SSR' : 'SR') : r < RATES.SSR ? 'SSR' : r < RATES.SSR + RATES.SR ? 'SR' : null;
   if (!rank) return { kind: 'candy', count: 1 + Math.min(9, Math.floor(rng() * 10)) };
   let ids = ofRank(rank);
-  if (rank === 'SSR' && pickup && ids.includes(pickup)) {
+  const ok = id => !!id && Object.hasOwn(CHARACTERS, id) && !CHARACTERS[id].hidden;   // 知らない・隠しのキャラは出さない
+  if (rank === 'SSR' && ok(pickup) && CHARACTERS[pickup].rank === 'SSR') {
     if (rng() < PICKUP_SHARE) return { kind: 'char', charId: pickup };
     ids = ids.filter(id => id !== pickup);
+  }
+  if (rank === 'SR' && ok(srPickup) && CHARACTERS[srPickup].rank === 'SR') {
+    if (rng() < srShare) return { kind: 'char', charId: srPickup };
   }
   return { kind: 'char', charId: ids[Math.min(ids.length - 1, Math.floor(rng() * ids.length))] };
 }
 
 // 提供割合(%)。normal は1回引く・10回引くの1〜9回目、tenth は10回引くの10回目
-export function rateTable(pickup = null) {
+export function rateTable(pickup = null, srPickup = null, srShare = 0) {
   const table = sure => {
-    const ssr = ofRank('SSR'), sr = ofRank('SR');
+    // 限定のピックアップは恒常の一覧に無いので先頭に足す
+    const ssr = pickup && !ofRank('SSR').includes(pickup) ? [pickup, ...ofRank('SSR')] : ofRank('SSR');
+    const sr = srPickup ? [srPickup, ...ofRank('SR')] : ofRank('SR');
     const pSSR = RATES.SSR, pSR = sure ? 1 - RATES.SSR : RATES.SR;
-    const ssrRate = id => (pickup && ssr.includes(pickup) ? (id === pickup ? pSSR * PICKUP_SHARE : pSSR * (1 - PICKUP_SHARE) / (ssr.length - 1)) : pSSR / ssr.length);
+    const ssrRate = id => (pickup ? (id === pickup ? pSSR * PICKUP_SHARE : pSSR * (1 - PICKUP_SHARE) / (ssr.length - 1)) : pSSR / ssr.length);
+    const srRate = id => (srPickup ? (id === srPickup ? pSR * srShare : pSR * (1 - srShare) / (sr.length - 1)) : pSR / sr.length);
     return {
       SSR: pSSR * 100, SR: pSR * 100, candy: sure ? 0 : (1 - pSSR - pSR) * 100,
-      chars: [...ssr.map(id => ({ id, rate: ssrRate(id) * 100 })), ...sr.map(id => ({ id, rate: pSR / sr.length * 100 }))],
+      chars: [...ssr.map(id => ({ id, rate: ssrRate(id) * 100 })), ...sr.map(id => ({ id, rate: srRate(id) * 100 }))],
     };
   };
   return { normal: table(false), tenth: table(true) };
 }
 
-export function pull(save, times, rng, { pickup = null } = {}) {
+export function pull(save, times, rng, { pickup = null, srPickup = null, srShare = 0 } = {}) {
   if (times !== 1 && times !== 10) return { save, results: null, error: 'times' };
   if (save.stones < times * PULL_COST) return { save, results: null, error: 'stones' };
   const roster = { ...save.roster };
@@ -62,7 +79,7 @@ export function pull(save, times, rng, { pickup = null } = {}) {
   let candy = save.candy;
   const results = [];
   for (let i = 0; i < times; i++) {
-    const r = rollOne(rng, { pickup, sure: times === 10 && i === 9 });   // 10回引くの10回目は SR 以上確定
+    const r = rollOne(rng, { pickup, srPickup, srShare, sure: times === 10 && i === 9 });   // 10回引くの10回目は SR 以上確定
     if (r.kind === 'candy') { candy += r.count; results.push(r); continue; }
     const own = roster[r.charId];
     if (!own) {

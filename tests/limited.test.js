@@ -1,0 +1,72 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { rollOne, rateTable, banners, pull, PICKUP_SHARE } from '../src/game/gacha.js';
+import { EVENTS, DAY, jst } from '../src/data/events.js';
+import { seq } from './helpers.js';
+import { makeRng } from '../src/battle/rng.js';
+import { newSave } from '../src/game/save.js';
+import { buildCpuTeam } from '../src/game/cpu.js';
+import { randomTeam, teamError } from '../src/game/teams.js';
+import { knownFighter } from '../src/game/fighter-check.js';
+import { CHARACTERS } from '../src/data/characters.js';
+import { PROTOCOL } from '../src/net/protocol.js';
+
+const EV = { ...EVENTS[0], start: jst(2026, 12, 20) };
+const LTD = { pickup: 'sugai-ssr-w1', srPickup: 'kinpara-sr-w1', srShare: 0.3 };
+
+test('限定ガチャ: SSR の半分が限定すがい、SR の3割が限定きんぱら', () => {
+  assert.equal(rollOne(seq(0, 0.49), LTD).charId, 'sugai-ssr-w1');
+  assert.notEqual(rollOne(seq(0, 0.5, 0), LTD).charId, 'sugai-ssr-w1');
+  assert.equal(CHARACTERS[rollOne(seq(0, 0.5, 0), LTD).charId].rank, 'SSR');
+  assert.equal(rollOne(seq(0.05, 0.29), LTD).charId, 'kinpara-sr-w1');
+  assert.equal(CHARACTERS[rollOne(seq(0.05, 0.3, 0), LTD).charId].rank, 'SR');
+  assert.notEqual(rollOne(seq(0.05, 0.3, 0), LTD).charId, 'kinpara-sr-w1');
+  const t = rateTable('sugai-ssr-w1', 'kinpara-sr-w1', 0.3).normal;
+  const r = id => t.chars.find(c => c.id === id).rate;
+  assert.ok(Math.abs(r('sugai-ssr-w1') - 3 * PICKUP_SHARE) < 1e-9);
+  assert.ok(Math.abs(r('kinpara-sr-w1') - 10 * 0.3) < 1e-9);
+  const sum = t.chars.reduce((a, c) => a + c.rate, 0) + t.candy;
+  assert.ok(Math.abs(sum - 100) < 1e-9);
+});
+
+test('限定キャラは恒常ガチャ・通常のピックアップの提供割合に出ない', () => {
+  for (const p of [null, 'nakata-ssr']) {
+    const ids = rateTable(p).normal.chars.map(c => c.id);
+    assert.ok(!ids.includes('sugai-ssr-w1') && !ids.includes('kinpara-sr-w1'));
+  }
+  const rng = makeRng(3);
+  for (let i = 0; i < 3000; i++) { const r = rollOne(rng); if (r.kind === 'char') assert.ok(!CHARACTERS[r.charId].limited); }
+});
+
+test('限定ガチャは開催中だけ一番左に出る(交換所だけの期間には出ない)', () => {
+  const list = [EV];
+  assert.equal(banners(EV.start - 1, list)[0].id, 'pickup');
+  const b = banners(EV.start + DAY, list);
+  assert.equal(b[0].id, 'limited');
+  assert.equal(b[0].pickup, 'sugai-ssr-w1');
+  assert.equal(b[0].srPickup, 'kinpara-sr-w1');
+  assert.equal(b[0].until.getTime(), EV.start + 5 * DAY - 60 * 1000);
+  assert.equal(b.length, 3);
+  assert.equal(banners(EV.start + 5 * DAY, list)[0].id, 'pickup');
+});
+
+test('限定ガチャで引くと手持ちに入る', () => {
+  const r = pull({ ...newSave(), stones: 10 }, 1, seq(0, 0.1), LTD);
+  assert.deepEqual(r.results, [{ kind: 'new', charId: 'sugai-ssr-w1' }]);
+  assert.ok(r.save.roster['sugai-ssr-w1']);
+});
+
+test('限定キャラ: CPU のランダムな相手・編成なしのランダムに出ない。同じ友人とは組めない。オンラインでは通る', () => {
+  const rng = makeRng(9);
+  for (let i = 0; i < 300; i++) {
+    for (const f of buildCpuTeam(3000 + (i % 7) * 400, rng)) assert.ok(!CHARACTERS[f.charId].limited);
+    for (const id of randomTeam(rng)) assert.ok(!CHARACTERS[id].limited);
+  }
+  const own = { roster: Object.fromEntries(['sugai-ssr', 'sugai-ssr-w1', 'kinpara-sr', 'kinpara-sr-w1', 'nakata-sr'].map(id => [id, {}])) };
+  assert.match(teamError(own, ['sugai-ssr', 'sugai-ssr-w1', 'nakata-sr']), /同じ友人/);
+  assert.match(teamError(own, ['kinpara-sr', 'kinpara-sr-w1', 'nakata-sr']), /同じ友人/);
+  assert.equal(teamError(own, ['sugai-ssr-w1', 'kinpara-sr-w1', 'nakata-sr']), null);
+  assert.ok(knownFighter({ charId: 'sugai-ssr-w1', stats: { ...CHARACTERS['sugai-ssr-w1'].base } }));
+  assert.ok(!knownFighter({ charId: 'boss-w1', stats: { ...CHARACTERS['boss-w1'].base } }));
+  assert.equal(PROTOCOL, 8);
+});

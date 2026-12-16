@@ -1,5 +1,5 @@
 import { deepEffects } from '../game/deep.js';
-import { CHARACTERS } from '../data/characters.js';
+import { CHARACTERS, displayName } from '../data/characters.js';
 import { levelOf, statsOf, STAT_KEYS, maxStatsOf, GROWTH } from '../game/growth.js';
 import { describeSkill, traitInfo, comboText } from './describe.js';
 import { powerOfStats } from '../game/power.js';
@@ -42,7 +42,7 @@ export function showCharDetail(charId, own = null, opts = {}) {
   pic.append(portrait({ ...c, charId }, 'bust'));
   const main = el('div', 'cd-main');
   const h = el('h3');
-  h.append(el('span', 'rk ' + c.rank.toLowerCase(), c.rank + ' '), document.createTextNode(c.name),
+  h.append(el('span', 'rk ' + c.rank.toLowerCase(), c.rank + ' '), document.createTextNode(displayName(c)),
     el('small', null, opts.max ? `  Lv${GROWTH.maxLevel}/${GROWTH.maxLevel}  覚醒5/5  必殺ゲージ ${c.gaugeMax}` : `  Lv${own ? levelOf(own.exp).level : 1}${own?.awaken ? ` 覚醒${own.awaken}` : ''}  必殺ゲージ ${c.gaugeMax}`));
   const power = el('div', 'cd-power');
   power.append(el('span', null, opts.max ? '戦闘力(理論値)' : '戦闘力'), el('b', null, String(powerOfStats(charId, st, own && !opts.max ? deepEffects(own) : null))));
