@@ -18,7 +18,7 @@ const ERR = e => {
   return 'フレンド機能につながりませんでした。電波を確かめて「更新」を押してください' + (c ? `(${c})` : '');
 };
 
-export function createFriends({ show, getSave, setSave, audio, storage, canPopup, nameLocked = () => false, onBeforeSwitch = () => {}, onSwitched = () => {}, onTeamBattle, onRealtime, onAccept, onBack = () => show('home'), onRequests = () => {} }) {
+export function createFriends({ show, getSave, setSave, audio, storage, canPopup, nameLocked = () => false, onBeforeSwitch = async () => {}, onSwitchFailed = () => {}, onSwitched = () => {}, onTeamBattle, onRealtime, onAccept, onBack = () => show('home'), onRequests = () => {} }) {
   let uid = null, google = false, profile = null, booted = null;
   let beat = null, unwatch = null, lastDefense = '';
   let list = [];   // [{ uid, name, seen, defense, record }] / 承認待ち: { uid, pending: true, code }
@@ -186,8 +186,8 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
         // その Google は別のアカウント(前の端末など)で連携済み。切り替えると、この端末のフレンド・記録・コードからは離れる
         const ok = confirm(`この Google アカウントは、別のプレイヤーデータで連携済みです。\nそちらに切り替えると、今のフレンドコード(${formatCode(profile.code)})・フレンド・記録と、この端末のセーブ(ガチャ・育成)は、切り替えた先のデータになります(元に戻せません)。\n切り替えますか？`);
         if (!ok) { msg('切り替えをやめました'); return; }
-        onBeforeSwitch();
-        await fb.switchTo(r.conflict);
+        await onBeforeSwitch();
+        try { await fb.switchTo(r.conflict); } catch (e) { onSwitchFailed(); throw e; }
         msg('切り替えました。そのアカウントのデータを読み込みます…');
         onSwitched();   // 2026-12-16 セーブのクラウド化: 開き直して、切り替えた先のセーブとフレンドを読み込む
         return;

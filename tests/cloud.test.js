@@ -78,7 +78,6 @@ test('decide: session がこの端末・同じ uid・送っていない変更が
 test('decide: それ以外はクラウドを採用する', () => {
   const cases = [
     { sync: { uid: UID, at: 1, dirty: false }, session: { device: DEV, at: 1 } },   // 変更なし
-    { sync: { uid: UID, at: 1, dirty: true }, session: { device: DEV, at: 1 } },   // session はこの端末でも、クラウドはほかの端末が書いた(claim の後で止まった。レビュー)
     { sync: { uid: UID, at: 1, dirty: true }, session: { device: 'dev-b', at: 2 } },   // ほかの端末で開かれた後(この端末の分は捨てる)
     { sync: { uid: 'other', at: 1, dirty: true }, session: { device: DEV, at: 1 } },   // 別のアカウントの変更
     { sync: { uid: UID, at: 1, dirty: true }, session: null },   // session が無い
@@ -89,6 +88,13 @@ test('decide: それ以外はクラウドを採用する', () => {
     assert.equal(r.save.stones, 999);
     assert.deepEqual(r.save, normalize(JSON.parse(cloud.data)));
   }
+});
+
+test('decide: クラウドを採用した後、送れないまま遊んだ端末を開き直したら、端末のセーブを送る(ほかの端末は開いていない。レビュー2)', () => {
+  // クラウドを最後に書いたのはほかの端末(B)。この端末(A)は採用しただけで送れていない
+  const r = decide({ local, cloud, sync: { uid: UID, at: 1, dirty: true }, session: { device: DEV, at: 1 }, device: DEV, uid: UID });
+  assert.equal(r.action, 'upload');
+  assert.equal(r.save, local);
 });
 
 test('decide: 一度も同期していない端末に育成があり、クラウドにもある → どちらを使うか選んでもらう(黙って消さない。レビュー)', () => {
@@ -225,6 +231,23 @@ test('送る: 失敗したら変更ありのまま、少し待って自動で送
   await ft.advance(SEND_DELAY_MS);
   assert.equal(n, 2);
   assert.equal(s.dirty(), false);
+});
+
+test('送る: 失敗が続いたら、送り直す間を少しずつ空ける(圏外で書き込みを積み上げない。レビュー2)', async () => {
+  const ft = fakeTimers(); let n = 0;
+  const s = createSyncer({ send: async () => { n++; throw new Error('x'); }, ...ft });
+  s.changed();
+  await s.flush().catch(() => {});
+  assert.equal(n, 1);
+  await ft.advance(SEND_DELAY_MS);   // 1回目の送り直し(5秒)
+  assert.equal(n, 2);
+  await ft.advance(SEND_DELAY_MS);   // 2回目は 10 秒後なので、まだ
+  assert.equal(n, 2);
+  await ft.advance(SEND_DELAY_MS);
+  assert.equal(n, 3);
+  // いちばん長くても 5 分
+  for (let i = 0; i < 20; i++) await ft.advance(5 * 60 * 1000);
+  assert.ok(n <= 3 + 20 + 1);
 });
 
 test('送る: stop したら、もう送らない(別の端末で開かれたとき)', async () => {

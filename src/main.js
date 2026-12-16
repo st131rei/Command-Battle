@@ -584,7 +584,8 @@ const friends = createFriends({
   onRequests: n => { for (const b of [$('friends-badge'), $('menu-friends-badge')]) { b.hidden = !n; b.textContent = String(n); } },
   show, getSave, setSave, audio, storage,
   nameLocked: () => cloud.nameLocked(),
-  onBeforeSwitch: () => cloud.stop(),   // 切り替える前に送るのをやめる(前のアカウントのセーブを切り替えた先に書かないように)
+  onBeforeSwitch: () => cloud.stop(),
+  onSwitchFailed: () => cloud.resumeIfSame(),   // 切り替える前に送るのをやめる(前のアカウントのセーブを切り替えた先に書かないように)
   onSwitched: () => location.reload(),   // Google で別のアカウントに切り替えた: 開き直して、そのアカウントのセーブを読む
   canPopup: () => onTabScreen() || !$('friends').hidden,
   onRealtime: f => {

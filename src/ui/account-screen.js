@@ -21,15 +21,20 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
   let info = { uid: '', google: false, password: false, any: false };
   let live = false;       // クラウドと同期している(この端末が今遊んでいる端末)
   let entered = false;    // ゲームに入った(ホームを出した)
-  let unwatch = null, retry = null;
+  let unwatch = null, retry = null, pendingWrite = null;
   let rec = loadSync(storage);
 
   const syncer = createSyncer({
     send: async () => {
       // 同期を始めたアカウントのままか(Google の切り替えの途中で、前のアカウントのセーブを切り替えた先に書かないように。レビュー)
       if ((await fb.currentUid()) !== rec?.uid) { syncer.stop(); live = false; return; }
+      // 前の書き込みが、まだ Firebase の中で送られるのを待っている(圏外): 新しく積まない(レビュー2)。届いたら続きを送る
+      if (pendingWrite) throw Object.assign(new Error('pending'), { code: 'pending' });
       const doc = cloudDoc(getSave(), device, Date.now());
-      try { await withTimeout(fb.writeCloudSave(doc), CONNECT_TIMEOUT_MS); } catch (e) {
+      const w = fb.writeCloudSave(doc);
+      pendingWrite = w;
+      w.catch(() => {}).finally(() => { if (pendingWrite === w) pendingWrite = null; });
+      try { await withTimeout(w, CONNECT_TIMEOUT_MS); } catch (e) {
         if (String(e?.code || '').includes('permission')) block();   // 見張りより先に書き込みが断られた: ほかの端末が今遊んでいる端末
         throw e;
       }
@@ -150,9 +155,10 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
     if (!info.any) { gate(); return; }
     connecting('データを読み込んでいます…');
     let ok;
-    try { ok = await openSync(); } catch {
+    try { ok = await openSync(); } catch (e) {
       // サーバーのデータを読めなかった。前にこの端末でこのアカウントと同期していれば、端末のセーブで遊ぶ(つながったら送る)
-      if (rec && rec.uid === info.uid) { playOffline(); return; }
+      // ただし claim が時間切れのときは、届いたか分からないので遊ばせない(後から届いて、ほかの端末を追い出さないように。レビュー2)
+      if (!e?.claim && rec && rec.uid === info.uid) { playOffline(); return; }
       screen('つながりませんでした', el('p', 'ac-lead', 'サーバーのデータを読めませんでした。電波を確かめてください。'), button('もう一度ためす', 'primary', () => afterLogin()));
       return;
     }
@@ -164,20 +170,27 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
     window.addEventListener('online', background, { once: true });
   }
   // 開いたとき(設計「開いたとき」): session と クラウドを読み、どちらを使うか決め、この端末を今遊んでいる端末にする
-  // 順番(レビュー): session を読む → この端末を今遊んでいる端末にする(前の端末はもう書けない) → クラウドを読む → 決める
-  // claim の後でクラウドを読むので、前の端末が最後に送った分も取り込める。時間制限は全部の通信に付ける(圏外で止まらないように)
+  // 開いたとき(レビュー2で順番を見直し):
+  // 1. session とクラウドを読む(ここで失敗するのは圏外なので、前に同期した端末なら端末のセーブで遊べる)
+  // 2. どちらを使うか決める。新しい版のデータ・選んでもらう場面では、まだ claim しない(今遊んでいる端末を追い出さない)
+  // 3. クラウドを採用するなら、claim の前に端末の「送っていない変更あり」を消す(claim の後で止まっても、次に古い分を送らない)
+  // 4. claim する。時間切れなら、届いたかどうか分からないので、端末のセーブで遊ばせずにやり直してもらう(後から届いて、ほかの端末を追い出さないように)
+  // 5. 採用するなら、claim の後でクラウドを読み直して使う(前の端末が最後に送った分も取り込む)
   async function openSync() {
     const T = p => withTimeout(p, CONNECT_TIMEOUT_MS);
-    const session = await T(fb.readSession());
-    await T(fb.claimSession(device));
-    const cloud = await T(fb.readCloudSave());
+    const [session, cloud] = await T(Promise.all([fb.readSession(), fb.readCloudSave()]));
     let d = decide({ local: getSave(), cloud, sync: loadSync(storage), session, device, uid: info.uid });
     if (d.action === 'newer') { newer(); return false; }
     if (d.action === 'choose') d = await choose(d);
+    if (d.action === 'adopt') { rec = { uid: info.uid, at: Date.now(), dirty: false }; writeSync(storage, rec); }
+    try { await T(fb.claimSession(device)); } catch (e) { throw Object.assign(e instanceof Error ? e : new Error('claim'), { claim: true }); }
     if (d.action === 'adopt') {
-      // 置き換える前の端末のセーブを控えておく(念のため。読み込みの画面からは戻せないが、運営が救える)
+      const again = await T(fb.readCloudSave());
+      const d2 = decide({ local: getSave(), cloud: again, sync: rec, session: { device }, device, uid: info.uid });
+      if (d2.action === 'newer') { newer(); return false; }
+      // 置き換える前の端末のセーブを控えておく(念のため。運営が救える)
       try { storage?.setItem('cb-save2-replaced', JSON.stringify(getSave())); } catch { /* 無視 */ }
-      replaceSave(d.save);
+      replaceSave(d2.action === 'adopt' || d2.action === 'choose' ? (d2.cloud ?? d2.save) : d.save);
     } else await T(fb.writeCloudSave(cloudDoc(getSave(), device, Date.now())));
     rec = { uid: info.uid, at: Date.now(), dirty: false };
     writeSync(storage, rec);
@@ -265,7 +278,7 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
           if (r.conflict) {
             // その Google は別のアカウントに付いている: 切り替えるなら、そのアカウントのデータで遊ぶ(開き直す)
             box.replaceChildren(el('p', null, 'この Google は、別のデータに付いています。切り替えると、そのデータで遊びます(今のデータは、このアカウントにログインすれば戻せます)。'),
-              small('切り替える', async b => { await busy([b], async () => { try { stop(); await fb.switchTo(r.conflict); location.reload(); } catch (e) { m.textContent = authMessage(e); } }); }),
+              small('切り替える', async b => { await busy([b], async () => { try { await stop(); await fb.switchTo(r.conflict); location.reload(); } catch (e) { m.textContent = authMessage(e); resumeIfSame(); } }); }),
               small('やめる', () => { m.textContent = ''; draw(); }), m);
             return;
           }
@@ -293,7 +306,7 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
               onNameChange();
               m.textContent = '設定しました'; draw();
             } else {
-              stop();   // 今のアカウントのセーブを、ログインした先に送らないように
+              await stop();   // 今のアカウントの分を送ってから止める(ログインした先に送らないように)
               await fb.signInPassword(n, pw.value);
               location.reload();   // 開き直して、そのアカウントのデータを読む
             }
@@ -320,9 +333,19 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
     draw();
   }
   // 同期を止める(別のアカウントに切り替える前)。失敗して同じアカウントのままなら戻す
-  function stop() { live = false; syncer.stop(); unwatch?.(); unwatch = null; }
+  // 前のアカウントのまま、送っていない分を先に送る(レビュー2)
+  async function stop() {
+    if (live) { try { await withTimeout(syncer.flush(), CONNECT_TIMEOUT_MS); } catch { /* 送れなくても止める(端末には残る) */ } }
+    live = false; syncer.stop(); unwatch?.(); unwatch = null;
+  }
   async function resumeIfSame() {
-    try { if ((await fb.currentUid()) === rec?.uid && !live) { live = true; syncer.resume(); unwatch = await fb.watchSession(s => { if (live && s && s.device !== device) block(); }); } } catch { /* 次に開いたとき */ }
+    // 切り替えに失敗して同じアカウントのまま: 同期を戻す(黙って止まったままにしない。レビュー2)
+    try {
+      if ((await fb.currentUid()) !== rec?.uid || live) return;
+      live = true; syncer.resume();
+      unwatch = await fb.watchSession(s => { if (live && s && s.device !== device) block(); });
+      if (syncer.dirty()) syncer.flush().catch(() => {});
+    } catch { /* 次に開いたとき */ }
   }
   // 名前を変えた(replaceSave は送らないので、ここで送る)
   function cloudChanged() { if (rec) { rec = { ...rec, dirty: true }; writeSync(storage, rec); } if (live) syncer.changed(); }
@@ -338,7 +361,8 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
       if (prev && next && spent(prev, next)) syncer.flush().catch(() => {});
     },
     nameLocked: () => info.password,   // 名前+パスワードを設定したら、名前は変えられない
-    stop,   // 別のアカウントに切り替える前に(フレンド画面の Google の切り替え)
+    stop,   // 別のアカウントに切り替える前に(フレンド画面の Google の切り替え)。送っていない分を送ってから止める
+    resumeIfSame,   // 切り替えに失敗したとき
     methods: () => ({ ...info }),
     openAccount,
   };

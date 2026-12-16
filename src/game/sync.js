@@ -25,8 +25,8 @@ export function decide({ local, cloud, sync, session, device, uid }) {
   try { raw = JSON.parse(cloud.data); } catch { raw = null; }
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { action: 'upload', save: local };
   if (Number.isInteger(raw.v) && raw.v > SAVE_VERSION) return { action: 'newer', save: local };
-  // クラウドを最後に書いたのもこの端末のときだけ(claim の後で止まった端末が、ほかの端末の新しい分を上書きしないように。レビュー)
-  if (session?.device === device && sync?.uid === uid && sync?.dirty && cloud.device === device) return { action: 'upload', save: local };
+  // (claim の後で止まった端末が古い分を送らないように、クラウドを採用すると決めたら claim の前に dirty を消す。account-screen の openSync)
+  if (session?.device === device && sync?.uid === uid && sync?.dirty) return { action: 'upload', save: local };
   // 一度もこのアカウントと同期していない端末に育成がある: 黙って消さず、どちらを使うか選んでもらう(レビュー)
   if (sync?.uid !== uid && hasProgress(local)) return { action: 'choose', save: local, cloud: normalize(raw) };
   return { action: 'adopt', save: normalize(raw) };
@@ -57,9 +57,11 @@ export function writeSync(storage, rec) { try { storage?.setItem(SYNC_KEY, JSON.
 // changed(): セーブが変わった(5 秒後にまとめて送る) / flush(): すぐ送る / stop(): もう送らない(別の端末で開かれた)
 // send(): 今のセーブを送る Promise。失敗したら変更ありのまま(次の変更か flush でやり直す)
 export function createSyncer({ send, now = Date.now, setTimer = setTimeout, clearTimer = clearTimeout, delay = SEND_DELAY_MS }) {
-  let dirty = false, timer = null, sending = null, stopped = false, urgent = false;
+  let dirty = false, timer = null, sending = null, stopped = false, urgent = false, fails = 0;
   const cancel = () => { if (timer !== null) { clearTimer(timer); timer = null; } };
-  const later = () => { if (stopped) return; cancel(); timer = setTimer(() => { timer = null; flush().catch(() => {}); }, delay); };
+  // 失敗が続いたら、送り直す間を 5 秒 → 10 秒 → 20 秒 … 最長 5 分に空ける(圏外で書き込みを積み上げない。レビュー2)
+  const wait = () => Math.min(5 * 60 * 1000, delay * 2 ** Math.min(fails, 10));
+  const later = () => { if (stopped) return; cancel(); timer = setTimer(() => { timer = null; flush().catch(() => {}); }, wait()); };
   async function flush() {
     cancel();
     if (stopped || !dirty) return;
@@ -70,7 +72,8 @@ export function createSyncer({ send, now = Date.now, setTimer = setTimeout, clea
     let failed = null;
     try { await sending; } catch (e) { failed = e; dirty = true; } finally { sending = null; }
     if (stopped) { if (failed) throw failed; return; }
-    if (failed) { urgent = false; later(); throw failed; }   // 失敗: 変更ありのまま、少し待って送り直す(レビュー)
+    if (failed) { urgent = false; later(); fails++; throw failed; }   // 失敗: 変更ありのまま、少し待って送り直す(レビュー)
+    fails = 0;
     if (dirty) {
       if (urgent) { urgent = false; flush().catch(() => {}); return; }   // 次の送信は待たない(呼んだ側は1回目の完了で戻る)
       later();   // 送っている間に変わった分は、いつもどおり5秒後
