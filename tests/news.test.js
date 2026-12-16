@@ -34,9 +34,13 @@ test('お知らせ: 画面の新しい見た目(第1弾)で、星片の名前の
 test('お知らせ: メニューとおまかせのお知らせがある', () => {
   assert.ok(NEWS.find(n => n.id === '2026-12-15-menu').body.some(t => t.includes('おまかせ')));
 });
-test('お知らせ: 先頭は「強化・編成」タブ(覚醒石変換の場所を知らせる)', () => {
-  assert.equal(NEWS[0].id, '2026-12-15-upgrade');
-  assert.ok(NEWS[0].body.some(t => t.includes('覚醒石変換')));
+test('お知らせ: 「強化・編成」タブ(覚醒石変換の場所を知らせる)', () => {
+  assert.ok(NEWS.find(n => n.id === '2026-12-15-upgrade').body.some(t => t.includes('覚醒石変換')));
+});
+test('お知らせ: 2026-12-16 のキャラ調整と画面の改善を知らせる(先頭はキャラ調整)', () => {
+  assert.equal(NEWS[0].id, '2026-12-16-balance');
+  assert.ok(NEWS[0].body.some(t => t.includes('カフェイン中毒')));
+  assert.ok(NEWS.find(n => n.id === '2026-12-16-ui'));
 });
 
 test('お知らせの種類: 新機能・開催情報・バグ修正・仕様変更の4つで、どのお知らせもどれか1つ', () => {
