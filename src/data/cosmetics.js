@@ -1,0 +1,45 @@
+// ショップの見た目の品目(2026-12-16)。勝敗に影響しない。設計: docs/superpowers/specs/2026-12-16-event-shop-design.md §8
+// kind: title(称号)・bg(ホームの背景)・mat(バトルのプレイマット)・voice(追加ボイス)・costume(コスチューム)
+// price は飴。ready: false は素材が来るまで売り場に出さない。source: 'event' は交換所でだけ手に入る
+export const COSMETIC_KINDS = ['title', 'bg', 'mat', 'voice', 'costume'];
+export const COSMETIC_KIND_NAMES = { title: '称号', bg: '背景', mat: 'プレイマット', voice: 'ボイス', costume: 'コスチューム' };
+
+const title = (text, price) => ({ kind: 'title', name: text, text, price });
+const look = (kind, name, price, css) => ({ kind, name, price, css });
+
+export const COSMETICS = {
+  // ---- 称号(文字だけ) ----
+  't-rookie': title('駆け出し', 50),
+  't-veteran': title('歴戦の勇者', 100),
+  't-candy': title('飴の亡者', 80),
+  't-gacha': title('ガチャ沼の住人', 100),
+  't-coffee': title('コーヒー中毒', 100),
+  't-bigeater': title('大食いチャンピオン', 100),
+  't-scholar': title('天才の予習', 100),
+  't-train': title('電車オタク', 100),
+  't-gunman': title('早撃ちの名手', 100),
+  't-pickles': title('ピクルス職人', 100),
+  't-hattrick': title('ハットトリッカー', 100),
+  't-doctor': title('名医', 100),
+  't-grape': title('ブドウジュース党', 100),
+  't-combo': title('連携の鬼', 150),
+  't-sudden': title('サドンデスの覇者', 150),
+  // ---- ホームの背景 ----
+  'bg-night': look('bg', '星降る夜空', 300,
+    'radial-gradient(1px 1px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 70% 20%, #fff, transparent), radial-gradient(1.5px 1.5px at 85% 55%, #cfe6ff, transparent), radial-gradient(1px 1px at 40% 75%, #fff, transparent), radial-gradient(120% 80% at 50% 120%, #1d3b7a, transparent 60%), linear-gradient(180deg, #030614, #0b1638 70%, #173064)'),
+  'bg-sunset': look('bg', '夕焼けの帰り道', 300,
+    'radial-gradient(40% 50% at 75% 78%, rgba(255,210,120,.9), transparent 70%), linear-gradient(180deg, #2a1550 0%, #8b2f6b 40%, #ff7a45 75%, #ffc36b 100%)'),
+  'bg-snow': look('bg', '雪の原っぱ', 300,
+    'radial-gradient(2px 2px at 15% 20%, #fff, transparent), radial-gradient(2px 2px at 55% 35%, #fff, transparent), radial-gradient(1.5px 1.5px at 80% 15%, #fff, transparent), radial-gradient(2px 2px at 35% 60%, #fff, transparent), linear-gradient(180deg, #5a7bb0 0%, #a9c3e6 55%, #eef4ff 56%, #d6e4f7 100%)'),
+  'bg-stadium': look('bg', 'ナイターのスタジアム', 300,
+    'radial-gradient(30% 25% at 15% 5%, rgba(255,255,230,.8), transparent 70%), radial-gradient(30% 25% at 85% 5%, rgba(255,255,230,.8), transparent 70%), repeating-linear-gradient(90deg, #1f6b33 0 60px, #237a3a 60px 120px), linear-gradient(180deg, #0a0f24, #0a0f24)'),
+  // ---- バトルのプレイマット ----
+  'mat-pitch': look('mat', '芝のピッチ', 300,
+    'radial-gradient(circle at 50% 50%, transparent 0 13%, rgba(255,255,255,.35) 13% 13.6%, transparent 13.6%), linear-gradient(90deg, transparent 49.7%, rgba(255,255,255,.35) 49.7% 50.3%, transparent 50.3%), repeating-linear-gradient(90deg, #1d6a30 0 8%, #22793a 8% 16%)'),
+  'mat-dojo': look('mat', '道場', 300,
+    'linear-gradient(180deg, rgba(0,0,0,.35), transparent 30%, transparent 70%, rgba(0,0,0,.45)), repeating-linear-gradient(90deg, #b8955a 0 12.5%, #a98549 12.5% 12.8%, #c2a065 12.8% 25%)'),
+  'mat-city': look('mat', '夜の街', 300,
+    'linear-gradient(0deg, #05060d 0 18%, transparent 18%), repeating-linear-gradient(90deg, #11152b 0 7%, #1a2040 7% 11%, #0d1124 11% 16%), radial-gradient(80% 60% at 50% 0%, #4b2a7a, #0a0c1c 70%)'),
+  'mat-space': look('mat', '宇宙', 300,
+    'radial-gradient(1px 1px at 10% 20%, #fff, transparent), radial-gradient(1px 1px at 30% 80%, #fff, transparent), radial-gradient(1.5px 1.5px at 60% 40%, #fff, transparent), radial-gradient(1px 1px at 90% 70%, #fff, transparent), radial-gradient(35% 45% at 80% 30%, rgba(180,90,255,.35), transparent 70%), radial-gradient(40% 50% at 20% 70%, rgba(60,160,255,.3), transparent 70%), #04040e'),
+};

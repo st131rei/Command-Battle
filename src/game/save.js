@@ -2,6 +2,7 @@ import { normalizeDeep } from './deep.js';
 import { CHARACTERS } from '../data/characters.js';
 import { stonesSpent } from './awaken.js';
 import { normalizeProfile } from './profile.js';
+import { normalizeCosmetics } from './shop.js';
 
 // セーブデータ: 形・端末への保存・書き出し/読み込み(DOM に触れない)
 export const SAVE_KEY = 'cb-save2';   // 2026-12-13 仮キャラのデータを消すため cb-save から変更
@@ -68,6 +69,8 @@ export function normalize(raw) {
     shards: intIn(raw.shards, 0, Number.MAX_SAFE_INTEGER, 0),
     awakenRefunded: true,
     ...normalizeProfile(raw),   // プロフィール・プレイヤーランク・勝敗(2026-12-14)
+    // ショップの見た目(2026-12-16)。項目が無い古いセーブには作らない(読むときに cosmeticsOf で空にする)
+    ...('cosmetics' in raw ? { cosmetics: normalizeCosmetics(raw.cosmetics) } : {}),
   };
 }
 
