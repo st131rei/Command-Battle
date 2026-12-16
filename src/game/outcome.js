@@ -1,6 +1,6 @@
 import { addStones } from './save.js';
 import { levelDown } from './growth.js';
-import { recordBattle } from './profile.js';
+import { recordBattle, resultOf, rankText } from './profile.js';
 
 // バトルの勝ち負け(練習・オンライン対戦共通)
 // 勝ち: 生き残った人数で石。負け: 何もなし(LOSE_LEVELS が 0 より大きければ出たキャラの Lv を下げる)。引き分け: 何もなし
@@ -51,4 +51,11 @@ export function outcomeText(r) {
   if (r.stones) return `星片 +${r.stones}`;
   if (r.levelDown) return `出たキャラの Lv −${r.levelDown}`;
   return '';
+}
+
+// 対戦の精算: 石・Lv(applyOutcome)と勝敗・ランク(recordBattle)をまとめて行い、結果画面の1行を返す(2026-12-16 main.js から出した)
+export function settleBattle(save, { ids, winner, mySide, alive, stoneMult = 1, mode = 'cpu', surrendered = false }) {
+  const r = applyOutcome(save, { ids, winner, mySide, alive, stoneMult });
+  const k = recordBattle(r.save, mode, resultOf(winner, mySide), { surrendered });
+  return { save: k.save, text: [outcomeText(r), rankText(k)].filter(Boolean).join('・') };
 }

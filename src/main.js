@@ -6,9 +6,10 @@ import { createAudio, loadSettings, saveSettings } from './ui/audio.js';
 import { startOnline } from './ui/lobby.js';
 import { parseInvite } from './net/protocol.js';
 import { loadSave, writeSave, exportSave, importSave, ownedIds, SAVE_KEY, newerSaved } from './game/save.js';
-import { applyOutcome, outcomeText, startMatch, settlePending, clearMatch, matchLive } from './game/outcome.js';
+import { settleBattle, startMatch, settlePending, clearMatch, matchLive } from './game/outcome.js';
 import { cpuCommands } from './battle/ai.js';
-import { CPU_MAX, cpuLevel, buildCpuTeam, cpuStoneMult, hardBand } from './game/cpu.js';
+import { CPU_MAX, cpuLevel, buildCpuTeam } from './game/cpu.js';
+import { cpuWord, practiceLevel, practiceStoneMult, unlocksHard } from './game/practice.js';
 import { powerOfStats } from './game/power.js';
 import { rulebook } from './ui/rulebook.js';
 import { NEWS, NEWS_CATS, newsOf, unreadCount } from './game/news.js';
@@ -17,7 +18,7 @@ import { openProfile, profileBadge } from './ui/profile-screen.js';
 import { createFriends } from './ui/friends-screen.js';
 import { addResult, sendInvite, watchInvite, dropInvite } from './net/firebase.js';
 import { pairId, winnerUid, INVITE_MS } from './game/friends.js';
-import { HARD_RULES, HARD_UNLOCK_LEVEL, HARD_STONE_MULT, hardRule } from './game/hard.js';
+import { HARD_RULES, HARD_STONE_MULT, hardRule } from './game/hard.js';
 import { aliveUnits } from './battle/state.js';
 import { openGacha } from './ui/gacha-screen.js';
 import { openRoster } from './ui/roster-screen.js';
@@ -171,7 +172,6 @@ $('menu-close').addEventListener('click', () => {
 // CPU戦タブ: 使う編成を顔で見せる・CPU の強さ(Lv1〜10)を選ぶ
 const CPU_KEY = 'cb-cpu-level';
 let cpuLv = Math.min(CPU_MAX, Math.max(1, parseInt(readText(storage, CPU_KEY), 10) || 1));
-const cpuWord = n => (n <= 2 ? 'やさしい' : n <= 4 ? 'ふつう' : n === 5 ? 'すこし強い' : n <= 7 ? '手ごわい' : n <= 9 ? 'かなり手ごわい' : '最強');
 const myTotal = () => (myFighters() || []).reduce((a, f) => a + powerOfStats(f.charId, f.stats, f.deep), 0);
 function renderPracticeTeam() {
   const ids = activeTeam(save);
@@ -195,7 +195,7 @@ function renderPracticeTeam() {
   $('cpu-plus').disabled = cpuLv >= CPU_MAX;
   const mine = myTotal();
   $('cpu-note').textContent = ids
-    ? `自分のチームの戦闘力 ${mine} / 相手の目安 約${Math.max(0, mine + cpuLevel(cpuLv).gap)}\n勝ったときの星片 ×${Math.round(cpuStoneMult(cpuLv) * (hardOn() ? HARD_STONE_MULT : 1) * 10) / 10}`
+    ? `自分のチームの戦闘力 ${mine} / 相手の目安 約${Math.max(0, mine + cpuLevel(cpuLv).gap)}\n勝ったときの星片 ×${Math.round(practiceStoneMult(cpuLv, hardOn()) * 10) / 10}`
     : 'Lv が上がるほど相手は強く、技の選び方も賢くなります(編成なしでは星片は増えません)';
   $('btn-practice').disabled = false;
   renderHard();
@@ -329,10 +329,9 @@ function busyElsewhere() {
 function settle(ids, state, mySide, stoneMult = 1, mode = 'cpu', surrendered = false) {
   if (!mineStillPending()) { liveId = ''; return 'ほかのタブで記録済みのため、この対戦は記録しません'; }
   liveId = '';
-  const r = applyOutcome(save, { ids, winner: state.winner, mySide, alive: aliveUnits(state, mySide).length, stoneMult });
-  const k = recordBattle(r.save, mode, resultOf(state.winner, mySide), { surrendered });
-  setSave(k.save);
-  return [outcomeText(r), rankText(k)].filter(Boolean).join('・');
+  const r = settleBattle(save, { ids, winner: state.winner, mySide, alive: aliveUnits(state, mySide).length, stoneMult, mode, surrendered });
+  setSave(r.save);
+  return r.text;
 }
 // フレンド戦: 石は変わらず、勝敗とランク経験値だけ
 function settleFriend(state, mySide, mode, surrendered = false) {
@@ -348,8 +347,7 @@ function startPractice() {
   if (myFighters() && busyElsewhere()) return;
   const mine = myFighters() || randomTeam(Math.random).map(fighter);
   const level = cpuLv;
-  // 裏モード: CPU は必ず賢く、強い組み合わせの上位から
-  const lvl = isHard ? { ...cpuLevel(level), smart: 1, band: hardBand(cpuLevel(level).band) } : cpuLevel(level);
+  const lvl = practiceLevel(level, isHard);   // 裏モード: CPU は必ず賢く、強い組み合わせの上位から
   const total = mine.reduce((a, f) => a + powerOfStats(f.charId, f.stats, f.deep), 0);
   const state = createBattle(mine, buildCpuTeam(total + lvl.gap, Math.random, lvl));
   const owned = !!myFighters();   // 編成なし(手持ちでないランダムな3人)の練習は、勝っても負けても何も変わらない
@@ -358,9 +356,9 @@ function startPractice() {
     state, smart: lvl.smart, back: 'practice', leaveLabel: 'CPU戦にもどる', retry: startPractice,
     onEnd: st => {
       if (!owned) return '';
-      let note = settle(mine.map(f => f.charId), st, 'A', cpuStoneMult(level) * (isHard ? HARD_STONE_MULT : 1));
+      let note = settle(mine.map(f => f.charId), st, 'A', practiceStoneMult(level, isHard));
       // CPU Lv7 以上に勝つと裏モードが出てくる
-      if (st.winner === 'A' && level >= HARD_UNLOCK_LEVEL && !save.hardUnlocked) {
+      if (unlocksHard(save, st.winner, level)) {
         setSave({ ...save, hardUnlocked: true });
         note += '。CPU戦に「裏モード」が出現しました！';
       }
