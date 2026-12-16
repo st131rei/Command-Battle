@@ -192,24 +192,34 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
       r = await T(fb.claimTx(device, (session, cloud) => {
         let x = decide({ local, cloud, sync: loadSync(storage), session, device, uid: info.uid });
         if (x.action === 'newer') return { claim: false, action: 'newer' };
-        if (x.action === 'choose') x = chosen === 'upload' ? { action: 'upload' } : { action: 'adopt', save: x.cloud };
+        // 選んでもらう場面: 選んだ答えがあればそれで。最初に読んだときは無かった(間にほかの端末が送った)なら、選んでもらうためにやり直す(レビュー4)
+        if (x.action === 'choose') {
+          if (!chosen) return { claim: false, action: 'retry' };
+          x = chosen === 'upload' ? { action: 'upload' } : { action: 'adopt', save: x.cloud };
+        }
         if (x.action === 'upload') return { claim: true, action: 'upload', upload: cloudDoc(local, device, Date.now()) };
         return { claim: true, action: 'adopt', save: x.save };
       }));
     } catch (e) {
-      // 時間切れなどで、claim が届いたか分からない(端末だけで遊ばせない)
-      const err = new Error(e?.message || 'claim'); err.code = e?.code; err.claim = true; throw err;
+      // こちらの時間切れのときだけ、claim が届いたか分からない(端末だけで遊ばせない)。
+      // ほかの失敗(圏外・混み合い・断られた)は、トランザクションなので何も書かれていない(レビュー4)
+      if (e?.code === 'network-timeout') { const err = new Error('claim'); err.code = e.code; err.claim = true; throw err; }
+      throw e;
     }
     if (r.action === 'newer') { newer(); return false; }
+    if (r.action === 'retry') return openSync();
     if (r.action === 'adopt') {
       // 置き換える前の端末のセーブを控えておく(念のため。運営が救える)
       try { storage?.setItem('cb-save2-replaced', JSON.stringify(getSave())); } catch { /* 無視 */ }
       replaceSave(r.save);
-    } else if (getSave() !== local) syncer.changed();   // 送った後に変わった分(選ぶ画面の間など)は、いつもどおり送る
-    rec = { uid: info.uid, at: Date.now(), dirty: false };
+    }
+    // 送った後に変わった分(選ぶ画面やトランザクションの間に遊んだ分)は、送っていない変更として残し、いつもどおり送る(レビュー4)
+    const changedSince = r.action === 'upload' && getSave() !== local;
+    rec = { uid: info.uid, at: Date.now(), dirty: changedSince };
     writeSync(storage, rec);
     live = true;
     syncer.resume();
+    if (changedSince) syncer.changed();
     unwatch?.();
     unwatch = await T(fb.watchSession(s => { if (live && s && s.device !== device) block(); }));
     return true;
