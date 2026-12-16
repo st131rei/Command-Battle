@@ -109,6 +109,78 @@ export function healUnit(ctx, unit, amount) {
   unit.hp = v;
 }
 
+// 技の種類ごとの効果(t: 実際に受ける相手。hit: ダメージの倍率など。opts: applySkill に渡されたもの)
+const EFFECTS = {
+  attack(ctx, actor, t, skill, hit, opts) {
+    dealDamage(ctx, actor, t, skill.power, hit);
+    maybeCounter(ctx, actor, t, skill, opts);
+  },
+  // 継続ダメージ(毒・打撲・電気・食撃・やけど)。skill.dot が種類(省略時は毒)
+  poison(ctx, actor, t, skill, hit, opts) {
+    if (skill.power) dealDamage(ctx, actor, t, skill.power, hit);
+    const kind = skill.dot || 'poison';
+    if (t.alive && !(kind === 'poison' && blocksPoison(ctx, t))) {
+      if (skill.sure || ctx.rng() < statusChance(actor, t, skill.chance)) addDot(ctx, actor, t, kind, skill.turns);
+      else ctx.events.push({ type: 'miss', actor: actor.id, target: t.id });
+    }
+    if (skill.power) maybeCounter(ctx, actor, t, skill, opts);
+  },
+  buff(ctx, actor, t, skill) {
+    addMod(ctx, t, skill);
+  },
+  debuff(ctx, actor, t, skill) {
+    if (skill.sure || ctx.rng() < statusChance(actor, t, skill.chance)) addMod(ctx, t, skill);
+    else ctx.events.push({ type: 'miss', actor: actor.id, target: t.id });
+  },
+  guard(ctx, actor, t, skill) {
+    t.guarding = true;
+    t.guardMult = skill.takeMult ?? 1;
+    t.guardWide = !!skill.wide;   // 死ぬ気でかばう: 全体攻撃もかばう
+    ctx.events.push({ type: 'stance', unit: t.id, stance: 'guard' });
+  },
+  counter(ctx, actor, t) {
+    t.countering = true;
+    ctx.events.push({ type: 'stance', unit: t.id, stance: 'counter' });
+  },
+  gauge(ctx, actor, t, skill) {
+    addGauge(ctx, t, skill.amount);
+  },
+  // MP を回復する
+  mp(ctx, actor, t, skill) {
+    const v = Math.min(t.stats.mp, t.mp + skill.amount);
+    if (v !== t.mp) { t.mp = v; ctx.events.push({ type: 'mp', unit: t.id, mp: v, gain: true }); }
+  },
+  // 回復無効化(必ず付く。長いほうを残す)
+  healBlock(ctx, actor, t, skill) {
+    t.healBlock = Math.max(t.healBlock, skill.turns);
+    ctx.events.push({ type: 'status', unit: t.id, status: 'healBlock', turns: t.healBlock });
+  },
+  // 触媒: かかっている継続ダメージを、その場でもう1回分(残りターンは減らない)
+  catalyst(ctx, actor, t) {
+    if (!t.dots.length) { ctx.events.push({ type: 'noEffect', actor: actor.id }); return; }
+    const now = dotsOf(t);
+    for (const d of [...t.dots]) { if (!t.alive) break; dotTick(ctx, t, d, now); }
+  },
+  // 劇薬: 継続ダメージの残り +amount ターン
+  extendDots(ctx, actor, t, skill) {
+    if (!t.dots.length) return;
+    t.dots = t.dots.map(d => ({ ...d, turns: d.turns + skill.amount }));
+    ctx.events.push({ type: 'extend', unit: t.id, dots: dotsOf(t) });
+  },
+  heal(ctx, actor, t, skill) {
+    if (skill.cure && t.dots.length) {   // 治療: 継続ダメージをすべて消す
+      t.dots = [];
+      ctx.events.push({ type: 'cure', unit: t.id });
+    }
+    if (skill.soften) {   // 半減: 毒・やけどの効果量を半分(一度半分にしたものはそのまま)
+      let n = 0;
+      t.dots = t.dots.map(d => (BALANCE.softenKinds.includes(d.kind) && !d.halved ? (n++, { ...d, dmg: Math.max(1, Math.round(d.dmg / 2)), halved: true }) : d));
+      if (n) ctx.events.push({ type: 'soften', unit: t.id, dots: dotsOf(t) });
+    }
+    healUnit(ctx, t, t.stats.hp * skill.ratio);
+  },
+};
+
 export function applySkill(ctx, actor, skill, targetId, opts = {}) {
   let hitId = targetId;   // 単体技で実際に当たった相手(かばわれたらかばったキャラ)
   for (const t0 of targetsOf(ctx, actor, skill, targetId)) {
@@ -118,74 +190,7 @@ export function applySkill(ctx, actor, skill, targetId, opts = {}) {
     // かばった相手が受けるダメージの倍率(かばう SSR は 1.3、死ぬ気でかばうは 1.2)
     const takeMult = t !== t0 ? t.guardMult : 1;
     const hit = { ...opts, takeMult, pierce: skill.pierce };
-    switch (skill.kind) {
-      case 'attack':
-        dealDamage(ctx, actor, t, skill.power, hit);
-        maybeCounter(ctx, actor, t, skill, opts);
-        break;
-      case 'poison': {   // 継続ダメージ(毒・打撲・電気・食撃・やけど)。skill.dot が種類(省略時は毒)
-        if (skill.power) dealDamage(ctx, actor, t, skill.power, hit);
-        const kind = skill.dot || 'poison';
-        if (t.alive && !(kind === 'poison' && blocksPoison(ctx, t))) {
-          if (skill.sure || ctx.rng() < statusChance(actor, t, skill.chance)) addDot(ctx, actor, t, kind, skill.turns);
-          else ctx.events.push({ type: 'miss', actor: actor.id, target: t.id });
-        }
-        if (skill.power) maybeCounter(ctx, actor, t, skill, opts);
-        break;
-      }
-      case 'buff':
-        addMod(ctx, t, skill);
-        break;
-      case 'debuff':
-        if (skill.sure || ctx.rng() < statusChance(actor, t, skill.chance)) addMod(ctx, t, skill);
-        else ctx.events.push({ type: 'miss', actor: actor.id, target: t.id });
-        break;
-      case 'guard':
-        t.guarding = true;
-        t.guardMult = skill.takeMult ?? 1;
-        t.guardWide = !!skill.wide;   // 死ぬ気でかばう: 全体攻撃もかばう
-        ctx.events.push({ type: 'stance', unit: t.id, stance: 'guard' });
-        break;
-      case 'counter':
-        t.countering = true;
-        ctx.events.push({ type: 'stance', unit: t.id, stance: 'counter' });
-        break;
-      case 'gauge':
-        addGauge(ctx, t, skill.amount);
-        break;
-      case 'mp': {   // MP を回復する
-        const v = Math.min(t.stats.mp, t.mp + skill.amount);
-        if (v !== t.mp) { t.mp = v; ctx.events.push({ type: 'mp', unit: t.id, mp: v, gain: true }); }
-        break;
-      }
-      case 'healBlock':   // 回復無効化(必ず付く。長いほうを残す)
-        t.healBlock = Math.max(t.healBlock, skill.turns);
-        ctx.events.push({ type: 'status', unit: t.id, status: 'healBlock', turns: t.healBlock });
-        break;
-      case 'catalyst': {   // 触媒: かかっている継続ダメージを、その場でもう1回分(残りターンは減らない)
-        if (!t.dots.length) { ctx.events.push({ type: 'noEffect', actor: actor.id }); break; }
-        const now = dotsOf(t);
-        for (const d of [...t.dots]) { if (!t.alive) break; dotTick(ctx, t, d, now); }
-        break;
-      }
-      case 'extendDots':   // 劇薬: 継続ダメージの残り +amount ターン
-        if (!t.dots.length) break;
-        t.dots = t.dots.map(d => ({ ...d, turns: d.turns + skill.amount }));
-        ctx.events.push({ type: 'extend', unit: t.id, dots: dotsOf(t) });
-        break;
-      case 'heal':
-        if (skill.cure && t.dots.length) {   // 治療: 継続ダメージをすべて消す
-          t.dots = [];
-          ctx.events.push({ type: 'cure', unit: t.id });
-        }
-        if (skill.soften) {   // 半減: 毒・やけどの効果量を半分(一度半分にしたものはそのまま)
-          let n = 0;
-          t.dots = t.dots.map(d => (BALANCE.softenKinds.includes(d.kind) && !d.halved ? (n++, { ...d, dmg: Math.max(1, Math.round(d.dmg / 2)), halved: true }) : d));
-          if (n) ctx.events.push({ type: 'soften', unit: t.id, dots: dotsOf(t) });
-        }
-        healUnit(ctx, t, t.stats.hp * skill.ratio);
-        break;
-    }
+    if (Object.hasOwn(EFFECTS, skill.kind)) EFFECTS[skill.kind](ctx, actor, t, skill, hit, opts);   // 知らない種類は何もしない
   }
   // 追加効果: 本体のあとに、同じ対象指定で順に(アンカーの倍率などは本体だけ)
   for (const extra of skill.also || []) {
