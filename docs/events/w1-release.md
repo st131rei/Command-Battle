@@ -22,6 +22,15 @@
 4. `npm test`。main に merge して push。
 5. 公開ページで、イベント画面・強敵戦・ミッション・交換所・限定ガチャを確認する。
 
+コスチューム(別でもよい): 次の絵を `assets/chars/<id>.jpg` に置き、`src/data/cosmetics.js` の `ready: false` を外す。テーマは仮なので変えてよい(名前も直す)。
+バトルの札にも出て、オンラインでは相手にも見える(通信の版 8 に含めた)。
+
+| ファイル | カード | 仮のテーマ |
+|---|---|---|
+| `assets/chars/c-sugai-ssr-suit.jpg` | 恒常すがい SSR | 勝負スーツ |
+| `assets/chars/c-ogata-ssr-jockey.jpg` | 恒常おがた SSR | 騎手の勝負服 |
+| `assets/chars/c-nakata-ssr-barista.jpg` | 恒常なかた SSR | バリスタ |
+
 ボイスとコスチュームは別(`docs/voice/home-lines-extra.md` の声が来たら `src/data/cosmetics.js` の `ready: false` を外す)。
 
 ## 3. Firebase(ユーザー)

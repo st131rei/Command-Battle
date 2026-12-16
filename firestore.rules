@@ -8,7 +8,8 @@ service cloud.firestore {
     function nowish(t) { return t is int && t > request.time.toMillis() - 600000 && t < request.time.toMillis() + 600000; }
     function str(v, max) { return v is string && v.size() <= max; }
     function validFighter(f) {
-      return f is map && f.keys().hasOnly(['charId', 'stats']) && str(f.charId, 32)
+      return f is map && f.keys().hasOnly(['charId', 'stats', 'deep', 'costume']) && str(f.charId, 32)
+        && (!('costume' in f) || str(f.costume, 40)) && (!('deep' in f) || f.deep is map)
         && f.stats is map && f.stats.keys().hasOnly(['hp', 'mp', 'atk', 'def', 'spd', 'foc']);
     }
     function validRecord(r) { return r is map && r.keys().hasOnly(['win', 'lose', 'draw']); }

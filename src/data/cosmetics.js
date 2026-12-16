@@ -8,6 +8,7 @@ const title = (text, price) => ({ kind: 'title', name: text, text, price });
 const look = (kind, name, price, css) => ({ kind, name, price, css });
 
 // 値段(2026-12-16 見直し): 称号は 200〜600、背景は 500〜、プレイマットは 1000〜
+const costume = (charId, name, price) => ({ kind: 'costume', name, price, charId, ready: false });
 export const COSMETICS = {
   // ---- 称号(文字だけ) ----
   't-rookie': title('駆け出し', 200),
@@ -60,5 +61,14 @@ export const COSMETICS = {
   'v-sugai': { kind: 'voice', name: 'すがいの追加ボイス', friend: 'sugai', price: 800, ready: false },
   'v-kazuma': { kind: 'voice', name: 'かずまの追加ボイス', friend: 'kazuma', price: 800, ready: false },
   'v-matsumura': { kind: 'voice', name: 'まつむらの追加ボイス', friend: 'matsumura', price: 800, ready: false },
-  // ---- コスチューム(キャラの別の絵。{ kind: 'costume', name, price: 800, charId, img: 'assets/chars/<id>.jpg' }。絵が来たら足す) ----
+  // ---- コスチューム(2026-12-16): 決まった1枚のカードの別の絵(恒常すがい SSR 用は恒常すがい SSR だけ)。飴 2000〜
+  // バトルの札にも出て、オンラインでは相手にも見える。絵が来たら ready を外す。まずは SSR 数枚(テーマは仮)
+  'c-sugai-ssr-suit': costume('sugai-ssr', '勝負スーツ', 2000),
+  'c-ogata-ssr-jockey': costume('ogata-ssr', '騎手の勝負服', 2000),
+  'c-nakata-ssr-barista': costume('nakata-ssr', 'バリスタ', 2000),
 };
+
+// コスチュームの絵: 絵の場所は 'assets/chars/<コスチュームの id>.jpg'
+for (const [id, c] of Object.entries(COSMETICS)) if (c.kind === 'costume') c.img = `assets/chars/${id}.jpg`;
+// そのカード用のコスチュームなら絵の場所、違えば ''(通信で来た id もこれで確かめる)
+export const costumeImg = (id, charId) => (typeof id === 'string' && Object.hasOwn(COSMETICS, id) && COSMETICS[id].kind === 'costume' && COSMETICS[id].charId === charId ? COSMETICS[id].img : '');

@@ -1,4 +1,5 @@
 import { CHARACTERS } from '../data/characters.js';
+import { costumeImg } from '../data/cosmetics.js';
 
 // キャラ表示。assets/chars/<charId>.jpg があれば画像、無ければ色と文字
 // mode: 'bust' = 上半身全体 / 'face' = 顔を中心に拡大して切り抜き
@@ -39,6 +40,9 @@ function colorOf(friend) {
 let costumeSource = () => '';
 export const setCostumeSource = fn => { costumeSource = typeof fn === 'function' ? fn : () => ''; };
 
+// 絵の場所: バトルの札(side がある)はそのユニットのコスチューム、メニューの画面は自分が使っているコスチューム、無ければ元の絵
+export const portraitSrc = unit => (unit.side ? costumeImg(unit.costume, unit.charId) : costumeSource(unit.charId)) || `assets/chars/${unit.charId}.jpg`;
+
 export function portrait(unit, mode = 'bust') {
   const box = document.createElement('div');
   box.className = `portrait ${mode}`;
@@ -46,7 +50,7 @@ export function portrait(unit, mode = 'bust') {
   pic.className = 'pic';
   box.append(pic);
 
-  const src = (!unit.side && costumeSource(unit.charId)) || `assets/chars/${unit.charId}.jpg`;
+  const src = portraitSrc(unit);
   const probe = new Image();
   probe.addEventListener('load', () => {
     pic.style.backgroundImage = `url("${src}")`;

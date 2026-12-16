@@ -1,3 +1,4 @@
+import { cosmeticsOf } from './shop.js';
 import { deepEffects } from './deep.js';
 import { CHARACTERS, regularIds } from '../data/characters.js';
 import { statsOf, levelOf } from './growth.js';
@@ -48,7 +49,8 @@ export const deepPayload = own => { const e = Object.entries(deepEffects(own)).f
 export const fightersOf = (save, ids) => ids.map(id => {
   const f = { charId: id, stats: statsOf(id, save.roster[id]), level: levelOf(save.roster[id].exp).level };
   const deep = deepPayload(save.roster[id]);
-  return deep ? { ...f, deep } : f;
+  const costume = cosmeticsOf(save).equip.costume?.[id];   // 使っているコスチューム(相手にも見せる)
+  return { ...f, ...(deep ? { deep } : {}), ...(costume ? { costume } : {}) };
 });
 
 // 練習の相手など: 遊べるキャラからランダムに3人(同じ友人は1人まで)

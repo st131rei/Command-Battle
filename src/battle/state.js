@@ -1,3 +1,4 @@
+import { costumeImg } from '../data/cosmetics.js';
 import { CHARACTERS } from '../data/characters.js';
 import { BALANCE } from '../data/balance.js';
 
@@ -17,6 +18,7 @@ function makeUnit(f, side, i) {
     healBlock: 0, guardMult: 1, guardWide: false,
     caffeine: 0,   // カフェインチャージを使った回数(中毒で 0 に戻る)
     traitUsed: false, alive: true,
+    ...(costumeImg(f.costume, f.charId) ? { costume: f.costume } : {}),   // コスチューム(見た目だけ。相手の画面にも出る)
   };
 }
 

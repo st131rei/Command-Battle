@@ -1,3 +1,4 @@
+import { costumeImg } from '../data/cosmetics.js';
 import { CHARACTERS } from '../data/characters.js';
 import { maxStatsWithDeep } from './growth.js';
 import { DEEP } from '../data/deep.js';
@@ -13,4 +14,5 @@ const okDeep = d => d === undefined || (!!d && typeof d === 'object' && !Array.i
   && Object.entries(d).reduce((a, [k, v]) => a + Math.ceil(v / DEEP.kinds[k].SSR - 1e-9), 0) <= DEEP.special.length);
 export const knownFighter = f => Object.hasOwn(CHARACTERS, f.charId) && !CHARACTERS[f.charId].hidden
   && STAT_KEYS.every(k => typeof f.stats[k] === 'number' && Number.isFinite(f.stats[k]) && f.stats[k] >= 0)
-  && withinMax(f) && okDeep(f.deep);
+  && withinMax(f) && okDeep(f.deep)
+  && (f.costume === undefined || !!costumeImg(f.costume, f.charId));   // コスチュームはそのカード用のものだけ
