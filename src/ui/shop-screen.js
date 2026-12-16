@@ -50,7 +50,7 @@ export function openShop({ show, getSave, setSave, audio, setBack = () => {}, on
       for (const id of shopItems(cur)) {
         const c = COSMETICS[id], have = owns(save, id), using = equipped(save, cur) === id;
         const card = el('button', 'sh-card' + (have ? ' have' : '') + (using ? ' using' : ''));
-        card.append(sample(c), el('b', 'sh-name', c.name),
+        card.append(sample(c), ...(c.kind === 'title' ? [] : [el('b', 'sh-name', c.name)]),   // 称号は見本が名前
           el('small', 'sh-price' + (!have && save.candy < c.price ? ' short' : ''), using ? '使用中' : have ? '持っている' : `飴 ${c.price}`));
         card.onclick = () => { audio?.playSe('se-tap'); ask(id); };
         box.append(card);
