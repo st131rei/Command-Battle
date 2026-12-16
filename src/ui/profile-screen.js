@@ -23,7 +23,7 @@ export function profileBadge(p, rank, title = '') {
   return b;
 }
 
-export function openProfile({ show, getSave, setSave, audio, code = () => '' }) {
+export function openProfile({ show, getSave, setSave, audio, code = () => '', nameLocked = () => false }) {
   let msg = '';
   function render() {
     const s = getSave(), p = s.profile, r = rankOf(s.playerExp);
@@ -56,11 +56,14 @@ export function openProfile({ show, getSave, setSave, audio, code = () => '' }) 
       rec.append(row);
     }
     const nameIn = el('input'); nameIn.maxLength = PROFILE_NAME_MAX; nameIn.value = p.name; nameIn.placeholder = `${PROFILE_NAME_MAX}文字まで`;
+    // 名前+パスワードを設定した人は、名前を変えられない(ログインの ID が名前で決まるため。2026-12-16)
+    const locked = nameLocked();
+    if (locked) { nameIn.disabled = true; nameIn.title = '名前とパスワードを設定したので、名前は変えられません'; }
     const comIn = el('input'); comIn.maxLength = COMMENT_MAX; comIn.value = p.comment; comIn.placeholder = `${COMMENT_MAX}文字まで`;
     const saveBtn = el('button', 'n-btn primary', '保存');
     saveBtn.onclick = () => {
       const s2 = getSave();
-      setSave({ ...s2, profile: { ...s2.profile, name: clean(nameIn.value, PROFILE_NAME_MAX), comment: clean(comIn.value, COMMENT_MAX) } });
+      setSave({ ...s2, profile: { ...s2.profile, name: locked ? s2.profile.name : clean(nameIn.value, PROFILE_NAME_MAX), comment: clean(comIn.value, COMMENT_MAX) } });
       audio?.playSe('se-tap'); msg = '保存しました'; render();
     };
     const form = el('div', 'pf-form');

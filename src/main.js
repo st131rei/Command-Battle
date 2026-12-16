@@ -16,6 +16,7 @@ import { NEWS, NEWS_CATS, newsOf, unreadCount } from './game/news.js';
 import { recordBattle, resultOf, rankText, rankOf } from './game/profile.js';
 import { openProfile, profileBadge } from './ui/profile-screen.js';
 import { createFriends } from './ui/friends-screen.js';
+import { createCloud } from './ui/account-screen.js';
 import { addResult, sendInvite, watchInvite, dropInvite } from './net/firebase.js';
 import { pairId, winnerUid, INVITE_MS } from './game/friends.js';
 import { HARD_RULES, HARD_STONE_MULT, hardRule } from './game/hard.js';
@@ -37,7 +38,7 @@ import { $ } from './ui/dom.js';
 import { readText, writeText } from './game/prefs.js';
 
 // 公開の直後は、ブラウザが古い index.html と新しいプログラムを混ぜて読むことがある。画面の部品が足りなければ1回だけ読み込み直す
-if (!$('topbar') || !$('arena') || !$('btn-friends-menu') || !$('deep') || !$('upgrade') || !$('event')) {
+if (!$('topbar') || !$('arena') || !$('btn-friends-menu') || !$('deep') || !$('upgrade') || !$('event') || !$('account')) {
   let again = false;
   try { again = !sessionStorage.getItem('cb-reloaded'); if (again) sessionStorage.setItem('cb-reloaded', '1'); } catch { /* 読み込み直さない */ }
   if (again) location.reload();
@@ -65,14 +66,29 @@ let save = loadSave(storage);
 const getSave = () => save;
 let warnedNewer = false;
 function setSave(next) {
+  const prev = save;
   save = next;
   drawWallet();
+  cloud.changed(prev, next);   // クラウドへ送る(2026-12-16)
   if (writeSave(storage, save) || warnedNewer || !newerSaved(storage)) return;
   // 新しい版のページで保存されている: この古いページで遊んだ分は保存されないので、読み込み直してもらう
   warnedNewer = true;
   alert('新しい版のゲームでデータが保存されています。ページを読み込み直します');
   location.reload();
 }
+// クラウドから読み込んだセーブに置き換える(送り返さない)。2026-12-16 セーブのクラウド化
+function replaceSave(next) {
+  save = next;
+  writeSave(storage, save);
+  drawWallet();
+}
+// アカウントとクラウドのセーブ(2026-12-16)。起動の最後に cloud.start() で、連携と同期が済んでからゲームに入る
+const cloud = createCloud({
+  storage, getSave, replaceSave, show, audio,
+  hasLocalSave: () => !firstRun,
+  onEnter: () => enterGame(),
+  onNameChange: () => { if (!$('home').hidden) renderHomeProfile(); },
+});
 // 別のタブ(や別に開いたアプリ)で保存されたら、こちらも読み直す。古い内容で上書きしないため
 window.addEventListener('storage', e => {
   if (e.key !== SAVE_KEY) return;
@@ -564,6 +580,8 @@ const friends = createFriends({
   onBack: () => show(friendsFrom),
   onRequests: n => { for (const b of [$('friends-badge'), $('menu-friends-badge')]) { b.hidden = !n; b.textContent = String(n); } },
   show, getSave, setSave, audio, storage,
+  nameLocked: () => cloud.nameLocked(),
+  onSwitched: () => location.reload(),   // Google で別のアカウントに切り替えた: 開き直して、そのアカウントのセーブを読む
   canPopup: () => onTabScreen() || !$('friends').hidden,
   onRealtime: f => {
     if (!myFighters()) { teamFirst(); return; }
@@ -613,7 +631,6 @@ $('btn-friends-menu').hidden = !FRIENDS_READY;
 tapGo('btn-friends-menu', () => { friendsFrom = 'menu'; friends.open(); });
 $('arena-friends').hidden = !FRIENDS_READY;
 $('btn-friends').addEventListener('click', () => { audio.playSe('se-tap'); friendsFrom = 'home'; friends.open(); });
-if (FRIENDS_READY) friends.init();
 
 // ---- データの書き出し・読み込み ----
 $('btn-data').addEventListener('click', () => { $('data-text').value = ''; $('data-status').textContent = ''; show('data'); });
@@ -664,6 +681,7 @@ for (const k of VOLS) {
 }
 $('opt-muted').addEventListener('change', e => updateSettings({ ...settings, muted: e.target.checked }));
 $('btn-settings').addEventListener('click', openSettings);
+$('btn-account').addEventListener('click', () => { audio.playSe('se-tap'); cloud.openAccount(); });
 for (const id of ['turn-app', 'turn-key']) {
   $(id).addEventListener('change', () => saveTurn({ app: $('turn-app').value.trim(), key: $('turn-key').value.trim() }));
 }
@@ -671,7 +689,7 @@ for (const id of ['turn-app', 'turn-key']) {
 // ---- クレジット ----
 // プロフィール(2026-12-14)。ID はフレンドコード
 let profileFrom = 'menu';   // プロフィールの「もどる」で戻る所(ホームの上の帯から開いたらホーム)
-const openMyProfile = from => { profileFrom = from; openProfile({ show, getSave, setSave, audio, code: () => friends.myCode() }); };
+const openMyProfile = from => { profileFrom = from; openProfile({ show, getSave, setSave, audio, code: () => friends.myCode(), nameLocked: () => cloud.nameLocked() }); };
 $('btn-profile').addEventListener('click', () => openMyProfile('menu'));
 $('home-profile').addEventListener('click', () => { audio.playSe('se-tap'); openMyProfile('home'); });
 $('profile').querySelector('.back').addEventListener('click', () => show(profileFrom));
@@ -789,16 +807,21 @@ for (const b of document.querySelectorAll('.panel .back, #rules .back, #items .b
 // ---- ホーム画面に追加の案内(ブラウザで開いているときだけ) ----
 const installed = ['fullscreen', 'standalone'].some(m => window.matchMedia?.(`(display-mode: ${m})`).matches) || navigator.standalone === true;
 $('install-hint').hidden = installed;
-show('home');
-// アプリを開いたとき、まだ読んでいないお知らせがあれば先に出す(2026-12-15)。「もどる」でホームへ
-// 初めての人には開かず、今までの分を読んだことにする(前からの変更の話は、初めての人には分からないので)
-if (firstRun) { writeText(storage, NEWS_KEY, NEWS[0].id); drawNewsBadge(); }
-else if (unreadCount(NEWS, newsSeen()) > 0) openNews('home');
-// 前回の対戦が途中で終わっていたら負けにする(途中切断は負け)
-{
-  const p = settleStale(save);
-  if (p.note) { setSave(p.save); renderHomeTeam(p.note); }
+// ゲームに入る: アカウントの連携とセーブの同期が済んでから(2026-12-16 セーブのクラウド化)
+function enterGame() {
+  show('home');
+  // アプリを開いたとき、まだ読んでいないお知らせがあれば先に出す(2026-12-15)。「もどる」でホームへ
+  // 初めての人には開かず、今までの分を読んだことにする(前からの変更の話は、初めての人には分からないので)
+  if (firstRun) { writeText(storage, NEWS_KEY, NEWS[0].id); drawNewsBadge(); }
+  else if (unreadCount(NEWS, newsSeen()) > 0) openNews('home');
+  // 前回の対戦が途中で終わっていたら負けにする(途中切断は負け)
+  {
+    const p = settleStale(save);
+    if (p.note) { setSave(p.save); renderHomeTeam(p.note); }
+  }
+  if (FRIENDS_READY) friends.init();
+  // 招待リンクは、ホーム画面を出して前回の対戦を片付けた後で開く(先に開くと、ホームが部屋の画面を隠してしまう)
+  openInvite();
+  window.addEventListener('hashchange', openInvite);
 }
-// 招待リンクは、ホーム画面を出して前回の対戦を片付けた後で開く(先に開くと、ホームが部屋の画面を隠してしまう)
-openInvite();
-window.addEventListener('hashchange', openInvite);
+cloud.start();

@@ -1,6 +1,8 @@
 // Firebase(匿名ログイン + 任意の Google 連携 + Firestore)のアダプタ。2026-12-14
-// SDK は Google の配布サーバーから、使うときに初めて読み込む(フレンド機能を使わない人には読み込まない)
+// SDK は Google の配布サーバーから読み込む(2026-12-16 から、セーブのクラウド化のため起動時に必ず読み込む)
 // 設定の値はブラウザに公開する前提のもの。データはサーバーのルール(firestore.rules)で守る
+import { methodsOf, loginEmail } from './account.js';
+
 const V = '12.12.0';
 const SDK = name => `https://www.gstatic.com/firebasejs/${V}/firebase-${name}.js`;
 const CONFIG = {
@@ -170,4 +172,60 @@ export async function watchInvites(cb) {
 export async function watchInvite(id, cb) {
   const { F, db } = await load();
   return F.onSnapshot(F.doc(db, 'invites', id), s => cb(s.exists() ? s.data() : null), () => {});
+}
+
+// ---- アカウントとクラウドのセーブ(2026-12-16 セーブのクラウド化) ----
+// 今のアカウント: { uid, google, password, any }(any: ログイン方法が1つでもあるか)
+export async function account() {
+  const { auth } = await load();
+  return { uid: auth.currentUser.uid, ...methodsOf(auth.currentUser) };
+}
+// 今の匿名アカウントに「名前+パスワード」を足す(uid はそのまま)
+export async function linkPassword(name, password) {
+  const { A, auth } = await load();
+  const cred = A.EmailAuthProvider.credential(await loginEmail(name), password);
+  await A.linkWithCredential(auth.currentUser, cred);
+  return account();
+}
+// 新しい端末で、名前+パスワードのアカウントに入る(今の匿名アカウントからは離れる)
+export async function signInPassword(name, password) {
+  const { A, auth } = await load();
+  await A.signInWithEmailAndPassword(auth, await loginEmail(name), password);
+  return account();
+}
+export async function changePassword(password) {
+  const { A, auth } = await load();
+  await A.updatePassword(auth.currentUser, password);
+}
+// Google でログイン(新しい端末)。その Google がもう別のアカウントに付いていれば、そちらに切り替える
+export async function loginGoogle() {
+  const r = await linkGoogle();
+  if (r.conflict) await switchTo(r.conflict);
+  return account();
+}
+const privateDoc = async name => { const { F, db, uid } = await me(); return { F, ref: F.doc(db, 'users', uid, 'private', name) }; };
+export async function readSession() {
+  const { F, ref } = await privateDoc('session');
+  const s = await F.getDoc(ref);
+  return s.exists() ? s.data() : null;
+}
+// この端末を「今遊んでいる端末」にする(前の端末は見張りで気づいて止まる)
+export async function claimSession(device) {
+  const { F, ref } = await privateDoc('session');
+  await F.setDoc(ref, { device, at: Date.now() });
+}
+export async function readCloudSave() {
+  const { F, ref } = await privateDoc('save');
+  const s = await F.getDoc(ref);
+  return s.exists() ? s.data() : null;
+}
+// { data, v, at, device }。今遊んでいる端末でなければ、ルールで断られる(permission-denied)
+export async function writeCloudSave(doc) {
+  const { F, ref } = await privateDoc('save');
+  await F.setDoc(ref, doc);
+}
+// 「今遊んでいる端末」を見張る。cb(session | null)。戻り値で見張りをやめる
+export async function watchSession(cb) {
+  const { F, ref } = await privateDoc('session');
+  return F.onSnapshot(ref, s => cb(s.exists() ? s.data() : null), () => {});
 }

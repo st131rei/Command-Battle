@@ -6,8 +6,8 @@ import { makeFriendCode, normalizeFriendCode, formatCode, cleanName, pairId, isO
 import { $, el } from './dom.js';
 
 // フレンド画面と、裏で動く部分(最後に開いた時刻・防衛編成の送信、申し込みの受け取り)。2026-12-14
-// 一度プロフィールを作った端末だけ、アプリを開いたときに自動でつなぐ
-const ON_KEY = 'cb-friends';
+// 2026-12-16 セーブのクラウド化から、起動時に必ずつなぐ(前の「フレンド機能を使った端末か」の印 cb-friends は消す)
+const OLD_ON_KEY = 'cb-friends';
 const ERR = e => {
   const c = e?.code || '';
   if (c.includes('popup-blocked')) return 'ポップアップが止められました。もう一度押してください';
@@ -18,15 +18,14 @@ const ERR = e => {
   return 'フレンド機能につながりませんでした。電波を確かめて「更新」を押してください' + (c ? `(${c})` : '');
 };
 
-export function createFriends({ show, getSave, setSave, audio, storage, canPopup, onTeamBattle, onRealtime, onAccept, onBack = () => show('home'), onRequests = () => {} }) {
+export function createFriends({ show, getSave, setSave, audio, storage, canPopup, nameLocked = () => false, onSwitched = () => {}, onTeamBattle, onRealtime, onAccept, onBack = () => show('home'), onRequests = () => {} }) {
   let uid = null, google = false, profile = null, booted = null;
   let beat = null, unwatch = null, lastDefense = '';
   let list = [];   // [{ uid, name, seen, defense, record }] / 承認待ち: { uid, pending: true, code }
   let reqs = [];   // 自分あての申請 [{ uid, name }]
   let loaded = false;   // 一覧を一度でも読めたか(読む前に「まだフレンドがいません」と出して、消えたように見せない)
   const names = new Map();   // uid → 名前(申し込みの表示に使う。申し込みに書かれた名前は信用しない)
-  const enabled = () => { try { return storage?.getItem(ON_KEY) === '1'; } catch { return false; } };
-  const enable = () => { try { storage?.setItem(ON_KEY, '1'); } catch { /* 無視 */ } };
+  try { storage?.removeItem(OLD_ON_KEY); } catch { /* 無視 */ }
   const msg = t => { $('fr-msg').textContent = t; };
 
   // ---- 裏で動く部分 ----
@@ -86,7 +85,6 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
     return booted;
   }
   async function startBackground() {
-    enable();
     clearInterval(beat);
     beat = setInterval(heartbeat, HEARTBEAT_MS);
     heartbeat();
@@ -121,6 +119,7 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
     if (!profile) {
       const inp = el('input', 'fr-name-in');
       inp.maxLength = NAME_MAX; inp.placeholder = `名前(${NAME_MAX}文字まで)`; inp.value = getSave().profile.name;
+      if (nameLocked()) inp.readOnly = true;   // ログインの名前のまま
       const go = el('button', 'primary', 'はじめる');
       go.onclick = () => createProfile(inp.value);
       box.replaceChildren(el('div', 'fr-lead', 'フレンドに表示する名前を決めてください'), inp, go);
@@ -129,7 +128,8 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
     }
     $('fr-add-row').hidden = false;
     const name = el('div', 'fr-name');
-    name.append(el('b', null, profile.name), (() => { const b = el('button', 'fr-small', '変更'); b.onclick = rename; return b; })());
+    // 名前+パスワードを設定した人は、名前を変えられない(ログインの ID が名前で決まるため。2026-12-16)
+    name.append(el('b', null, profile.name), ...(nameLocked() ? [] : [(() => { const b = el('button', 'fr-small', '変更'); b.onclick = rename; return b; })()]));
     const code = el('div', 'fr-code');
     const copy = el('button', 'fr-small', 'コピー');
     copy.onclick = async () => { try { await navigator.clipboard.writeText(formatCode(profile.code)); msg('フレンドコードをコピーしました'); } catch { msg(formatCode(profile.code)); } };
@@ -184,14 +184,12 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
       const r = await fb.linkGoogle();
       if (r.conflict) {
         // その Google は別のアカウント(前の端末など)で連携済み。切り替えると、この端末のフレンド・記録・コードからは離れる
-        const ok = confirm(`この Google アカウントは、別のプレイヤーデータで連携済みです。\nそちらに切り替えると、今のフレンドコード(${formatCode(profile.code)})・フレンド・記録は使えなくなります(元に戻せません)。\n切り替えますか？`);
+        const ok = confirm(`この Google アカウントは、別のプレイヤーデータで連携済みです。\nそちらに切り替えると、今のフレンドコード(${formatCode(profile.code)})・フレンド・記録と、この端末のセーブ(ガチャ・育成)は、切り替えた先のデータになります(元に戻せません)。\n切り替えますか？`);
         if (!ok) { msg('切り替えをやめました'); return; }
-        const sw = await fb.switchTo(r.conflict);
-        uid = sw.uid; google = true;
-        profile = await fb.getProfile(uid);
-        lastDefense = ''; names.clear();
-        if (profile) await startBackground();
-        msg(profile ? '前に連携したアカウントに切り替えました(フレンドと記録が戻りました)' : '切り替えました。名前を決めてください');
+        await fb.switchTo(r.conflict);
+        msg('切り替えました。そのアカウントのデータを読み込みます…');
+        onSwitched();   // 2026-12-16 セーブのクラウド化: 開き直して、切り替えた先のセーブとフレンドを読み込む
+        return;
       } else { google = true; msg('Google と連携しました。機種変更しても、Google でログインし直せば戻せます'); }
       render();
     } catch (e) { msg(ERR(e)); }
@@ -304,7 +302,7 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
 
   return {
     // 前にプロフィールを作った端末なら、開いたときに自動でつなぐ
-    init() { if (enabled()) boot().catch(() => {}); },
+    init() { boot().catch(() => {}); },   // アカウントの連携が済んでから呼ぶ(起動時に必ずつなぐ)
     countRequests() { if (Date.now() - countedAt > 60 * 1000) countRequests(); },
     async open() {
       show('friends');
