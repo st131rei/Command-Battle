@@ -155,7 +155,7 @@ function openTab(id) {
   else if (id === 'roster') view = openRoster({ ...ctx, onDeep: DEEP_READY ? goDeep : null, onBack: toUpgrade, setBack });
   else if (id === 'teams') { openTeams(ctx); setBack(() => { audio.playSe('se-tap'); openTab(teamsFrom); }); }
   else if (id === 'stones') view = openStones({ ...ctx, onBack: toUpgrade, setBack });
-  else if (id === 'shop') view = openShop({ ...ctx, setBack, onBack: () => (shopFrom === 'menu' ? show('menu') : openTab('home')) });
+  else if (id === 'shop') view = openShop({ ...ctx, setBack, onBack: () => openTab(shopFrom) });
   else show(id);
 }
 $('menu-btn').append(icon('menu'));
@@ -279,10 +279,11 @@ const tapGo = (id, f) => $(id).addEventListener('click', () => { if (justShown()
 tapGo('btn-home-battle', () => openTab('arena'));
 tapGo('btn-home-gacha', () => openTab('gacha'));
 tapGo('btn-home-teams', () => { teamsFrom = 'home'; openTab('teams'); });
-// ショップ(2026-12-16): ホームとメニューから。もどるで開いた所へ
+// ショップ(2026-12-16): ホームとメニューから。もどるは、ホームか、メニューを開く前の画面へ
+// (メニューへ戻すと、メニューの「閉じる」がまたショップを開いて行き来から抜けられない。2026-12-16 レビュー)
 let shopFrom = 'home';
 tapGo('btn-home-shop', () => { shopFrom = 'home'; openTab('shop'); });
-tapGo('btn-shop', () => { shopFrom = 'menu'; openTab('shop'); });
+tapGo('btn-shop', () => { shopFrom = lastTab === 'shop' ? 'home' : lastTab; openTab('shop'); });
 tapGo('btn-home-menu', () => { menuBack = null; show('menu'); });
 for (const b of document.querySelectorAll('#home .h-sidebtn')) b.prepend(icon(b.dataset.icon));
 
