@@ -24,6 +24,7 @@ import { openGacha } from './ui/gacha-screen.js';
 import { openRoster } from './ui/roster-screen.js';
 import { openDeep } from './ui/deep-screen.js';
 import { openStones } from './ui/stones-screen.js';
+import { openShop } from './ui/shop-screen.js';
 import { openTeams } from './ui/team-screen.js';
 import { portrait } from './ui/portrait.js';
 import { icon, awakenStone } from './ui/icons.js';
@@ -79,7 +80,7 @@ window.addEventListener('storage', e => {
   const open = [...TABS, ...Object.keys(TAB_OF)].find(t => !$(t).hidden);
   drawWallet();
   if (open === 'home') { renderHomeProfile(); if (!$('home-team').classList.contains('warn')) renderHomeTeam(); }
-  else if ((open === 'roster' || open === 'stones') && view) view.refresh();
+  else if ((open === 'roster' || open === 'stones' || open === 'shop') && view) view.refresh();
   else if (open && open !== 'arena' && open !== 'deep') openTab(open);
 });
 
@@ -87,8 +88,8 @@ window.addEventListener('storage', e => {
 // 下のタブで切り替える画面。右上の ≡ はメニュー(設定・データ・クレジット)
 // 2026-12-15 UI 大改善: 「対戦」「CPU戦」のタブを「バトル」(arena)にまとめた。CPU戦(practice)はバトルの中の画面で、タブと上の帯は出したまま
 const TABS = ['home', 'gacha', 'upgrade', 'arena', 'event'];   // 2026-12-15 段階②: キャラ・編成を「強化・編成」にまとめた
-const TAB_OF = { practice: 'arena', roster: 'upgrade', teams: 'upgrade', stones: 'upgrade', deep: 'upgrade' };
-const TITLES = { upgrade: '強化・編成', roster: 'キャラクター強化', teams: 'チーム編成', stones: '覚醒石変換', home: '', gacha: 'ガチャ', arena: 'バトル', event: 'イベント', practice: 'CPU戦', deep: '深層解放' };
+const TAB_OF = { practice: 'arena', roster: 'upgrade', teams: 'upgrade', stones: 'upgrade', deep: 'upgrade', shop: 'home' };
+const TITLES = { upgrade: '強化・編成', roster: 'キャラクター強化', teams: 'チーム編成', stones: '覚醒石変換', home: '', gacha: 'ガチャ', arena: 'バトル', event: 'イベント', practice: 'CPU戦', deep: '深層解放', shop: 'ショップ' };
 const withTabs = id => TABS.includes(id) || Object.hasOwn(TAB_OF, id);
 let lastTab = 'home';
 const onTabScreen = () => TABS.some(t => !$(t).hidden) || Object.keys(TAB_OF).some(t => !$(t).hidden);
@@ -149,6 +150,7 @@ function openTab(id) {
   else if (id === 'roster') view = openRoster({ ...ctx, onDeep: DEEP_READY ? goDeep : null, onBack: toUpgrade, setBack });
   else if (id === 'teams') { openTeams(ctx); setBack(() => { audio.playSe('se-tap'); openTab(teamsFrom); }); }
   else if (id === 'stones') view = openStones({ ...ctx, onBack: toUpgrade, setBack });
+  else if (id === 'shop') view = openShop({ ...ctx, setBack, onBack: () => (shopFrom === 'menu' ? show('menu') : openTab('home')) });
   else show(id);
 }
 $('menu-btn').append(icon('menu'));
@@ -272,6 +274,10 @@ const tapGo = (id, f) => $(id).addEventListener('click', () => { if (justShown()
 tapGo('btn-home-battle', () => openTab('arena'));
 tapGo('btn-home-gacha', () => openTab('gacha'));
 tapGo('btn-home-teams', () => { teamsFrom = 'home'; openTab('teams'); });
+// ショップ(2026-12-16): ホームとメニューから。もどるで開いた所へ
+let shopFrom = 'home';
+tapGo('btn-home-shop', () => { shopFrom = 'home'; openTab('shop'); });
+tapGo('btn-shop', () => { shopFrom = 'menu'; openTab('shop'); });
 tapGo('btn-home-menu', () => { menuBack = null; show('menu'); });
 for (const b of document.querySelectorAll('#home .h-sidebtn')) b.prepend(icon(b.dataset.icon));
 

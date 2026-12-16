@@ -703,3 +703,28 @@
 .gd-tab.on { background: #1a1f45; border-color: #ffd24a; box-shadow: inset 4px 0 0 #ffd24a; color: #fff6d0; }
 /* フレンド: 「更新」を主ボタンの色に、知らせの文を読みやすく */
 #fr-msg { font-size: 14px; color: #ffd24a; }
+
+/* ===== ショップ(2026-12-16) ===== */
+#shop:not([hidden]) { display: flex; gap: 10px; padding: 8px 14px 10px; box-sizing: border-box; }
+.sh-side { flex: none; width: 160px; display: flex; flex-direction: column; gap: 8px; }
+.sh-side h2 { margin: 0; color: #fff; text-shadow: 0 0 8px rgba(255,79,216,.6); }
+.sh-candy { padding: 6px 10px; border: 1px solid var(--n-line); font-weight: 900; color: #ffd24a; }
+.sh-tabs { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; min-height: 0; }
+.sh-tabs .n-btn { min-height: 40px; font-size: 15px; }
+.sh-tabs .n-btn.on { border-color: #ffd24a; box-shadow: inset 4px 0 0 #ffd24a; color: #fff6d0; }
+.sh-note { margin: auto 0 0; font-size: 11px; color: var(--n-dim); line-height: 1.4; }
+.sh-grid { flex: 1; min-width: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; align-content: start; padding: 8px; }
+.sh-grid.sh-extra { display: block; }
+.sh-card { display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 6px; color: var(--n-ink); border: 1px solid #3a4670; border-radius: 0;
+  background: linear-gradient(160deg, #1b1f5a, #120a32); text-align: center; }
+.sh-card.have { border-color: rgba(63,240,255,.6); }
+.sh-card.using { border-color: #ffd24a; box-shadow: 0 0 10px rgba(255,210,74,.35); }
+.sh-sample { height: 64px; border: 1px solid rgba(255,255,255,.15); background-size: cover; }
+.sh-sample.title { display: flex; align-items: center; justify-content: center; padding: 0 6px; font-size: 15px; font-weight: 900; color: #ffd24a;
+  background: linear-gradient(90deg, transparent, rgba(255,210,74,.18), transparent); text-shadow: 0 0 6px rgba(255,210,74,.5); }
+.sh-name { font-size: 13px; }
+.sh-price { font-size: 12px; color: #c8d2f5; }
+.sh-price.short { color: #ff9a7a; }
+.n-modal .sh-sample { height: 90px; margin-bottom: 8px; }
+.sh-ask { margin: 0; }
+@media (max-height: 340px) { .sh-side { width: 130px; } .sh-sample { height: 48px; } .sh-tabs .n-btn { min-height: 34px; } }
