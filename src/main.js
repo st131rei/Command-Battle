@@ -27,13 +27,13 @@ import { openStones } from './ui/stones-screen.js';
 import { openShop } from './ui/shop-screen.js';
 import { drawEvent as drawEventScreen, exchangeTab } from './ui/event-screen.js';
 import { eventState, evSave, bossFighter, bossHpLeft, settleAttempt } from './game/event.js';
-import { cosmeticStyle, cosmeticsOf, titleText } from './game/shop.js';
+import { cosmeticStyle, cosmeticsOf, titleText, hasVoice, costumeOf } from './game/shop.js';
 import { COSMETICS } from './data/cosmetics.js';
 import { openTeams } from './ui/team-screen.js';
-import { portrait } from './ui/portrait.js';
+import { portrait, setCostumeSource } from './ui/portrait.js';
 import { icon, awakenStone } from './ui/icons.js';
 import { openModal, closeModals } from './ui/modal.js';
-import { HOME_LINES, homeCharId, pickLine, homeVoiceCue } from './game/home.js';
+import { homeLinesOf, homeCharId, pickLine, homeVoiceCue } from './game/home.js';
 import { activeTeam, activeSlot, fightersOf, randomTeam } from './game/teams.js';
 import { $ } from './ui/dom.js';
 import { readText, writeText } from './game/prefs.js';
@@ -65,6 +65,8 @@ function updateSettings(next) {
 const firstRun = (() => { try { return !storage?.getItem(SAVE_KEY); } catch { return false; } })();
 let save = loadSave(storage);
 const getSave = () => save;
+// コスチューム(2026-12-16): メニューの画面の絵は、使っているコスチュームの絵にする(バトルの札は元の絵)
+setCostumeSource(id => costumeOf(save, id));
 let warnedNewer = false;
 function setSave(next) {
   save = next;
@@ -263,7 +265,7 @@ $('cpu-plus').addEventListener('click', () => setCpuLv(cpuLv + 1));
 // 開くたびにキャラを決め(プロフィールのアイコン → 無ければランダム)、絵を押すと次のセリフと声(声のファイルが無ければ文字だけ)
 let homeChar = null, homeLine = -1;
 function sayHome(voice) {
-  const friend = CHARACTERS[homeChar].friend, lines = HOME_LINES[friend] || [];
+  const friend = CHARACTERS[homeChar].friend, lines = homeLinesOf(friend, hasVoice(save, friend));   // 追加ボイスを持っていればセリフが増える
   if (!lines.length) { $('home-bubble').hidden = true; return; }
   homeLine = pickLine(lines.length, homeLine);
   $('home-bubble').hidden = false;

@@ -25,8 +25,9 @@ service cloud.firestore {
         && (!('defense' in d) || d.defense == null || (d.defense is map && d.defense.keys().hasOnly(['fighters', 'power'])
             && d.defense.fighters is list && d.defense.fighters.size() == 3 && d.defense.power is number
             && validFighter(d.defense.fighters[0]) && validFighter(d.defense.fighters[1]) && validFighter(d.defense.fighters[2])))
-        && (!('pub' in d) || (d.pub is map && d.pub.keys().hasOnly(['icon', 'comment', 'rank', 'records'])
+        && (!('pub' in d) || (d.pub is map && d.pub.keys().hasOnly(['icon', 'comment', 'rank', 'records', 'title'])
             && (!('comment' in d.pub) || str(d.pub.comment, 20))
+            && (!('title' in d.pub) || str(d.pub.title, 12))
             && (!('icon' in d.pub) || str(d.pub.icon, 32))
             && (!('rank' in d.pub) || d.pub.rank is int)
             && (!('records' in d.pub) || validRecords(d.pub.records))));

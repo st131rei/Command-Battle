@@ -103,4 +103,45 @@ test('値段(2026-12-16 見直し): 称号は元の4倍・背景は 500〜・プ
   assert.deepEqual(Object.fromEntries(['t-rookie', 't-candy', 't-veteran', 't-sudden'].map(id => [id, COSMETICS[id].price])), { 't-rookie': 200, 't-candy': 320, 't-veteran': 400, 't-sudden': 600 });
   for (const id of shopItems('bg')) assert.ok(COSMETICS[id].price >= 500, id);
   for (const id of shopItems('mat')) assert.ok(COSMETICS[id].price >= 1000, id);
+// ---- ボイス・コスチューム(2026-12-16。素材待ちで ready: false) ----
+import { COSMETICS as C2 } from '../src/data/cosmetics.js';
+import { hasVoice, equipCostume, costumeOf, COSTUME_KIND } from '../src/game/shop.js';
+import { homeLinesOf, HOME_LINES, HOME_LINES_EXTRA } from '../src/game/home.js';
+
+test('ボイス: 友人ごとに1品(素材待ちは売り場に出ない)。持っていればセリフが10本になる', () => {
+  const voices = Object.entries(C2).filter(([, c]) => c.kind === 'voice');
+  assert.equal(voices.length, 9);
+  for (const [id, c] of voices) { assert.equal(id, `v-${c.friend}`); assert.equal(c.ready, false); }
+  assert.deepEqual(shopItems('voice'), []);
+  // 素材がそろった前提で手で持たせる
+  const s = { ...newSave(), cosmetics: { owned: ['v-sugai'], equip: {} } };
+  assert.ok(hasVoice(s, 'sugai'));
+  assert.ok(!hasVoice(s, 'nakata'));
+  assert.equal(homeLinesOf('sugai', hasVoice(s, 'sugai')).length, 10);
+  assert.equal(homeLinesOf('nakata', hasVoice(s, 'nakata')).length, 5);
+  for (const f of Object.keys(HOME_LINES)) assert.equal(HOME_LINES_EXTRA[f].length, 5, f);
+});
+
+test('ボイス: 追加セリフは docs/voice/home-lines-extra.md の表と同じ文字', async () => {
+  const { readFileSync } = await import('node:fs');
+  const md = readFileSync(new URL('../docs/voice/home-lines-extra.md', import.meta.url), 'utf8');
+  for (const [f, lines] of Object.entries(HOME_LINES_EXTRA)) lines.forEach((t, i) => assert.ok(md.includes(`| home${i + 6}.mp3 | ${t} |`), `${f} ${t}`));
+});
+
+test('コスチューム: 持っているものをそのキャラにだけ使える。外せる。絵の場所を返す', () => {
+  const id = 'cos-test';
+  const saveWith = { ...newSave(), cosmetics: { owned: [id], equip: {} } };
+  COSMETICS[id] = { kind: COSTUME_KIND, name: 'テスト', price: 800, ready: false, charId: 'sugai-ssr', img: 'assets/chars/cos-test.jpg' };
+  try {
+    let s = equipCostume(saveWith, 'sugai-ssr', id);
+    assert.equal(costumeOf(s, 'sugai-ssr'), 'assets/chars/cos-test.jpg');
+    assert.equal(costumeOf(s, 'sugai-sr'), '');
+    assert.equal(equipCostume(saveWith, 'sugai-sr', id), saveWith);       // ほかのキャラには使えない
+    assert.equal(equipCostume(newSave(), 'sugai-ssr', id).cosmetics, undefined);   // 持っていない
+    s = equipCostume(s, 'sugai-ssr', '');
+    assert.equal(costumeOf(s, 'sugai-ssr'), '');
+    // normalize で残る
+    const t = equipCostume(saveWith, 'sugai-ssr', id);
+    assert.equal(costumeOf(normalize(JSON.parse(JSON.stringify(t))), 'sugai-ssr'), 'assets/chars/cos-test.jpg');
+  } finally { delete COSMETICS[id]; }
 });

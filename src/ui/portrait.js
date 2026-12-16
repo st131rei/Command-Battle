@@ -35,6 +35,10 @@ function colorOf(friend) {
   return COLORS[h % COLORS.length];
 }
 
+// コスチューム(2026-12-16): charId → 絵の場所('' なら元の絵)。バトルの札(unit.side がある)には使わない
+let costumeSource = () => '';
+export const setCostumeSource = fn => { costumeSource = typeof fn === 'function' ? fn : () => ''; };
+
 export function portrait(unit, mode = 'bust') {
   const box = document.createElement('div');
   box.className = `portrait ${mode}`;
@@ -42,7 +46,7 @@ export function portrait(unit, mode = 'bust') {
   pic.className = 'pic';
   box.append(pic);
 
-  const src = `assets/chars/${unit.charId}.jpg`;
+  const src = (!unit.side && costumeSource(unit.charId)) || `assets/chars/${unit.charId}.jpg`;
   const probe = new Image();
   probe.addEventListener('load', () => {
     pic.style.backgroundImage = `url("${src}")`;

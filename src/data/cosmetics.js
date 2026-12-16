@@ -50,4 +50,15 @@ export const COSMETICS = {
     'radial-gradient(1px 1px at 10% 20%, #fff, transparent), radial-gradient(1px 1px at 30% 80%, #fff, transparent), radial-gradient(1.5px 1.5px at 60% 40%, #fff, transparent), radial-gradient(1px 1px at 90% 70%, #fff, transparent), radial-gradient(35% 45% at 80% 30%, rgba(180,90,255,.35), transparent 70%), radial-gradient(40% 50% at 20% 70%, rgba(60,160,255,.3), transparent 70%), #04040e'),
   'mat-w1': { ...look('mat', '冬の決勝スタジアム', 400,
     'radial-gradient(1.5px 1.5px at 20% 20%, #fff, transparent), radial-gradient(1.5px 1.5px at 70% 35%, #fff, transparent), radial-gradient(circle at 50% 55%, transparent 0 12%, rgba(255,255,255,.4) 12% 12.6%, transparent 12.6%), linear-gradient(90deg, transparent 49.7%, rgba(255,255,255,.4) 49.7% 50.3%, transparent 50.3%), repeating-linear-gradient(90deg, #2e6b44 0 8%, #357a4d 8% 16%)'), source: 'event' },
+  // ---- ボイス(友人ごとの追加セリフ。声の素材が来たら ready を外す) ----
+  'v-nakata': { kind: 'voice', name: 'なかたの追加ボイス', friend: 'nakata', price: 200, ready: false },
+  'v-ogata': { kind: 'voice', name: 'おがたの追加ボイス', friend: 'ogata', price: 200, ready: false },
+  'v-yamaguchi': { kind: 'voice', name: 'やまぐちの追加ボイス', friend: 'yamaguchi', price: 200, ready: false },
+  'v-usukura': { kind: 'voice', name: 'うすくらの追加ボイス', friend: 'usukura', price: 200, ready: false },
+  'v-kinpara': { kind: 'voice', name: 'きんぱらの追加ボイス', friend: 'kinpara', price: 200, ready: false },
+  'v-naoto': { kind: 'voice', name: 'なおとの追加ボイス', friend: 'naoto', price: 200, ready: false },
+  'v-sugai': { kind: 'voice', name: 'すがいの追加ボイス', friend: 'sugai', price: 200, ready: false },
+  'v-kazuma': { kind: 'voice', name: 'かずまの追加ボイス', friend: 'kazuma', price: 200, ready: false },
+  'v-matsumura': { kind: 'voice', name: 'まつむらの追加ボイス', friend: 'matsumura', price: 200, ready: false },
+  // ---- コスチューム(キャラの別の絵。{ kind: 'costume', name, price: 800, charId, img: 'assets/chars/<id>.jpg' }。絵が来たら足す) ----
 };
