@@ -37,9 +37,8 @@ test('お知らせ: メニューとおまかせのお知らせがある', () => 
 test('お知らせ: 「強化・編成」タブ(覚醒石変換の場所を知らせる)', () => {
   assert.ok(NEWS.find(n => n.id === '2026-12-15-upgrade').body.some(t => t.includes('覚醒石変換')));
 });
-test('お知らせ: 2026-12-16 のキャラ調整と画面の改善を知らせる(先頭はキャラ調整)', () => {
-  assert.equal(NEWS[0].id, '2026-12-16-balance');
-  assert.ok(NEWS[0].body.some(t => t.includes('カフェイン中毒')));
+test('お知らせ: 2026-12-16 のキャラ調整と画面の改善を知らせる', () => {
+  assert.ok(NEWS.find(n => n.id === '2026-12-16-balance').body.some(t => t.includes('カフェイン中毒')));
   assert.ok(NEWS.find(n => n.id === '2026-12-16-ui'));
 });
 
@@ -57,4 +56,10 @@ test('お知らせの種類で絞る: all は全部、ほかはその種類だ�
 test('お知らせ: メニューの更新に混ざっていたフレンドの読み込みの修正は「バグ修正」に分ける', () => {
   assert.ok(!NEWS.find(n => n.id === '2026-12-15-menu').body.some(t => t.includes('フレンド画面')));
   assert.equal(NEWS.find(n => n.id === '2026-12-15-friendfix').cat, 'fix');
+});
+
+test('お知らせ: 先頭はショップ(新機能)', () => {
+  assert.equal(NEWS[0].id, '2026-12-16-shop');
+  assert.equal(NEWS[0].cat, 'feature');
+  assert.ok(NEWS[0].body.some(t => t.includes('飴')));
 });

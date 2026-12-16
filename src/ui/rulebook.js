@@ -11,6 +11,10 @@ import { RANK } from '../game/profile.js';
 import { START_STONES } from '../game/save.js';
 import { ONLINE_MS, INVITE_MS } from '../game/friends.js';
 import { traitInfo } from './describe.js';
+import { COSMETICS, COSMETIC_KIND_NAMES } from '../data/cosmetics.js';
+import { EQUIP_KINDS, shopItems } from '../game/shop.js';
+
+const priceRange = kind => { const p = shopItems(kind).map(id => COSMETICS[id].price); const lo = Math.min(...p), hi = Math.max(...p); return lo === hi ? `${lo}` : `${lo}〜${hi}`; };
 
 // ルールブック(2026-12-14 ユーザーの指示)。数値はゲームの設定値から作るので、調整してもずれない
 const pct = x => `${Math.round(x * 1000) / 10}%`;
@@ -124,6 +128,12 @@ export function rulebook() {
         `リアルタイム対戦: フレンドに申し込み、相手が受けると2人で対戦する。申し込みは ${INVITE_MS / 1000} 秒で切れる。`,
         '編成戦: フレンドの「使う編成」と戦う(相手のキャラは CPU が賢く動かす)。相手がオフラインでもできる。',
         'フレンド戦は星片が増えない。勝敗の記録とランク経験値だけ。'] },
+    ] },
+    { id: 'shop', title: 'ショップ', blocks: [
+      { h: '飴で買える見た目', p: ['ホームの「ショップ」かメニューから開く。余った飴で、見た目だけのアイテムを買える(強さは変わらない)。',
+        ...EQUIP_KINDS.filter(k => shopItems(k).length).map(k => `${COSMETIC_KIND_NAMES[k]}: ${shopItems(k).length}種類・飴 ${priceRange(k)}`),
+        '称号はホームの札とプロフィールに、背景はホームに、プレイマットはバトル画面に出る。',
+        '買ったものはショップでいつでも「使う」「外す」を切り替えられる。同じものは1回だけ買える。'] },
     ] },
     { id: 'controls', title: '操作', blocks: [
       { h: '技の選び方', p: ['技をタップしてから、光っている対象(相手か味方)をタップすると決まる。対象のない技は、同じ技をもう一度タップで決まる。',
