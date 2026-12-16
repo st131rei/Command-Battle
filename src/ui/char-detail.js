@@ -5,9 +5,9 @@ import { describeSkill, traitInfo, comboText } from './describe.js';
 import { powerOfStats } from '../game/power.js';
 import { portrait } from './portrait.js';
 import { icon } from './icons.js';
+import { el } from './dom.js';
 
 // ガチャ・キャラ・編成の画面で使うキャラ詳細(長押しで開く)。バトル中の詳細とは別(こちらは px で組む)
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const LABEL = { hp: 'HP', mp: 'MP', atk: '攻撃', def: '防御', spd: '素早さ', foc: '集中' };
 export const LONG_PRESS_MS = 450;
 

@@ -3,12 +3,11 @@ import { CHARACTERS } from '../data/characters.js';
 import { rankOf, MODES } from '../game/profile.js';
 import { profileBadge } from './profile-screen.js';
 import { makeFriendCode, normalizeFriendCode, formatCode, cleanName, pairId, isOnline, defenseOf, validDefense, tally, recordText, inviteFresh, HEARTBEAT_MS, LIST_REFRESH_MS, NAME_MAX } from '../game/friends.js';
+import { $, el } from './dom.js';
 
 // フレンド画面と、裏で動く部分(最後に開いた時刻・防衛編成の送信、申し込みの受け取り)。2026-12-14
 // 一度プロフィールを作った端末だけ、アプリを開いたときに自動でつなぐ
 const ON_KEY = 'cb-friends';
-const $ = id => document.getElementById(id);
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const ERR = e => {
   const c = e?.code || '';
   if (c.includes('popup-blocked')) return 'ポップアップが止められました。もう一度押してください';

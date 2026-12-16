@@ -9,11 +9,10 @@ import { describeSkill, traitInfo, comboText } from './describe.js';
 import { openModal, toast } from './modal.js';
 import { powerOf, byPower } from '../game/power.js';
 import { MAX_AWAKEN, SHARD_PRICE, awakenTo, exchange, stonesOf, stonesSpent, stonesNeeded } from '../game/awaken.js';
+import { $, el } from './dom.js';
 
 // キャラクター強化(2026-12-15 UI 段階②): キャラの一覧 → 詳細(左に絵・レア度・属性、右に Lv・覚醒・深層・ステータス・技と特性)。
 // Lv アップと覚醒はポップアップ
-const $ = id => document.getElementById(id);
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const LABEL = { hp: 'HP', mp: 'MP', atk: '攻撃', def: '防御', spd: '素早さ', foc: '集中' };
 const unitOf = id => ({ ...CHARACTERS[id], charId: id });
 

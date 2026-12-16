@@ -8,9 +8,9 @@ import { skillSummary, describeSkill, traitInfo, statLines } from './describe.js
 import {
   createPicker, currentUnit, skillOptions, chooseSkill, targetOptions, suggestedTarget, tapUnit, toggleAnchor, toggleStage, isSecondStage, isComplete, commandsOf,
 } from './picker.js';
+import { el } from './dom.js';
 
 const LONG_PRESS_MS = 450;
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const fmtTime = ms => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const restart = (node, cls) => { node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); };
 

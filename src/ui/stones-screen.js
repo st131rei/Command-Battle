@@ -2,10 +2,9 @@ import { CHARACTERS } from '../data/characters.js';
 import { SHARD_PER_STONE, crushable, crushMany, stonesOf } from '../game/awaken.js';
 import { awakenStone } from './icons.js';
 import { openModal, closeModals } from './modal.js';
+import { $, el } from './dom.js';
 
 // 覚醒石変換(2026-12-15 UI 段階②): キャラごとの覚醒石を札で並べ、チェックしたものをまとめて砕いて聖晶にする
-const $ = id => document.getElementById(id);
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const ORDER = id => (CHARACTERS[id].rank === 'SSR' ? 0 : 1);
 
 export function openStones({ show, getSave, setSave, audio, onBack, setBack = () => {} }) {

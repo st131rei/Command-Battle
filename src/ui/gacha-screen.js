@@ -7,9 +7,8 @@ import { portrait } from './portrait.js';
 import { onLongPress, showCharDetail } from './char-detail.js';
 import { toast } from './modal.js';
 import { icon } from './icons.js';
+import { $, el } from './dom.js';
 
-const $ = id => document.getElementById(id);
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
 function card(r, i) {
   if (r.kind === 'candy') {

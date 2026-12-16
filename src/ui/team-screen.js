@@ -5,10 +5,9 @@ import { onLongPress, showCharDetail } from './char-detail.js';
 import { powerOf, byPower } from '../game/power.js';
 import { TEAM_SLOTS, teamsOf, teamError, setTeam, setActive, activeSlot, activeTeam } from '../game/teams.js';
 import { toast } from './modal.js';
+import { $, el } from './dom.js';
 
-const $ = id => document.getElementById(id);
 const unitOf = id => ({ ...CHARACTERS[id], charId: id });
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
 // 編成画面。3つの枠のうち1つを編集し、3人そろって正しければその場で保存する
 export function openTeams({ show, getSave, setSave, audio, goGacha = null }) {

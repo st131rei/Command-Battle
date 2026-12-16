@@ -3,8 +3,8 @@ import { inviteUrl, normalizeCode } from '../net/protocol.js';
 import { iceConfig, hostRoom, joinRoom } from '../net/peer.js';
 import { createHost, onGuest, onHostCommands, onHostReady, onTick, hostRemaining } from '../net/host.js';
 import { createGuest, guestHello, onHost, guestCommands, guestDraft, guestReady, guestRemaining } from '../net/guest.js';
+import { $ } from './dom.js';
 
-const $ = id => document.getElementById(id);
 
 const REASONS = {
   'peer-unavailable': '部屋が見つかりません。コードを確かめてください',

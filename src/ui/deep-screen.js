@@ -3,10 +3,9 @@ import { DEEP, DEEP_KIND_NAMES, RANKS } from '../data/deep.js';
 import { deepOf, isSpecial, unlockCost, rerollCost, unlockTile, rerollTile, rerollUntil, rerollsAffordable } from '../game/deep.js';
 import { portrait } from './portrait.js';
 import { openModal } from './modal.js';
+import { $, el } from './dom.js';
 
 // 深層解放の画面(2026-12-15)。中央にキャラ、周りに 10 マス。右の欄で選んだマスを解放・引き直し・まとめて引く
-const $ = id => document.getElementById(id);
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const KINDS = Object.keys(DEEP.kinds);
 const pct = x => `${Math.round(x * 1000) / 10}%`;
 // マスの効果の文

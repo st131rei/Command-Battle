@@ -29,8 +29,8 @@ import { icon, awakenStone } from './ui/icons.js';
 import { openModal, closeModals } from './ui/modal.js';
 import { HOME_LINES, homeCharId, pickLine, homeVoiceCue } from './game/home.js';
 import { activeTeam, activeSlot, fightersOf, randomTeam } from './game/teams.js';
+import { $ } from './ui/dom.js';
 
-const $ = id => document.getElementById(id);
 // 公開の直後は、ブラウザが古い index.html と新しいプログラムを混ぜて読むことがある。画面の部品が足りなければ1回だけ読み込み直す
 if (!$('topbar') || !$('arena') || !$('btn-friends-menu') || !$('deep') || !$('upgrade') || !$('event')) {
   let again = false;

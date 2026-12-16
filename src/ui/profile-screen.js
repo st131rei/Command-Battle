@@ -3,10 +3,9 @@ import { ownedIds } from '../game/save.js';
 import { rankOf, RANK, MODES, MODE_LABEL, winRate, COMMENT_MAX, PROFILE_NAME_MAX } from '../game/profile.js';
 import { recordText, formatCode } from '../game/friends.js';
 import { portrait } from './portrait.js';
+import { $, el } from './dom.js';
 
 // プロフィール画面(2026-12-14): 名前・ID・プレイヤーランク・勝率(種類ごと)・アイコン(好きなキャラ)・一言
-const $ = id => document.getElementById(id);
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const clean = (s, max) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 
 // 名前とアイコンの小さな札(ホーム・フレンド一覧で使う)
