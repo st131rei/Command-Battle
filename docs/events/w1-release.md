@@ -9,10 +9,9 @@
 | `assets/chars/sugai-ssr-w1.jpg` | 限定すがい SSR〈冬の選手権〉: 雪のスタジアム、キャプテンマーク、冬用ユニフォーム | キャラ絵・ガチャ・イベント画面 |
 | `assets/chars/kinpara-sr-w1.jpg` | 限定きんぱら SR〈応援団長〉: 学ラン・はちまき・応援旗 | 同上 |
 | `assets/chars/boss-w1.jpg` | 強敵「ゴーレムキーパー」〈鉄壁の守護神〉: 石でできた巨大なゴールキーパー | イベント画面・強敵戦の札 |
-| (任意)覚醒絵 `assets/chars/<id>-awaken.jpg` | 限定2体の覚醒絵 | 覚醒後の絵 |
 
 絵の形は今のキャラ絵と同じ(縦長・顔が上 1/3)。
-覚醒絵を用意したら `tests/icons.test.js` の限定キャラの除外を外す。
+絵が来たら、Claude が `scripts/make-awaken-stones.ps1` で限定2体の覚醒石の絵を作り、`tests/icons.test.js` の限定キャラの除外を外す。
 
 ## 2. Claude の作業
 
