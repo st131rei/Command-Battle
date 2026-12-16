@@ -40,6 +40,8 @@ if (!$('topbar') || !$('arena') || !$('btn-friends-menu') || !$('deep') || !$('u
 }
 try { sessionStorage.removeItem('cb-reloaded'); } catch { /* 無視 */ }
 const fighter = id => ({ charId: id, stats: { ...CHARACTERS[id].base } });
+// 並べ替え(表示用。Math.random)
+const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 const storage = (() => { try { return window.localStorage; } catch { return null; } })();
 
 let settings = loadSettings(storage);
@@ -264,11 +266,12 @@ function renderHomeChar() {
 }
 $('home-stage').addEventListener('click', () => sayHome(true));
 $('home-stage').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sayHome(true); } });
-const homeGo = (id, f) => $(id).addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); f(); });
-homeGo('btn-home-battle', () => openTab('arena'));
-homeGo('btn-home-gacha', () => openTab('gacha'));
-homeGo('btn-home-teams', () => { teamsFrom = 'home'; openTab('teams'); });
-homeGo('btn-home-menu', () => { menuBack = null; show('menu'); });
+// 押したら効果音を鳴らして f(画面を出した直後の押し間違いは無視)
+const tapGo = (id, f) => $(id).addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); f(); });
+tapGo('btn-home-battle', () => openTab('arena'));
+tapGo('btn-home-gacha', () => openTab('gacha'));
+tapGo('btn-home-teams', () => { teamsFrom = 'home'; openTab('teams'); });
+tapGo('btn-home-menu', () => { menuBack = null; show('menu'); });
 for (const b of document.querySelectorAll('#home .h-sidebtn')) b.prepend(icon(b.dataset.icon));
 
 // ホームに「使う編成」を出す
@@ -447,8 +450,7 @@ function drawUpgrade() {
   const owned = ownedIds(save).filter(id => !CHARACTERS[id].hidden);
   const pool = owned.length ? owned : shown;
   if (!upgradePics) {   // 3枚は違うキャラ(足りなければ全キャラから足す)
-    const mix = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
-    upgradePics = [...mix(pool), ...mix(shown.filter(id => !pool.includes(id)))].slice(0, 3);
+    upgradePics = [...shuffle(pool), ...shuffle(shown.filter(id => !pool.includes(id)))].slice(0, 3);
   }
   const put = (box, c) => box.replaceChildren(portrait({ ...CHARACTERS[c], charId: c }, 'bust'));
   put($('upgrade-pic'), upgradePics[0]);
@@ -456,14 +458,13 @@ function drawUpgrade() {
   put($('up-roster').querySelector('.a-pic'), upgradePics[1]);
   put($('up-teams').querySelector('.a-pic'), upgradePics[2]);
 }
-$('up-roster').addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); openTab('roster'); });
-$('up-teams').addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); teamsFrom = 'upgrade'; openTab('teams'); });
-$('up-stones').addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); openTab('stones'); });
+tapGo('up-roster', () => { openTab('roster'); });
+tapGo('up-teams', () => { teamsFrom = 'upgrade'; openTab('teams'); });
+tapGo('up-stones', () => { openTab('stones'); });
 let teamsFrom = 'upgrade';   // 編成の「もどる」で戻る所(ホーム・強化・編成・バトル・CPU戦・ガチャ)
 function drawArena() {
   if (!arenaPics) {
     const shown = Object.keys(CHARACTERS).filter(id => !CHARACTERS[id].hidden);
-    const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
     const ssr = shuffle(ownedIds(save).filter(id => !CHARACTERS[id].hidden && CHARACTERS[id].rank === 'SSR'));
     const rest = shuffle(shown.filter(id => CHARACTERS[id].rank === 'SSR' && !ssr.includes(id)));
     arenaPics = [...ssr, ...rest].slice(0, 3);
@@ -473,8 +474,8 @@ function drawArena() {
     $(id).querySelector('.a-pic').replaceChildren(...(c ? [portrait({ ...CHARACTERS[c], charId: c }, 'bust')] : []));
   });
 }
-$('arena-cpu').addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); show('practice'); });
-$('arena-friends').addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); friendsFrom = 'arena'; friends.open(); });
+tapGo('arena-cpu', () => { show('practice'); });
+tapGo('arena-friends', () => { friendsFrom = 'arena'; friends.open(); });
 $('arena-online').addEventListener('click', () => {
   if (justShown()) return;
   audio.playSe('se-tap');
@@ -596,7 +597,7 @@ const openFriendsTab = () => friends.reopen();
 const FRIENDS_READY = true;
 $('btn-friends').hidden = !FRIENDS_READY;
 $('btn-friends-menu').hidden = !FRIENDS_READY;
-$('btn-friends-menu').addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); friendsFrom = 'menu'; friends.open(); });
+tapGo('btn-friends-menu', () => { friendsFrom = 'menu'; friends.open(); });
 $('arena-friends').hidden = !FRIENDS_READY;
 $('btn-friends').addEventListener('click', () => { audio.playSe('se-tap'); friendsFrom = 'home'; friends.open(); });
 if (FRIENDS_READY) friends.init();
