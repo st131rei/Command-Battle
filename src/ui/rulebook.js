@@ -12,6 +12,9 @@ import { START_STONES } from '../game/save.js';
 import { ONLINE_MS, INVITE_MS } from '../game/friends.js';
 import { traitInfo } from './describe.js';
 import { COSMETICS, COSMETIC_KIND_NAMES } from '../data/cosmetics.js';
+import { EVENTS } from '../data/events.js';
+import { CHARACTERS, displayName } from '../data/characters.js';
+const EV = EVENTS[0];   // 今のイベントの決まり(次のイベントでも同じ形)
 import { EQUIP_KINDS, shopItems } from '../game/shop.js';
 
 const priceRange = kind => { const p = shopItems(kind).map(id => COSMETICS[id].price); const lo = Math.min(...p), hi = Math.max(...p); return lo === hi ? `${lo}` : `${lo}〜${hi}`; };
@@ -128,6 +131,19 @@ export function rulebook() {
         `リアルタイム対戦: フレンドに申し込み、相手が受けると2人で対戦する。申し込みは ${INVITE_MS / 1000} 秒で切れる。`,
         '編成戦: フレンドの「使う編成」と戦う(相手のキャラは CPU が賢く動かす)。相手がオフラインでもできる。',
         'フレンド戦は星片が増えない。勝敗の記録とランク経験値だけ。'] },
+    ] },
+    { id: 'event', title: 'イベント', blocks: [
+      { h: '強敵戦', p: [`イベント中は「イベント」タブで強敵に挑める。自分の使う編成で、1回の挑戦は最大 ${EV.maxTurns} ターン。`,
+        '倒しきれなくても、与えたダメージは強敵に残る。次の挑戦は続きの HP から始まる(何回でも挑める)。',
+        `倒すと強敵の Lv が1上がり、HP 満タンで出直す(Lv が1上がるごとに HP ×${EV.grow.hp}、攻撃・防御 ×${EV.grow.atk})。`,
+        '挑戦の途中でアプリを閉じると、その挑戦は無かったことになる(ダメージもメダルも入らない)。降参すると、それまでのダメージは残る。'] },
+      { h: 'メダル', p: [`与えたダメージ ${EV.medal.per} ごとにメダル 1、倒すと +${EV.medal.killBonus}。`,
+        `特効: イベントの限定キャラを編成に入れて挑むとメダルが増える(${Object.entries(EV.boost).map(([id, b]) => `${displayName(CHARACTERS[id])} +${Math.round(b * 100)}%`).join('・')}。覚醒1段階ごとに +${Math.round(EV.boostPerAwaken * 100)}%)。`,
+        `強敵を初めて倒した Lv ごとに、メダル Lv×${EV.firstKill.perLv}。Lv${EV.firstKill.every} ごと(Lv${EV.firstKill.until} まで)に星片 ${EV.firstKill.stones}。`,
+        'ミッション(挑む回数・倒した Lv・累計ダメージなど)を達成すると、メダルや星片がもらえる。'] },
+      { h: '交換所・限定ガチャ', p: [`イベントは ${EV.days} 日間。交換所は終わってから ${EV.shopDays} 日間だけ開いている。メダルで限定キャラ・覚醒石・限定の見た目などと交換できる。`,
+        '交換で手に入れた限定キャラを、もう持っていたら覚醒石になる。余ったメダルは消えずに残る。',
+        `イベント中はガチャに「限定ガチャ」が出る。SSR が出たら ${PICKUP_SHARE * 100}% で限定 SSR、SR が出たら ${Math.round(EV.gacha.srShare * 100)}% で限定 SR。`] },
     ] },
     { id: 'shop', title: 'ショップ', blocks: [
       { h: '飴で買える見た目', p: ['ホームの「ショップ」かメニューから開く。余った飴で、見た目だけのアイテムを買える(強さは変わらない)。',
