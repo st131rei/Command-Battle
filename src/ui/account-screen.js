@@ -33,7 +33,8 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
       const doc = cloudDoc(getSave(), device, Date.now());
       const w = fb.writeCloudSave(doc);
       pendingWrite = w;
-      w.catch(() => {}).finally(() => { if (pendingWrite === w) pendingWrite = null; });
+      // 届いたら(圏外から戻った)、待たずに続きを送る(レビュー3)
+      w.catch(() => {}).finally(() => { if (pendingWrite === w) { pendingWrite = null; if (live) syncer.kick(); } });
       try { await withTimeout(w, CONNECT_TIMEOUT_MS); } catch (e) {
         if (String(e?.code || '').includes('permission')) block();   // 見張りより先に書き込みが断られた: ほかの端末が今遊んでいる端末
         throw e;
@@ -170,28 +171,41 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
     window.addEventListener('online', background, { once: true });
   }
   // 開いたとき(設計「開いたとき」): session と クラウドを読み、どちらを使うか決め、この端末を今遊んでいる端末にする
-  // 開いたとき(レビュー2で順番を見直し):
-  // 1. session とクラウドを読む(ここで失敗するのは圏外なので、前に同期した端末なら端末のセーブで遊べる)
-  // 2. どちらを使うか決める。新しい版のデータ・選んでもらう場面では、まだ claim しない(今遊んでいる端末を追い出さない)
-  // 3. クラウドを採用するなら、claim の前に端末の「送っていない変更あり」を消す(claim の後で止まっても、次に古い分を送らない)
-  // 4. claim する。時間切れなら、届いたかどうか分からないので、端末のセーブで遊ばせずにやり直してもらう(後から届いて、ほかの端末を追い出さないように)
-  // 5. 採用するなら、claim の後でクラウドを読み直して使う(前の端末が最後に送った分も取り込む)
+  // 開いたとき(レビュー3でトランザクションに):
+  // 1. session とクラウドを読む(失敗するのは圏外なので、前に同期した端末なら端末のセーブで遊べる)
+  // 2. 新しい版のデータなら、ここで止まる(claim しない)。選んでもらう場面も、選ぶまで claim しない
+  // 3. クラウドを採用するつもりなら、claim の前に、同じアカウントの「送っていない変更あり」の印を消す
+  //    (claim の後で止まっても、次に開いたとき古い分を送らない。アカウントの記録は採用が済むまで変えない)
+  // 4. トランザクションで、もう一度読んで決め直し、この端末を今遊んでいる端末にする(送るなら同時に送る)
+  //    間にほかの端末が書いても取りこぼさない。圏外では積まれずに失敗する
+  // 5. 採用なら置き換え、記録を書く
   async function openSync() {
     const T = p => withTimeout(p, CONNECT_TIMEOUT_MS);
-    const [session, cloud] = await T(Promise.all([fb.readSession(), fb.readCloudSave()]));
-    let d = decide({ local: getSave(), cloud, sync: loadSync(storage), session, device, uid: info.uid });
-    if (d.action === 'newer') { newer(); return false; }
-    if (d.action === 'choose') d = await choose(d);
-    if (d.action === 'adopt') { rec = { uid: info.uid, at: Date.now(), dirty: false }; writeSync(storage, rec); }
-    try { await T(fb.claimSession(device)); } catch (e) { throw Object.assign(e instanceof Error ? e : new Error('claim'), { claim: true }); }
-    if (d.action === 'adopt') {
-      const again = await T(fb.readCloudSave());
-      const d2 = decide({ local: getSave(), cloud: again, sync: rec, session: { device }, device, uid: info.uid });
-      if (d2.action === 'newer') { newer(); return false; }
+    const [session0, cloud0] = await T(Promise.all([fb.readSession(), fb.readCloudSave()]));
+    const local = getSave();
+    const d0 = decide({ local, cloud: cloud0, sync: loadSync(storage), session: session0, device, uid: info.uid });
+    if (d0.action === 'newer') { newer(); return false; }
+    const chosen = d0.action === 'choose' ? (await choose(d0)).action : null;   // 'adopt' | 'upload'
+    if ((chosen ?? d0.action) === 'adopt' && rec?.uid === info.uid && rec.dirty) { rec = { ...rec, dirty: false }; writeSync(storage, rec); }
+    let r;
+    try {
+      r = await T(fb.claimTx(device, (session, cloud) => {
+        let x = decide({ local, cloud, sync: loadSync(storage), session, device, uid: info.uid });
+        if (x.action === 'newer') return { claim: false, action: 'newer' };
+        if (x.action === 'choose') x = chosen === 'upload' ? { action: 'upload' } : { action: 'adopt', save: x.cloud };
+        if (x.action === 'upload') return { claim: true, action: 'upload', upload: cloudDoc(local, device, Date.now()) };
+        return { claim: true, action: 'adopt', save: x.save };
+      }));
+    } catch (e) {
+      // 時間切れなどで、claim が届いたか分からない(端末だけで遊ばせない)
+      const err = new Error(e?.message || 'claim'); err.code = e?.code; err.claim = true; throw err;
+    }
+    if (r.action === 'newer') { newer(); return false; }
+    if (r.action === 'adopt') {
       // 置き換える前の端末のセーブを控えておく(念のため。運営が救える)
       try { storage?.setItem('cb-save2-replaced', JSON.stringify(getSave())); } catch { /* 無視 */ }
-      replaceSave(d2.action === 'adopt' || d2.action === 'choose' ? (d2.cloud ?? d2.save) : d.save);
-    } else await T(fb.writeCloudSave(cloudDoc(getSave(), device, Date.now())));
+      replaceSave(r.save);
+    } else if (getSave() !== local) syncer.changed();   // 送った後に変わった分(選ぶ画面の間など)は、いつもどおり送る
     rec = { uid: info.uid, at: Date.now(), dirty: false };
     writeSync(storage, rec);
     live = true;
@@ -248,12 +262,16 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
       const session = await fb.readSession();
       if (session && session.device !== device) { location.reload(); return; }   // ほかの端末で開かれた: 開き直してサーバーのデータを読む
       await openSync();
-    } catch { retry = setTimeout(background, RETRY_MS); }
+    } catch (e) {
+      // claim が届いたか分からない: 端末だけで遊び続けると、後から届いた claim でほかの端末を追い出すことがあるので止める(レビュー3)
+      if (e?.claim) { onBlock(); screen('つながりませんでした', el('p', 'ac-lead', 'サーバーとのやりとりが途中で切れました。読み込み直してください。'), button('読み込み直す', 'primary', () => location.reload())); return; }
+      retry = setTimeout(background, RETRY_MS);
+    }
   }
 
   document.addEventListener('visibilitychange', () => { if (document.hidden && live) syncer.flush().catch(() => {}); });
   window.addEventListener('pagehide', () => { if (live) syncer.flush().catch(() => {}); });
-  window.addEventListener('online', () => { if (live) syncer.flush().catch(() => {}); });   // 電波が戻ったら、送れなかった分をすぐ送る
+  window.addEventListener('online', () => { if (live) syncer.kick(); });   // 電波が戻ったら、送れなかった分をすぐ送る
 
   // 設定の「アカウント」: ログイン方法を足す・パスワードを変える・別のアカウントに入る
   function openAccount() {

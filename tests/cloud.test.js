@@ -250,6 +250,33 @@ test('送る: 失敗が続いたら、送り直す間を少しずつ空ける(�
   assert.ok(n <= 3 + 20 + 1);
 });
 
+test('送る: 送り直しを待っている間の変更で、送り直しを先に延ばさない(レビュー3)', async () => {
+  const ft = fakeTimers(); let n = 0; let fail = true;
+  const s = createSyncer({ send: async () => { n++; if (fail) throw new Error('x'); }, ...ft });
+  s.changed(); await s.flush().catch(() => {});   // 失敗1(次は 5 秒後)
+  await ft.advance(SEND_DELAY_MS); assert.equal(n, 2);   // 失敗2(次は 10 秒後)
+  fail = false;
+  await ft.advance(4000);
+  s.changed();   // 遊んでいる: 送り直しの予約(あと 6 秒)を延ばさない
+  await ft.advance(6000);
+  assert.equal(n, 3);
+  assert.equal(s.dirty(), false);
+});
+
+test('送る: 前の書き込みがまだ届いていない(pending)は失敗に数えず、kick で待たずに送る(レビュー3)', async () => {
+  const ft = fakeTimers(); let n = 0; let pending = true;
+  const s = createSyncer({ send: async () => { n++; if (pending) throw Object.assign(new Error('pending'), { code: 'pending' }); }, ...ft });
+  for (let i = 0; i < 5; i++) { s.changed(); await s.flush().catch(() => {}); }
+  pending = false;
+  s.kick();   // 前の書き込みが届いた
+  await new Promise(r => setImmediate(r));
+  assert.equal(s.dirty(), false);
+  // 失敗に数えていないので、次の変更はいつもどおり 5 秒後
+  s.changed(); const before = n;
+  await ft.advance(SEND_DELAY_MS);
+  assert.equal(n, before + 1);
+});
+
 test('送る: stop したら、もう送らない(別の端末で開かれたとき)', async () => {
   const ft = fakeTimers(); let n = 0;
   const s = createSyncer({ send: async () => { n++; }, ...ft });

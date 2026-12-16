@@ -214,10 +214,21 @@ export async function readSession() {
   const s = await F.getDoc(ref);
   return s.exists() ? s.data() : null;
 }
-// この端末を「今遊んでいる端末」にする(前の端末は見張りで気づいて止まる)
-export async function claimSession(device) {
-  const { F, ref } = await privateDoc('session');
-  await F.setDoc(ref, { device, at: F.serverTimestamp() });   // 時刻はサーバーの時計(端末の時計がずれていても断られない。レビュー)
+// 開いたときの「読む → 決める → この端末を今遊んでいる端末にする(と、必要なら送る)」を1つのトランザクションで(レビュー3)
+// plan(session, cloud) → { claim, upload?: { data, v, device }, ... }。claim が false なら何も書かない(新しい版のデータなど)
+// トランザクションは圏外だと積まれずに失敗するので、後から claim が届いてほかの端末を追い出すことがない。間に書かれたら読み直してやり直す
+export async function claimTx(device, plan) {
+  const { F, db, uid } = await me();
+  const sRef = F.doc(db, 'users', uid, 'private', 'session'), cRef = F.doc(db, 'users', uid, 'private', 'save');
+  return F.runTransaction(db, async tx => {
+    const s = await tx.get(sRef), c = await tx.get(cRef);
+    const r = plan(s.exists() ? s.data() : null, c.exists() ? c.data() : null);
+    if (r.claim) {
+      tx.set(sRef, { device, at: F.serverTimestamp() });   // 時刻はサーバーの時計(端末の時計がずれていても断られない。レビュー)
+      if (r.upload) tx.set(cRef, { ...r.upload, at: F.serverTimestamp() });
+    }
+    return r;
+  });
 }
 export async function readCloudSave() {
   const { F, ref } = await privateDoc('save');

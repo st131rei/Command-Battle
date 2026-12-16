@@ -72,7 +72,12 @@ export function createSyncer({ send, now = Date.now, setTimer = setTimeout, clea
     let failed = null;
     try { await sending; } catch (e) { failed = e; dirty = true; } finally { sending = null; }
     if (stopped) { if (failed) throw failed; return; }
-    if (failed) { urgent = false; later(); fails++; throw failed; }   // 失敗: 変更ありのまま、少し待って送り直す(レビュー)
+    if (failed) {
+      urgent = false;
+      // 前の書き込みがまだ届いていない(pending)は失敗に数えない。届いたら kick で送る(レビュー3)
+      if (failed.code !== 'pending') { later(); fails++; }   // 1回目の送り直しは 5 秒後、次は 10 秒後…
+      throw failed;
+    }
     fails = 0;
     if (dirty) {
       if (urgent) { urgent = false; flush().catch(() => {}); return; }   // 次の送信は待たない(呼んだ側は1回目の完了で戻る)
@@ -83,9 +88,13 @@ export function createSyncer({ send, now = Date.now, setTimer = setTimeout, clea
     changed() {
       if (stopped) return;
       dirty = true;
-      if (!sending) later();   // 送っている最中なら、送り終わったときに予約する
+      // 送っている最中なら、送り終わったときに予約する。送り直しの予約があれば延ばさない(遊び続けても送られるように。レビュー3)
+      if (!sending && timer === null) later();
+      else if (!sending && fails === 0) later();
     },
     flush,
+    // 前の書き込みが届いた・電波が戻った: 間を空けるのをやめて、変更があればすぐ送る
+    kick() { fails = 0; if (dirty && !stopped) flush().catch(() => {}); },
     stop() { stopped = true; cancel(); },
     resume() { stopped = false; },
     dirty: () => dirty,
