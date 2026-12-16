@@ -3,19 +3,22 @@ import { ownedIds } from '../game/save.js';
 import { rankOf, RANK, MODES, MODE_LABEL, winRate, COMMENT_MAX, PROFILE_NAME_MAX } from '../game/profile.js';
 import { recordText, formatCode } from '../game/friends.js';
 import { portrait } from './portrait.js';
+import { titleText } from '../game/shop.js';
 import { $, el } from './dom.js';
 
 // プロフィール画面(2026-12-14): 名前・ID・プレイヤーランク・勝率(種類ごと)・アイコン(好きなキャラ)・一言
 const clean = (s, max) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 
 // 名前とアイコンの小さな札(ホーム・フレンド一覧で使う)
-export function profileBadge(p, rank) {
+// title: 使っている称号の文字(無ければ出さない)
+export function profileBadge(p, rank, title = '') {
   const b = el('div', 'pf-badge');
   const ic = el('div', 'pf-ic');
   if (p.icon && Object.hasOwn(CHARACTERS, p.icon)) ic.append(portrait({ ...CHARACTERS[p.icon], charId: p.icon }, 'face'));
   else ic.textContent = '?';
   const t = el('div', 'pf-bt');
   t.append(el('b', null, p.name || '名前なし'), el('span', null, `ランク ${rank}`));
+  if (title) t.append(el('small', 'pf-title', title));
   b.append(ic, t);
   return b;
 }
@@ -36,6 +39,7 @@ export function openProfile({ show, getSave, setSave, audio, code = () => '' }) 
     const id = code();
     info.append(
       el('div', 'pf-name', p.name || '名前なし'),
+      ...(titleText(s) ? [el('div', 'pf-title', titleText(s))] : []),
       el('div', 'pf-id', `ID ${id ? formatCode(id) : '—(フレンド機能で発行)'}`),
       el('div', 'pf-rank', `プレイヤーランク ${r.rank}${r.need ? '' : '(最大)'}`),
       bar,

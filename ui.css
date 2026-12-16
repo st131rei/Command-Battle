@@ -728,3 +728,8 @@
 .n-modal .sh-sample { height: 90px; margin-bottom: 8px; }
 .sh-ask { margin: 0; }
 @media (max-height: 340px) { .sh-side { width: 130px; } .sh-sample { height: 48px; } .sh-tabs .n-btn { min-height: 34px; } }
+/* 称号(ショップ): ホームの札・プロフィール */
+.pf-bt .pf-title { font-size: 10px; font-weight: 800; color: #ffd24a; white-space: nowrap; }
+.pf-info .pf-title { display: inline-block; align-self: flex-start; margin: 2px 0; padding: 1px 10px; font-size: 13px; font-weight: 900; color: #ffd24a;
+  border: 1px solid rgba(255,210,74,.5); background: linear-gradient(90deg, rgba(255,210,74,.18), transparent); }
+.it-item.look b { color: #ffd24a; }

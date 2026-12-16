@@ -25,6 +25,8 @@ import { openRoster } from './ui/roster-screen.js';
 import { openDeep } from './ui/deep-screen.js';
 import { openStones } from './ui/stones-screen.js';
 import { openShop } from './ui/shop-screen.js';
+import { cosmeticStyle, cosmeticsOf, titleText } from './game/shop.js';
+import { COSMETICS } from './data/cosmetics.js';
 import { openTeams } from './ui/team-screen.js';
 import { portrait } from './ui/portrait.js';
 import { icon, awakenStone } from './ui/icons.js';
@@ -129,6 +131,9 @@ function show(id) {
   if (id === 'arena') drawArena();
   if (id === 'upgrade') drawUpgrade();
   if (id === 'event') drawEvent();
+  // ショップの見た目(2026-12-16): ホームの背景・バトルのプレイマット。使っていなければ元の見た目
+  if (id === 'home') $('home').style.background = cosmeticStyle(save, 'bg');
+  if (id === 'battle') $('battle').style.background = cosmeticStyle(save, 'mat');
 }
 // 深層解放(2026-12-15): 高難度コンテンツ(深層の雫が手に入る)と一緒に公開するまで隠す
 const DEEP_READY = false;
@@ -667,7 +672,7 @@ const openMyProfile = from => { profileFrom = from; openProfile({ show, getSave,
 $('btn-profile').addEventListener('click', () => openMyProfile('menu'));
 $('home-profile').addEventListener('click', () => { audio.playSe('se-tap'); openMyProfile('home'); });
 $('profile').querySelector('.back').addEventListener('click', () => show(profileFrom));
-function renderHomeProfile() { $('home-profile').replaceChildren(profileBadge(save.profile, rankOf(save.playerExp).rank)); }
+function renderHomeProfile() { $('home-profile').replaceChildren(profileBadge(save.profile, rankOf(save.playerExp).rank, titleText(save))); }
 
 // 持ち物(2026-12-14): 石・飴・聖晶と、キャラごとの覚醒石
 $('btn-items').addEventListener('click', () => {
@@ -678,7 +683,8 @@ $('btn-items').addEventListener('click', () => {
     item('stone', '星片', save.stones, 'ガチャを引く(1回 10)'),
     item('candy', '飴', save.candy, 'キャラクター強化の Lv強化で経験値 +100'),
     item('shard', '聖晶', save.shards || 0, '覚醒石と交換(SR 50・SSR 200)'),
-    item('awk', '覚醒石(合計)', Object.values(stones).reduce((a, n) => a + n, 0), 'キャラクター強化で覚醒・覚醒石変換で砕く'));
+    item('awk', '覚醒石(合計)', Object.values(stones).reduce((a, n) => a + n, 0), 'キャラクター強化で覚醒・覚醒石変換で砕く'),
+    item('look', '見た目', cosmeticsOf(save).owned.filter(id => Object.hasOwn(COSMETICS, id)).length, 'ショップで買った称号・背景・プレイマット'));
   const ids = Object.keys(CHARACTERS).filter(id => !CHARACTERS[id].hidden && (stones[id] || save.roster[id]))
     .sort((a, b) => (stones[b] || 0) - (stones[a] || 0) || CHARACTERS[a].name.localeCompare(CHARACTERS[b].name, 'ja'));
   $('it-list').replaceChildren(...(ids.length ? ids.map(id => {
