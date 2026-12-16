@@ -109,18 +109,37 @@ function fireSpecial(ctx, id, cmd, fired, count, extraMult) {
   act(ctx, id, cmd, opts);
 }
 
-export function resolveTurn(input, commands, rng) {
-  if (input.winner) return { state: input, events: [] };
-  const state = structuredClone(input);
-  const ctx = { state, events: [], rng };
-  // サドンデス: ダメージが上がるターンの最初に知らせる
-  const t = state.turn, { suddenStart, suddenEvery, lastTurn } = BALANCE;
+// サドンデス: ダメージが上がるターンの最初に知らせる
+function announceLate(ctx) {
+  const t = ctx.state.turn, { suddenStart, suddenEvery, lastTurn } = BALANCE;
   if (t >= suddenStart && t <= lastTurn && (t - suddenStart) % suddenEvery === 0) {
     const ev = { type: 'late', mult: lateMultiplier(t) };
     if (t === suddenStart) ev.first = true;
     if (t === lastTurn) ev.last = true;
     ctx.events.push(ev);
   }
+}
+
+// 動く順の並べ替え。order は actionOrder の結果。{ steps: [{ id, onlySecond? }], earlySecond: 2回目だけ最初に動くキャラ }
+// スモールの2回目に「誰よりも先に動く」技(かばう SSR)を選んだら、2回目だけ最初に動く(1回目は自分の番)
+// 動く順: 最初に動く組(1回目が最初に動く技のキャラと、2回目だけ最初に動くキャラを素早さ順)→ 残りの順番
+function actionSteps(state, norm, order) {
+  const firstOf = (id, cmd) => !!skillsOf(getUnit(state, id))[cmd.skill]?.first;
+  const earlySecond = new Set(order.filter(id => norm[id].second && firstOf(id, norm[id].second) && !firstOf(id, norm[id])));
+  const front = order.filter(id => firstOf(id, norm[id]) || earlySecond.has(id))
+    .map((id, i) => ({ id, i, spd: effectiveStat(getUnit(state, id), 'spd') }))
+    .sort((a, b) => b.spd - a.spd || a.i - b.i)
+    .map(({ id }) => ({ id, onlySecond: earlySecond.has(id) }));
+  const steps = [...front, ...order.filter(id => !firstOf(id, norm[id])).map(id => ({ id }))];
+  return { steps, earlySecond };
+}
+
+export function resolveTurn(input, commands, rng) {
+  if (input.winner) return { state: input, events: [] };
+  const state = structuredClone(input);
+  const ctx = { state, events: [], rng };
+  const { lastTurn } = BALANCE;
+  announceLate(ctx);
   transfer(ctx);
   const norm = normalizeCommands(state, commands, rng);
   const fired = { A: [], B: [] };
@@ -140,15 +159,7 @@ export function resolveTurn(input, commands, rng) {
     if (cmd.skill === 3) fireSpecial(ctx, id, cmd, fired, count, extraMult);
     else act(ctx, id, cmd, extraMult === 1 ? {} : { mult: extraMult });
   };
-  // スモールの2回目に「誰よりも先に動く」技(かばう SSR)を選んだら、2回目だけ最初に動く(1回目は自分の番)
-  const firstOf = (id, cmd) => !!skillsOf(getUnit(state, id))[cmd.skill]?.first;
-  // 動く順: 最初に動く組(1回目が最初に動く技のキャラと、2回目だけ最初に動くキャラを素早さ順)→ 残りの順番
-  const earlySecond = new Set(order.filter(id => norm[id].second && firstOf(id, norm[id].second) && !firstOf(id, norm[id])));
-  const front = order.filter(id => firstOf(id, norm[id]) || earlySecond.has(id))
-    .map((id, i) => ({ id, i, spd: effectiveStat(getUnit(state, id), 'spd') }))
-    .sort((a, b) => b.spd - a.spd || a.i - b.i)
-    .map(({ id }) => ({ id, onlySecond: earlySecond.has(id) }));
-  const steps = [...front, ...order.filter(id => !firstOf(id, norm[id])).map(id => ({ id }))];
+  const { steps, earlySecond } = actionSteps(state, norm, order);
   turnLoop:
   for (const { id, onlySecond } of steps) {
     const u = getUnit(state, id);
