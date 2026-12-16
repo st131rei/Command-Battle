@@ -16,7 +16,7 @@ test('ショップ: 種類と品目の数(称号15・背景4・プレイマッ�
   assert.equal(shopItems('mat').length, 4);
   for (const [id, c] of Object.entries(COSMETICS)) {
     assert.ok(COSMETIC_KINDS.includes(c.kind), id);
-    assert.ok(Number.isInteger(c.price) && c.price >= 200 && c.price <= 2000, id);
+    if (c.source !== 'event') assert.ok(Number.isInteger(c.price) && c.price >= 200 && c.price <= 2000, id);   // イベントの品は飴で売らない
     assert.ok(c.name, id);
     if (c.kind === 'title') assert.ok(c.text && c.text.length <= 12, id);
     if (c.kind === 'bg' || c.kind === 'mat') assert.match(c.css, /gradient/, id);
@@ -103,6 +103,8 @@ test('値段(2026-12-16 見直し): 称号は元の4倍・背景は 500〜・プ
   assert.deepEqual(Object.fromEntries(['t-rookie', 't-candy', 't-veteran', 't-sudden'].map(id => [id, COSMETICS[id].price])), { 't-rookie': 200, 't-candy': 320, 't-veteran': 400, 't-sudden': 600 });
   for (const id of shopItems('bg')) assert.ok(COSMETICS[id].price >= 500, id);
   for (const id of shopItems('mat')) assert.ok(COSMETICS[id].price >= 1000, id);
+});
+
 // ---- ボイス・コスチューム(2026-12-16。素材待ちで ready: false) ----
 import { COSMETICS as C2 } from '../src/data/cosmetics.js';
 import { hasVoice, equipCostume, costumeOf, COSTUME_KIND } from '../src/game/shop.js';
