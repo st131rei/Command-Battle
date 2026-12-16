@@ -155,7 +155,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   }
 
   function drawControls() {
-    turnEl.textContent = `TURN ${Math.min(shown.turn, BALANCE.lastTurn)}/${BALANCE.lastTurn}`;   // 20ターンで判定
+    { const last = shown.lastTurn ?? BALANCE.lastTurn; turnEl.textContent = `TURN ${Math.min(shown.turn, last)}/${last}`; }   // 20ターンで判定(強敵戦は短い)
     turnEl.classList.toggle("sudden", shown.turn >= BALANCE.suddenStart);
     speedBtn.textContent = opts.speed === 2 ? '×2' : '×1';
     muteBtn.textContent = opts.muted ? '音 OFF' : '音 ON';

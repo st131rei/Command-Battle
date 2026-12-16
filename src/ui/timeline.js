@@ -118,7 +118,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
     if (item.group) { pushGroup(item.group); continue; }
     const e = item;
     const lead = e.type === 'combo' || e.type === 'comboBonus' || (e.type === 'trait' && LEAD_IN_TRAITS.has(e.trait));
-    const starts = lead || e.type === 'action' || e.type === 'late' || e.type === 'judge' || e.type === 'end' || (e.type === 'dot' && prevType !== 'dot');
+    const starts = lead || e.type === 'action' || e.type === 'late' || e.type === 'judge' || e.type === 'timeUp' || e.type === 'end' || (e.type === 'dot' && prevType !== 'dot');
     if (starts && !leadIn) pendingHead = true;
     leadIn = lead;
     prevType = e.type;
@@ -241,6 +241,9 @@ export function buildTimeline(events, state, mySide, speed = 1) {
         push(e, BEAT_MS.banner, { fx: [{ type: 'banner', text: '判定！', sub }], se: 'se-cutin' });
         break;
       }
+      case 'timeUp':   // 強敵戦の時間切れ(2026-12-16)
+        push(e, BEAT_MS.banner, { fx: [{ type: 'banner', text: '時間切れ！', sub: 'ここまでのダメージは強敵に残る' }], se: 'se-cutin' });
+        break;
       case 'miss': case 'cover': case 'stance':
         push(e, BEAT_MS.info, {});
         break;
