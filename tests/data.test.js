@@ -12,7 +12,7 @@ test('仮キャラのデータに問題がない', () => {
 });
 
 test('仮キャラ(テスト用・hidden)は3人 × SR/SSR の6体', () => {
-  const list = Object.values(CHARACTERS).filter(c => c.hidden);
+  const list = Object.values(CHARACTERS).filter(c => c.hidden && !c.boss);
   assert.equal(list.length, 6);
   for (const f of ['p1', 'p2', 'p3']) {
     assert.deepEqual(list.filter(c => c.friend === f).map(c => c.rank).sort(), ['SR', 'SSR']);
@@ -75,7 +75,7 @@ test('SSR は同じ友人の SR より base の合計が高く、SR は支援技
 });
 
 test('仮キャラの素早さは6体すべて異なる(行動順のテストが前提にしている)', () => {
-  const spds = Object.values(CHARACTERS).filter(c => c.hidden).map(c => c.base.spd);
+  const spds = Object.values(CHARACTERS).filter(c => c.hidden && !c.boss).map(c => c.base.spd);
   assert.equal(new Set(spds).size, spds.length);
 });
 
@@ -99,9 +99,9 @@ test('faceOf / flipOf の既定値と指定値。遊べるキャラは全員顔�
   assert.ok(p.x >= 0 && p.x <= 100 && p.y >= 0 && p.y <= 100);
 });
 
-test('友人9人 × SR/SSR の18体が遊べるキャラ', async () => {
-  const { playableIds } = await import('../src/data/characters.js');
-  const ids = playableIds();
+test('友人9人 × SR/SSR の18体が恒常の遊べるキャラ', async () => {
+  const { regularIds } = await import('../src/data/characters.js');
+  const ids = regularIds();
   const friends = ['nakata', 'ogata', 'yamaguchi', 'usukura', 'kinpara', 'naoto', 'sugai', 'kazuma', 'matsumura'];
   assert.equal(ids.length, 18);
   for (const f of friends) for (const r of ['sr', 'ssr']) {
@@ -120,4 +120,23 @@ test('SSR は同じ友人の SR よりステータスの合計が高い', () => 
     const sum = b => b.hp / 5 + b.mp + b.atk + b.def + b.spd + b.foc;
     assert.ok(sum(c.base) > sum(sr.base), c.id);
   }
+});
+
+test('限定キャラ(w1): 限定すがい SSR・限定きんぱら SR。友人・二つ名・イベントの印を持ち、恒常のキャラには入らない', async () => {
+  const { playableIds, regularIds } = await import('../src/data/characters.js');
+  const s = CHARACTERS['sugai-ssr-w1'], k = CHARACTERS['kinpara-sr-w1'];
+  assert.deepEqual([s.friend, s.rank, s.variant, s.limited], ['sugai', 'SSR', '冬の選手権', 'w1']);
+  assert.deepEqual([k.friend, k.rank, k.variant, k.limited], ['kinpara', 'SR', '応援団長', 'w1']);
+  assert.ok(playableIds().includes('sugai-ssr-w1') && playableIds().includes('kinpara-sr-w1'));
+  assert.ok(!regularIds().includes('sugai-ssr-w1') && !regularIds().includes('kinpara-sr-w1'));
+  assert.equal(s.trait2, CHARACTERS['sugai-ssr'].trait2);
+  assert.equal(k.trait2, CHARACTERS['kinpara-sr'].trait2);
+});
+
+test('強敵(boss-w1): 隠し・強敵の印・4つの技。遊べるキャラに入らない', async () => {
+  const { playableIds } = await import('../src/data/characters.js');
+  const b = CHARACTERS['boss-w1'];
+  assert.ok(b.hidden && b.boss);
+  assert.equal(b.skills.length, 4);
+  assert.ok(!playableIds().includes('boss-w1'));
 });

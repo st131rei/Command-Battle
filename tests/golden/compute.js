@@ -3,7 +3,7 @@
 // 期待値は「正しい値」ではなく「今の値」。挙動を変えるつもりのない変更で差が出たら、それはリファクタリングの誤り。
 // 作り直し: node scripts/golden-update.mjs (挙動を変えると決めたときだけ)
 import { createHash } from 'node:crypto';
-import { CHARACTERS, playableIds } from '../../src/data/characters.js';
+import { CHARACTERS, regularIds } from '../../src/data/characters.js';
 import { createBattle } from '../../src/battle/state.js';
 import { resolveTurn } from '../../src/battle/turn.js';
 import { cpuCommands } from '../../src/battle/ai.js';
@@ -24,7 +24,7 @@ import { DEEP } from '../../src/data/deep.js';
 
 export const hash = v => createHash('sha256').update(JSON.stringify(v)).digest('hex').slice(0, 16);
 
-const PLAYABLE = playableIds();
+const PLAYABLE = regularIds();   // 恒常キャラだけ(2026-12-16 限定キャラを足しても、試合の記録が変わらないように)
 const DEEP_KINDS = Object.keys(DEEP.kinds);
 const SIDES = ['A0', 'A1', 'A2', 'B0', 'B1', 'B2'];
 

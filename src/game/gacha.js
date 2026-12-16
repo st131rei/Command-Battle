@@ -6,7 +6,8 @@ import { MAX_AWAKEN } from './awaken.js';
 export const RATES = { SSR: 0.03, SR: 0.10 };
 export { MAX_AWAKEN };
 
-const ofRank = rank => Object.values(CHARACTERS).filter(c => c.rank === rank && !c.hidden).map(c => c.id);
+// 恒常の(限定でない)キャラだけ。限定キャラは限定ガチャでだけ出る(2026-12-16)
+const ofRank = rank => Object.values(CHARACTERS).filter(c => c.rank === rank && !c.hidden && !c.limited).map(c => c.id);
 
 // ガチャの種類(2026-12-14): 恒常 と ピックアップ(SSR 1人の出る確率を上げる。対象は3日ごとに入れ替わる)
 export const PICKUP_SHARE = 0.5;         // SSR が出たとき、ピックアップの SSR になる割合(SSR 3% のうち 1.5%)

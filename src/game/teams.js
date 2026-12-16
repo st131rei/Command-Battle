@@ -1,5 +1,5 @@
 import { deepEffects } from './deep.js';
-import { CHARACTERS, playableIds } from '../data/characters.js';
+import { CHARACTERS, regularIds } from '../data/characters.js';
 import { statsOf, levelOf } from './growth.js';
 
 // 編成: 3人・3枠まで。保存された編成は読むたびに確かめる(DOM に触れない)
@@ -54,7 +54,7 @@ export const fightersOf = (save, ids) => ids.map(id => {
 // 練習の相手など: 遊べるキャラからランダムに3人(同じ友人は1人まで)
 export function randomTeam(rng) {
   const ids = [];
-  const pool = playableIds();
+  const pool = regularIds();
   while (ids.length < 3) {
     const id = pool[Math.floor(rng() * pool.length) % pool.length];
     if (!ids.some(x => CHARACTERS[x].friend === CHARACTERS[id].friend)) ids.push(id);

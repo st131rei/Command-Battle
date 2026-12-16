@@ -11,6 +11,8 @@ const FACES = {
   'naoto-sr': [59, 21], 'naoto-ssr': [61, 15], 'ogata-sr': [47, 18], 'ogata-ssr': [50, 19],
   'sugai-sr': [59, 22], 'sugai-ssr': [61, 15], 'usukura-sr': [57, 20], 'usukura-ssr': [56, 15],
   'yamaguchi-sr': [57, 22], 'yamaguchi-ssr': [50, 20],
+  // 限定キャラ(2026-12-16): 絵が来るまで元のキャラと同じ位置。絵を置いたら見て直す
+  'sugai-ssr-w1': [61, 15], 'kinpara-sr-w1': [60, 21],
 };
 export const FACE_ZOOM = 2.2;    // 顔アイコンは幅の 2.2 倍に拡大(2.5 だと顎が切れた)
 const ASPECT = 1.5;              // 絵は 2:3(縦長)

@@ -223,5 +223,42 @@ export const ROLE_NAMES = { attack: '攻撃', disrupt: '妨害', support: '支�
 const ROLE = { nakata: 'defense', ogata: 'defense', matsumura: 'defense', yamaguchi: 'support', sugai: 'support', usukura: 'disrupt', naoto: 'disrupt', kinpara: 'attack', kazuma: 'heal' };
 for (const c of REAL) CHARACTERS[c.id] = { ...c, trait2: PERK[c.friend], role: ROLE[c.friend] };
 
+// ── 限定キャラ(2026-12-16 イベント「ウィンターカップ」w1) ──
+// 友人は既存と同じ(同じ編成に入れられない・声も同じ)。variant = 二つ名、limited = イベントの id(恒常ガチャ・CPU のランダムな相手に出ない)
+const limited = (evId, variant, role, c) => ({ ...c, id: `${c.id}-${evId}`, variant, limited: evId, trait2: PERK[c.friend], role });
+const LIMITED = [
+  // すがい SSR〈冬の選手権〉: キャプテン。味方に繋ぐ攻撃型
+  limited('w1', '冬の選手権', 'support', char('sugai', 'すがい', 'SSR', b(480, 50, 140, 80, 125, 75), 110, 'tough', [
+    atk('キック', 100),
+    atk('ロングシュート', 150, 'enemy', 15, [gauge('スルーパス', 'self', 15)]),
+    buff('キャプテンマーク', 'allyAll', 'atk', 1.2, 20),
+    combo(atk('ゴールデンゴール', 300), '味方全体の必殺ゲージ +15', gauge('歓喜の輪', 'allyAll', 15)),
+  ])),
+  // きんぱら SR〈応援団長〉: 声で味方を守る支援型
+  limited('w1', '応援団長', 'support', char('kinpara', 'きんぱら', 'SR', b(440, 50, 95, 85, 85, 50), 80, 'counterChance', [
+    atk('正拳', 100),
+    buff('押忍!', 'allyAll', 'def', 1.2, 15),
+    debuff('威嚇射撃', 'enemyAll', 'atk', 0.85, 0.7, 15),
+    combo(heal('フレー!フレー!', 'allyAll', 0.12, 0, { also: [buff('応援', 'allyAll', 'atk', 1.25)] }), '敵全体の防御 ×0.85', sure(debuff('気迫', 'enemyAll', 'def', 0.85, 1))),
+  ])),
+];
+for (const c of LIMITED) CHARACTERS[c.id] = c;
+
+// ── 強敵(イベントの強敵戦だけに出る。hidden: ガチャ・編成・CPU戦・オンラインに出ない) ──
+// ステータスは Lv1 の値。Lv ごとの伸びはイベントの表(data/events.js)で掛ける
+CHARACTERS['boss-w1'] = {
+  id: 'boss-w1', friend: 'boss-w1', name: 'ゴーレムキーパー', rank: 'SSR', hidden: true, boss: true, variant: '鉄壁の守護神',
+  base: { hp: 6000, mp: 30, atk: 150, def: 110, spd: 60, foc: 40 }, gaugeMax: 200,
+  trait: 'counterChance', trait2: null, role: 'defense',
+  skills: [
+    atk('パンチング', 100),
+    buff('スーパーセーブ', 'self', 'def', 1.3, 15),
+    atk('ゴールキック', 70, 'enemyAll', 15),
+    atk('鉄壁のゴールライン', 130, 'enemyAll', 0, [dot('ゴールポスト直撃', 'bruise', 'enemyAll', 0.5)]),
+  ],
+};
+
 // 遊べるキャラ(仮キャラを除く)。ガチャ・練習の相手はここから
 export const playableIds = () => Object.values(CHARACTERS).filter(c => !c.hidden).map(c => c.id);
+// 恒常の(限定でない)遊べるキャラ。ガチャの恒常・CPU のランダムな相手はここから
+export const regularIds = () => Object.values(CHARACTERS).filter(c => !c.hidden && !c.limited).map(c => c.id);
