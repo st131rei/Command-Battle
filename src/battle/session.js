@@ -34,7 +34,7 @@ export function tick(s, now, fallback = {}) {
   return run(s, now, fallback);
 }
 
-// ログ再生が終わってから1分を数え始めるために使う
+// ログ再生が終わってから締切(TURN_MS)を数え始めるために使う
 export function restartTimer(s, now) {
   return s.state.winner ? s : { ...s, deadline: now + TURN_MS };
 }

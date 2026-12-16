@@ -110,7 +110,7 @@ export function healUnit(ctx, unit, amount) {
 }
 
 export function applySkill(ctx, actor, skill, targetId, opts = {}) {
-  let hitId = targetId;   // 単体技で実際に当たった相手(身代わりならそちら)
+  let hitId = targetId;   // 単体技で実際に当たった相手(かばわれたらかばったキャラ)
   for (const t0 of targetsOf(ctx, actor, skill, targetId)) {
     if (!t0.alive || !actor.alive) continue;
     const t = skill.target === 'enemyAll' ? wideCover(ctx, skill, t0, !opts.isExtra) : opts.noCover ? t0 : coverTarget(ctx, actor, skill, t0);

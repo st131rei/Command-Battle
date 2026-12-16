@@ -20,9 +20,9 @@ function checkWinner(ctx) {
 export function judge(state) {
   const down = side => state.units.filter(u => u.side !== side && !u.alive).length;   // side が倒した数
   const hp = side => state.units.filter(u => u.side === side && u.alive).reduce((t, u) => t + u.hp, 0);
-  const pick = (by, a, b) => ({ by, winner: a > b ? 'A' : 'B', a, b });
-  if (down('A') !== down('B')) return pick('down', down('A'), down('B'));
-  if (hp('A') !== hp('B')) return pick('hp', hp('A'), hp('B'));
+  const result = (by, a, b) => ({ by, winner: a > b ? 'A' : 'B', a, b });
+  if (down('A') !== down('B')) return result('down', down('A'), down('B'));
+  if (hp('A') !== hp('B')) return result('hp', hp('A'), hp('B'));
   return { by: 'draw', winner: 'draw', a: hp('A'), b: hp('B') };
 }
 
