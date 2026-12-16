@@ -10,9 +10,9 @@ export const EVENTS = [{
   limited: { ssr: 'sugai-ssr-w1', sr: 'kinpara-sr-w1' },
   gacha: { srShare: 0.3 },   // 限定ガチャ: SSR の半分(PICKUP_SHARE)が限定 SSR、SR の 3割が限定 SR
   // 強敵: Lv ごとに HP・攻撃・防御が伸びる。1回の挑戦は maxTurns ターン
-  boss: 'boss-w1', grow: { hp: 1.25, atk: 1.06, def: 1.06 }, maxTurns: 10,
+  boss: 'boss-w1', grow: { hp: 1.12, atk: 1.06, def: 1.06 }, maxTurns: 10,
   // メダル: 与えたダメージ medalPer ごとに 1、撃破で killBonus。特効は足し算、覚醒1段階ごとに boostPerAwaken
-  medal: { name: 'ウィンターメダル', per: 100, killBonus: 30 },
+  medal: { name: 'ウィンターメダル', per: 50, killBonus: 30 },
   boost: { 'sugai-ssr-w1': 0.5, 'kinpara-sr-w1': 0.3 }, boostPerAwaken: 0.05,
   // 初撃破(Lv ごとに1回): メダル Lv×perLv、every の倍数の Lv(until まで)で星片 stones
   firstKill: { perLv: 20, every: 5, until: 20, stones: 100 },

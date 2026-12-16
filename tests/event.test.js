@@ -54,19 +54,19 @@ test('強敵: Lv で HP・攻撃・防御が伸びる(ほかはそのまま)', (
   assert.equal(f1.charId, 'boss-w1');
   assert.deepEqual(f1.stats, b);
   assert.equal(f1.level, 1);
-  assert.equal(f3.stats.hp, Math.round(b.hp * 1.25 ** 2));
-  assert.equal(f3.stats.atk, Math.round(b.atk * 1.06 ** 2));
-  assert.equal(f3.stats.def, Math.round(b.def * 1.06 ** 2));
+  assert.equal(f3.stats.hp, Math.round(b.hp * EV.grow.hp ** 2));
+  assert.equal(f3.stats.atk, Math.round(b.atk * EV.grow.atk ** 2));
+  assert.equal(f3.stats.def, Math.round(b.def * EV.grow.def ** 2));
   assert.equal(f3.stats.spd, b.spd);
 });
 
-test('メダル: ダメージ 100 ごとに 1、撃破 +30。特効は足し算・覚醒で +5%ずつ', () => {
+test('メダル: ダメージ 50 ごとに 1、撃破 +30。特効は足し算・覚醒で +5%ずつ', () => {
   const save = { ...newSave(), roster: { 'sugai-ssr-w1': { ...newOwned(), awaken: 2 }, 'kinpara-sr-w1': newOwned() } };
-  assert.deepEqual(medalsFor(save, EV, { damage: 3299, killed: false, ids: ['nakata-sr'] }), { base: 32, bonusPct: 0, total: 32 });
-  assert.deepEqual(medalsFor(save, EV, { damage: 3000, killed: true, ids: [] }), { base: 60, bonusPct: 0, total: 60 });
+  assert.deepEqual(medalsFor(save, EV, { damage: 3299, killed: false, ids: ['nakata-sr'] }), { base: 65, bonusPct: 0, total: 65 });
+  assert.deepEqual(medalsFor(save, EV, { damage: 3000, killed: true, ids: [] }), { base: 90, bonusPct: 0, total: 90 });
   const m = medalsFor(save, EV, { damage: 10000, killed: false, ids: ['sugai-ssr-w1', 'kinpara-sr-w1', 'nakata-sr'] });
   assert.equal(m.bonusPct, 90);   // 50 + 10(覚醒2) + 30
-  assert.equal(m.total, Math.floor(100 * 1.9));
+  assert.equal(m.total, Math.floor(200 * 1.9));
 });
 
 test('挑戦の精算: 削った HP は次に持ち越し、撃破で Lv が上がり満タンに。初撃破は1回だけ', () => {
@@ -78,7 +78,7 @@ test('挑戦の精算: 削った HP は次に持ち越し、撃破で Lv が上�
   assert.equal(bossHpLeft(s, EV), full - 2000);
   assert.equal(evSave(s, EV).attempts, 1);
   assert.equal(evSave(s, EV).damage, 2000);
-  assert.equal(evSave(s, EV).medals, 20);
+  assert.equal(evSave(s, EV).medals, 40);
   assert.equal(r.firstKill, null);
   r = settleAttempt(s, EV, { damage: full - 2000, killed: true, ids: ['sugai-ssr-w1'] });
   s = r.save;

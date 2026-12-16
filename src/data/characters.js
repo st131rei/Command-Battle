@@ -248,7 +248,7 @@ for (const c of LIMITED) CHARACTERS[c.id] = c;
 // ステータスは Lv1 の値。Lv ごとの伸びはイベントの表(data/events.js)で掛ける
 CHARACTERS['boss-w1'] = {
   id: 'boss-w1', friend: 'boss-w1', name: 'ゴーレムキーパー', rank: 'SSR', hidden: true, boss: true, variant: '鉄壁の守護神',
-  base: { hp: 6000, mp: 30, atk: 150, def: 110, spd: 60, foc: 40 }, gaugeMax: 200,
+  base: { hp: 4500, mp: 30, atk: 150, def: 110, spd: 60, foc: 40 }, gaugeMax: 200,
   trait: 'counterChance', trait2: null, role: 'defense',
   skills: [
     atk('パンチング', 100),
