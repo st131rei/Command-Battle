@@ -9,11 +9,15 @@ export const SEND_DELAY_MS = 5000;       // 最後の変更からこれだけた
 // クラウドに置く形。セーブは JSON の文字列のまま(項目が増えてもルールを直さなくて済む)
 export const cloudDoc = (save, device, at) => ({ data: JSON.stringify(save), v: Number.isInteger(save?.v) ? save.v : SAVE_VERSION, at, device });
 
-// 開いたとき・ログインした直後に、どちらのセーブを使うか。{ action: 'upload' | 'adopt' | 'newer', save }
+// 開いたとき・ログインした直後に、どちらのセーブを使うか。{ action: 'upload' | 'adopt' | 'choose' | 'newer', save, cloud? }
+// choose: 一度もこのアカウントと同期していない端末に育成があり、クラウドにもある(画面で選んでもらう。save = 端末、cloud = クラウド)
 // - クラウドに無い(か壊れている) → 端末のセーブを送る
 // - session がこの端末のまま、同じ uid で、送っていない変更がある(前回、送る前に閉じた) → 端末のセーブを送る
 // - それ以外 → クラウドを採用する(最後に遊んだ端末が送ったものなので、いちばん新しい)
 // - クラウドが新しい版のデータ → どちらもしない(このページが古い。読み込み直してもらう)
+// 育成したことがあるか(手持ちのキャラがいる)。新しい端末の初期状態なら false
+export const hasProgress = save => !!save && Object.keys(save.roster || {}).length > 0;
+
 export function decide({ local, cloud, sync, session, device, uid }) {
   if (!cloud) return { action: 'upload', save: local };
   if (Number.isInteger(cloud.v) && cloud.v > SAVE_VERSION) return { action: 'newer', save: local };
@@ -21,7 +25,10 @@ export function decide({ local, cloud, sync, session, device, uid }) {
   try { raw = JSON.parse(cloud.data); } catch { raw = null; }
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { action: 'upload', save: local };
   if (Number.isInteger(raw.v) && raw.v > SAVE_VERSION) return { action: 'newer', save: local };
-  if (session?.device === device && sync?.uid === uid && sync?.dirty) return { action: 'upload', save: local };
+  // クラウドを最後に書いたのもこの端末のときだけ(claim の後で止まった端末が、ほかの端末の新しい分を上書きしないように。レビュー)
+  if (session?.device === device && sync?.uid === uid && sync?.dirty && cloud.device === device) return { action: 'upload', save: local };
+  // 一度もこのアカウントと同期していない端末に育成がある: 黙って消さず、どちらを使うか選んでもらう(レビュー)
+  if (sync?.uid !== uid && hasProgress(local)) return { action: 'choose', save: local, cloud: normalize(raw) };
   return { action: 'adopt', save: normalize(raw) };
 }
 
@@ -50,27 +57,30 @@ export function writeSync(storage, rec) { try { storage?.setItem(SYNC_KEY, JSON.
 // changed(): セーブが変わった(5 秒後にまとめて送る) / flush(): すぐ送る / stop(): もう送らない(別の端末で開かれた)
 // send(): 今のセーブを送る Promise。失敗したら変更ありのまま(次の変更か flush でやり直す)
 export function createSyncer({ send, now = Date.now, setTimer = setTimeout, clearTimer = clearTimeout, delay = SEND_DELAY_MS }) {
-  let dirty = false, timer = null, sending = null, stopped = false, again = false;
+  let dirty = false, timer = null, sending = null, stopped = false, urgent = false;
   const cancel = () => { if (timer !== null) { clearTimer(timer); timer = null; } };
+  const later = () => { if (stopped) return; cancel(); timer = setTimer(() => { timer = null; flush().catch(() => {}); }, delay); };
   async function flush() {
     cancel();
     if (stopped || !dirty) return;
-    if (sending) { again = true; return sending; }
+    // 送っている最中: 終わったら待たずにもう一度送る(画面が隠れた・ガチャを続けて引いた。レビュー)
+    if (sending) { urgent = true; return sending.catch(() => {}); }
     dirty = false;
-    sending = (async () => {
-      try { await send(); } catch (e) { dirty = true; throw e; } finally { sending = null; }
-    })();
-    try { await sending; } finally {
-      if (again) { again = false; if (dirty && !stopped) { cancel(); timer = setTimer(() => { timer = null; flush().catch(() => {}); }, delay); } }
+    sending = send();
+    let failed = null;
+    try { await sending; } catch (e) { failed = e; dirty = true; } finally { sending = null; }
+    if (stopped) { if (failed) throw failed; return; }
+    if (failed) { urgent = false; later(); throw failed; }   // 失敗: 変更ありのまま、少し待って送り直す(レビュー)
+    if (dirty) {
+      if (urgent) { urgent = false; flush().catch(() => {}); return; }   // 次の送信は待たない(呼んだ側は1回目の完了で戻る)
+      later();   // 送っている間に変わった分は、いつもどおり5秒後
     }
   }
   return {
     changed() {
       if (stopped) return;
       dirty = true;
-      if (sending) { again = true; return; }
-      cancel();
-      timer = setTimer(() => { timer = null; flush().catch(() => {}); }, delay);
+      if (!sending) later();   // 送っている最中なら、送り終わったときに予約する
     },
     flush,
     stop() { stopped = true; cancel(); },

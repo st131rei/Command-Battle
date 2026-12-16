@@ -68,8 +68,9 @@ test('decide: クラウドに無い → 端末のセーブを送る(最初のア
   assert.equal(r.save, local);
 });
 
-test('decide: session がこの端末・同じ uid・送っていない変更がある → 端末のセーブを送る', () => {
-  const r = decide({ local, cloud, sync: { uid: UID, at: 1, dirty: true }, session: { device: DEV, at: 1 }, device: DEV, uid: UID });
+test('decide: session がこの端末・同じ uid・送っていない変更がある(クラウドもこの端末が書いた) → 端末のセーブを送る', () => {
+  const mine = cloudDoc(cloudSave, DEV, 1000);
+  const r = decide({ local, cloud: mine, sync: { uid: UID, at: 1, dirty: true }, session: { device: DEV, at: 1 }, device: DEV, uid: UID });
   assert.equal(r.action, 'upload');
   assert.equal(r.save, local);
 });
@@ -77,17 +78,29 @@ test('decide: session がこの端末・同じ uid・送っていない変更が
 test('decide: それ以外はクラウドを採用する', () => {
   const cases = [
     { sync: { uid: UID, at: 1, dirty: false }, session: { device: DEV, at: 1 } },   // 変更なし
+    { sync: { uid: UID, at: 1, dirty: true }, session: { device: DEV, at: 1 } },   // session はこの端末でも、クラウドはほかの端末が書いた(claim の後で止まった。レビュー)
     { sync: { uid: UID, at: 1, dirty: true }, session: { device: 'dev-b', at: 2 } },   // ほかの端末で開かれた後(この端末の分は捨てる)
     { sync: { uid: 'other', at: 1, dirty: true }, session: { device: DEV, at: 1 } },   // 別のアカウントの変更
-    { sync: null, session: { device: DEV, at: 1 } },   // 記録が無い
     { sync: { uid: UID, at: 1, dirty: true }, session: null },   // session が無い
   ];
   for (const c of cases) {
-    const r = decide({ local, cloud, device: DEV, uid: UID, ...c });
+    const r = decide({ local: newSave(), cloud, device: DEV, uid: UID, ...c });
     assert.equal(r.action, 'adopt', JSON.stringify(c));
     assert.equal(r.save.stones, 999);
     assert.deepEqual(r.save, normalize(JSON.parse(cloud.data)));
   }
+});
+
+test('decide: 一度も同期していない端末に育成があり、クラウドにもある → どちらを使うか選んでもらう(黙って消さない。レビュー)', () => {
+  const grown = { ...newSave(), roster: { 'nakata-sr': { awaken: 0, exp: 0, points: { hp: 0, mp: 0, atk: 0, def: 0, spd: 0, foc: 0 } } } };
+  for (const sync of [null, { uid: 'other', at: 1, dirty: false }]) {
+    const r = decide({ local: grown, cloud, sync, session: { device: 'dev-b', at: 1 }, device: DEV, uid: UID });
+    assert.equal(r.action, 'choose');
+    assert.equal(r.save, grown);
+    assert.equal(r.cloud.stones, 999);
+  }
+  // 端末が初期状態(新しい端末)なら、選ばせずクラウドを使う
+  assert.equal(decide({ local: newSave(), cloud, sync: null, session: null, device: DEV, uid: UID }).action, 'adopt');
 });
 
 test('decide: クラウドが新しい版のデータなら、読み込みも上書きもしない', () => {
@@ -123,6 +136,8 @@ test('firestore.rules: private/session と private/save があり、save は今�
   assert.match(r, /doc == 'save'/);
   assert.match(r, /hasOnly\(\['data', 'v', 'at', 'device'\]\)/);
   assert.match(r, /private\/session\)\.data\.device/);
+  // 時刻はサーバーの時計で(端末の時計がずれていても断られないように。レビュー)
+  assert.match(r, /request\.resource\.data\.at == request\.time/);
   assert.ok(!r.includes('//'), 'コンソールがコメント行で読み取りに失敗するので、コメントは書かない');
 });
 
@@ -187,21 +202,29 @@ test('送る: flush はすぐ送る(画面が隠れたとき・ガチャの後)�
   assert.equal(ft.pending(), 0);   // 待っていた分は取り消す
 });
 
-test('送る: 送っている間の変更は、終わってからもう一度送る。失敗したら変更ありのまま', async () => {
-  const ft = fakeTimers(); let release; let n = 0; let fail = false;
-  const s = createSyncer({ send: () => { n++; if (fail) return Promise.reject(new Error('x')); return new Promise(r => { release = r; }); }, ...ft });
+test('送る: 送っている間の変更は、終わったらすぐもう一度送る(5秒待たない。レビュー)', async () => {
+  const ft = fakeTimers(); const releases = []; let n = 0;
+  const s = createSyncer({ send: () => { n++; return new Promise(r => releases.push(r)); }, ...ft });
   s.changed();
   const p = s.flush();
-  s.changed();   // 送っている最中の変更
-  release(); await p;
-  await ft.advance(SEND_DELAY_MS);
-  assert.equal(n, 2);
-  release(); await new Promise(r => setImmediate(r));
+  s.changed();   // 送っている最中の変更(ガチャを続けて引いた)
+  const q = s.flush();   // 画面が隠れた
+  releases[0](); await p; await new Promise(r => setImmediate(r));
+  assert.equal(n, 2);   // 待たずに2回目
+  releases[1](); await q; await new Promise(r => setImmediate(r));
   assert.equal(s.dirty(), false);
-  fail = true;
+});
+
+test('送る: 失敗したら変更ありのまま、少し待って自動で送り直す(レビュー)', async () => {
+  const ft = fakeTimers(); let n = 0; let fail = true;
+  const s = createSyncer({ send: async () => { n++; if (fail) throw new Error('x'); }, ...ft });
   s.changed();
   await s.flush().catch(() => {});
   assert.equal(s.dirty(), true);
+  fail = false;
+  await ft.advance(SEND_DELAY_MS);
+  assert.equal(n, 2);
+  assert.equal(s.dirty(), false);
 });
 
 test('送る: stop したら、もう送らない(別の端末で開かれたとき)', async () => {

@@ -1,7 +1,7 @@
 import * as fb from '../net/firebase.js';
 import { PASSWORD_MIN, authMessage, cleanLoginName } from '../net/account.js';
 import { decide, cloudDoc, createSyncer, deviceId, loadSync, writeSync } from '../game/sync.js';
-import { PROFILE_NAME_MAX } from '../game/profile.js';
+import { PROFILE_NAME_MAX, rankOf } from '../game/profile.js';
 import { openModal } from './modal.js';
 import { $, el } from './dom.js';
 
@@ -16,7 +16,7 @@ const withTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeou
 // 失うと痛い操作(ガチャ・覚醒・深層解放など、石・雫・聖晶・覚醒石を使ったとき)は、待たずにすぐ送る
 const spent = (a, b) => b.stones < a.stones || b.drops < a.drops || b.shards < a.shards || JSON.stringify(a.awakenStones) !== JSON.stringify(b.awakenStones);
 
-export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show, audio, onEnter, onNameChange = () => {} }) {
+export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show, audio, onEnter, onNameChange = () => {}, onBlock = () => {} }) {
   const device = deviceId(storage);
   let info = { uid: '', google: false, password: false, any: false };
   let live = false;       // クラウドと同期している(この端末が今遊んでいる端末)
@@ -26,8 +26,10 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
 
   const syncer = createSyncer({
     send: async () => {
+      // 同期を始めたアカウントのままか(Google の切り替えの途中で、前のアカウントのセーブを切り替えた先に書かないように。レビュー)
+      if ((await fb.currentUid()) !== rec?.uid) { syncer.stop(); live = false; return; }
       const doc = cloudDoc(getSave(), device, Date.now());
-      try { await fb.writeCloudSave(doc); } catch (e) {
+      try { await withTimeout(fb.writeCloudSave(doc), CONNECT_TIMEOUT_MS); } catch (e) {
         if (String(e?.code || '').includes('permission')) block();   // 見張りより先に書き込みが断られた: ほかの端末が今遊んでいる端末
         throw e;
       }
@@ -62,6 +64,8 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
         el('p', 'ac-lead', 'どちらか(両方でもよい)を設定すると、ゲームに進めます。'),
         button('Google と連携する', 'primary', b => linkGoogle([b])),
         button('名前とパスワードを設定する', '', () => passwordForm('link')),
+        // ほかの端末で名前とパスワードを設定した人は、ここからそのアカウントに入る(レビュー)
+        button('ほかの端末で設定した名前とパスワードでログイン', '', () => passwordForm('login', 'link')),
         ...(hasLocalSave() ? [] : [button('もどる', 'back', () => gate('login'))]));
     } else {
       screen('ようこそ',
@@ -72,13 +76,13 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
     }
   }
   // 名前+パスワード。link: 今のアカウントに設定する / login: そのアカウントに入る
-  function passwordForm(kind) {
+  function passwordForm(kind, from = kind === 'link' ? 'link' : 'login') {
     const name = input('text', `名前(${PROFILE_NAME_MAX}文字まで)`, kind === 'link' ? getSave().profile.name : '', PROFILE_NAME_MAX);
     const pw = input('password', `パスワード(${PASSWORD_MIN}文字以上)`);
     const pw2 = input('password', 'パスワード(もう一度)');
     if (kind === 'link') pw.autocomplete = pw2.autocomplete = 'new-password';
     const go = button(kind === 'link' ? '設定する' : 'ログイン', 'primary', b => submit([b]));
-    const back = button('もどる', 'back', () => gate(kind === 'link' ? 'link' : 'login'));
+    const back = button('もどる', 'back', () => gate(from));
     screen(kind === 'link' ? '名前とパスワードを設定' : '名前とパスワードでログイン',
       el('p', 'ac-lead', kind === 'link' ? '設定した名前は、あとから変えられません。パスワードは忘れないように控えてください。' : '設定した名前とパスワードを入れてください。'),
       name, pw, ...(kind === 'link' ? [pw2] : []), go, back);
@@ -131,6 +135,7 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
     live = false;
     syncer.stop();
     unwatch?.(); unwatch = null;
+    onBlock();   // これ以降、ほかの画面に切り替わらないようにする(裏の処理が show を呼んでも。レビュー)
     screen('別の端末で開かれています',
       el('p', 'ac-lead', 'このアカウントは、ほかの端末(かブラウザ)で開かれています。遊べるのは、最後に開いた1台だけです。'),
       el('p', 'ac-lead', '「この端末で続ける」を押すと、サーバーのデータを読み込んで、この端末で続けます。'),
@@ -159,20 +164,45 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
     window.addEventListener('online', background, { once: true });
   }
   // 開いたとき(設計「開いたとき」): session と クラウドを読み、どちらを使うか決め、この端末を今遊んでいる端末にする
+  // 順番(レビュー): session を読む → この端末を今遊んでいる端末にする(前の端末はもう書けない) → クラウドを読む → 決める
+  // claim の後でクラウドを読むので、前の端末が最後に送った分も取り込める。時間制限は全部の通信に付ける(圏外で止まらないように)
   async function openSync() {
-    const [session, cloud] = await withTimeout(Promise.all([fb.readSession(), fb.readCloudSave()]), CONNECT_TIMEOUT_MS);
-    const d = decide({ local: getSave(), cloud, sync: loadSync(storage), session, device, uid: info.uid });
+    const T = p => withTimeout(p, CONNECT_TIMEOUT_MS);
+    const session = await T(fb.readSession());
+    await T(fb.claimSession(device));
+    const cloud = await T(fb.readCloudSave());
+    let d = decide({ local: getSave(), cloud, sync: loadSync(storage), session, device, uid: info.uid });
     if (d.action === 'newer') { newer(); return false; }
-    await fb.claimSession(device);
-    if (d.action === 'adopt') replaceSave(d.save);
-    else await fb.writeCloudSave(cloudDoc(getSave(), device, Date.now()));
+    if (d.action === 'choose') d = await choose(d);
+    if (d.action === 'adopt') {
+      // 置き換える前の端末のセーブを控えておく(念のため。読み込みの画面からは戻せないが、運営が救える)
+      try { storage?.setItem('cb-save2-replaced', JSON.stringify(getSave())); } catch { /* 無視 */ }
+      replaceSave(d.save);
+    } else await T(fb.writeCloudSave(cloudDoc(getSave(), device, Date.now())));
     rec = { uid: info.uid, at: Date.now(), dirty: false };
     writeSync(storage, rec);
     live = true;
     syncer.resume();
     unwatch?.();
-    unwatch = await fb.watchSession(s => { if (live && s && s.device !== device) block(); });
+    unwatch = await T(fb.watchSession(s => { if (live && s && s.device !== device) block(); }));
     return true;
+  }
+  // 一度もこのアカウントと同期していない端末に育成があり、サーバーにもデータがある: どちらで遊ぶか選んでもらう(黙って消さない。レビュー)
+  function choose(d) {
+    const sum = s => `ランク ${rankOf(s.playerExp).rank}・キャラ ${Object.keys(s.roster).length}体・星片 ${s.stones}・飴 ${s.candy}`;
+    return new Promise(res => {
+      screen('どちらのデータで遊びますか',
+        el('p', 'ac-lead', 'このアカウントのデータがサーバーにあります。この端末にも別のデータがあります。片方だけを使います(もう片方は使えなくなります)。'),
+        el('p', 'ac-lead', `サーバー: ${sum(d.cloud)}`),
+        el('p', 'ac-lead', `この端末: ${sum(d.save)}`),
+        button('サーバーのデータで遊ぶ', 'primary', () => { connecting('データを読み込んでいます…'); res({ action: 'adopt', save: d.cloud }); }),
+        button('この端末のデータで遊ぶ(サーバーを上書き)', '', () => {
+          openModal({ title: 'サーバーのデータを上書きします', body: el('p', null, 'サーバーにあったデータは使えなくなります(元に戻せません)。この端末のデータで遊びますか？'), actions: [
+            { label: '上書きする', primary: true, onClick: () => { connecting('データを送っています…'); res({ action: 'upload', save: d.save }); } },
+            { label: 'やめる' },
+          ] });
+        }));
+    });
   }
   function enter() {
     clearTimeout(retry);
@@ -210,57 +240,92 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
 
   document.addEventListener('visibilitychange', () => { if (document.hidden && live) syncer.flush().catch(() => {}); });
   window.addEventListener('pagehide', () => { if (live) syncer.flush().catch(() => {}); });
+  window.addEventListener('online', () => { if (live) syncer.flush().catch(() => {}); });   // 電波が戻ったら、送れなかった分をすぐ送る
 
-  // 設定の「アカウント」: ログイン方法を足す・パスワードを変える
+  // 設定の「アカウント」: ログイン方法を足す・パスワードを変える・別のアカウントに入る
   function openAccount() {
     const box = el('div', 'ac-modal');
-    const handle = openModal({ title: 'アカウント', body: box, actions: [{ label: '閉じる' }] });
+    openModal({ title: 'アカウント', body: box, actions: [{ label: '閉じる' }] });
     const line = (label, value, ...btns) => { const r = el('div', 'ac-row'); r.append(el('span', null, label), el('b', null, value), ...btns); return r; };
     const m = el('p', 'ac-msg');
+    const small = (text, fn) => button(text, '', fn);
     function draw() {
-      const rows = [
-        line('Google', info.google ? '連携済み' : 'まだ', ...(info.google ? [] : [button('連携する', '', async b => { m.textContent = 'Google の画面を開いています…'; await busy([b], async () => { try { const r = await fb.linkGoogle(); if (r.conflict) { m.textContent = 'この Google は別のデータに付いています(フレンド画面から切り替えられます)'; return; } info = await fb.account(); m.textContent = 'Google と連携しました'; draw(); } catch (e) { m.textContent = authMessage(e); } }); })])),
+      box.replaceChildren(
+        line('Google', info.google ? '連携済み' : 'まだ', ...(info.google ? [] : [small('連携する', b => google([b]))])),
         line('名前とパスワード', info.password ? `設定済み(名前: ${getSave().profile.name})` : 'まだ',
-          info.password ? button('パスワードを変える', '', () => change()) : button('設定する', '', () => { handle.close?.(); passwordFromSettings(); })),
-      ];
-      box.replaceChildren(...rows, m);
+          info.password ? small('パスワードを変える', () => change()) : small('設定する', () => form('link'))),
+        small('別のアカウントにログイン(名前とパスワード)', () => form('login')),
+        m);
     }
+    async function google(btns) {
+      m.textContent = 'Google の画面を開いています…';
+      await busy(btns, async () => {
+        try {
+          const r = await fb.linkGoogle();
+          if (r.conflict) {
+            // その Google は別のアカウントに付いている: 切り替えるなら、そのアカウントのデータで遊ぶ(開き直す)
+            box.replaceChildren(el('p', null, 'この Google は、別のデータに付いています。切り替えると、そのデータで遊びます(今のデータは、このアカウントにログインすれば戻せます)。'),
+              small('切り替える', async b => { await busy([b], async () => { try { stop(); await fb.switchTo(r.conflict); location.reload(); } catch (e) { m.textContent = authMessage(e); } }); }),
+              small('やめる', () => { m.textContent = ''; draw(); }), m);
+            return;
+          }
+          info = await fb.account(); m.textContent = 'Google と連携しました'; draw();
+        } catch (e) { m.textContent = authMessage(e); }
+      });
+    }
+    // 名前+パスワード。link: このアカウントに設定する / login: 別のアカウントに入る(開き直す)
+    function form(kind) {
+      const name = input('text', `名前(${PROFILE_NAME_MAX}文字まで)`, kind === 'link' ? getSave().profile.name : '', PROFILE_NAME_MAX);
+      const pw = input('password', `パスワード(${PASSWORD_MIN}文字以上)`), pw2 = input('password', 'パスワード(もう一度)');
+      if (kind === 'link') pw.autocomplete = pw2.autocomplete = 'new-password';
+      m.textContent = kind === 'link' ? '設定した名前は、あとから変えられません。' : 'ログインすると、そのアカウントのデータで遊びます(今のデータは、今のアカウントにログインすれば戻せます)。';
+      const go = small(kind === 'link' ? '設定する' : 'ログイン', async b => {
+        const n = name.value.replace(/\s+/g, ' ').trim().slice(0, PROFILE_NAME_MAX);
+        if (!cleanLoginName(n)) { m.textContent = '名前を入れてください'; return; }
+        if (pw.value.length < PASSWORD_MIN) { m.textContent = `パスワードは${PASSWORD_MIN}文字以上にしてください`; return; }
+        if (kind === 'link' && pw.value !== pw2.value) { m.textContent = '2つのパスワードが違います'; return; }
+        await busy([b], async () => {
+          try {
+            if (kind === 'link') {
+              info = await fb.linkPassword(n, pw.value);
+              replaceSave({ ...getSave(), profile: { ...getSave().profile, name: n } });
+              cloudChanged();
+              onNameChange();
+              m.textContent = '設定しました'; draw();
+            } else {
+              stop();   // 今のアカウントのセーブを、ログインした先に送らないように
+              await fb.signInPassword(n, pw.value);
+              location.reload();   // 開き直して、そのアカウントのデータを読む
+            }
+          } catch (e) { m.textContent = authMessage(e); if (kind === 'login') resumeIfSame(); }
+        });
+      });
+      box.replaceChildren(name, pw, ...(kind === 'link' ? [pw2] : []), go, small('もどる', () => { m.textContent = ''; draw(); }), m);
+    }
+    // パスワードを変える: 今のパスワードで確かめてから(Firebase は直近のログインを求めるため。レビュー)
     function change() {
+      const cur = input('password', '今のパスワード');
       const pw = input('password', `新しいパスワード(${PASSWORD_MIN}文字以上)`), pw2 = input('password', 'もう一度');
       pw.autocomplete = pw2.autocomplete = 'new-password';
-      const ok = button('変える', 'primary', async b => {
+      const ok = small('変える', async b => {
         if (pw.value.length < PASSWORD_MIN) { m.textContent = `パスワードは${PASSWORD_MIN}文字以上にしてください`; return; }
         if (pw.value !== pw2.value) { m.textContent = '2つのパスワードが違います'; return; }
-        await busy([b], async () => { try { await fb.changePassword(pw.value); m.textContent = 'パスワードを変えました'; draw(); } catch (e) { m.textContent = authMessage(e); } });
+        await busy([b], async () => {
+          try { await fb.changePassword(cur.value, pw.value); m.textContent = 'パスワードを変えました'; draw(); } catch (e) { m.textContent = authMessage(e); }
+        });
       });
-      box.replaceChildren(pw, pw2, ok, m);
+      m.textContent = '';
+      box.replaceChildren(cur, pw, pw2, ok, small('もどる', () => { m.textContent = ''; draw(); }), m);
     }
     draw();
   }
-  // 設定から名前+パスワードを足す(連携画面と同じ形。終わったら設定に戻る)
-  function passwordFromSettings() {
-    const name = input('text', `名前(${PROFILE_NAME_MAX}文字まで)`, getSave().profile.name, PROFILE_NAME_MAX);
-    const pw = input('password', `パスワード(${PASSWORD_MIN}文字以上)`), pw2 = input('password', 'パスワード(もう一度)');
-    pw.autocomplete = pw2.autocomplete = 'new-password';
-    const m = el('p', 'ac-msg', '設定した名前は、あとから変えられません。');
-    openModal({ title: '名前とパスワードを設定', body: [name, pw, pw2, m], actions: [
-      { label: '設定する', primary: true, onClick: () => {
-        const n = name.value.replace(/\s+/g, ' ').trim().slice(0, PROFILE_NAME_MAX);
-        if (!cleanLoginName(n)) { m.textContent = '名前を入れてください'; return false; }
-        if (pw.value.length < PASSWORD_MIN) { m.textContent = `パスワードは${PASSWORD_MIN}文字以上にしてください`; return false; }
-        if (pw.value !== pw2.value) { m.textContent = '2つのパスワードが違います'; return false; }
-        m.textContent = '設定しています…';
-        fb.linkPassword(n, pw.value).then(a => {
-          info = a;
-          replaceSave({ ...getSave(), profile: { ...getSave().profile, name: n } });
-          onNameChange();
-          m.textContent = '設定しました';
-        }).catch(e => { m.textContent = authMessage(e); });
-        return false;
-      } },
-      { label: '閉じる' },
-    ] });
+  // 同期を止める(別のアカウントに切り替える前)。失敗して同じアカウントのままなら戻す
+  function stop() { live = false; syncer.stop(); unwatch?.(); unwatch = null; }
+  async function resumeIfSame() {
+    try { if ((await fb.currentUid()) === rec?.uid && !live) { live = true; syncer.resume(); unwatch = await fb.watchSession(s => { if (live && s && s.device !== device) block(); }); } } catch { /* 次に開いたとき */ }
   }
+  // 名前を変えた(replaceSave は送らないので、ここで送る)
+  function cloudChanged() { if (rec) { rec = { ...rec, dirty: true }; writeSync(storage, rec); } if (live) syncer.changed(); }
 
   return {
     start,
@@ -273,6 +338,7 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
       if (prev && next && spent(prev, next)) syncer.flush().catch(() => {});
     },
     nameLocked: () => info.password,   // 名前+パスワードを設定したら、名前は変えられない
+    stop,   // 別のアカウントに切り替える前に(フレンド画面の Google の切り替え)
     methods: () => ({ ...info }),
     openAccount,
   };

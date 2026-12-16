@@ -193,10 +193,15 @@ export async function signInPassword(name, password) {
   await A.signInWithEmailAndPassword(auth, await loginEmail(name), password);
   return account();
 }
-export async function changePassword(password) {
+// パスワードを変える。Firebase は直近のログインを求めるので、今のパスワードで確かめ直してから(レビュー)
+export async function changePassword(current, password) {
   const { A, auth } = await load();
-  await A.updatePassword(auth.currentUser, password);
+  const user = auth.currentUser;
+  await A.reauthenticateWithCredential(user, A.EmailAuthProvider.credential(user.email, current));
+  await A.updatePassword(user, password);
 }
+// 今ログインしているアカウントの uid(同期を始めたアカウントのままか確かめる)
+export async function currentUid() { const { auth } = await load(); return auth.currentUser?.uid || ''; }
 // Google でログイン(新しい端末)。その Google がもう別のアカウントに付いていれば、そちらに切り替える
 export async function loginGoogle() {
   const r = await linkGoogle();
@@ -212,7 +217,7 @@ export async function readSession() {
 // この端末を「今遊んでいる端末」にする(前の端末は見張りで気づいて止まる)
 export async function claimSession(device) {
   const { F, ref } = await privateDoc('session');
-  await F.setDoc(ref, { device, at: Date.now() });
+  await F.setDoc(ref, { device, at: F.serverTimestamp() });   // 時刻はサーバーの時計(端末の時計がずれていても断られない。レビュー)
 }
 export async function readCloudSave() {
   const { F, ref } = await privateDoc('save');
@@ -222,7 +227,7 @@ export async function readCloudSave() {
 // { data, v, at, device }。今遊んでいる端末でなければ、ルールで断られる(permission-denied)
 export async function writeCloudSave(doc) {
   const { F, ref } = await privateDoc('save');
-  await F.setDoc(ref, doc);
+  await F.setDoc(ref, { ...doc, at: F.serverTimestamp() });
 }
 // 「今遊んでいる端末」を見張る。cb(session | null)。戻り値で見張りをやめる
 export async function watchSession(cb) {

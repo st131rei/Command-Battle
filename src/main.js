@@ -82,12 +82,14 @@ function replaceSave(next) {
   writeSave(storage, save);
   drawWallet();
 }
+let blockedNow = false;   // 別の端末で開かれて止まっている
 // アカウントとクラウドのセーブ(2026-12-16)。起動の最後に cloud.start() で、連携と同期が済んでからゲームに入る
 const cloud = createCloud({
   storage, getSave, replaceSave, show, audio,
   hasLocalSave: () => !firstRun,
   onEnter: () => enterGame(),
   onNameChange: () => { if (!$('home').hidden) renderHomeProfile(); },
+  onBlock: () => { blockedNow = true; },
 });
 // 別のタブ(や別に開いたアプリ)で保存されたら、こちらも読み直す。古い内容で上書きしないため
 window.addEventListener('storage', e => {
@@ -120,6 +122,7 @@ function drawWallet() {
 let shownAt = 0;
 const justShown = () => Date.now() - shownAt < 350;
 function show(id) {
+  if (blockedNow && id !== 'account') return;   // 「別の端末で開かれています」の間は、ほかの画面に切り替えない(2026-12-16 レビュー)
   closeModals();
   for (const o of document.querySelectorAll('.cd-overlay')) o.remove();   // ガチャ詳細・キャラ詳細の重ね表示も閉じる
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
@@ -581,6 +584,7 @@ const friends = createFriends({
   onRequests: n => { for (const b of [$('friends-badge'), $('menu-friends-badge')]) { b.hidden = !n; b.textContent = String(n); } },
   show, getSave, setSave, audio, storage,
   nameLocked: () => cloud.nameLocked(),
+  onBeforeSwitch: () => cloud.stop(),   // 切り替える前に送るのをやめる(前のアカウントのセーブを切り替えた先に書かないように)
   onSwitched: () => location.reload(),   // Google で別のアカウントに切り替えた: 開き直して、そのアカウントのセーブを読む
   canPopup: () => onTabScreen() || !$('friends').hidden,
   onRealtime: f => {
