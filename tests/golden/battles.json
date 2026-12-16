@@ -1,0 +1,2102 @@
+[
+ {
+  "seed": 1,
+  "start": "d9b02f78a4daf96d",
+  "turns": 5,
+  "winner": "A",
+  "hash": "a53f5b6e15d9b995"
+ },
+ {
+  "seed": 2,
+  "start": "64472435ae0ad5da",
+  "turns": 5,
+  "winner": "A",
+  "hash": "d7a196501aa41149"
+ },
+ {
+  "seed": 3,
+  "start": "a2736ca19fa76757",
+  "turns": 20,
+  "winner": "A",
+  "hash": "d2ef8e3d7ea79bf1"
+ },
+ {
+  "seed": 4,
+  "start": "cc3e43cab5b843a5",
+  "turns": 13,
+  "winner": "A",
+  "hash": "ebd322121ad0a5ca"
+ },
+ {
+  "seed": 5,
+  "start": "0857cff699834e56",
+  "turns": 7,
+  "winner": "A",
+  "hash": "7d7ef1c26cfe9c4e"
+ },
+ {
+  "seed": 6,
+  "start": "7ba7348be28f22f5",
+  "turns": 20,
+  "winner": "B",
+  "hash": "5c88f3244ac0d23e"
+ },
+ {
+  "seed": 7,
+  "start": "3792b55523badaf4",
+  "turns": 12,
+  "winner": "B",
+  "hash": "347eb194e7d3dd12"
+ },
+ {
+  "seed": 8,
+  "start": "ab2c28a3473a2120",
+  "turns": 11,
+  "winner": "B",
+  "hash": "c0895ee7ac1089c4"
+ },
+ {
+  "seed": 9,
+  "start": "6deed978e1ac3f6f",
+  "turns": 10,
+  "winner": "B",
+  "hash": "afb02069f259d92f"
+ },
+ {
+  "seed": 10,
+  "start": "44cb8f837fc3fb95",
+  "turns": 9,
+  "winner": "B",
+  "hash": "2ded9ec73d83dce8"
+ },
+ {
+  "seed": 11,
+  "start": "fca2c708699c35be",
+  "turns": 5,
+  "winner": "B",
+  "hash": "c564052114c9ff3e"
+ },
+ {
+  "seed": 12,
+  "start": "d932750c592f797e",
+  "turns": 8,
+  "winner": "B",
+  "hash": "a7c2052e45c5713b"
+ },
+ {
+  "seed": 13,
+  "start": "458b1a122e015612",
+  "turns": 16,
+  "winner": "B",
+  "hash": "851b1b43d4370a9d"
+ },
+ {
+  "seed": 14,
+  "start": "db3af5d307bb816c",
+  "turns": 7,
+  "winner": "A",
+  "hash": "65f44aced5e1cd24"
+ },
+ {
+  "seed": 15,
+  "start": "aaf7bb50d130bfb9",
+  "turns": 9,
+  "winner": "B",
+  "hash": "23c11309ad46a541"
+ },
+ {
+  "seed": 16,
+  "start": "58adf8c0358fda93",
+  "turns": 15,
+  "winner": "A",
+  "hash": "7e2d3d27a81d17bc"
+ },
+ {
+  "seed": 17,
+  "start": "acd727b1e3cc7f06",
+  "turns": 7,
+  "winner": "A",
+  "hash": "fb576743c68523e8"
+ },
+ {
+  "seed": 18,
+  "start": "fad3f068ff8ce3d9",
+  "turns": 20,
+  "winner": "B",
+  "hash": "94a8360b7c202d2a"
+ },
+ {
+  "seed": 19,
+  "start": "1b8138b66753cb91",
+  "turns": 9,
+  "winner": "B",
+  "hash": "9cf206e20abbc349"
+ },
+ {
+  "seed": 20,
+  "start": "734f7c3c84143ef5",
+  "turns": 7,
+  "winner": "B",
+  "hash": "cdf45c468e77d892"
+ },
+ {
+  "seed": 21,
+  "start": "a3dfcbce9a187d0d",
+  "turns": 10,
+  "winner": "B",
+  "hash": "669db127f962559b"
+ },
+ {
+  "seed": 22,
+  "start": "b6b74483a7d959d2",
+  "turns": 20,
+  "winner": "B",
+  "hash": "f3ca2cb7e81ef10c"
+ },
+ {
+  "seed": 23,
+  "start": "d8f87351954efc42",
+  "turns": 5,
+  "winner": "A",
+  "hash": "eefec71116919bfb"
+ },
+ {
+  "seed": 24,
+  "start": "59e1daf51ee0d655",
+  "turns": 8,
+  "winner": "B",
+  "hash": "3305e67fae8c47a5"
+ },
+ {
+  "seed": 25,
+  "start": "64f8f8db5e0b1864",
+  "turns": 9,
+  "winner": "B",
+  "hash": "a3b861fab97d8bba"
+ },
+ {
+  "seed": 26,
+  "start": "3fce535d8c547854",
+  "turns": 5,
+  "winner": "A",
+  "hash": "02a525b17e5885e7"
+ },
+ {
+  "seed": 27,
+  "start": "883811e01b2d7f16",
+  "turns": 11,
+  "winner": "B",
+  "hash": "02b6cabc98d96f54"
+ },
+ {
+  "seed": 28,
+  "start": "4eeff1bffb81ee6c",
+  "turns": 4,
+  "winner": "B",
+  "hash": "d6c9cfeefd3080a1"
+ },
+ {
+  "seed": 29,
+  "start": "74cb86e56bc7df72",
+  "turns": 8,
+  "winner": "A",
+  "hash": "76473f12a29f802d"
+ },
+ {
+  "seed": 30,
+  "start": "30ba260e73382bb6",
+  "turns": 20,
+  "winner": "B",
+  "hash": "7a2e3175774cc686"
+ },
+ {
+  "seed": 31,
+  "start": "d6176ac5617708d1",
+  "turns": 7,
+  "winner": "A",
+  "hash": "1993df9f8cc18072"
+ },
+ {
+  "seed": 32,
+  "start": "d5c9526265ba5ded",
+  "turns": 20,
+  "winner": "B",
+  "hash": "0e6abdce00aefded"
+ },
+ {
+  "seed": 33,
+  "start": "95f048eaf27e5d8a",
+  "turns": 11,
+  "winner": "A",
+  "hash": "0330526cb4242cea"
+ },
+ {
+  "seed": 34,
+  "start": "b6428150d2694d82",
+  "turns": 14,
+  "winner": "B",
+  "hash": "29601032b2370ebf"
+ },
+ {
+  "seed": 35,
+  "start": "493374b7e936df06",
+  "turns": 20,
+  "winner": "B",
+  "hash": "26ebbe1de32954c9"
+ },
+ {
+  "seed": 36,
+  "start": "8489a4a01d6bbf33",
+  "turns": 9,
+  "winner": "A",
+  "hash": "26c0ff717dcc6d5e"
+ },
+ {
+  "seed": 37,
+  "start": "f1d3e5e4b2f18cfd",
+  "turns": 19,
+  "winner": "B",
+  "hash": "c662e10665e64aed"
+ },
+ {
+  "seed": 38,
+  "start": "2a9e6b9077b01aee",
+  "turns": 5,
+  "winner": "B",
+  "hash": "b97cfb8667fab1c3"
+ },
+ {
+  "seed": 39,
+  "start": "84feabd5409c4b38",
+  "turns": 18,
+  "winner": "B",
+  "hash": "9d753e7055aca5bd"
+ },
+ {
+  "seed": 40,
+  "start": "ac270c979147a416",
+  "turns": 10,
+  "winner": "A",
+  "hash": "4eb1e0ad35a53abc"
+ },
+ {
+  "seed": 41,
+  "start": "54f26d71c8b6cbd6",
+  "turns": 5,
+  "winner": "A",
+  "hash": "50d12dd24b29a5e7"
+ },
+ {
+  "seed": 42,
+  "start": "287998faa8231e42",
+  "turns": 20,
+  "winner": "A",
+  "hash": "b295cc1c7e0d5a50"
+ },
+ {
+  "seed": 43,
+  "start": "c189a88745fd3277",
+  "turns": 15,
+  "winner": "B",
+  "hash": "06393f2b1ad1e43b"
+ },
+ {
+  "seed": 44,
+  "start": "29f50387f80716c0",
+  "turns": 7,
+  "winner": "A",
+  "hash": "5fc6b32eb3fc3edd"
+ },
+ {
+  "seed": 45,
+  "start": "5925e1b5bd0673a6",
+  "turns": 12,
+  "winner": "B",
+  "hash": "aae5c8368c0c3c18"
+ },
+ {
+  "seed": 46,
+  "start": "3669b6307e39fe3b",
+  "turns": 5,
+  "winner": "B",
+  "hash": "32e06bc5f03df01c"
+ },
+ {
+  "seed": 47,
+  "start": "16fdf29f31fc63a1",
+  "turns": 20,
+  "winner": "A",
+  "hash": "667906bd762d75e9"
+ },
+ {
+  "seed": 48,
+  "start": "433362017150912f",
+  "turns": 8,
+  "winner": "A",
+  "hash": "56e9a9ef71940ce8"
+ },
+ {
+  "seed": 49,
+  "start": "7ad0da149a4f1b24",
+  "turns": 20,
+  "winner": "B",
+  "hash": "756a4c1657ec9faa"
+ },
+ {
+  "seed": 50,
+  "start": "061657f61c93df3e",
+  "turns": 19,
+  "winner": "A",
+  "hash": "52580a27a2f7ff2d"
+ },
+ {
+  "seed": 51,
+  "start": "2236b00ba85b7e62",
+  "turns": 12,
+  "winner": "A",
+  "hash": "3327a53fa358fb4d"
+ },
+ {
+  "seed": 52,
+  "start": "8d0a7a01a0e0218b",
+  "turns": 4,
+  "winner": "A",
+  "hash": "9e98166461f49acf"
+ },
+ {
+  "seed": 53,
+  "start": "5dfbe5e28387bbf7",
+  "turns": 4,
+  "winner": "B",
+  "hash": "0961ccfc2c4a42f7"
+ },
+ {
+  "seed": 54,
+  "start": "c3ba756b1fb0f32b",
+  "turns": 8,
+  "winner": "B",
+  "hash": "637c92614ec88dbd"
+ },
+ {
+  "seed": 55,
+  "start": "cf5908aaeda67ec7",
+  "turns": 9,
+  "winner": "A",
+  "hash": "a286d74f085e1dd8"
+ },
+ {
+  "seed": 56,
+  "start": "7f7558fd2b33da78",
+  "turns": 6,
+  "winner": "B",
+  "hash": "49987647712a65a4"
+ },
+ {
+  "seed": 57,
+  "start": "af3ea16a99d0f3a3",
+  "turns": 15,
+  "winner": "B",
+  "hash": "6e37befb7b502b2f"
+ },
+ {
+  "seed": 58,
+  "start": "45fb816c57eeec7d",
+  "turns": 19,
+  "winner": "A",
+  "hash": "9c7b022e9ba1fd88"
+ },
+ {
+  "seed": 59,
+  "start": "a92080fcf0fe57f4",
+  "turns": 20,
+  "winner": "A",
+  "hash": "126b2448f3866360"
+ },
+ {
+  "seed": 60,
+  "start": "727ed87d1a5e0f12",
+  "turns": 10,
+  "winner": "A",
+  "hash": "d9c4ff1d3e4d1efa"
+ },
+ {
+  "seed": 61,
+  "start": "73af62e1fc03175e",
+  "turns": 5,
+  "winner": "B",
+  "hash": "5f3ea37f83f4ac89"
+ },
+ {
+  "seed": 62,
+  "start": "68b5baa7cd67c97c",
+  "turns": 11,
+  "winner": "B",
+  "hash": "1248bb86068ca424"
+ },
+ {
+  "seed": 63,
+  "start": "f4044faafee0ec97",
+  "turns": 20,
+  "winner": "A",
+  "hash": "b33160653e96e3dd"
+ },
+ {
+  "seed": 64,
+  "start": "92d1b26d76774d88",
+  "turns": 8,
+  "winner": "A",
+  "hash": "eaaa4c07a8c1c0a3"
+ },
+ {
+  "seed": 65,
+  "start": "81b73ab4aa9997aa",
+  "turns": 11,
+  "winner": "B",
+  "hash": "c0ab81f4d5b17eb5"
+ },
+ {
+  "seed": 66,
+  "start": "e905ff13da181155",
+  "turns": 20,
+  "winner": "B",
+  "hash": "46c596d13fa35234"
+ },
+ {
+  "seed": 67,
+  "start": "51c13f6cd3b24ffa",
+  "turns": 7,
+  "winner": "B",
+  "hash": "60d8d52f03ecf8d0"
+ },
+ {
+  "seed": 68,
+  "start": "e4c9252a97f58752",
+  "turns": 15,
+  "winner": "A",
+  "hash": "0c6fa84c76c49201"
+ },
+ {
+  "seed": 69,
+  "start": "b37c3036ed849f68",
+  "turns": 10,
+  "winner": "B",
+  "hash": "53824780e5c72318"
+ },
+ {
+  "seed": 70,
+  "start": "edff3b585e393f20",
+  "turns": 6,
+  "winner": "A",
+  "hash": "f561a348919735b5"
+ },
+ {
+  "seed": 71,
+  "start": "78656ed3e830204c",
+  "turns": 6,
+  "winner": "B",
+  "hash": "e0dd98ed4c2cddd2"
+ },
+ {
+  "seed": 72,
+  "start": "9a371c739e4637a2",
+  "turns": 4,
+  "winner": "A",
+  "hash": "a6d8a83d35c40603"
+ },
+ {
+  "seed": 73,
+  "start": "9a6f2b45fa7c8544",
+  "turns": 20,
+  "winner": "B",
+  "hash": "470c49969749be46"
+ },
+ {
+  "seed": 74,
+  "start": "8ee00966f50bb2cc",
+  "turns": 4,
+  "winner": "A",
+  "hash": "7778698f91034d07"
+ },
+ {
+  "seed": 75,
+  "start": "0308e7bd8614fd12",
+  "turns": 7,
+  "winner": "A",
+  "hash": "c1a0e4486ff2e5ed"
+ },
+ {
+  "seed": 76,
+  "start": "293fb94586172c31",
+  "turns": 12,
+  "winner": "A",
+  "hash": "93d013ae89264122"
+ },
+ {
+  "seed": 77,
+  "start": "3392fba435b68ac3",
+  "turns": 13,
+  "winner": "B",
+  "hash": "79e3b97516b56f32"
+ },
+ {
+  "seed": 78,
+  "start": "6d5c6ad6057a1769",
+  "turns": 6,
+  "winner": "A",
+  "hash": "96b604d55a8a9a96"
+ },
+ {
+  "seed": 79,
+  "start": "f1fb9ade46012ee1",
+  "turns": 19,
+  "winner": "B",
+  "hash": "dfd43fa0da093745"
+ },
+ {
+  "seed": 80,
+  "start": "f07fffed591146d8",
+  "turns": 9,
+  "winner": "A",
+  "hash": "b655840c52c8327f"
+ },
+ {
+  "seed": 81,
+  "start": "8cfacfab1d27c8b9",
+  "turns": 13,
+  "winner": "A",
+  "hash": "112e34ba8bcda030"
+ },
+ {
+  "seed": 82,
+  "start": "4469a17505bbdb17",
+  "turns": 5,
+  "winner": "A",
+  "hash": "5539c9cbf22ab0b4"
+ },
+ {
+  "seed": 83,
+  "start": "c9c878eb948b5444",
+  "turns": 10,
+  "winner": "B",
+  "hash": "f0166654ec16e1e4"
+ },
+ {
+  "seed": 84,
+  "start": "f68160b5616b8587",
+  "turns": 7,
+  "winner": "B",
+  "hash": "e61eed59ecd8819c"
+ },
+ {
+  "seed": 85,
+  "start": "bef9071ea1cf8f10",
+  "turns": 20,
+  "winner": "B",
+  "hash": "bbcded1a95cc033d"
+ },
+ {
+  "seed": 86,
+  "start": "cb93f9f710e89e40",
+  "turns": 9,
+  "winner": "B",
+  "hash": "ca337323a376b2b2"
+ },
+ {
+  "seed": 87,
+  "start": "269dd9e329f25bed",
+  "turns": 11,
+  "winner": "A",
+  "hash": "ed39320115d54dcf"
+ },
+ {
+  "seed": 88,
+  "start": "56838246b23b3ca2",
+  "turns": 13,
+  "winner": "A",
+  "hash": "b128c715fbafe647"
+ },
+ {
+  "seed": 89,
+  "start": "3077f7300d896f3f",
+  "turns": 20,
+  "winner": "A",
+  "hash": "0b092456effd1454"
+ },
+ {
+  "seed": 90,
+  "start": "f4ce23e0e495d0a7",
+  "turns": 8,
+  "winner": "A",
+  "hash": "2d2d19f4a052d701"
+ },
+ {
+  "seed": 91,
+  "start": "0d070363d05ecfc4",
+  "turns": 5,
+  "winner": "B",
+  "hash": "966e60ba6db3f726"
+ },
+ {
+  "seed": 92,
+  "start": "e74bc23ec3b8242c",
+  "turns": 10,
+  "winner": "A",
+  "hash": "46dcc471807d9136"
+ },
+ {
+  "seed": 93,
+  "start": "08b75c0bbedd7598",
+  "turns": 12,
+  "winner": "B",
+  "hash": "45d0c0a71128ed1f"
+ },
+ {
+  "seed": 94,
+  "start": "46952aa829e43c7e",
+  "turns": 20,
+  "winner": "A",
+  "hash": "68118bf4c5676eef"
+ },
+ {
+  "seed": 95,
+  "start": "76cf50273f46607a",
+  "turns": 13,
+  "winner": "A",
+  "hash": "0209331565b63a14"
+ },
+ {
+  "seed": 96,
+  "start": "4cd69b563045a05b",
+  "turns": 10,
+  "winner": "A",
+  "hash": "f18a704bb173de26"
+ },
+ {
+  "seed": 97,
+  "start": "27401e04843f1d56",
+  "turns": 6,
+  "winner": "A",
+  "hash": "cf1865b92e00c7ab"
+ },
+ {
+  "seed": 98,
+  "start": "1a3da3ff404bbba9",
+  "turns": 11,
+  "winner": "B",
+  "hash": "7e19b945d64bd99e"
+ },
+ {
+  "seed": 99,
+  "start": "55a9fb8cd74fef16",
+  "turns": 7,
+  "winner": "A",
+  "hash": "2346f6b279d24dbf"
+ },
+ {
+  "seed": 100,
+  "start": "3714504243f10c69",
+  "turns": 10,
+  "winner": "B",
+  "hash": "68f4e17775d2ce90"
+ },
+ {
+  "seed": 101,
+  "start": "e183ac7216627e91",
+  "turns": 17,
+  "winner": "A",
+  "hash": "3141ddf36a997a3a"
+ },
+ {
+  "seed": 102,
+  "start": "162c564130df4fa7",
+  "turns": 8,
+  "winner": "A",
+  "hash": "f967206cdb5aea5e"
+ },
+ {
+  "seed": 103,
+  "start": "5f0130ce77d80318",
+  "turns": 13,
+  "winner": "B",
+  "hash": "1d62930a6477922d"
+ },
+ {
+  "seed": 104,
+  "start": "61df553bdf112c0c",
+  "turns": 10,
+  "winner": "B",
+  "hash": "6ffe84bcb9f4f703"
+ },
+ {
+  "seed": 105,
+  "start": "39d93e22a2bb9a2d",
+  "turns": 6,
+  "winner": "A",
+  "hash": "9c0c48fbb95be953"
+ },
+ {
+  "seed": 106,
+  "start": "bf516731b6515879",
+  "turns": 20,
+  "winner": "B",
+  "hash": "08c837964b7ea8a2"
+ },
+ {
+  "seed": 107,
+  "start": "5381e01505bf7b6f",
+  "turns": 20,
+  "winner": "A",
+  "hash": "eff69f1c2376d487"
+ },
+ {
+  "seed": 108,
+  "start": "af73ca88e08a2fbd",
+  "turns": 5,
+  "winner": "B",
+  "hash": "119cf49253d33f48"
+ },
+ {
+  "seed": 109,
+  "start": "e60339b121ef4aa8",
+  "turns": 7,
+  "winner": "A",
+  "hash": "c08d878d502e1545"
+ },
+ {
+  "seed": 110,
+  "start": "376011488483b817",
+  "turns": 9,
+  "winner": "A",
+  "hash": "1f34f1d1eb751968"
+ },
+ {
+  "seed": 111,
+  "start": "b902dd4f532b3e1d",
+  "turns": 4,
+  "winner": "A",
+  "hash": "e4bae6d1a9103ad3"
+ },
+ {
+  "seed": 112,
+  "start": "4a5ec761623b5f01",
+  "turns": 8,
+  "winner": "A",
+  "hash": "084d3872b27cedf6"
+ },
+ {
+  "seed": 113,
+  "start": "6a5d073eabc50f03",
+  "turns": 11,
+  "winner": "A",
+  "hash": "082de420826b6fa3"
+ },
+ {
+  "seed": 114,
+  "start": "45b6888b4de2d4f7",
+  "turns": 11,
+  "winner": "A",
+  "hash": "8d9d457ac90a657a"
+ },
+ {
+  "seed": 115,
+  "start": "ec95edf73eeeb99e",
+  "turns": 8,
+  "winner": "B",
+  "hash": "9df453f555f6cc26"
+ },
+ {
+  "seed": 116,
+  "start": "25f20589e4e823af",
+  "turns": 10,
+  "winner": "B",
+  "hash": "bbde8d5e4cc25625"
+ },
+ {
+  "seed": 117,
+  "start": "9262d337d1155944",
+  "turns": 20,
+  "winner": "B",
+  "hash": "608de63638e0ee1a"
+ },
+ {
+  "seed": 118,
+  "start": "d6c459792414b783",
+  "turns": 5,
+  "winner": "B",
+  "hash": "ae39d7d3c9610499"
+ },
+ {
+  "seed": 119,
+  "start": "f71efa54d4f07e24",
+  "turns": 12,
+  "winner": "B",
+  "hash": "3437fd33e05734d6"
+ },
+ {
+  "seed": 120,
+  "start": "94719f3d986f4c9f",
+  "turns": 10,
+  "winner": "A",
+  "hash": "b80c7b58eeddfe44"
+ },
+ {
+  "seed": 121,
+  "start": "07373338e4863228",
+  "turns": 17,
+  "winner": "B",
+  "hash": "ff31279eab8bbdef"
+ },
+ {
+  "seed": 122,
+  "start": "49535866e0348360",
+  "turns": 11,
+  "winner": "B",
+  "hash": "da631d0fe4252726"
+ },
+ {
+  "seed": 123,
+  "start": "89ef3849c45790a4",
+  "turns": 6,
+  "winner": "A",
+  "hash": "8c8de9e782095b8c"
+ },
+ {
+  "seed": 124,
+  "start": "d79a0a4839a792d1",
+  "turns": 15,
+  "winner": "A",
+  "hash": "ccee2954fcb97734"
+ },
+ {
+  "seed": 125,
+  "start": "af26cdf86a02dfaa",
+  "turns": 5,
+  "winner": "A",
+  "hash": "e2d5cf42cdff30f0"
+ },
+ {
+  "seed": 126,
+  "start": "155dab81b01fe7b5",
+  "turns": 8,
+  "winner": "A",
+  "hash": "807e0c6826ada43b"
+ },
+ {
+  "seed": 127,
+  "start": "dc06316313ef1b31",
+  "turns": 7,
+  "winner": "A",
+  "hash": "c259b804dba148b9"
+ },
+ {
+  "seed": 128,
+  "start": "a73fa7d808eaeefe",
+  "turns": 15,
+  "winner": "B",
+  "hash": "16c215a260a1270e"
+ },
+ {
+  "seed": 129,
+  "start": "3ac2375dba32f452",
+  "turns": 16,
+  "winner": "A",
+  "hash": "6376dd5512cb7674"
+ },
+ {
+  "seed": 130,
+  "start": "fa94beb396240556",
+  "turns": 11,
+  "winner": "B",
+  "hash": "fbe9a43ab58e8c2d"
+ },
+ {
+  "seed": 131,
+  "start": "b4a9be80d4f4c440",
+  "turns": 20,
+  "winner": "A",
+  "hash": "3a1c17d56f2afb8d"
+ },
+ {
+  "seed": 132,
+  "start": "fd1b36720c56a0b7",
+  "turns": 7,
+  "winner": "B",
+  "hash": "4f3a887865c35eab"
+ },
+ {
+  "seed": 133,
+  "start": "3eec3698b2d1ae4d",
+  "turns": 20,
+  "winner": "B",
+  "hash": "62385229421081e3"
+ },
+ {
+  "seed": 134,
+  "start": "0f6176741d9e12f6",
+  "turns": 14,
+  "winner": "B",
+  "hash": "4e0a82eda5ad4293"
+ },
+ {
+  "seed": 135,
+  "start": "3f11d08480d228be",
+  "turns": 12,
+  "winner": "A",
+  "hash": "5047a4e4fc8473ce"
+ },
+ {
+  "seed": 136,
+  "start": "5ea861d233ba8222",
+  "turns": 8,
+  "winner": "A",
+  "hash": "6273b1164dcca038"
+ },
+ {
+  "seed": 137,
+  "start": "98b79b1f7a940eae",
+  "turns": 6,
+  "winner": "B",
+  "hash": "c281680abb219b46"
+ },
+ {
+  "seed": 138,
+  "start": "74fb1490f6435d50",
+  "turns": 12,
+  "winner": "A",
+  "hash": "47b1175ee17cc235"
+ },
+ {
+  "seed": 139,
+  "start": "1c8429df8ab8e41a",
+  "turns": 7,
+  "winner": "A",
+  "hash": "656920f3f6a83828"
+ },
+ {
+  "seed": 140,
+  "start": "41c63f9fffb58496",
+  "turns": 20,
+  "winner": "B",
+  "hash": "00be0ad8796ef619"
+ },
+ {
+  "seed": 141,
+  "start": "f7254447bc826625",
+  "turns": 11,
+  "winner": "B",
+  "hash": "30da0a53218f3986"
+ },
+ {
+  "seed": 142,
+  "start": "b33184ed124158e4",
+  "turns": 20,
+  "winner": "A",
+  "hash": "7dfd336c94ee8690"
+ },
+ {
+  "seed": 143,
+  "start": "e3d5ceab9f385c61",
+  "turns": 10,
+  "winner": "B",
+  "hash": "cc8e2d415afc1a56"
+ },
+ {
+  "seed": 144,
+  "start": "317592c7b36b9022",
+  "turns": 16,
+  "winner": "B",
+  "hash": "9fa0799c0a00eb0c"
+ },
+ {
+  "seed": 145,
+  "start": "043c60339a375744",
+  "turns": 8,
+  "winner": "A",
+  "hash": "59d1aa2e56a3710c"
+ },
+ {
+  "seed": 146,
+  "start": "4d514686b87c0d40",
+  "turns": 16,
+  "winner": "B",
+  "hash": "d7b310f9700a94d6"
+ },
+ {
+  "seed": 147,
+  "start": "0d9734d1f646a025",
+  "turns": 16,
+  "winner": "B",
+  "hash": "d4a339be81409b2b"
+ },
+ {
+  "seed": 148,
+  "start": "c76db651a46f9567",
+  "turns": 20,
+  "winner": "A",
+  "hash": "3a94ded2b2f4e530"
+ },
+ {
+  "seed": 149,
+  "start": "7672500638d32635",
+  "turns": 11,
+  "winner": "A",
+  "hash": "a030c43704ec36be"
+ },
+ {
+  "seed": 150,
+  "start": "9ef6218b38acaadd",
+  "turns": 12,
+  "winner": "B",
+  "hash": "a294d3204f8fde3e"
+ },
+ {
+  "seed": 151,
+  "start": "dd3a40c82e82ec60",
+  "turns": 15,
+  "winner": "B",
+  "hash": "795d31e11e58f35d"
+ },
+ {
+  "seed": 152,
+  "start": "3f2fd1d8e74bf348",
+  "turns": 20,
+  "winner": "B",
+  "hash": "4628aa16e6042aa8"
+ },
+ {
+  "seed": 153,
+  "start": "519cb3190aa263f0",
+  "turns": 2,
+  "winner": "A",
+  "hash": "ee61aa28a7de2d25"
+ },
+ {
+  "seed": 154,
+  "start": "ba279378d6ba057a",
+  "turns": 7,
+  "winner": "B",
+  "hash": "1813c50f84b0b59b"
+ },
+ {
+  "seed": 155,
+  "start": "db352dc5b35a0a62",
+  "turns": 17,
+  "winner": "A",
+  "hash": "a1d3049e6aa9d2b4"
+ },
+ {
+  "seed": 156,
+  "start": "0d0d502748b25f34",
+  "turns": 14,
+  "winner": "B",
+  "hash": "f7fbdd1fcc511b4a"
+ },
+ {
+  "seed": 157,
+  "start": "caab48ebaa74db0b",
+  "turns": 20,
+  "winner": "A",
+  "hash": "7a6d7f7b84d9fd94"
+ },
+ {
+  "seed": 158,
+  "start": "4af08d1e1a3f1868",
+  "turns": 14,
+  "winner": "B",
+  "hash": "60e94a5fa6b7a11d"
+ },
+ {
+  "seed": 159,
+  "start": "318190a78934d66b",
+  "turns": 5,
+  "winner": "B",
+  "hash": "3b5f347f55409e21"
+ },
+ {
+  "seed": 160,
+  "start": "e8c3bd8ddbced5ec",
+  "turns": 4,
+  "winner": "A",
+  "hash": "fd2080c6fd7ba7a9"
+ },
+ {
+  "seed": 161,
+  "start": "df62545aa0a4150f",
+  "turns": 9,
+  "winner": "A",
+  "hash": "0613b0e1664f2bd0"
+ },
+ {
+  "seed": 162,
+  "start": "91c3d3e69a261e18",
+  "turns": 8,
+  "winner": "A",
+  "hash": "f1267730603fed69"
+ },
+ {
+  "seed": 163,
+  "start": "84e7f64ab26a5d27",
+  "turns": 13,
+  "winner": "B",
+  "hash": "22e38fd031a22d36"
+ },
+ {
+  "seed": 164,
+  "start": "c45ec378d7dc258a",
+  "turns": 14,
+  "winner": "B",
+  "hash": "21f7bd8ed246f212"
+ },
+ {
+  "seed": 165,
+  "start": "f4a139e21671bdcf",
+  "turns": 11,
+  "winner": "A",
+  "hash": "28cd637e3b2c8bb2"
+ },
+ {
+  "seed": 166,
+  "start": "94769ec1bf28ed05",
+  "turns": 5,
+  "winner": "A",
+  "hash": "193530f1780a3e91"
+ },
+ {
+  "seed": 167,
+  "start": "e6fded9e86ca00c1",
+  "turns": 10,
+  "winner": "B",
+  "hash": "7d76a6528cd95b2d"
+ },
+ {
+  "seed": 168,
+  "start": "70142770f063a0aa",
+  "turns": 7,
+  "winner": "B",
+  "hash": "84a1b0619caa48b0"
+ },
+ {
+  "seed": 169,
+  "start": "fccd41e0a48c9239",
+  "turns": 20,
+  "winner": "A",
+  "hash": "fbedeec6003abe56"
+ },
+ {
+  "seed": 170,
+  "start": "0db1e93e10afff37",
+  "turns": 9,
+  "winner": "A",
+  "hash": "b0e7c9c6e2fa2c15"
+ },
+ {
+  "seed": 171,
+  "start": "5cee0bb8f713a782",
+  "turns": 12,
+  "winner": "A",
+  "hash": "1f7810fca0412c2b"
+ },
+ {
+  "seed": 172,
+  "start": "e143aa8c309f3a07",
+  "turns": 7,
+  "winner": "A",
+  "hash": "0dbe92870e28559b"
+ },
+ {
+  "seed": 173,
+  "start": "b3fd0225302ca1af",
+  "turns": 9,
+  "winner": "A",
+  "hash": "7a09b2bbe07f6e6f"
+ },
+ {
+  "seed": 174,
+  "start": "bc6899df26d40a53",
+  "turns": 20,
+  "winner": "A",
+  "hash": "3ae74f71f5b7e39d"
+ },
+ {
+  "seed": 175,
+  "start": "31eba7b1ea580caf",
+  "turns": 4,
+  "winner": "A",
+  "hash": "d15e877b19bcc158"
+ },
+ {
+  "seed": 176,
+  "start": "31bf9e235f0ced8d",
+  "turns": 20,
+  "winner": "B",
+  "hash": "d1ab374a9e681043"
+ },
+ {
+  "seed": 177,
+  "start": "672b45abd68aec71",
+  "turns": 10,
+  "winner": "A",
+  "hash": "e0e2e86d0d8020fb"
+ },
+ {
+  "seed": 178,
+  "start": "2e0b2afb27b65a95",
+  "turns": 7,
+  "winner": "B",
+  "hash": "7053e4df052bf26f"
+ },
+ {
+  "seed": 179,
+  "start": "92d4df343ee10822",
+  "turns": 8,
+  "winner": "B",
+  "hash": "e3afb20c96554b92"
+ },
+ {
+  "seed": 180,
+  "start": "a9f8e50f1752265a",
+  "turns": 8,
+  "winner": "A",
+  "hash": "73783a59ed462358"
+ },
+ {
+  "seed": 181,
+  "start": "a7213d0f7a9ce122",
+  "turns": 12,
+  "winner": "A",
+  "hash": "7c28373126ad99d1"
+ },
+ {
+  "seed": 182,
+  "start": "3ed30960d17b83ab",
+  "turns": 9,
+  "winner": "A",
+  "hash": "0d31bf0f80901ae3"
+ },
+ {
+  "seed": 183,
+  "start": "b348d2f01fa62cde",
+  "turns": 15,
+  "winner": "A",
+  "hash": "26f0982c8225118c"
+ },
+ {
+  "seed": 184,
+  "start": "0d767ead1fdba477",
+  "turns": 15,
+  "winner": "B",
+  "hash": "3de3d4de2dd86aef"
+ },
+ {
+  "seed": 185,
+  "start": "da772d143b3aaa0b",
+  "turns": 6,
+  "winner": "A",
+  "hash": "ea7f0124d33ffcde"
+ },
+ {
+  "seed": 186,
+  "start": "da723976fa5b6930",
+  "turns": 20,
+  "winner": "A",
+  "hash": "8672ea7c3b7fa22d"
+ },
+ {
+  "seed": 187,
+  "start": "e46d8fa5578f7d8f",
+  "turns": 12,
+  "winner": "A",
+  "hash": "c2eac9cc4eece5aa"
+ },
+ {
+  "seed": 188,
+  "start": "c9017138b9789dd8",
+  "turns": 4,
+  "winner": "A",
+  "hash": "e71dd48e7dcb7d74"
+ },
+ {
+  "seed": 189,
+  "start": "893d63f21404eae7",
+  "turns": 17,
+  "winner": "A",
+  "hash": "8a50efd76a8c2e36"
+ },
+ {
+  "seed": 190,
+  "start": "0fde78df59934374",
+  "turns": 6,
+  "winner": "A",
+  "hash": "5559fa837eb8c237"
+ },
+ {
+  "seed": 191,
+  "start": "798bee46182da940",
+  "turns": 6,
+  "winner": "B",
+  "hash": "04f0fbcbc6f00501"
+ },
+ {
+  "seed": 192,
+  "start": "983a4d44a87943e3",
+  "turns": 18,
+  "winner": "B",
+  "hash": "cdaa91438162598a"
+ },
+ {
+  "seed": 193,
+  "start": "279da005d2074758",
+  "turns": 8,
+  "winner": "A",
+  "hash": "03efc9e58d00edb8"
+ },
+ {
+  "seed": 194,
+  "start": "4f8e0400b9733446",
+  "turns": 12,
+  "winner": "B",
+  "hash": "ab135f59c234b0f2"
+ },
+ {
+  "seed": 195,
+  "start": "de4cb5e5538053fb",
+  "turns": 16,
+  "winner": "B",
+  "hash": "672e67bae887769e"
+ },
+ {
+  "seed": 196,
+  "start": "e59b292c7004d357",
+  "turns": 8,
+  "winner": "B",
+  "hash": "3314b8af2f4d5db2"
+ },
+ {
+  "seed": 197,
+  "start": "020a336f3be05064",
+  "turns": 20,
+  "winner": "A",
+  "hash": "21f9da7a17fdd3dd"
+ },
+ {
+  "seed": 198,
+  "start": "43003abf016bd401",
+  "turns": 15,
+  "winner": "A",
+  "hash": "be5bfa8559c87e6c"
+ },
+ {
+  "seed": 199,
+  "start": "268365995d5d0506",
+  "turns": 20,
+  "winner": "B",
+  "hash": "51516668650789ea"
+ },
+ {
+  "seed": 200,
+  "start": "c44d9b9882207c61",
+  "turns": 15,
+  "winner": "A",
+  "hash": "f0c069305df1e417"
+ },
+ {
+  "seed": 201,
+  "start": "6e16ea0f07219782",
+  "turns": 7,
+  "winner": "B",
+  "hash": "e140e8a09db11b42"
+ },
+ {
+  "seed": 202,
+  "start": "a333a91c0f5fef36",
+  "turns": 14,
+  "winner": "A",
+  "hash": "694e0fc4d0023589"
+ },
+ {
+  "seed": 203,
+  "start": "d85799298b85f979",
+  "turns": 20,
+  "winner": "A",
+  "hash": "100c66506d67020f"
+ },
+ {
+  "seed": 204,
+  "start": "a89f6b17a2f26eee",
+  "turns": 6,
+  "winner": "A",
+  "hash": "c22820cc85453bfb"
+ },
+ {
+  "seed": 205,
+  "start": "5bbc967a65bc7419",
+  "turns": 10,
+  "winner": "A",
+  "hash": "c77e19487d3fd710"
+ },
+ {
+  "seed": 206,
+  "start": "6eaca5013abd3dbc",
+  "turns": 20,
+  "winner": "A",
+  "hash": "5481927629853e66"
+ },
+ {
+  "seed": 207,
+  "start": "9d232c0eecd3f443",
+  "turns": 14,
+  "winner": "B",
+  "hash": "08b1922eafe652f2"
+ },
+ {
+  "seed": 208,
+  "start": "e1a5a006665fdfb0",
+  "turns": 10,
+  "winner": "B",
+  "hash": "4a78686801e1fa67"
+ },
+ {
+  "seed": 209,
+  "start": "91f3bb978ab914dd",
+  "turns": 15,
+  "winner": "B",
+  "hash": "b49ac7637554d7a2"
+ },
+ {
+  "seed": 210,
+  "start": "06358972dac2682d",
+  "turns": 6,
+  "winner": "B",
+  "hash": "f01e3bccd54bd5ca"
+ },
+ {
+  "seed": 211,
+  "start": "2af95483683f4df7",
+  "turns": 11,
+  "winner": "B",
+  "hash": "e381d8b78c1fed5d"
+ },
+ {
+  "seed": 212,
+  "start": "39ff44486bd8b700",
+  "turns": 11,
+  "winner": "A",
+  "hash": "9e6e27137cd61317"
+ },
+ {
+  "seed": 213,
+  "start": "ba6a2030dab265dd",
+  "turns": 6,
+  "winner": "B",
+  "hash": "15fba028b39537fd"
+ },
+ {
+  "seed": 214,
+  "start": "0df702088d000cc2",
+  "turns": 10,
+  "winner": "B",
+  "hash": "47ce0d98e11c0eaa"
+ },
+ {
+  "seed": 215,
+  "start": "457032a4650dad23",
+  "turns": 20,
+  "winner": "B",
+  "hash": "4faef968e127c1c6"
+ },
+ {
+  "seed": 216,
+  "start": "92af37553c574593",
+  "turns": 20,
+  "winner": "A",
+  "hash": "5bd601184b04ae9f"
+ },
+ {
+  "seed": 217,
+  "start": "38988448ead769b6",
+  "turns": 11,
+  "winner": "B",
+  "hash": "274d7311ca5587ba"
+ },
+ {
+  "seed": 218,
+  "start": "ccf9c573bf732126",
+  "turns": 10,
+  "winner": "A",
+  "hash": "bb94a9c3a21b41b5"
+ },
+ {
+  "seed": 219,
+  "start": "c61bf74c61b13d87",
+  "turns": 4,
+  "winner": "B",
+  "hash": "db3907edd84dd7c9"
+ },
+ {
+  "seed": 220,
+  "start": "ffb7100114afc169",
+  "turns": 17,
+  "winner": "B",
+  "hash": "2d211e8bc4528c2e"
+ },
+ {
+  "seed": 221,
+  "start": "95d5637b71ed9375",
+  "turns": 4,
+  "winner": "A",
+  "hash": "cde16dfe1f0db4e0"
+ },
+ {
+  "seed": 222,
+  "start": "7e6fe17fab817e7d",
+  "turns": 20,
+  "winner": "B",
+  "hash": "2bc2251f539ffc83"
+ },
+ {
+  "seed": 223,
+  "start": "2e1f7808f8f971b3",
+  "turns": 12,
+  "winner": "B",
+  "hash": "9ea67382ec9b5a1f"
+ },
+ {
+  "seed": 224,
+  "start": "7afc0e8aed8b855b",
+  "turns": 13,
+  "winner": "B",
+  "hash": "1529344ab9bb5183"
+ },
+ {
+  "seed": 225,
+  "start": "5dd66d977d1bfff4",
+  "turns": 8,
+  "winner": "A",
+  "hash": "4a923d96f34441fd"
+ },
+ {
+  "seed": 226,
+  "start": "f54bbc0b57f1ee38",
+  "turns": 16,
+  "winner": "A",
+  "hash": "5af6429acf777785"
+ },
+ {
+  "seed": 227,
+  "start": "eb29d56df142a8f3",
+  "turns": 12,
+  "winner": "B",
+  "hash": "600fb9f4ae017629"
+ },
+ {
+  "seed": 228,
+  "start": "02d15be6020d768e",
+  "turns": 17,
+  "winner": "B",
+  "hash": "ba91698c9b6d89b7"
+ },
+ {
+  "seed": 229,
+  "start": "d7d636e6d49103b2",
+  "turns": 12,
+  "winner": "A",
+  "hash": "96c427f53e3c4cac"
+ },
+ {
+  "seed": 230,
+  "start": "550a51a6947ec839",
+  "turns": 20,
+  "winner": "B",
+  "hash": "3d00ade2f500e8a7"
+ },
+ {
+  "seed": 231,
+  "start": "4a3d03228536738c",
+  "turns": 9,
+  "winner": "A",
+  "hash": "2a0e2e12781e1eac"
+ },
+ {
+  "seed": 232,
+  "start": "2cc1d573c8587abd",
+  "turns": 11,
+  "winner": "A",
+  "hash": "bd4353ac7ead4f5c"
+ },
+ {
+  "seed": 233,
+  "start": "24d0edca967826c5",
+  "turns": 15,
+  "winner": "A",
+  "hash": "8ee598c3776d7217"
+ },
+ {
+  "seed": 234,
+  "start": "baad18c688cb383e",
+  "turns": 5,
+  "winner": "A",
+  "hash": "038bfc9dd932a06f"
+ },
+ {
+  "seed": 235,
+  "start": "b247834971a58e85",
+  "turns": 17,
+  "winner": "A",
+  "hash": "6c3fb1ed5c356da8"
+ },
+ {
+  "seed": 236,
+  "start": "c933598c2a65c35c",
+  "turns": 12,
+  "winner": "B",
+  "hash": "4b4102b503e28c58"
+ },
+ {
+  "seed": 237,
+  "start": "6ba61c770b91ff7b",
+  "turns": 6,
+  "winner": "A",
+  "hash": "fe1d4950f0e04500"
+ },
+ {
+  "seed": 238,
+  "start": "fe0cad9f09c7f7d8",
+  "turns": 6,
+  "winner": "B",
+  "hash": "2371a3c8a5d9c228"
+ },
+ {
+  "seed": 239,
+  "start": "595e98accf9d2540",
+  "turns": 9,
+  "winner": "B",
+  "hash": "cb011e693aa5a68b"
+ },
+ {
+  "seed": 240,
+  "start": "7cda348edde63987",
+  "turns": 11,
+  "winner": "A",
+  "hash": "1c6802b7461688b8"
+ },
+ {
+  "seed": 241,
+  "start": "a883f83e12fa73c1",
+  "turns": 13,
+  "winner": "A",
+  "hash": "505a84b36e990eff"
+ },
+ {
+  "seed": 242,
+  "start": "85ec4d4af9571971",
+  "turns": 6,
+  "winner": "A",
+  "hash": "525cbf50fdf2d0f4"
+ },
+ {
+  "seed": 243,
+  "start": "1e6943d407d13b26",
+  "turns": 5,
+  "winner": "B",
+  "hash": "383cbb423809c0f4"
+ },
+ {
+  "seed": 244,
+  "start": "821e3331d1d46cb1",
+  "turns": 8,
+  "winner": "A",
+  "hash": "301225a64a767968"
+ },
+ {
+  "seed": 245,
+  "start": "802257f7acef30d6",
+  "turns": 18,
+  "winner": "B",
+  "hash": "a672686c0272b2c3"
+ },
+ {
+  "seed": 246,
+  "start": "24362ebfa015c5f8",
+  "turns": 20,
+  "winner": "A",
+  "hash": "f3308d5416b4703d"
+ },
+ {
+  "seed": 247,
+  "start": "3cca7320271b9bfa",
+  "turns": 12,
+  "winner": "A",
+  "hash": "2a7de7e70ddbb167"
+ },
+ {
+  "seed": 248,
+  "start": "89332642d5d0fc74",
+  "turns": 20,
+  "winner": "A",
+  "hash": "d7a8e2f154af445d"
+ },
+ {
+  "seed": 249,
+  "start": "46cf1fbe083fc0b2",
+  "turns": 5,
+  "winner": "B",
+  "hash": "665c8bc30781afb9"
+ },
+ {
+  "seed": 250,
+  "start": "6bbe8464c27015a4",
+  "turns": 15,
+  "winner": "B",
+  "hash": "07c4d4e7486b80a5"
+ },
+ {
+  "seed": 251,
+  "start": "adf946dfd512b27a",
+  "turns": 20,
+  "winner": "B",
+  "hash": "81ee7b461e23c819"
+ },
+ {
+  "seed": 252,
+  "start": "e55bf37697c07a11",
+  "turns": 11,
+  "winner": "A",
+  "hash": "c5fb257fa254c30c"
+ },
+ {
+  "seed": 253,
+  "start": "33333b8f526fdb6c",
+  "turns": 11,
+  "winner": "B",
+  "hash": "f6a8ab911afa239d"
+ },
+ {
+  "seed": 254,
+  "start": "06f7c71b9ac86fed",
+  "turns": 4,
+  "winner": "A",
+  "hash": "375d9a0a77a43ef4"
+ },
+ {
+  "seed": 255,
+  "start": "7cb229872844895e",
+  "turns": 8,
+  "winner": "A",
+  "hash": "74ffc1fe2bb0708d"
+ },
+ {
+  "seed": 256,
+  "start": "48bc6ff68c4c6148",
+  "turns": 15,
+  "winner": "A",
+  "hash": "aa2c20ea5d07f059"
+ },
+ {
+  "seed": 257,
+  "start": "4e713e9bae1c6e85",
+  "turns": 6,
+  "winner": "A",
+  "hash": "bbbd66364357107f"
+ },
+ {
+  "seed": 258,
+  "start": "62c0262dbadf752d",
+  "turns": 11,
+  "winner": "A",
+  "hash": "43c89edc2a373124"
+ },
+ {
+  "seed": 259,
+  "start": "b75cc65cf8e91beb",
+  "turns": 20,
+  "winner": "A",
+  "hash": "b791fd9aeba4c5e0"
+ },
+ {
+  "seed": 260,
+  "start": "a4623891e4dcb762",
+  "turns": 14,
+  "winner": "B",
+  "hash": "23b927333661e9d2"
+ },
+ {
+  "seed": 261,
+  "start": "07af0e9dc2350bb3",
+  "turns": 20,
+  "winner": "A",
+  "hash": "f3b11e286ebd5e5c"
+ },
+ {
+  "seed": 262,
+  "start": "506ae85c9b6fad34",
+  "turns": 6,
+  "winner": "B",
+  "hash": "6f635c0edbd4e97d"
+ },
+ {
+  "seed": 263,
+  "start": "39c9fcdfdcddbf5f",
+  "turns": 9,
+  "winner": "B",
+  "hash": "ead3abca95f2e46c"
+ },
+ {
+  "seed": 264,
+  "start": "4b71963f9572ab3d",
+  "turns": 10,
+  "winner": "A",
+  "hash": "dd68dea77ef724e1"
+ },
+ {
+  "seed": 265,
+  "start": "14ad16ef227af7d3",
+  "turns": 13,
+  "winner": "B",
+  "hash": "270049467b1905e7"
+ },
+ {
+  "seed": 266,
+  "start": "aff23366140283b1",
+  "turns": 13,
+  "winner": "B",
+  "hash": "1c19df40650c2677"
+ },
+ {
+  "seed": 267,
+  "start": "6c7f1653515057f9",
+  "turns": 6,
+  "winner": "B",
+  "hash": "f0f42ab2b282c3e2"
+ },
+ {
+  "seed": 268,
+  "start": "e29647bd917232ac",
+  "turns": 10,
+  "winner": "A",
+  "hash": "d07508fc994e78a3"
+ },
+ {
+  "seed": 269,
+  "start": "fa3b2d95eef84365",
+  "turns": 13,
+  "winner": "A",
+  "hash": "62e416e2ce1b519e"
+ },
+ {
+  "seed": 270,
+  "start": "7851d7dda8a06616",
+  "turns": 11,
+  "winner": "B",
+  "hash": "3a1cebacd35a6a18"
+ },
+ {
+  "seed": 271,
+  "start": "911d9a7bd941cf7d",
+  "turns": 10,
+  "winner": "B",
+  "hash": "d0532e58316e8352"
+ },
+ {
+  "seed": 272,
+  "start": "3407779a633469f1",
+  "turns": 12,
+  "winner": "B",
+  "hash": "deb761874986a0e3"
+ },
+ {
+  "seed": 273,
+  "start": "94ffb845dd575e15",
+  "turns": 7,
+  "winner": "A",
+  "hash": "2a3df0e4901329c5"
+ },
+ {
+  "seed": 274,
+  "start": "e0b9a32f9178270b",
+  "turns": 8,
+  "winner": "B",
+  "hash": "69506bee35c39a35"
+ },
+ {
+  "seed": 275,
+  "start": "10b8effd0509e9db",
+  "turns": 20,
+  "winner": "B",
+  "hash": "ee547f4cc3fcb012"
+ },
+ {
+  "seed": 276,
+  "start": "bde7a651806705eb",
+  "turns": 18,
+  "winner": "B",
+  "hash": "b3a188daa1fcd451"
+ },
+ {
+  "seed": 277,
+  "start": "cf4dfc29677a8aae",
+  "turns": 10,
+  "winner": "A",
+  "hash": "71912de96ae29955"
+ },
+ {
+  "seed": 278,
+  "start": "b8dd39ba81bfdb17",
+  "turns": 20,
+  "winner": "B",
+  "hash": "bc772e84b39403ab"
+ },
+ {
+  "seed": 279,
+  "start": "f3c3b10e008a2c0c",
+  "turns": 12,
+  "winner": "B",
+  "hash": "8b13ac764fe70520"
+ },
+ {
+  "seed": 280,
+  "start": "bc4aede937fd23d6",
+  "turns": 9,
+  "winner": "B",
+  "hash": "c4fc3afbf4bf4a9d"
+ },
+ {
+  "seed": 281,
+  "start": "e214d3c4fdb34cdf",
+  "turns": 9,
+  "winner": "B",
+  "hash": "3b04f918b81d2613"
+ },
+ {
+  "seed": 282,
+  "start": "8ec7f8cf83c52fc9",
+  "turns": 3,
+  "winner": "B",
+  "hash": "49b176818330eeb7"
+ },
+ {
+  "seed": 283,
+  "start": "595ca70585e67dec",
+  "turns": 6,
+  "winner": "B",
+  "hash": "058c1d9c69585104"
+ },
+ {
+  "seed": 284,
+  "start": "fc9daaa2a26e79e3",
+  "turns": 15,
+  "winner": "B",
+  "hash": "017f02df9525171c"
+ },
+ {
+  "seed": 285,
+  "start": "22e241c42d9b62c9",
+  "turns": 6,
+  "winner": "B",
+  "hash": "5b9a48581cf9c04a"
+ },
+ {
+  "seed": 286,
+  "start": "fd7bf6c51fb0196f",
+  "turns": 7,
+  "winner": "B",
+  "hash": "1c604a3dda0ff401"
+ },
+ {
+  "seed": 287,
+  "start": "b6a4dccc600abcf7",
+  "turns": 17,
+  "winner": "A",
+  "hash": "a73748428a180eb6"
+ },
+ {
+  "seed": 288,
+  "start": "7e19532edfeef283",
+  "turns": 5,
+  "winner": "A",
+  "hash": "34228df716cb40e2"
+ },
+ {
+  "seed": 289,
+  "start": "382e49e6d355f062",
+  "turns": 7,
+  "winner": "B",
+  "hash": "a045dd4aab103759"
+ },
+ {
+  "seed": 290,
+  "start": "b96a276ab6a72eec",
+  "turns": 9,
+  "winner": "A",
+  "hash": "5bb89b43b3df0ed0"
+ },
+ {
+  "seed": 291,
+  "start": "96dd1270c4be08cb",
+  "turns": 20,
+  "winner": "B",
+  "hash": "177975ba3b94b50f"
+ },
+ {
+  "seed": 292,
+  "start": "f8e1600304ce3a0b",
+  "turns": 20,
+  "winner": "B",
+  "hash": "ebab42045b67193f"
+ },
+ {
+  "seed": 293,
+  "start": "0c9aad7eb30a8773",
+  "turns": 9,
+  "winner": "B",
+  "hash": "637e8b7dec3ab15c"
+ },
+ {
+  "seed": 294,
+  "start": "aca86cbf85b6a868",
+  "turns": 11,
+  "winner": "B",
+  "hash": "8fa99407b4128075"
+ },
+ {
+  "seed": 295,
+  "start": "74e21c8708f0aaba",
+  "turns": 7,
+  "winner": "A",
+  "hash": "7128366dfb92eb4a"
+ },
+ {
+  "seed": 296,
+  "start": "f73d6fe8a77ec166",
+  "turns": 7,
+  "winner": "A",
+  "hash": "1653e1f30af28e17"
+ },
+ {
+  "seed": 297,
+  "start": "eb2dc9d11b75e62f",
+  "turns": 7,
+  "winner": "A",
+  "hash": "e4ca14ba3b974b5f"
+ },
+ {
+  "seed": 298,
+  "start": "4ec36c7a4e6ad37e",
+  "turns": 6,
+  "winner": "A",
+  "hash": "e68d023c85916443"
+ },
+ {
+  "seed": 299,
+  "start": "17f1a9355a802c66",
+  "turns": 15,
+  "winner": "A",
+  "hash": "7d916a2fe135a2ef"
+ },
+ {
+  "seed": 300,
+  "start": "0609f142ad4b02f8",
+  "turns": 17,
+  "winner": "A",
+  "hash": "d0d9a0ac502d560d"
+ }
+]

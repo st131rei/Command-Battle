@@ -1,0 +1,1155 @@
+{
+ "empty": {
+  "normalized": {
+   "v": 1,
+   "stones": 1000,
+   "candy": 0,
+   "drops": 0,
+   "roster": {},
+   "teams": [],
+   "mpRefunded": true,
+   "awakenStones": {},
+   "shards": 0,
+   "awakenRefunded": true,
+   "profile": {
+    "name": "",
+    "icon": "",
+    "comment": ""
+   },
+   "playerExp": 0,
+   "records": {
+    "cpu": {
+     "win": 0,
+     "lose": 0,
+     "draw": 0
+    },
+    "online": {
+     "win": 0,
+     "lose": 0,
+     "draw": 0
+    },
+    "friendRt": {
+     "win": 0,
+     "lose": 0,
+     "draw": 0
+    },
+    "friendTeam": {
+     "win": 0,
+     "lose": 0,
+     "draw": 0
+    }
+   }
+  },
+  "exported": "CB1:eyJ2IjoxLCJzdG9uZXMiOjEwMDAsImNhbmR5IjowLCJkcm9wcyI6MCwicm9zdGVyIjp7fSwidGVhbXMiOltdLCJtcFJlZnVuZGVkIjp0cnVlLCJhd2FrZW5TdG9uZXMiOnt9LCJzaGFyZHMiOjAsImF3YWtlblJlZnVuZGVkIjp0cnVlLCJwcm9maWxlIjp7Im5hbWUiOiIiLCJpY29uIjoiIiwiY29tbWVudCI6IiJ9LCJwbGF5ZXJFeHAiOjAsInJlY29yZHMiOnsiY3B1Ijp7IndpbiI6MCwibG9zZSI6MCwiZHJhdyI6MH0sIm9ubGluZSI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9LCJmcmllbmRSdCI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9LCJmcmllbmRUZWFtIjp7IndpbiI6MCwibG9zZSI6MCwiZHJhdyI6MH19fQ==",
+  "imported": {
+   "ok": true,
+   "save": {
+    "v": 1,
+    "stones": 1000,
+    "candy": 0,
+    "drops": 0,
+    "roster": {},
+    "teams": [],
+    "mpRefunded": true,
+    "awakenStones": {},
+    "shards": 0,
+    "awakenRefunded": true,
+    "profile": {
+     "name": "",
+     "icon": "",
+     "comment": ""
+    },
+    "playerExp": 0,
+    "records": {
+     "cpu": {
+      "win": 0,
+      "lose": 0,
+      "draw": 0
+     },
+     "online": {
+      "win": 0,
+      "lose": 0,
+      "draw": 0
+     },
+     "friendRt": {
+      "win": 0,
+      "lose": 0,
+      "draw": 0
+     },
+     "friendTeam": {
+      "win": 0,
+      "lose": 0,
+      "draw": 0
+     }
+    }
+   }
+  }
+ },
+ "fresh": {
+  "normalized": {
+   "v": 1,
+   "stones": 1000,
+   "candy": 0,
+   "drops": 0,
+   "roster": {},
+   "teams": [],
+   "mpRefunded": true,
+   "awakenStones": {},
+   "shards": 0,
+   "awakenRefunded": true,
+   "profile": {
+    "name": "",
+    "icon": "",
+    "comment": ""
+   },
+   "playerExp": 0,
+   "records": {
+    "cpu": {
+     "win": 0,
+     "lose": 0,
+     "draw": 0
+    },
+    "online": {
+     "win": 0,
+     "lose": 0,
+     "draw": 0
+    },
+    "friendRt": {
+     "win": 0,
+     "lose": 0,
+     "draw": 0
+    },
+    "friendTeam": {
+     "win": 0,
+     "lose": 0,
+     "draw": 0
+    }
+   }
+  },
+  "exported": "CB1:eyJ2IjoxLCJzdG9uZXMiOjEwMDAsImNhbmR5IjowLCJkcm9wcyI6MCwicm9zdGVyIjp7fSwidGVhbXMiOltdLCJtcFJlZnVuZGVkIjp0cnVlLCJhd2FrZW5TdG9uZXMiOnt9LCJzaGFyZHMiOjAsImF3YWtlblJlZnVuZGVkIjp0cnVlLCJwcm9maWxlIjp7Im5hbWUiOiIiLCJpY29uIjoiIiwiY29tbWVudCI6IiJ9LCJwbGF5ZXJFeHAiOjAsInJlY29yZHMiOnsiY3B1Ijp7IndpbiI6MCwibG9zZSI6MCwiZHJhdyI6MH0sIm9ubGluZSI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9LCJmcmllbmRSdCI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9LCJmcmllbmRUZWFtIjp7IndpbiI6MCwibG9zZSI6MCwiZHJhdyI6MH19fQ==",
+  "imported": {
+   "ok": true,
+   "save": {
+    "v": 1,
+    "stones": 1000,
+    "candy": 0,
+    "drops": 0,
+    "roster": {},
+    "teams": [],
+    "mpRefunded": true,
+    "awakenStones": {},
+    "shards": 0,
+    "awakenRefunded": true,
+    "profile": {
+     "name": "",
+     "icon": "",
+     "comment": ""
+    },
+    "playerExp": 0,
+    "records": {
+     "cpu": {
+      "win": 0,
+      "lose": 0,
+      "draw": 0
+     },
+     "online": {
+      "win": 0,
+      "lose": 0,
+      "draw": 0
+     },
+     "friendRt": {
+      "win": 0,
+      "lose": 0,
+      "draw": 0
+     },
+     "friendTeam": {
+      "win": 0,
+      "lose": 0,
+      "draw": 0
+     }
+    }
+   }
+  }
+ },
+ "old": {
+  "normalized": {
+   "v": 1,
+   "stones": 50,
+   "candy": 3,
+   "roster": {
+    "nakata-sr": {
+     "awaken": 0,
+     "exp": 900,
+     "points": {
+      "hp": 0,
+      "mp": 0,
+      "atk": 3,
+      "def": 0,
+      "spd": 0,
+      "foc": 0
+     }
+    }
+   },
+   "awakenStones": {
+    "nakata-sr": 3
+   },
+   "drops": 0,
+   "teams": [],
+   "mpRefunded": true,
+   "shards": 0,
+   "awakenRefunded": true,
+   "profile": {
+    "name": "",
+    "icon": "",
+    "comment": ""
+   },
+   "playerExp": 0,
+   "records": {
+    "cpu": {
+     "win": 0,
+     "lose": 0,
+     "draw": 0
+    },
+    "online": {
+     "win": 0,
+     "lose": 0,
+     "draw": 0
+    },
+    "friendRt": {
+     "win": 0,
+     "lose": 0,
+     "draw": 0
+    },
+    "friendTeam": {
+     "win": 0,
+     "lose": 0,
+     "draw": 0
+    }
+   }
+  },
+  "exported": "CB1:eyJ2IjoxLCJzdG9uZXMiOjUwLCJjYW5keSI6Mywicm9zdGVyIjp7Im5ha2F0YS1zciI6eyJhd2FrZW4iOjAsImV4cCI6OTAwLCJwb2ludHMiOnsiaHAiOjAsIm1wIjowLCJhdGsiOjMsImRlZiI6MCwic3BkIjowLCJmb2MiOjB9fX0sImF3YWtlblN0b25lcyI6eyJuYWthdGEtc3IiOjN9LCJkcm9wcyI6MCwidGVhbXMiOltdLCJtcFJlZnVuZGVkIjp0cnVlLCJzaGFyZHMiOjAsImF3YWtlblJlZnVuZGVkIjp0cnVlLCJwcm9maWxlIjp7Im5hbWUiOiIiLCJpY29uIjoiIiwiY29tbWVudCI6IiJ9LCJwbGF5ZXJFeHAiOjAsInJlY29yZHMiOnsiY3B1Ijp7IndpbiI6MCwibG9zZSI6MCwiZHJhdyI6MH0sIm9ubGluZSI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9LCJmcmllbmRSdCI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9LCJmcmllbmRUZWFtIjp7IndpbiI6MCwibG9zZSI6MCwiZHJhdyI6MH19fQ==",
+  "imported": {
+   "ok": true,
+   "save": {
+    "v": 1,
+    "stones": 50,
+    "candy": 3,
+    "roster": {
+     "nakata-sr": {
+      "awaken": 0,
+      "exp": 900,
+      "points": {
+       "hp": 0,
+       "mp": 0,
+       "atk": 3,
+       "def": 0,
+       "spd": 0,
+       "foc": 0
+      }
+     }
+    },
+    "awakenStones": {
+     "nakata-sr": 3
+    },
+    "drops": 0,
+    "teams": [],
+    "mpRefunded": true,
+    "shards": 0,
+    "awakenRefunded": true,
+    "profile": {
+     "name": "",
+     "icon": "",
+     "comment": ""
+    },
+    "playerExp": 0,
+    "records": {
+     "cpu": {
+      "win": 0,
+      "lose": 0,
+      "draw": 0
+     },
+     "online": {
+      "win": 0,
+      "lose": 0,
+      "draw": 0
+     },
+     "friendRt": {
+      "win": 0,
+      "lose": 0,
+      "draw": 0
+     },
+     "friendTeam": {
+      "win": 0,
+      "lose": 0,
+      "draw": 0
+     }
+    }
+   }
+  }
+ },
+ "broken": {
+  "normalized": {
+   "v": 1,
+   "stones": 0,
+   "candy": 0,
+   "roster": {
+    "kinpara-ssr": {
+     "awaken": 5,
+     "exp": 0,
+     "points": {
+      "hp": 0,
+      "mp": 0,
+      "atk": 0,
+      "def": 0,
+      "spd": 0,
+      "foc": 0
+     }
+    },
+    "__proto__x": {
+     "awaken": 0,
+     "exp": 0,
+     "points": {
+      "hp": 0,
+      "mp": 0,
+      "atk": 0,
+      "def": 0,
+      "spd": 0,
+      "foc": 0
+     }
+    }
+   },
+   "teams": [],
+   "mpRefunded": true,
+   "awakenRefunded": true,
+   "drops": 0,
+   "awakenStones": {},
+   "shards": 0,
+   "profile": {
+    "name": "",
+    "icon": "",
+    "comment": ""
+   },
+   "playerExp": 0,
+   "records": {
+    "cpu": {
+     "win": 0,
+     "lose": 0,
+     "draw": 0
+    },
+    "online": {
+     "win": 0,
+     "lose": 0,
+     "draw": 0
+    },
+    "friendRt": {
+     "win": 0,
+     "lose": 0,
+     "draw": 0
+    },
+    "friendTeam": {
+     "win": 0,
+     "lose": 0,
+     "draw": 0
+    }
+   }
+  },
+  "exported": "CB1:eyJ2IjoxLCJzdG9uZXMiOjAsImNhbmR5IjowLCJyb3N0ZXIiOnsia2lucGFyYS1zc3IiOnsiYXdha2VuIjo1LCJleHAiOjAsInBvaW50cyI6eyJocCI6MCwibXAiOjAsImF0ayI6MCwiZGVmIjowLCJzcGQiOjAsImZvYyI6MH19LCJfX3Byb3RvX194Ijp7ImF3YWtlbiI6MCwiZXhwIjowLCJwb2ludHMiOnsiaHAiOjAsIm1wIjowLCJhdGsiOjAsImRlZiI6MCwic3BkIjowLCJmb2MiOjB9fX0sInRlYW1zIjpbXSwibXBSZWZ1bmRlZCI6dHJ1ZSwiYXdha2VuUmVmdW5kZWQiOnRydWUsImRyb3BzIjowLCJhd2FrZW5TdG9uZXMiOnt9LCJzaGFyZHMiOjAsInByb2ZpbGUiOnsibmFtZSI6IiIsImljb24iOiIiLCJjb21tZW50IjoiIn0sInBsYXllckV4cCI6MCwicmVjb3JkcyI6eyJjcHUiOnsid2luIjowLCJsb3NlIjowLCJkcmF3IjowfSwib25saW5lIjp7IndpbiI6MCwibG9zZSI6MCwiZHJhdyI6MH0sImZyaWVuZFJ0Ijp7IndpbiI6MCwibG9zZSI6MCwiZHJhdyI6MH0sImZyaWVuZFRlYW0iOnsid2luIjowLCJsb3NlIjowLCJkcmF3IjowfX19",
+  "imported": {
+   "ok": true,
+   "save": {
+    "v": 1,
+    "stones": 0,
+    "candy": 0,
+    "roster": {
+     "kinpara-ssr": {
+      "awaken": 5,
+      "exp": 0,
+      "points": {
+       "hp": 0,
+       "mp": 0,
+       "atk": 0,
+       "def": 0,
+       "spd": 0,
+       "foc": 0
+      }
+     },
+     "__proto__x": {
+      "awaken": 0,
+      "exp": 0,
+      "points": {
+       "hp": 0,
+       "mp": 0,
+       "atk": 0,
+       "def": 0,
+       "spd": 0,
+       "foc": 0
+      }
+     }
+    },
+    "teams": [],
+    "mpRefunded": true,
+    "awakenRefunded": true,
+    "drops": 0,
+    "awakenStones": {},
+    "shards": 0,
+    "profile": {
+     "name": "",
+     "icon": "",
+     "comment": ""
+    },
+    "playerExp": 0,
+    "records": {
+     "cpu": {
+      "win": 0,
+      "lose": 0,
+      "draw": 0
+     },
+     "online": {
+      "win": 0,
+      "lose": 0,
+      "draw": 0
+     },
+     "friendRt": {
+      "win": 0,
+      "lose": 0,
+      "draw": 0
+     },
+     "friendTeam": {
+      "win": 0,
+      "lose": 0,
+      "draw": 0
+     }
+    }
+   }
+  }
+ },
+ "future": {
+  "normalized": {
+   "v": 3,
+   "stones": 10,
+   "newThing": {
+    "a": 1
+   },
+   "roster": {
+    "unknown-ssr": {
+     "awaken": 1,
+     "exp": 0,
+     "points": {
+      "hp": 0,
+      "mp": 0,
+      "atk": 0,
+      "def": 0,
+      "spd": 0,
+      "foc": 0
+     },
+     "extra": true
+    }
+   },
+   "mpRefunded": true,
+   "awakenRefunded": true,
+   "candy": 0,
+   "drops": 0,
+   "teams": [],
+   "awakenStones": {},
+   "shards": 0,
+   "profile": {
+    "name": "",
+    "icon": "",
+    "comment": ""
+   },
+   "playerExp": 0,
+   "records": {
+    "cpu": {
+     "win": 0,
+     "lose": 0,
+     "draw": 0
+    },
+    "online": {
+     "win": 0,
+     "lose": 0,
+     "draw": 0
+    },
+    "friendRt": {
+     "win": 0,
+     "lose": 0,
+     "draw": 0
+    },
+    "friendTeam": {
+     "win": 0,
+     "lose": 0,
+     "draw": 0
+    }
+   }
+  },
+  "exported": "CB1:eyJ2IjozLCJzdG9uZXMiOjEwLCJuZXdUaGluZyI6eyJhIjoxfSwicm9zdGVyIjp7InVua25vd24tc3NyIjp7ImF3YWtlbiI6MSwiZXhwIjowLCJwb2ludHMiOnsiaHAiOjAsIm1wIjowLCJhdGsiOjAsImRlZiI6MCwic3BkIjowLCJmb2MiOjB9LCJleHRyYSI6dHJ1ZX19LCJtcFJlZnVuZGVkIjp0cnVlLCJhd2FrZW5SZWZ1bmRlZCI6dHJ1ZSwiY2FuZHkiOjAsImRyb3BzIjowLCJ0ZWFtcyI6W10sImF3YWtlblN0b25lcyI6e30sInNoYXJkcyI6MCwicHJvZmlsZSI6eyJuYW1lIjoiIiwiaWNvbiI6IiIsImNvbW1lbnQiOiIifSwicGxheWVyRXhwIjowLCJyZWNvcmRzIjp7ImNwdSI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9LCJvbmxpbmUiOnsid2luIjowLCJsb3NlIjowLCJkcmF3IjowfSwiZnJpZW5kUnQiOnsid2luIjowLCJsb3NlIjowLCJkcmF3IjowfSwiZnJpZW5kVGVhbSI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9fX0=",
+  "imported": {
+   "ok": false,
+   "error": "データの形が違います"
+  }
+ },
+ "deep": {
+  "normalized": {
+   "v": 1,
+   "stones": 0,
+   "mpRefunded": true,
+   "awakenRefunded": true,
+   "roster": {
+    "yamaguchi-ssr": {
+     "awaken": 5,
+     "exp": 999999,
+     "points": {
+      "hp": 0,
+      "mp": 0,
+      "atk": 0,
+      "def": 0,
+      "spd": 0,
+      "foc": 0
+     },
+     "deep": [
+      {
+       "rank": "SSR"
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      {
+       "rank": "R",
+       "kind": "dmgUp"
+      },
+      null
+     ]
+    }
+   },
+   "candy": 0,
+   "drops": 0,
+   "teams": [],
+   "awakenStones": {},
+   "shards": 0,
+   "profile": {
+    "name": "",
+    "icon": "",
+    "comment": ""
+   },
+   "playerExp": 0,
+   "records": {
+    "cpu": {
+     "win": 0,
+     "lose": 0,
+     "draw": 0
+    },
+    "online": {
+     "win": 0,
+     "lose": 0,
+     "draw": 0
+    },
+    "friendRt": {
+     "win": 0,
+     "lose": 0,
+     "draw": 0
+    },
+    "friendTeam": {
+     "win": 0,
+     "lose": 0,
+     "draw": 0
+    }
+   }
+  },
+  "exported": "CB1:eyJ2IjoxLCJzdG9uZXMiOjAsIm1wUmVmdW5kZWQiOnRydWUsImF3YWtlblJlZnVuZGVkIjp0cnVlLCJyb3N0ZXIiOnsieWFtYWd1Y2hpLXNzciI6eyJhd2FrZW4iOjUsImV4cCI6OTk5OTk5LCJwb2ludHMiOnsiaHAiOjAsIm1wIjowLCJhdGsiOjAsImRlZiI6MCwic3BkIjowLCJmb2MiOjB9LCJkZWVwIjpbeyJyYW5rIjoiU1NSIn0sbnVsbCxudWxsLG51bGwsbnVsbCxudWxsLG51bGwsbnVsbCx7InJhbmsiOiJSIiwia2luZCI6ImRtZ1VwIn0sbnVsbF19fSwiY2FuZHkiOjAsImRyb3BzIjowLCJ0ZWFtcyI6W10sImF3YWtlblN0b25lcyI6e30sInNoYXJkcyI6MCwicHJvZmlsZSI6eyJuYW1lIjoiIiwiaWNvbiI6IiIsImNvbW1lbnQiOiIifSwicGxheWVyRXhwIjowLCJyZWNvcmRzIjp7ImNwdSI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9LCJvbmxpbmUiOnsid2luIjowLCJsb3NlIjowLCJkcmF3IjowfSwiZnJpZW5kUnQiOnsid2luIjowLCJsb3NlIjowLCJkcmF3IjowfSwiZnJpZW5kVGVhbSI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9fX0=",
+  "imported": {
+   "ok": true,
+   "save": {
+    "v": 1,
+    "stones": 0,
+    "mpRefunded": true,
+    "awakenRefunded": true,
+    "roster": {
+     "yamaguchi-ssr": {
+      "awaken": 5,
+      "exp": 999999,
+      "points": {
+       "hp": 0,
+       "mp": 0,
+       "atk": 0,
+       "def": 0,
+       "spd": 0,
+       "foc": 0
+      },
+      "deep": [
+       {
+        "rank": "SSR"
+       },
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       {
+        "rank": "R",
+        "kind": "dmgUp"
+       },
+       null
+      ]
+     }
+    },
+    "candy": 0,
+    "drops": 0,
+    "teams": [],
+    "awakenStones": {},
+    "shards": 0,
+    "profile": {
+     "name": "",
+     "icon": "",
+     "comment": ""
+    },
+    "playerExp": 0,
+    "records": {
+     "cpu": {
+      "win": 0,
+      "lose": 0,
+      "draw": 0
+     },
+     "online": {
+      "win": 0,
+      "lose": 0,
+      "draw": 0
+     },
+     "friendRt": {
+      "win": 0,
+      "lose": 0,
+      "draw": 0
+     },
+     "friendTeam": {
+      "win": 0,
+      "lose": 0,
+      "draw": 0
+     }
+    }
+   }
+  }
+ },
+ "importErrors": [
+  {
+   "ok": false,
+   "error": "Command-Battle のデータではありません"
+  },
+  {
+   "ok": false,
+   "error": "Command-Battle のデータではありません"
+  },
+  {
+   "ok": false,
+   "error": "Command-Battle のデータではありません"
+  },
+  {
+   "ok": false,
+   "error": "データが壊れているか、途中で切れています"
+  },
+  {
+   "ok": false,
+   "error": "データの形が違います"
+  },
+  {
+   "ok": false,
+   "error": "データの形が違います"
+  }
+ ],
+ "loadEmpty": {
+  "v": 1,
+  "stones": 1000,
+  "candy": 0,
+  "drops": 0,
+  "roster": {},
+  "teams": [],
+  "mpRefunded": true,
+  "awakenStones": {},
+  "shards": 0,
+  "awakenRefunded": true,
+  "profile": {
+   "name": "",
+   "icon": "",
+   "comment": ""
+  },
+  "playerExp": 0,
+  "records": {
+   "cpu": {
+    "win": 0,
+    "lose": 0,
+    "draw": 0
+   },
+   "online": {
+    "win": 0,
+    "lose": 0,
+    "draw": 0
+   },
+   "friendRt": {
+    "win": 0,
+    "lose": 0,
+    "draw": 0
+   },
+   "friendTeam": {
+    "win": 0,
+    "lose": 0,
+    "draw": 0
+   }
+  }
+ },
+ "loadBroken": {
+  "v": 1,
+  "stones": 1000,
+  "candy": 0,
+  "drops": 0,
+  "roster": {},
+  "teams": [],
+  "mpRefunded": true,
+  "awakenStones": {},
+  "shards": 0,
+  "awakenRefunded": true,
+  "profile": {
+   "name": "",
+   "icon": "",
+   "comment": ""
+  },
+  "playerExp": 0,
+  "records": {
+   "cpu": {
+    "win": 0,
+    "lose": 0,
+    "draw": 0
+   },
+   "online": {
+    "win": 0,
+    "lose": 0,
+    "draw": 0
+   },
+   "friendRt": {
+    "win": 0,
+    "lose": 0,
+    "draw": 0
+   },
+   "friendTeam": {
+    "win": 0,
+    "lose": 0,
+    "draw": 0
+   }
+  }
+ },
+ "loadBrokenStore": [
+  [
+   "cb-save2",
+   "{oops"
+  ],
+  [
+   "cb-save2-broken",
+   "{oops"
+  ]
+ ],
+ "writeThenLoad": {
+  "v": 1,
+  "stones": 50,
+  "candy": 3,
+  "roster": {
+   "nakata-sr": {
+    "awaken": 0,
+    "exp": 900,
+    "points": {
+     "hp": 0,
+     "mp": 0,
+     "atk": 3,
+     "def": 0,
+     "spd": 0,
+     "foc": 0
+    }
+   }
+  },
+  "awakenStones": {
+   "nakata-sr": 3
+  },
+  "drops": 0,
+  "teams": [],
+  "mpRefunded": true,
+  "shards": 0,
+  "awakenRefunded": true,
+  "profile": {
+   "name": "",
+   "icon": "",
+   "comment": ""
+  },
+  "playerExp": 0,
+  "records": {
+   "cpu": {
+    "win": 0,
+    "lose": 0,
+    "draw": 0
+   },
+   "online": {
+    "win": 0,
+    "lose": 0,
+    "draw": 0
+   },
+   "friendRt": {
+    "win": 0,
+    "lose": 0,
+    "draw": 0
+   },
+   "friendTeam": {
+    "win": 0,
+    "lose": 0,
+    "draw": 0
+   }
+  }
+ },
+ "outcomes": [
+  {
+   "winner": "A",
+   "alive": 0,
+   "stoneMult": 1,
+   "text": "",
+   "rank": "",
+   "save": "86470283fbf98a38"
+  },
+  {
+   "winner": "A",
+   "alive": 0,
+   "stoneMult": 0.5,
+   "text": "",
+   "rank": "",
+   "save": "86470283fbf98a38"
+  },
+  {
+   "winner": "A",
+   "alive": 0,
+   "stoneMult": 1.5,
+   "text": "",
+   "rank": "",
+   "save": "86470283fbf98a38"
+  },
+  {
+   "winner": "A",
+   "alive": 1,
+   "stoneMult": 1,
+   "text": "星片 +30",
+   "rank": "ランク経験値 +30",
+   "save": "d8df967e0055b9f2"
+  },
+  {
+   "winner": "A",
+   "alive": 1,
+   "stoneMult": 0.5,
+   "text": "星片 +15",
+   "rank": "ランク経験値 +30",
+   "save": "c6dc8ca484a69067"
+  },
+  {
+   "winner": "A",
+   "alive": 1,
+   "stoneMult": 1.5,
+   "text": "星片 +45",
+   "rank": "ランク経験値 +30",
+   "save": "9547b6e304ef5f2c"
+  },
+  {
+   "winner": "A",
+   "alive": 2,
+   "stoneMult": 1,
+   "text": "星片 +65",
+   "rank": "ランク経験値 +30",
+   "save": "13f4cd0a5ea5fee9"
+  },
+  {
+   "winner": "A",
+   "alive": 2,
+   "stoneMult": 0.5,
+   "text": "星片 +33",
+   "rank": "ランク経験値 +30",
+   "save": "1d70ebf5e50bbd9c"
+  },
+  {
+   "winner": "A",
+   "alive": 2,
+   "stoneMult": 1.5,
+   "text": "星片 +98",
+   "rank": "ランク経験値 +30",
+   "save": "1f8294733860772a"
+  },
+  {
+   "winner": "A",
+   "alive": 3,
+   "stoneMult": 1,
+   "text": "星片 +100",
+   "rank": "ランク経験値 +30",
+   "save": "d8aabd6b8369baea"
+  },
+  {
+   "winner": "A",
+   "alive": 3,
+   "stoneMult": 0.5,
+   "text": "星片 +50",
+   "rank": "ランク経験値 +30",
+   "save": "abc8d7cfb9480627"
+  },
+  {
+   "winner": "A",
+   "alive": 3,
+   "stoneMult": 1.5,
+   "text": "星片 +150",
+   "rank": "ランク経験値 +30",
+   "save": "8a32624a590a1411"
+  },
+  {
+   "winner": "B",
+   "alive": 0,
+   "stoneMult": 1,
+   "text": "",
+   "rank": "",
+   "save": "ea9d6fc0bbe8bda1"
+  },
+  {
+   "winner": "B",
+   "alive": 0,
+   "stoneMult": 0.5,
+   "text": "",
+   "rank": "",
+   "save": "ea9d6fc0bbe8bda1"
+  },
+  {
+   "winner": "B",
+   "alive": 0,
+   "stoneMult": 1.5,
+   "text": "",
+   "rank": "",
+   "save": "ea9d6fc0bbe8bda1"
+  },
+  {
+   "winner": "B",
+   "alive": 1,
+   "stoneMult": 1,
+   "text": "",
+   "rank": "ランク経験値 +10",
+   "save": "84bf0abe6ce43ff4"
+  },
+  {
+   "winner": "B",
+   "alive": 1,
+   "stoneMult": 0.5,
+   "text": "",
+   "rank": "ランク経験値 +10",
+   "save": "84bf0abe6ce43ff4"
+  },
+  {
+   "winner": "B",
+   "alive": 1,
+   "stoneMult": 1.5,
+   "text": "",
+   "rank": "ランク経験値 +10",
+   "save": "84bf0abe6ce43ff4"
+  },
+  {
+   "winner": "B",
+   "alive": 2,
+   "stoneMult": 1,
+   "text": "",
+   "rank": "ランク経験値 +10",
+   "save": "84bf0abe6ce43ff4"
+  },
+  {
+   "winner": "B",
+   "alive": 2,
+   "stoneMult": 0.5,
+   "text": "",
+   "rank": "ランク経験値 +10",
+   "save": "84bf0abe6ce43ff4"
+  },
+  {
+   "winner": "B",
+   "alive": 2,
+   "stoneMult": 1.5,
+   "text": "",
+   "rank": "ランク経験値 +10",
+   "save": "84bf0abe6ce43ff4"
+  },
+  {
+   "winner": "B",
+   "alive": 3,
+   "stoneMult": 1,
+   "text": "",
+   "rank": "ランク経験値 +10",
+   "save": "84bf0abe6ce43ff4"
+  },
+  {
+   "winner": "B",
+   "alive": 3,
+   "stoneMult": 0.5,
+   "text": "",
+   "rank": "ランク経験値 +10",
+   "save": "84bf0abe6ce43ff4"
+  },
+  {
+   "winner": "B",
+   "alive": 3,
+   "stoneMult": 1.5,
+   "text": "",
+   "rank": "ランク経験値 +10",
+   "save": "84bf0abe6ce43ff4"
+  },
+  {
+   "winner": "draw",
+   "alive": 0,
+   "stoneMult": 1,
+   "text": "",
+   "rank": "",
+   "save": "b2b72a1ed66576f2"
+  },
+  {
+   "winner": "draw",
+   "alive": 0,
+   "stoneMult": 0.5,
+   "text": "",
+   "rank": "",
+   "save": "b2b72a1ed66576f2"
+  },
+  {
+   "winner": "draw",
+   "alive": 0,
+   "stoneMult": 1.5,
+   "text": "",
+   "rank": "",
+   "save": "b2b72a1ed66576f2"
+  },
+  {
+   "winner": "draw",
+   "alive": 1,
+   "stoneMult": 1,
+   "text": "",
+   "rank": "ランク経験値 +15",
+   "save": "300973b01c5fb73a"
+  },
+  {
+   "winner": "draw",
+   "alive": 1,
+   "stoneMult": 0.5,
+   "text": "",
+   "rank": "ランク経験値 +15",
+   "save": "300973b01c5fb73a"
+  },
+  {
+   "winner": "draw",
+   "alive": 1,
+   "stoneMult": 1.5,
+   "text": "",
+   "rank": "ランク経験値 +15",
+   "save": "300973b01c5fb73a"
+  },
+  {
+   "winner": "draw",
+   "alive": 2,
+   "stoneMult": 1,
+   "text": "",
+   "rank": "ランク経験値 +15",
+   "save": "300973b01c5fb73a"
+  },
+  {
+   "winner": "draw",
+   "alive": 2,
+   "stoneMult": 0.5,
+   "text": "",
+   "rank": "ランク経験値 +15",
+   "save": "300973b01c5fb73a"
+  },
+  {
+   "winner": "draw",
+   "alive": 2,
+   "stoneMult": 1.5,
+   "text": "",
+   "rank": "ランク経験値 +15",
+   "save": "300973b01c5fb73a"
+  },
+  {
+   "winner": "draw",
+   "alive": 3,
+   "stoneMult": 1,
+   "text": "",
+   "rank": "ランク経験値 +15",
+   "save": "300973b01c5fb73a"
+  },
+  {
+   "winner": "draw",
+   "alive": 3,
+   "stoneMult": 0.5,
+   "text": "",
+   "rank": "ランク経験値 +15",
+   "save": "300973b01c5fb73a"
+  },
+  {
+   "winner": "draw",
+   "alive": 3,
+   "stoneMult": 1.5,
+   "text": "",
+   "rank": "ランク経験値 +15",
+   "save": "300973b01c5fb73a"
+  }
+ ],
+ "pending": {
+  "save": {
+   "v": 1,
+   "stones": 50,
+   "candy": 3,
+   "roster": {
+    "nakata-sr": {
+     "awaken": 0,
+     "exp": 900,
+     "points": {
+      "hp": 0,
+      "mp": 0,
+      "atk": 3,
+      "def": 0,
+      "spd": 0,
+      "foc": 0
+     }
+    }
+   },
+   "awakenStones": {
+    "nakata-sr": 3
+   },
+   "drops": 0,
+   "teams": [],
+   "mpRefunded": true,
+   "shards": 0,
+   "awakenRefunded": true,
+   "profile": {
+    "name": "",
+    "icon": "",
+    "comment": ""
+   },
+   "playerExp": 0,
+   "records": {
+    "cpu": {
+     "win": 0,
+     "lose": 1,
+     "draw": 0
+    },
+    "online": {
+     "win": 0,
+     "lose": 0,
+     "draw": 0
+    },
+    "friendRt": {
+     "win": 0,
+     "lose": 0,
+     "draw": 0
+    },
+    "friendTeam": {
+     "win": 0,
+     "lose": 0,
+     "draw": 0
+    }
+   }
+  },
+  "note": "前回の対戦が途中で終わったので負けになりました"
+ }
+}
