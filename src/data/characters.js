@@ -224,8 +224,9 @@ const ROLE = { nakata: 'defense', ogata: 'defense', matsumura: 'defense', yamagu
 for (const c of REAL) CHARACTERS[c.id] = { ...c, trait2: PERK[c.friend], role: ROLE[c.friend] };
 
 // ── 限定キャラ(2026-12-16 イベント「ウィンターカップ」w1) ──
-// 友人は既存と同じ(同じ編成に入れられない・声も同じ)。variant = 二つ名、limited = イベントの id(恒常ガチャ・CPU のランダムな相手に出ない)
-const limited = (evId, variant, role, c) => ({ ...c, id: `${c.id}-${evId}`, variant, limited: evId, trait2: PERK[c.friend], role });
+// 友人は既存と同じ(同じ編成に入れられない)。variant = 二つ名、limited = イベントの id(恒常ガチャ・CPU のランダムな相手に出ない)
+// voice = バトルの声のフォルダ(assets/voice/<voice>/)。限定キャラは別の声(2026-12-17 ユーザー指示)
+const limited = (evId, variant, role, c) => ({ ...c, id: `${c.id}-${evId}`, variant, limited: evId, trait2: PERK[c.friend], role, voice: `${c.friend}-${evId}` });
 const LIMITED = [
   // すがい SSR〈冬の選手権〉: キャプテン。味方に繋ぐ攻撃型
   limited('w1', '冬の選手権', 'support', char('sugai', 'すがい', 'SSR', b(480, 50, 140, 80, 125, 75), 110, 'tough', [
@@ -243,6 +244,8 @@ const LIMITED = [
   ])),
 ];
 for (const c of LIMITED) CHARACTERS[c.id] = c;
+// バトルの声のフォルダ(限定キャラは別の声、それ以外は友人)
+export const voiceOf = unit => CHARACTERS[unit?.charId]?.voice ?? unit?.friend;
 
 // ── 強敵(イベントの強敵戦だけに出る。hidden: ガチャ・編成・CPU戦・オンラインに出ない) ──
 // ステータスは Lv1 の値。Lv ごとの伸びはイベントの表(data/events.js)で掛ける

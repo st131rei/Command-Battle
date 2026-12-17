@@ -1,5 +1,6 @@
 import { powerOfStats } from '../game/power.js';
 import { getUnit, skillsOf } from '../battle/state.js';
+import { voiceOf } from '../data/characters.js';
 import { smallActive } from '../battle/commands.js';
 import { buildTimeline, iconsOf, iconPage, scheduleBeat } from './timeline.js';
 import { portrait } from './portrait.js';
@@ -180,7 +181,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
         skills.append(b);
       }
       setLine('', 'hint');
-      if (lastSelect !== cur) { lastSelect = cur; audio?.playVoice(u.friend, 'select'); }
+      if (lastSelect !== cur) { lastSelect = cur; audio?.playVoice(voiceOf(u), 'select'); }
     } else if (phase === 'pick' || phase === 'wait') {
       lastSelect = null;
       setLine(phase === 'wait' ? '相手を待っています…' : '「選択完了」で決定', 'hint');

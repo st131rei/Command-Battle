@@ -1,4 +1,5 @@
 import { getUnit } from '../battle/state.js';
+import { voiceOf } from '../data/characters.js';
 import { formatEvent, formatGroup, lateTitle } from './log.js';
 import { BALANCE } from '../data/balance.js';
 
@@ -69,7 +70,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
   const LEAD_IN_TRAITS = new Set(['anchor', 'small']);   // 行動の前に出る特性の知らせ
 
   const u = id => getUnit(work, id);
-  const voice = (id, cue) => ({ friend: u(id).friend, cue });
+  const voice = (id, cue) => ({ friend: voiceOf(u(id)), cue });   // friend = 声のフォルダ(限定キャラは別の声)
   const alt = (id, kind) => {
     const k = `${id}:${kind}`;
     turns[k] = (turns[k] || 0) + 1;

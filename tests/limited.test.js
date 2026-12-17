@@ -70,3 +70,18 @@ test('限定キャラ: CPU のランダムな相手・編成なしのランダ�
   assert.ok(!knownFighter({ charId: 'boss-w1', stats: { ...CHARACTERS['boss-w1'].base } }));
   assert.equal(PROTOCOL, 8);
 });
+
+// 限定キャラは別の声(2026-12-17 ユーザー指示): assets/voice/<友人>-<イベント id>/。恒常キャラは今まで通り友人のフォルダ
+test('限定キャラの声: 限定は <友人>-w1 のフォルダ、恒常は友人のフォルダ', async () => {
+  const { createBattle } = await import('../src/battle/state.js');
+  assert.equal(CHARACTERS['sugai-ssr-w1'].voice, 'sugai-w1');
+  assert.equal(CHARACTERS['kinpara-sr-w1'].voice, 'kinpara-w1');
+  assert.equal(CHARACTERS['sugai-ssr'].voice, undefined);
+  const st = id => ({ ...CHARACTERS[id].base });
+  const b = createBattle([{ charId: 'sugai-ssr-w1', stats: st('sugai-ssr-w1') }, { charId: 'kinpara-sr-w1', stats: st('kinpara-sr-w1') }, { charId: 'nakata-sr', stats: st('nakata-sr') }],
+    [{ charId: 'ogata-sr', stats: st('ogata-sr') }, { charId: 'kazuma-sr', stats: st('kazuma-sr') }, { charId: 'naoto-sr', stats: st('naoto-sr') }]);
+  const { voiceOf } = await import('../src/data/characters.js');
+  assert.equal(voiceOf(b.units[0]), 'sugai-w1');
+  assert.equal(voiceOf(b.units[1]), 'kinpara-w1');
+  assert.equal(voiceOf(b.units[2]), 'nakata');
+});
