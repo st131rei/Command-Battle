@@ -51,16 +51,16 @@ export const COSMETICS = {
     'radial-gradient(1px 1px at 10% 20%, #fff, transparent), radial-gradient(1px 1px at 30% 80%, #fff, transparent), radial-gradient(1.5px 1.5px at 60% 40%, #fff, transparent), radial-gradient(1px 1px at 90% 70%, #fff, transparent), radial-gradient(35% 45% at 80% 30%, rgba(180,90,255,.35), transparent 70%), radial-gradient(40% 50% at 20% 70%, rgba(60,160,255,.3), transparent 70%), #04040e'),
   'mat-w1': { ...look('mat', '冬の決勝スタジアム', 400,
     'radial-gradient(1.5px 1.5px at 20% 20%, #fff, transparent), radial-gradient(1.5px 1.5px at 70% 35%, #fff, transparent), radial-gradient(circle at 50% 55%, transparent 0 12%, rgba(255,255,255,.4) 12% 12.6%, transparent 12.6%), linear-gradient(90deg, transparent 49.7%, rgba(255,255,255,.4) 49.7% 50.3%, transparent 50.3%), repeating-linear-gradient(90deg, #2e6b44 0 8%, #357a4d 8% 16%)'), source: 'event' },
-  // ---- ボイス(友人ごとの追加セリフ。声の素材が来たら ready を外す) ----
-  'v-nakata': { kind: 'voice', name: 'なかたの追加ボイス', friend: 'nakata', price: 800, ready: false },
-  'v-ogata': { kind: 'voice', name: 'おがたの追加ボイス', friend: 'ogata', price: 800, ready: false },
-  'v-yamaguchi': { kind: 'voice', name: 'やまぐちの追加ボイス', friend: 'yamaguchi', price: 800, ready: false },
-  'v-usukura': { kind: 'voice', name: 'うすくらの追加ボイス', friend: 'usukura', price: 800, ready: false },
-  'v-kinpara': { kind: 'voice', name: 'きんぱらの追加ボイス', friend: 'kinpara', price: 800, ready: false },
-  'v-naoto': { kind: 'voice', name: 'なおとの追加ボイス', friend: 'naoto', price: 800, ready: false },
-  'v-sugai': { kind: 'voice', name: 'すがいの追加ボイス', friend: 'sugai', price: 800, ready: false },
-  'v-kazuma': { kind: 'voice', name: 'かずまの追加ボイス', friend: 'kazuma', price: 800, ready: false },
-  'v-matsumura': { kind: 'voice', name: 'まつむらの追加ボイス', friend: 'matsumura', price: 800, ready: false },
+  // ---- ボイス(友人ごとの追加セリフ。声は assets/voice/<friend>/home6〜10.mp3) ----
+  'v-nakata': { kind: 'voice', name: 'なかたの追加ボイス', friend: 'nakata', price: 800 },
+  'v-ogata': { kind: 'voice', name: 'おがたの追加ボイス', friend: 'ogata', price: 800 },
+  'v-yamaguchi': { kind: 'voice', name: 'やまぐちの追加ボイス', friend: 'yamaguchi', price: 800 },
+  'v-usukura': { kind: 'voice', name: 'うすくらの追加ボイス', friend: 'usukura', price: 800 },
+  'v-kinpara': { kind: 'voice', name: 'きんぱらの追加ボイス', friend: 'kinpara', price: 800 },
+  'v-naoto': { kind: 'voice', name: 'なおとの追加ボイス', friend: 'naoto', price: 800 },
+  'v-sugai': { kind: 'voice', name: 'すがいの追加ボイス', friend: 'sugai', price: 800 },
+  'v-kazuma': { kind: 'voice', name: 'かずまの追加ボイス', friend: 'kazuma', price: 800 },
+  'v-matsumura': { kind: 'voice', name: 'まつむらの追加ボイス', friend: 'matsumura', price: 800 },
   // ---- コスチューム(2026-12-16): 決まった1枚のカードの別の絵(恒常すがい SSR 用は恒常すがい SSR だけ)。飴 2000〜
   // バトルの札にも出て、オンラインでは相手にも見える。絵が来たら ready を外す。まずは SSR 数枚(テーマは仮)
   'c-sugai-ssr-suit': costume('sugai-ssr', '勝負スーツ', 2000),

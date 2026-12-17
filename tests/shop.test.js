@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { COSMETICS, COSMETIC_KINDS } from '../src/data/cosmetics.js';
@@ -110,12 +111,13 @@ import { COSMETICS as C2 } from '../src/data/cosmetics.js';
 import { hasVoice, equipCostume, costumeOf, COSTUME_KIND } from '../src/game/shop.js';
 import { homeLinesOf, HOME_LINES, HOME_LINES_EXTRA } from '../src/game/home.js';
 
-test('ボイス: 友人ごとに1品(素材待ちは売り場に出ない)。持っていればセリフが10本になる', () => {
+test('ボイス: 友人ごとに1品(声がそろったので売り場に出す)。持っていればセリフが10本になる', () => {
   const voices = Object.entries(C2).filter(([, c]) => c.kind === 'voice');
   assert.equal(voices.length, 9);
-  for (const [id, c] of voices) { assert.equal(id, `v-${c.friend}`); assert.equal(c.ready, false); }
-  assert.deepEqual(shopItems('voice'), []);
-  // 素材がそろった前提で手で持たせる
+  for (const [id, c] of voices) { assert.equal(id, `v-${c.friend}`); assert.notEqual(c.ready, false); }
+  assert.equal(shopItems('voice').length, 9);
+  // 売るボイスの声(home6〜10)と、ホームの声(home1〜5)がそろっている
+  for (const [, c] of voices) for (let i = 1; i <= 10; i++) assert.ok(existsSync(`assets/voice/${c.friend}/home${i}.mp3`), `${c.friend} home${i}`);
   const s = { ...newSave(), cosmetics: { owned: ['v-sugai'], equip: {} } };
   assert.ok(hasVoice(s, 'sugai'));
   assert.ok(!hasVoice(s, 'nakata'));

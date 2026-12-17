@@ -12,7 +12,7 @@
 
 絵の形は今のキャラ絵と同じ(縦長・顔が上 1/3)。
 
-声(2026-12-17 追加): 限定2人は別の声 `assets/voice/sugai-w1/`・`assets/voice/kinpara-w1/`(各9本)、強敵のうなり `assets/voice/boss-w1/`(8本)。台本と作り方は `docs/voice/limited-w1.md`。**声がそろったらイベントを始める**(ユーザー)。
+声(2026-12-17 追加): 限定2人は別の声 `assets/voice/sugai-w1/`・`assets/voice/kinpara-w1/`(各9本)、強敵のうなり `assets/voice/boss-w1/`(8本)。台本と作り方は `docs/voice/limited-w1.md`。**声がそろったらイベントを始める**(ユーザー)。→ 2026-12-17 ElevenLabs で作って入れた(済み)。
 絵と覚醒石は 2026-12-17 にそろった(Codex で作成。キャラ絵は `scripts/art-to-jpg.ps1`、覚醒石は `scripts/stone-from-art.ps1` で変換)。コスチュームの絵もそろい、売り場に出した。
 
 ## 2. Claude の作業
@@ -32,7 +32,7 @@
 | `assets/chars/c-ogata-ssr-jockey.jpg` | 恒常おがた SSR | 騎手の勝負服 |
 | `assets/chars/c-nakata-ssr-barista.jpg` | 恒常なかた SSR | バリスタ |
 
-ボイスとコスチュームは別(`docs/voice/home-lines-extra.md` の声が来たら `src/data/cosmetics.js` の `ready: false` を外す)。
+ボイスとコスチュームは別。追加ボイス(home6〜10)は 2026-12-17 に声を入れて売り場に出した(`ready: false` を外した。event-w1 を出すと一緒に出る)。
 
 ## 3. Firebase(ユーザー)
 
