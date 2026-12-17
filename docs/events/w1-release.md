@@ -11,7 +11,7 @@
 | `assets/chars/boss-w1.jpg` | 強敵「ゴーレムキーパー」〈鉄壁の守護神〉: 石でできた巨大なゴールキーパー | イベント画面・強敵戦の札 |
 
 絵の形は今のキャラ絵と同じ(縦長・顔が上 1/3)。
-絵が来たら、Claude が `scripts/make-awaken-stones.ps1` で限定2体の覚醒石の絵を作り、`tests/icons.test.js` の限定キャラの除外を外す。
+絵と覚醒石は 2026-12-17 にそろった(Codex で作成。キャラ絵は `scripts/art-to-jpg.ps1`、覚醒石は `scripts/stone-from-art.ps1` で変換)。コスチュームの絵もそろい、売り場に出した。
 
 ## 2. Claude の作業
 

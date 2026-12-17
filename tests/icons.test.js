@@ -12,8 +12,8 @@ test('覚醒石の絵: 隠しでない全キャラ分の画像がある', async 
   const { existsSync } = await import('node:fs');
   const { CHARACTERS } = await import('../src/data/characters.js');
   const { awakenStoneSrc } = await import('../src/ui/icons.js');
-  // 限定キャラ(2026-12-16)は絵の素材待ち。絵が来たら scripts/make-awaken-stones.ps1 で作り、この除外を外す
-  for (const id of Object.keys(CHARACTERS).filter(id => !CHARACTERS[id].hidden && !CHARACTERS[id].limited)) {
+  // 限定キャラ(2026-12-17)の覚醒石は scripts/stone-from-art.ps1 で作った
+  for (const id of Object.keys(CHARACTERS).filter(id => !CHARACTERS[id].hidden)) {
     assert.equal(awakenStoneSrc(id), `assets/ui/awaken/${id}.png`);
     assert.ok(existsSync(new URL(`../${awakenStoneSrc(id)}`, import.meta.url)), id);
   }
