@@ -777,7 +777,7 @@ small.ltd { display: inline-block; margin-left: 4px; padding: 0 4px; font-size: 
 .ev-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .ev-btns .n-btn { position: relative; flex: 1; min-height: 44px; white-space: nowrap; }
 .ev-btns .ev-go { flex-basis: 100%; min-height: 52px; font-size: 19px; }
-.ev-btns .n-badge { position: absolute; top: -6px; right: -6px; }
+.ev-btns .n-badge { position: absolute; top: 4px; right: 8px; }   /* ボタンの斜めの切り欠きで欠けないよう内側に */
 .ev-missions { display: flex; flex-direction: column; gap: 6px; max-height: 56vh; overflow-y: auto; min-width: 0; }
 .ev-m { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid #3a4670; background: rgba(20,24,60,.7); font-size: 13px; }
 .ev-m.is-done { border-color: #ffd24a; }

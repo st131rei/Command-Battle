@@ -601,3 +601,5 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
 /* 強敵戦(2026-12-16): 相手が1体なら札を横いっぱいに */
 .enemies.solo { grid-template-columns: minmax(0, 1fr); }
 .enemies.solo .unit.enemy { border-color: rgba(255,210,74,.6); box-shadow: 0 0 2cqw rgba(255,120,60,.35); }
+/* 強敵の札は横長なので、顔アップ(幅の2.2倍)だと目と口しか入らない。札いっぱいに頭から見せる(2026-12-18) */
+.enemies.solo .unit .portrait .pic { background-size: cover !important; background-position: 50% 0% !important; }
