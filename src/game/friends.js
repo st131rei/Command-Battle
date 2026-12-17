@@ -1,4 +1,4 @@
-import { activeTeam, fightersOf } from './teams.js';
+import { activeTeam, onlineFightersOf } from './teams.js';
 import { powerOfStats } from './power.js';
 import { knownFighter } from './fighter-check.js';
 
@@ -22,11 +22,11 @@ export const cleanName = s => String(s ?? '').replace(/\s+/g, ' ').trim().slice(
 export const pairId = (a, b) => [a, b].sort().join('_');
 export const isOnline = (seen, now) => typeof seen === 'number' && now - seen < ONLINE_MS;
 
-// 防衛編成 = 「使う編成」(育成込みのステータス)。編成が無ければ null
+// 防衛編成 = 「使う編成」(育成込みのステータス。深層解放は入れない)。編成が無ければ null
 export function defenseOf(save) {
   const ids = activeTeam(save);
   if (!ids) return null;
-  const fighters = fightersOf(save, ids).map(f => ({ charId: f.charId, stats: { ...f.stats }, ...(f.deep ? { deep: { ...f.deep } } : {}) }));
+  const fighters = onlineFightersOf(save, ids).map(f => ({ charId: f.charId, stats: { ...f.stats }, ...(f.deep ? { deep: { ...f.deep } } : {}) }));
   return { fighters, power: fighters.reduce((a, f) => a + powerOfStats(f.charId, f.stats, f.deep), 0) };
 }
 // サーバーから読んだ防衛編成が使えるか(古い版・壊れたデータで止まらないように)

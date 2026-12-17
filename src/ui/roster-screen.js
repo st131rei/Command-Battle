@@ -39,6 +39,7 @@ function holdRepeat(btn, fn) {
 
 export function openRoster({ show, getSave, setSave, audio, onDeep = null, start = null, onBack = null, setBack = () => {}, goGacha = null }) {
   let current = start && getSave().roster[start] ? start : null;   // null = 一覧
+  let deepOn = true;   // ステータス欄: 深層解放の効果を入れて見るか(ON/OFF で見比べる。2026-12-17)
   const change = next => { if (next !== getSave()) { setSave(next); audio?.playSe('se-tap'); } render(); };
 
   // ---- 一覧 ----
@@ -73,7 +74,9 @@ export function openRoster({ show, getSave, setSave, audio, onDeep = null, start
   // ポイントの振り分けは「ステータス」のポップアップで行う
   function renderDetail(save) {
     const ids = byPower(save), at = ids.indexOf(current);
-    const c = CHARACTERS[current], own = save.roster[current], lv = levelOf(own.exp), st = statsOf(current, own);
+    const c = CHARACTERS[current], own = save.roster[current], lv = levelOf(own.exp);
+    const view = onDeep && !deepOn ? { ...own, deep: undefined } : own;   // OFF: 深層解放なし(オンライン対戦の強さ)
+    const st = statsOf(current, view);
 
     // 左: 絵・レア度・属性・名前・前後
     const left = el('div', 'cs-left');
@@ -102,7 +105,15 @@ export function openRoster({ show, getSave, setSave, audio, onDeep = null, start
     // ステータス(見るだけ)
     const table = el('div', 'cs-stats n-frame');
     const row = (label, value, cls = '') => { const r = el('div', `cs-st ${cls}`); r.append(el('span', null, label), el('b', null, String(value))); return r; };
-    table.append(row('戦闘力', powerOf(current, own), 'pw'), ...STAT_KEYS.map(k => row(LABEL[k], st[k])));
+    if (onDeep) {
+      const tg = el('div', 'cs-st-head cs-deep-tg');
+      const b = el('button', `n-btn cs-tg${deepOn ? ' on' : ''}`, `深層解放 ${deepOn ? 'ON' : 'OFF'}`);
+      b.setAttribute('aria-pressed', String(deepOn));
+      b.onclick = () => { audio?.playSe('se-tap'); deepOn = !deepOn; render(); };
+      tg.append(b, el('small', null, deepOn ? '深層解放の効果込み' : 'オンライン対戦での強さ'));
+      table.append(tg);
+    }
+    table.append(row('戦闘力', powerOf(current, view), 'pw'), ...STAT_KEYS.map(k => row(LABEL[k], st[k])));
 
     // 技と特性のアイコン(押すと説明)
     const kit = el('div', 'cs-kit n-frame');

@@ -45,11 +45,15 @@ export function activeTeam(save) {
 
 // 深層解放の特別な効果は 0 でないものだけ deep に載せる(無ければ今までと同じ形)
 export const deepPayload = own => { const e = Object.entries(deepEffects(own)).filter(([, v]) => v > 0); return e.length ? Object.fromEntries(e) : null; };
-export const fightersOf = (save, ids) => ids.map(id => {
-  const f = { charId: id, stats: statsOf(id, save.roster[id]), level: levelOf(save.roster[id].exp).level };
-  const deep = deepPayload(save.roster[id]);
+// deep: false = 深層解放を使わない(ステータスの%も特別な効果も乗せない)
+export const fightersOf = (save, ids, { deep: useDeep = true } = {}) => ids.map(id => {
+  const own = useDeep ? save.roster[id] : { ...save.roster[id], deep: undefined };
+  const f = { charId: id, stats: statsOf(id, own), level: levelOf(own.exp).level };
+  const deep = deepPayload(own);
   return deep ? { ...f, deep } : f;
 });
+// オンライン対戦(部屋・フレンドのリアルタイム・フレンドの防衛編成)では深層解放を使わない(2026-12-17 ユーザー指示)
+export const onlineFightersOf = (save, ids) => fightersOf(save, ids, { deep: false });
 
 // 練習の相手など: 遊べるキャラからランダムに3人(同じ友人は1人まで)
 export function randomTeam(rng) {
