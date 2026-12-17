@@ -1,16 +1,11 @@
 // Firebase(匿名ログイン + 任意の Google 連携 + Firestore)のアダプタ。2026-12-14
-// SDK は Google の配布サーバーから、使うときに初めて読み込む(フレンド機能を使わない人には読み込まない)
-// 設定の値はブラウザに公開する前提のもの。データはサーバーのルール(firestore.rules)で守る
+// SDK は Google の配布サーバーから読み込む(2026-12-16 から、セーブのクラウド化のため起動時に必ず読み込む)
+import { methodsOf, loginEmail } from './account.js';
+import { pickConfig } from './firebase-config.js';
+
 const V = '12.12.0';
 const SDK = name => `https://www.gstatic.com/firebasejs/${V}/firebase-${name}.js`;
-const CONFIG = {
-  apiKey: 'AIzaSyCm-sTahGKLh0ITEmNRkd1sd5DVDNUgkWA',
-  authDomain: 'ursula-fight.firebaseapp.com',
-  projectId: 'ursula-fight',
-  storageBucket: 'ursula-fight.firebasestorage.app',
-  messagingSenderId: '798688555167',
-  appId: '1:798688555167:web:e787f2d754b27ec3c832aa',
-};
+const CONFIG = pickConfig(globalThis.location?.hostname);   // 本番 / 開発用(firebase-config.js)
 
 let ready = null;
 // { A: auth モジュール, F: firestore モジュール, auth, db }
@@ -170,4 +165,76 @@ export async function watchInvites(cb) {
 export async function watchInvite(id, cb) {
   const { F, db } = await load();
   return F.onSnapshot(F.doc(db, 'invites', id), s => cb(s.exists() ? s.data() : null), () => {});
+}
+
+// ---- アカウントとクラウドのセーブ(2026-12-16 セーブのクラウド化) ----
+// 今のアカウント: { uid, google, password, any }(any: ログイン方法が1つでもあるか)
+export async function account() {
+  const { auth } = await load();
+  return { uid: auth.currentUser.uid, ...methodsOf(auth.currentUser) };
+}
+// 今の匿名アカウントに「名前+パスワード」を足す(uid はそのまま)
+export async function linkPassword(name, password) {
+  const { A, auth } = await load();
+  const cred = A.EmailAuthProvider.credential(await loginEmail(name), password);
+  await A.linkWithCredential(auth.currentUser, cred);
+  return account();
+}
+// 新しい端末で、名前+パスワードのアカウントに入る(今の匿名アカウントからは離れる)
+export async function signInPassword(name, password) {
+  const { A, auth } = await load();
+  await A.signInWithEmailAndPassword(auth, await loginEmail(name), password);
+  return account();
+}
+// パスワードを変える。Firebase は直近のログインを求めるので、今のパスワードで確かめ直してから(レビュー)
+export async function changePassword(current, password) {
+  const { A, auth } = await load();
+  const user = auth.currentUser;
+  await A.reauthenticateWithCredential(user, A.EmailAuthProvider.credential(user.email, current));
+  await A.updatePassword(user, password);
+}
+// 今ログインしているアカウントの uid(同期を始めたアカウントのままか確かめる)
+export async function currentUid() { const { auth } = await load(); return auth.currentUser?.uid || ''; }
+// Google でログイン(新しい端末)。その Google がもう別のアカウントに付いていれば、そちらに切り替える
+export async function loginGoogle() {
+  const r = await linkGoogle();
+  if (r.conflict) await switchTo(r.conflict);
+  return account();
+}
+const privateDoc = async name => { const { F, db, uid } = await me(); return { F, ref: F.doc(db, 'users', uid, 'private', name) }; };
+export async function readSession() {
+  const { F, ref } = await privateDoc('session');
+  const s = await F.getDoc(ref);
+  return s.exists() ? s.data() : null;
+}
+// 開いたときの「読む → 決める → この端末を今遊んでいる端末にする(と、必要なら送る)」を1つのトランザクションで(レビュー3)
+// plan(session, cloud) → { claim, upload?: { data, v, device }, ... }。claim が false なら何も書かない(新しい版のデータなど)
+// トランザクションは圏外だと積まれずに失敗するので、後から claim が届いてほかの端末を追い出すことがない。間に書かれたら読み直してやり直す
+export async function claimTx(device, plan) {
+  const { F, db, uid } = await me();
+  const sRef = F.doc(db, 'users', uid, 'private', 'session'), cRef = F.doc(db, 'users', uid, 'private', 'save');
+  return F.runTransaction(db, async tx => {
+    const s = await tx.get(sRef), c = await tx.get(cRef);
+    const r = plan(s.exists() ? s.data() : null, c.exists() ? c.data() : null);
+    if (r.claim) {
+      tx.set(sRef, { device, at: F.serverTimestamp() });   // 時刻はサーバーの時計(端末の時計がずれていても断られない。レビュー)
+      if (r.upload) tx.set(cRef, { ...r.upload, at: F.serverTimestamp() });
+    }
+    return r;
+  });
+}
+export async function readCloudSave() {
+  const { F, ref } = await privateDoc('save');
+  const s = await F.getDoc(ref);
+  return s.exists() ? s.data() : null;
+}
+// { data, v, at, device }。今遊んでいる端末でなければ、ルールで断られる(permission-denied)
+export async function writeCloudSave(doc) {
+  const { F, ref } = await privateDoc('save');
+  await F.setDoc(ref, { ...doc, at: F.serverTimestamp() });
+}
+// 「今遊んでいる端末」を見張る。cb(session | null)。戻り値で見張りをやめる
+export async function watchSession(cb) {
+  const { F, ref } = await privateDoc('session');
+  return F.onSnapshot(ref, s => cb(s.exists() ? s.data() : null), () => {});
 }
