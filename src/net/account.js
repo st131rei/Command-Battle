@@ -28,6 +28,7 @@ export function authMessage(e) {
   if (c.includes('email-already-in-use') || c.includes('credential-already-in-use')) return 'その名前はもう使われています。名前を変えてから設定してください';
   if (c.includes('invalid-credential') || c.includes('wrong-password') || c.includes('user-not-found') || c.includes('invalid-email') || c.includes('invalid-login')) return '名前かパスワードが違います';
   if (c.includes('weak-password')) return `パスワードは${PASSWORD_MIN}文字以上にしてください`;
+  if (c === 'unsynced') return 'まだ送れていないデータがあります。電波のよい所で、もう一度ためしてください';
   if (c.includes('network') || c.includes('unavailable')) return '通信できません。電波を確かめてください';
   if (c.includes('operation-not-allowed')) return '名前とパスワードのログインは、まだ使えません(運営の設定待ち)。Google で連携してください';
   if (c.includes('too-many-requests')) return '何度も失敗したので、しばらく待ってからもう一度ためしてください';

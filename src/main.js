@@ -648,13 +648,14 @@ $('data-export').addEventListener('click', async () => {
 });
 const summary = s => `星片 ${s.stones}・手持ち ${ownedIds(s).length} 体・飴 ${s.candy} 個`;
 // 置き換えは取り返しがつかないので、今と読み込む後の中身を並べたポップアップで確かめる(2026-12-16 レビュー)
+// 名前は今のまま(名前とパスワードのログイン名と食い違わないように。2026-12-18 レビュー)
 $('data-import').addEventListener('click', () => {
   const r = importSave($('data-text').value);
   if (!r.ok) { $('data-status').textContent = '読み込めませんでした: ' + r.error; return; }
   const p = document.createElement('p');
   p.textContent = `今のデータ(${summary(save)})を、読み込むデータ(${summary(r.save)})に置き換えます。今のデータは消えます。`;
   openModal({ title: 'データを置き換える', body: p, actions: [
-    { label: '置き換える', primary: true, onClick: () => { setSave(r.save); $('data-status').textContent = `読み込みました(${summary(r.save)})`; } },
+    { label: '置き換える', primary: true, onClick: () => { setSave({ ...r.save, profile: { ...r.save.profile, name: save.profile.name || r.save.profile.name } }); $('data-status').textContent = `読み込みました(${summary(r.save)})`; } },
     { label: 'キャンセル' },
   ] });
 });

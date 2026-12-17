@@ -363,7 +363,11 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
   // 同期を止める(別のアカウントに切り替える前)。失敗して同じアカウントのままなら戻す
   // 前のアカウントのまま、送っていない分を先に送る(レビュー2)
   async function stop() {
-    if (live) { try { await withTimeout(syncer.flush(), CONNECT_TIMEOUT_MS); } catch { /* 送れなくても止める(端末には残る) */ } }
+    // 送れなかったら切り替えない(切り替えた先のデータで、送っていない分の端末のセーブが置き換わるため。2026-12-18 レビュー)
+    if (live) {
+      try { await withTimeout(syncer.flush(), CONNECT_TIMEOUT_MS); } catch { const e = new Error('unsynced'); e.code = 'unsynced'; throw e; }
+      if (syncer.dirty()) { const e = new Error('unsynced'); e.code = 'unsynced'; throw e; }
+    }
     live = false; syncer.stop(); unwatch?.(); unwatch = null;
   }
   async function resumeIfSame() {

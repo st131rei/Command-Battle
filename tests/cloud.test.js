@@ -286,3 +286,7 @@ test('送る: stop したら、もう送らない(別の端末で開かれたと
   await s.flush();
   assert.equal(n, 0);
 });
+
+test('authMessage: 送れていない分があって切り替えをやめたとき(2026-12-18 レビュー)', () => {
+  assert.match(authMessage({ code: 'unsynced' }), /まだ送れていない/);
+});
