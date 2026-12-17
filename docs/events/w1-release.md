@@ -18,7 +18,7 @@
 ## 2. Claude の作業
 
 1. `src/data/events.js` の `start` に開始日時を入れる(例: `start: jst(2026, 12, 20)` は 12/20 0:00 JST)。5日間開催、そのあと交換所だけ3日間。
-2. 下の「お知らせの下書き」を `src/game/news.js` の先頭に足す(id・日付は開始日)。
+2. お知らせは dev で `src/game/news.js` に入れ済み(`2026-12-18-event-w1`。2026-12-18 に拡充)。id・date と本文の「12月18日から」を開始日に直す(下の下書きは古い)。
 3. `index.html` の版の印を上げ、`python scripts/make-importmap.py`。
 4. `npm test`。main に merge して push。
 5. 公開ページで、イベント画面・強敵戦・ミッション・交換所・限定ガチャを確認する。

@@ -5,7 +5,7 @@ import { smallActive } from '../battle/commands.js';
 import { buildTimeline, iconsOf, iconPage, scheduleBeat } from './timeline.js';
 import { portrait } from './portrait.js';
 import { BALANCE } from '../data/balance.js';
-import { skillSummary, describeSkill, traitInfo, statLines } from './describe.js';
+import { skillSummary, describeSkill, comboText, traitInfo, statLines } from './describe.js';
 import {
   createPicker, currentUnit, skillOptions, chooseSkill, targetOptions, suggestedTarget, tapUnit, toggleAnchor, toggleStage, isSecondStage, isComplete, commandsOf,
 } from './picker.js';
@@ -331,6 +331,8 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
       const top = el('div', 'd-sk-top');
       top.append(el('b', null, (i === 3 ? '必殺 ' : '') + sk.name), el('span', 'cost', cost));
       row.append(top, el('div', 'd-sk-text', describeSkill(sk)));
+      // 必殺技の連携ボーナス(仲間と同じターンに必殺技を撃つと付く。2026-12-18)
+      if (i === 3 && comboText(sk)) row.append(el('div', 'd-sk-combo', `${comboText(sk)}(仲間と同じターンに必殺技を撃つと付く)`));
       return row;
     });
     const states = [];

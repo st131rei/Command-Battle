@@ -98,8 +98,8 @@ button.primary { background: #3d6df2; font-size: 20px; padding: 12px 32px; }
 .skill.sel { border-color: #ffd24a; box-shadow: 0 0 1.5cqw #ffd24a; }
 .skill:disabled { opacity: .4; }
 /* 選択完了 = 確定ボタン: 技ボタンより小さい赤地に白字。カードの小さい文字は狭い画面(iPhone SE 横など)でも 8px 以上 */
-.done { position: absolute; right: 1.5cqw; top: 58cqh; width: 20cqw; height: 9.5cqh; border-radius: 4cqw; background: #d8262f; border: .3cqw solid #ff8a8a; color: #fff; font-size: 2.1cqw; font-weight: 900; letter-spacing: .1em; box-shadow: 0 .5cqh 1.2cqw rgba(0,0,0,.45); z-index: 4; }
-.done:disabled { opacity: .45; }
+#battle .done { position: absolute; right: 1.5cqw; top: 58cqh; width: 20cqw; height: 9.5cqh; border-radius: 4cqw; background: #d8262f; border: .3cqw solid #ff8a8a; color: #fff; font-size: 2.1cqw; font-weight: 900; letter-spacing: .1em; box-shadow: 0 .5cqh 1.2cqw rgba(0,0,0,.45); z-index: 4; }
+#battle .done:disabled { opacity: .45; }
 
 /* 特性の切り替え(アンカー)・表示(スモール): 選択完了の左 */
 .trait-ctl { position: absolute; right: 23cqw; top: 58cqh; width: 19.5cqw; height: 9.5cqh; border-radius: 4cqw; background: rgba(0,0,0,.55); border: .3cqw solid #5a6a9a; color: #cfd8f5; font-size: max(1.6cqw, 10px); font-weight: 900; z-index: 4; }
@@ -168,6 +168,7 @@ button.primary { background: #3d6df2; font-size: 20px; padding: 12px 32px; }
 .d-sk-top .cost { color: #8fd0ff; font-weight: 800; white-space: nowrap; }
 .d-skill.sp .cost { color: #ffb35a; }
 .d-sk-text { color: #dfe5f7; }
+.d-sk-combo { margin-top: .4cqh; color: #ffd27a; font-weight: 700; }
 .d-close { background: #ece4cf; color: #222; font-weight: 900; font-size: 2cqw; min-height: 9cqh; min-width: 20cqw; border-radius: 3cqw; }
 .result { position: absolute; inset: 0; background: rgba(0,0,0,.7); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4cqh; font-size: 7cqw; font-weight: 900; z-index: 30; text-shadow: 0 .5cqw 0 #000; }
 .result.win { color: #ffd24a; } .result.lose { color: #9aa4c0; }

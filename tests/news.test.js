@@ -58,17 +58,26 @@ test('お知らせ: メニューの更新に混ざっていたフレンドの読
   assert.equal(NEWS.find(n => n.id === '2026-12-15-friendfix').cat, 'fix');
 });
 
-test('お知らせ: 先頭はセーブのクラウド化(新機能)、次に声の録り直し(仕様変更)、キャラ絵の修正(バグ修正)、称号のフレンド表示(新機能)', () => {
-  assert.equal(NEWS[0].id, '2026-12-18-cloudsave');
-  assert.equal(NEWS[0].cat, 'feature');
-  assert.ok(NEWS[0].body.some(t => t.includes('名前とパスワード')));
-  assert.ok(NEWS[0].body.some(t => t.includes('サーバーのデータで遊ぶ')));
-  assert.equal(NEWS[1].id, '2026-12-17-voice');
-  assert.equal(NEWS[1].cat, 'change');
-  assert.equal(NEWS[2].id, '2026-12-17-artfix');
-  assert.equal(NEWS[2].cat, 'fix');
-  assert.equal(NEWS[3].id, '2026-12-17-title');
-  assert.equal(NEWS[3].cat, 'feature');
-  assert.ok(NEWS[3].body.some(t => t.includes('フレンド')));
-  assert.equal(NEWS[4].id, '2026-12-16-shopprice');
+test('お知らせ(2026-12-18 dev): 先頭はイベント開催(開催情報)、ショップの分類(仕様変更)、長押しの連携ボーナス(新機能)、Google ボタン(バグ修正)', () => {
+  assert.deepEqual(NEWS.slice(0, 4).map(n => [n.id, n.cat]), [
+    ['2026-12-18-event-w1', 'event'], ['2026-12-18-shoptabs', 'change'], ['2026-12-18-combodetail', 'feature'], ['2026-12-18-googlebtn', 'fix']]);
+  const ev = NEWS[0].body.join('');
+  for (const w of ['ミッション', '交換所', '限定ガチャ', '特効', '3日間']) assert.ok(ev.includes(w), w);
+});
+
+test('お知らせ: その次はセーブのクラウド化(新機能)、声の録り直し(仕様変更)、キャラ絵の修正(バグ修正)、称号のフレンド表示(新機能)', () => {
+  const at = NEWS.findIndex(n => n.id === '2026-12-18-cloudsave');
+  const N = NEWS.slice(at);
+  assert.equal(N[0].id, '2026-12-18-cloudsave');
+  assert.equal(N[0].cat, 'feature');
+  assert.ok(N[0].body.some(t => t.includes('名前とパスワード')));
+  assert.ok(N[0].body.some(t => t.includes('サーバーのデータで遊ぶ')));
+  assert.equal(N[1].id, '2026-12-17-voice');
+  assert.equal(N[1].cat, 'change');
+  assert.equal(N[2].id, '2026-12-17-artfix');
+  assert.equal(N[2].cat, 'fix');
+  assert.equal(N[3].id, '2026-12-17-title');
+  assert.equal(N[3].cat, 'feature');
+  assert.ok(N[3].body.some(t => t.includes('フレンド')));
+  assert.equal(N[4].id, '2026-12-16-shopprice');
 });
