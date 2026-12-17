@@ -39,7 +39,7 @@ export function openDeep({ show, getSave, setSave, audio, charId, onBack }) {
       // 普通のマス 8 個を円に、特別な 2 個は左右に
       const special = isSpecial(i);
       const ang = special ? (i === DEEP.special[0] ? Math.PI : 0) : (-Math.PI / 2) + (i + 0.5) * (2 * Math.PI / 8);
-      const r = special ? 46 : 38;
+      const r = special ? 49 : 38;   // 特別なマスは外側に(隣の普通のマスに重ならないように)
       const b = el('button', `dp-tile${special ? ' sp' : ''}${t ? ` on ${t.rank}` : ''}${i === slot ? ' sel' : ''}`);
       b.style.left = `${50 + r * Math.cos(ang)}%`;
       b.style.top = `${50 + r * Math.sin(ang) * 1.0}%`;

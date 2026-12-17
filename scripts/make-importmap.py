@@ -1,14 +1,27 @@
-# index.html の importmap を作り直す(2026-12-15)。版の印(?v=)を上げたら、または src に js を足したら実行する
+# index.html の importmap と precache.json を作り直し、sw.js の版もそろえる(2026-12-18)。
+# 版の印(?v=)を上げたら、または src の js や先に置く画像を増減したら実行する
 # 使い方: python scripts/make-importmap.py
 import json, os, re
+from pathlib import Path
 html = open('index.html', encoding='utf-8').read()
 v = re.search(r'src="src/main\.js\?v=(\w+)"', html).group(1)
 files = sorted(os.path.join(d, f).replace('\\', '/') for d, _, fs in os.walk('src') for f in fs if f.endswith('.js'))
-body = json.dumps({'imports': {f'./{f}': f'./{f}?v={v}' for f in files}}, ensure_ascii=False, indent=1)
+imports = {f'./{f}': f'./{f}?v={v}' for f in files}
+body = json.dumps({'imports': imports}, ensure_ascii=False, indent=1)
 tag = f'<script type="importmap">\n{body}\n  </script>'
 if '<script type="importmap">' in html:
     html = re.sub(r'<script type="importmap">[\s\S]*?</script>', lambda _: tag, html)
 else:
     html = html.replace('  <script type="module" src="src/main.js', f'  {tag}\n  <script type="module" src="src/main.js', 1)
-open('index.html', 'w', encoding='utf-8').write(html)
+open('index.html', 'w', encoding='utf-8', newline='\n').write(html)
+urls = ['./', 'index.html', 'manifest.webmanifest', f'style.css?v={v}', f'ui.css?v={v}', *imports.values()]
+for folder in ('assets/chars', 'assets/ui', 'assets/icons'):
+    urls.extend(p.as_posix() for p in Path(folder).rglob('*') if p.is_file() and p.name != 'credits.txt')
+with open('precache.json', 'w', encoding='utf-8', newline='\n') as out:
+    out.write(json.dumps(sorted(urls), ensure_ascii=False, indent=2) + '\n')
+
+sw = Path('sw.js').read_text(encoding='utf-8')
+sw = re.sub(r"const VERSION = '[^']+';", f"const VERSION = '{v}';", sw, count=1)
+with open('sw.js', 'w', encoding='utf-8', newline='\n') as out:
+    out.write(sw)
 print(len(files), 'modules, v =', v)

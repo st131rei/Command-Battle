@@ -65,8 +65,8 @@ test('お知らせ(2026-12-18 dev): 先頭はイベント開催(開催情報)、
   assert.equal(NEWS[0].cat, 'event');
   const w1 = EVENTS.find(e => e.id === 'w1');
   if (w1.start) assert.equal(NEWS[0].date, new Date(w1.start + 9 * 3600 * 1000).toISOString().slice(0, 10));
-  assert.deepEqual(NEWS.slice(1, 4).map(n => [n.id, n.cat]), [
-    ['2026-12-18-shoptabs', 'change'], ['2026-12-18-combodetail', 'feature'], ['2026-12-18-googlebtn', 'fix']]);
+  assert.deepEqual(NEWS.slice(1, 5).map(n => [n.id, n.cat]), [
+    ['2026-12-18-offline', 'feature'], ['2026-12-18-shoptabs', 'change'], ['2026-12-18-combodetail', 'feature'], ['2026-12-18-googlebtn', 'fix']]);
   const ev = NEWS[0].body.join('');
   for (const w of ['ミッション', '交換所', '限定ガチャ', '特効', '3日間']) assert.ok(ev.includes(w), w);
 });

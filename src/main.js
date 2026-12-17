@@ -873,3 +873,5 @@ function enterGame() {
   window.addEventListener('hashchange', openInvite);
 }
 cloud.start();
+// 圏外でも絵や画面を出すため(2026-12-18)。
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
