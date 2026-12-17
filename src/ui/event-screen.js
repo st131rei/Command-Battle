@@ -68,7 +68,7 @@ export function drawEvent({ getSave, setSave, audio, now = () => Date.now(), onC
     function fill() {
       const all = missionStatus(getSave(), ev);
       list.replaceChildren(...all.map(m => {
-        const r = el('div', 'ev-m' + (m.claimed ? ' got' : m.done ? ' done' : ''));
+        const r = el('div', 'ev-m' + (m.claimed ? ' is-got' : m.done ? ' is-done' : ''));
         r.append(el('span', 'ev-mt', m.text), el('small', null, `${Math.min(m.progress, m.goal).toLocaleString('ja-JP')}/${m.goal.toLocaleString('ja-JP')}`), el('span', 'ev-mr', rewardText(m.reward)));
         const b = el('button', 'n-btn', m.claimed ? '受取済み' : '受け取る');
         b.disabled = !m.done || m.claimed;
