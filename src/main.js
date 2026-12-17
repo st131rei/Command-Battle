@@ -26,13 +26,15 @@ import { openRoster } from './ui/roster-screen.js';
 import { openDeep } from './ui/deep-screen.js';
 import { openStones } from './ui/stones-screen.js';
 import { openShop } from './ui/shop-screen.js';
-import { cosmeticStyle, cosmeticsOf, titleText } from './game/shop.js';
+import { drawEvent as drawEventScreen, exchangeTab } from './ui/event-screen.js';
+import { eventState, evSave, bossFighter, bossHpLeft, settleAttempt } from './game/event.js';
+import { cosmeticStyle, cosmeticsOf, titleText, hasVoice, costumeOf } from './game/shop.js';
 import { COSMETICS } from './data/cosmetics.js';
 import { openTeams } from './ui/team-screen.js';
-import { portrait } from './ui/portrait.js';
+import { portrait, setCostumeSource } from './ui/portrait.js';
 import { icon, awakenStone } from './ui/icons.js';
 import { openModal, closeModals } from './ui/modal.js';
-import { HOME_LINES, homeCharId, pickLine, homeVoiceCue } from './game/home.js';
+import { homeLinesOf, homeCharId, pickLine, homeVoiceCue } from './game/home.js';
 import { activeTeam, activeSlot, fightersOf, onlineFightersOf, randomTeam } from './game/teams.js';
 import { $ } from './ui/dom.js';
 import { readText, writeText } from './game/prefs.js';
@@ -64,6 +66,8 @@ function updateSettings(next) {
 const firstRun = (() => { try { return !storage?.getItem(SAVE_KEY); } catch { return false; } })();
 let save = loadSave(storage);
 const getSave = () => save;
+// コスチューム(2026-12-16): メニューの画面の絵は、使っているコスチュームの絵にする(バトルの札は元の絵)
+setCostumeSource(id => costumeOf(save, id));
 let warnedNewer = false;
 function setSave(next) {
   const prev = save;
@@ -155,7 +159,7 @@ function show(id) {
   if (id === 'battle') $('battle').style.background = cosmeticStyle(save, 'mat');
 }
 // 深層解放(2026-12-15): 高難度コンテンツ(深層の雫が手に入る)と一緒に公開するまで隠す
-const DEEP_READY = false;
+const DEEP_READY = true;   // dev だけ true(開発用サイトで見るため。main にマージするときは false に戻す)
 const toUpgrade = () => openTab('upgrade');
 // 上の帯のタイトルの左の戻る矢印(2026-12-15)。fn が null なら隠す
 // (押したときの処理はボタンに持たせる。show() がこの行より先に呼ばれても困らないように)
@@ -174,7 +178,11 @@ function openTab(id) {
   else if (id === 'roster') view = openRoster({ ...ctx, onDeep: DEEP_READY ? goDeep : null, onBack: toUpgrade, setBack });
   else if (id === 'teams') { openTeams(ctx); setBack(() => { audio.playSe('se-tap'); openTab(teamsFrom); }); }
   else if (id === 'stones') view = openStones({ ...ctx, onBack: toUpgrade, setBack });
-  else if (id === 'shop') view = openShop({ ...ctx, setBack, onBack: () => openTab(shopFrom) });
+  else if (id === 'shop') {
+    const ex = exchangeTab({ getSave, setSave, audio });
+    view = openShop({ ...ctx, setBack, onBack: () => openTab(shopFrom), tab: shopTab, extraTabs: ex ? [ex] : [] });
+    shopTab = null;
+  }
   else show(id);
 }
 $('menu-btn').append(icon('menu'));
@@ -276,7 +284,7 @@ $('cpu-plus').addEventListener('click', () => setCpuLv(cpuLv + 1));
 // 開くたびにキャラを決め(プロフィールのアイコン → 無ければランダム)、絵を押すと次のセリフと声(声のファイルが無ければ文字だけ)
 let homeChar = null, homeLine = -1;
 function sayHome(voice) {
-  const friend = CHARACTERS[homeChar].friend, lines = HOME_LINES[friend] || [];
+  const friend = CHARACTERS[homeChar].friend, lines = homeLinesOf(friend, hasVoice(save, friend));   // 追加ボイスを持っていればセリフが増える
   if (!lines.length) { $('home-bubble').hidden = true; return; }
   homeLine = pickLine(lines.length, homeLine);
   $('home-bubble').hidden = false;
@@ -300,7 +308,7 @@ tapGo('btn-home-gacha', () => openTab('gacha'));
 tapGo('btn-home-teams', () => { teamsFrom = 'home'; openTab('teams'); });
 // ショップ(2026-12-16): ホームとメニューから。もどるは、ホームか、メニューを開く前の画面へ
 // (メニューへ戻すと、メニューの「閉じる」がまたショップを開いて行き来から抜けられない。2026-12-16 レビュー)
-let shopFrom = 'home';
+let shopFrom = 'home', shopTab = null;   // shopTab: 開くときに選んでおくタブ(イベントの交換所)
 tapGo('btn-home-shop', () => { shopFrom = 'home'; openTab('shop'); });
 tapGo('btn-shop', () => { shopFrom = lastTab === 'shop' ? 'home' : lastTab; openTab('shop'); });
 tapGo('btn-home-menu', () => { menuBack = null; show('menu'); });
@@ -402,7 +410,7 @@ function startPractice() {
 }
 
 // CPU が B を動かすバトル(CPU戦・フレンドの編成との対戦)。onEnd(決着した state) と onSurrender(負けにした state) は結果画面の1行を返す
-function runCpuBattle({ state, smart, back, onEnd, onSurrender, leaveLabel = 'もどる', retry = null }) {
+function runCpuBattle({ state, smart, back, onEnd, onSurrender, leaveLabel = 'もどる', retry = null, retryLabel, surrenderText, afterLeave = null }) {
   // 相手(CPU)は必殺技が撃てれば撃ち、それ以外は使える技からランダム
   const cpu = s => submit(s, 'B', cpuCommands(s.state, 'B', Math.random, { smart }), Date.now()).session;
   let session = cpu(createSession(state, Date.now()));
@@ -436,8 +444,10 @@ function runCpuBattle({ state, smart, back, onEnd, onSurrender, leaveLabel = '�
     onLeave: leave,
     leaveLabel,
     onRetry: retry ? () => { leave(); retry(); } : null,
+    ...(retryLabel ? { retryLabel } : {}),
+    ...(surrenderText ? { surrenderText } : {}),
   });
-  function leave() { clearInterval(loop); screen.destroy(); back === 'friends' ? openFriendsTab() : show(back); audio.playBgm('bgm-home'); }
+  function leave() { clearInterval(loop); screen.destroy(); back === 'friends' ? openFriendsTab() : show(back); afterLeave?.(); audio.playBgm('bgm-home'); }
   const loop = setInterval(() => {
     if (playing) return;
     handle(tick(session, Date.now(), { A: screen.currentCommands() }));
@@ -472,10 +482,42 @@ function drawMenu() {
 }
 // 強化・編成の入口: 左にキャラ(手持ちからランダム)、右に「キャラクター強化」「チーム編成」の札と「覚醒石変換」
 let upgradePics = null;
-// イベント(2026-12-15): 中身は近日公開。今は SSR おがたが一言だけ
+// イベント(2026-12-16): 強敵戦・ミッション・交換所。開催していなければ一言だけ
 function drawEvent() {
-  const box = $('event-pic');
-  if (!box.firstChild) box.append(portrait({ ...CHARACTERS['ogata-ssr'], charId: 'ogata-ssr' }, 'bust'));
+  drawEventScreen({ getSave, setSave, audio, onChallenge: startRaid, onExchange: () => { shopFrom = 'event'; shopTab = 'exchange'; openTab('shop'); },
+    canChallenge: () => (activeTeam(save) ? '' : '編成がありません。「強化・編成」でチームを組んでください') });
+}
+// 下のタブのイベントの印: 開催中・交換所だけ・近日
+function drawEventBadge() {
+  const e = eventState(Date.now()), b = $('tabbar').querySelector('[data-tab="event"] .n-soon');
+  if (b) b.textContent = e ? (e.phase === 'open' ? '開催中' : '交換所') : '近日';
+}
+drawEventBadge();
+// 強敵戦: 自分の編成で、強敵の残り HP から最大 maxTurns ターン。途中で閉じたら何も入らない(対戦中の印は付けない)
+function startRaid(ev) {
+  const e = eventState(Date.now());
+  if (!e || e.phase !== 'open' || e.ev.id !== ev.id) { show('event'); return; }
+  const mine = myFighters();
+  if (!mine || busyElsewhere()) return;
+  const lv = evSave(save, ev).boss.lv, startHp = bossHpLeft(save, ev);
+  const boss = { ...bossFighter(ev, lv), hp: startHp };
+  const ids = mine.map(f => f.charId);
+  const state = createBattle(mine, [boss], { lastTurn: ev.maxTurns, raid: true });
+  const settleRaid = st => {
+    const b = st.units.find(u => u.side === 'B');
+    const killed = st.winner === 'A';
+    const damage = killed ? startHp : Math.max(0, startHp - b.hp);
+    const r = settleAttempt(save, ev, { damage, killed, ids });
+    setSave(r.save);
+    return [`与えたダメージ ${damage.toLocaleString('ja-JP')}`, `${ev.medal.name} +${r.medals.total}${r.medals.bonusPct ? `(特効 +${r.medals.bonusPct}%)` : ''}`,
+      ...(killed ? [`撃破！ 強敵が Lv${lv + 1} になった`] : []),
+      ...(r.firstKill ? [`初撃破ボーナス ${ev.medal.name} +${r.firstKill.medals}${r.firstKill.stones ? `・星片 +${r.firstKill.stones}` : ''}`] : [])].join('・');
+  };
+  runCpuBattle({
+    state, smart: 1, back: 'event', leaveLabel: 'イベントにもどる', retry: () => startRaid(ev), retryLabel: 'もう一度挑む',
+    surrenderText: '挑戦をやめますか？ ここまでのダメージは強敵に残ります', afterLeave: drawEvent,
+    onEnd: settleRaid, onSurrender: settleRaid,
+  });
 }
 function drawUpgrade() {
   const shown = Object.keys(CHARACTERS).filter(id => !CHARACTERS[id].hidden);

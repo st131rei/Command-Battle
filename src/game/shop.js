@@ -3,8 +3,10 @@ import { COSMETICS } from '../data/cosmetics.js';
 // ショップ(2026-12-16): 見た目を飴で買う・使う(DOM に触れない)。勝敗に関わる値には触らない
 // save.cosmetics = { owned: [id...], equip: { title, bg, mat } }。古いセーブには項目が無い(読むときに整える)
 export const EQUIP_KINDS = ['title', 'bg', 'mat'];
+export const COSTUME_KIND = 'costume';
 const isObj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const known = id => typeof id === 'string' && Object.hasOwn(COSMETICS, id);
+const okCostume = (id, charId) => known(id) && COSMETICS[id].kind === COSTUME_KIND && COSMETICS[id].charId === charId;
 
 export function normalizeCosmetics(raw) {
   const r = isObj(raw) ? raw : {};
@@ -12,7 +14,10 @@ export function normalizeCosmetics(raw) {
   const owned = Array.isArray(r.owned) ? [...new Set(r.owned.filter(id => typeof id === 'string' && id !== '__proto__'))] : [];
   const e = isObj(r.equip) ? r.equip : {};
   const equip = Object.fromEntries(EQUIP_KINDS.map(k => [k, known(e[k]) && COSMETICS[e[k]].kind === k && owned.includes(e[k]) ? e[k] : '']));
-  return { owned, equip };
+  // コスチューム: { キャラの id: コスチュームの id }。持っていて、そのキャラのものだけ
+  const costume = {};
+  if (isObj(e.costume)) for (const [cid, id] of Object.entries(e.costume)) if (okCostume(id, cid) && owned.includes(id)) costume[cid] = id;
+  return { owned, equip: Object.keys(costume).length ? { ...equip, costume } : equip };
 }
 export const cosmeticsOf = save => normalizeCosmetics(save?.cosmetics);
 
@@ -50,3 +55,21 @@ export const equipped = (save, kind) => cosmeticsOf(save).equip[kind] ?? '';
 export const cosmeticStyle = (save, kind) => { const id = equipped(save, kind); return id ? COSMETICS[id].css || '' : ''; };
 // 使っている称号の文字。無ければ ''
 export const titleText = save => { const id = equipped(save, 'title'); return id ? COSMETICS[id].text : ''; };
+
+// 追加ボイスを持っているか(友人ごと)
+export const hasVoice = (save, friend) => cosmeticsOf(save).owned.some(id => known(id) && COSMETICS[id].kind === 'voice' && COSMETICS[id].friend === friend);
+// コスチュームを使う: id = '' で外す。持っていない・ほかのキャラのものは同じ save
+export function equipCostume(save, charId, id) {
+  if (id !== '' && (!okCostume(id, charId) || !owns(save, id))) return save;
+  const cur = cosmeticsOf(save), costume = { ...(cur.equip.costume || {}) };
+  if (id) costume[charId] = id; else delete costume[charId];
+  return { ...save, cosmetics: { ...cur, equip: { ...cur.equip, costume } } };
+}
+// そのキャラに使っているコスチュームの絵の場所。無ければ ''
+export const costumeOf = (save, charId) => { const id = cosmeticsOf(save).equip.costume?.[charId]; return id ? COSMETICS[id].img || '' : ''; };
+
+// ショップのその種類のタブに並べるもの: 売り物 + イベントなどで手に入れて持っているもの(売らないが、使う・外すはできる)
+export const shelfItems = (save, kind) => {
+  const sale = shopItems(kind);
+  return [...sale, ...cosmeticsOf(save).owned.filter(id => known(id) && COSMETICS[id].kind === kind && !sale.includes(id))];
+};

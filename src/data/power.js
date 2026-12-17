@@ -20,7 +20,10 @@ export const CHAR_RATING = {
   "kazuma-sr": -50,
   "kazuma-ssr": 137,
   "matsumura-sr": -177,
-  "matsumura-ssr": 123
+  "matsumura-ssr": 123,
+  // 限定キャラ(2026-12-16): 自動対戦の勝率(55.4%・34.3%)から近いキャラに合わせた仮の値。power-calibrate.mjs を回したら置き換わる
+  "sugai-ssr-w1": 80,
+  "kinpara-sr-w1": -185
 };
 // ステータス1あたりの値
 export const STAT_VALUE = {

@@ -69,7 +69,7 @@ export function openTeams({ show, getSave, setSave, audio, goGacha = null }) {
       const nm = el('span', 'pi-name');
       // 1行目: レア度と名前、2行目: Lv と戦闘力(名前の長さで折り返さないように分ける)
       const top = el('span', 'pi-top');
-      top.append(el('span', 'rk ' + c.rank.toLowerCase(), c.rank), el('b', null, c.name));
+      top.append(el('span', 'rk ' + c.rank.toLowerCase(), c.rank), el('b', null, c.name), ...(c.limited ? [el('small', 'ltd', '限定')] : []));
       nm.append(top, el('span', 'pw', `Lv${levelOf(save.roster[id].exp).level}・戦闘力 ${powerOf(id, save.roster[id])}`));
       b.append(portrait(unitOf(id), 'face'), nm);
       b.onclick = () => toggle(id);

@@ -1,4 +1,4 @@
-import { CHARACTERS, ROLE_NAMES } from '../data/characters.js';
+import { CHARACTERS, ROLE_NAMES, displayName } from '../data/characters.js';
 import { DEEP } from '../data/deep.js';
 import { STAT_KEYS, GROWTH, levelOf, pointsLeft, statsOf, feedCandy, candyToMax, assign, resetPoints, capOf, autoAssign } from '../game/growth.js';
 import { deepOf } from '../game/deep.js';
@@ -61,7 +61,7 @@ export function openRoster({ show, getSave, setSave, audio, onDeep = null, start
       const pic = el('span', 'cs-pic');
       pic.append(portrait(unitOf(id), 'face'));
       const info = el('span', 'cs-info');
-      info.append(el('span', `rk ${c.rank.toLowerCase()}`, c.rank), el('b', null, c.name), el('small', null, `Lv${levelOf(own.exp).level}${own.awaken ? `・覚醒${own.awaken}` : ''}`), el('small', 'pw', `戦闘力 ${powerOf(id, own)}`));
+      info.append(el('span', `rk ${c.rank.toLowerCase()}`, c.rank), el('b', null, c.name), ...(c.limited ? [el('small', 'ltd', '限定')] : []), el('small', null, `Lv${levelOf(own.exp).level}${own.awaken ? `・覚醒${own.awaken}` : ''}`), el('small', 'pw', `戦闘力 ${powerOf(id, own)}`));
       b.append(pic, info, el('span', `cs-role r-${c.role}`, ROLE_NAMES[c.role] ?? ''));
       b.onclick = () => { audio?.playSe('se-tap'); current = id; render(); };
       onLongPress(b, () => showCharDetail(id, getSave().roster[id]));
@@ -85,7 +85,7 @@ export function openRoster({ show, getSave, setSave, audio, onDeep = null, start
     const id0 = current;
     onLongPress(pic, () => showCharDetail(id0, getSave().roster[id0]));
     const name = el('div', 'cs-name');
-    name.append(el('span', `cs-rank ${c.rank.toLowerCase()}`, c.rank), el('span', `cs-role r-${c.role}`, ROLE_NAMES[c.role] ?? ''), el('b', null, c.name));
+    name.append(el('span', `cs-rank ${c.rank.toLowerCase()}`, c.rank), el('span', `cs-role r-${c.role}`, ROLE_NAMES[c.role] ?? ''), el('b', null, displayName(c)));
     const nav = (dir, cls, label) => {
       const b = el('button', `cs-nav ${cls}`);
       b.setAttribute('aria-label', label);

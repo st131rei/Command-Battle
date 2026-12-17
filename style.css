@@ -597,3 +597,7 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
 
 /* お知らせ */
 .rb-tabs button.new::after { content: 'NEW'; margin-left: 6px; font-size: 10px; color: #ff6b81; }
+
+/* 強敵戦(2026-12-16): 相手が1体なら札を横いっぱいに */
+.enemies.solo { grid-template-columns: minmax(0, 1fr); }
+.enemies.solo .unit.enemy { border-color: rgba(255,210,74,.6); box-shadow: 0 0 2cqw rgba(255,120,60,.35); }

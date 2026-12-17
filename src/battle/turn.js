@@ -6,12 +6,16 @@ import { announceTrait } from './traits.js';
 import { pick } from './rng.js';
 import { BALANCE } from '../data/balance.js';
 
+// このバトルの最終ターン(強敵戦は短い)
+export const lastTurnOf = state => state.lastTurn ?? BALANCE.lastTurn;
+
 function checkWinner(ctx) {
   const { state } = ctx;
   if (state.winner) return true;
   const a = aliveUnits(state, 'A').length, b = aliveUnits(state, 'B').length;
   if (a && b) return false;
-  state.winner = !a && !b ? 'draw' : a ? 'A' : 'B';
+  // 強敵戦: 強敵を倒したら、味方が同時に全滅していても A の勝ち(撃破を取りこぼさない。2026-12-16 レビュー)
+  state.winner = !a && !b ? (state.raid ? 'A' : 'draw') : a ? 'A' : 'B';
   ctx.events.push({ type: 'end', winner: state.winner });
   return true;
 }
@@ -111,7 +115,7 @@ function fireSpecial(ctx, id, cmd, fired, count, extraMult) {
 
 // サドンデス: ダメージが上がるターンの最初に知らせる
 function announceLate(ctx) {
-  const t = ctx.state.turn, { suddenStart, suddenEvery, lastTurn } = BALANCE;
+  const t = ctx.state.turn, { suddenStart, suddenEvery } = BALANCE, lastTurn = lastTurnOf(ctx.state);
   if (t >= suddenStart && t <= lastTurn && (t - suddenStart) % suddenEvery === 0) {
     const ev = { type: 'late', mult: lateMultiplier(t) };
     if (t === suddenStart) ev.first = true;
@@ -138,7 +142,7 @@ export function resolveTurn(input, commands, rng) {
   if (input.winner) return { state: input, events: [] };
   const state = structuredClone(input);
   const ctx = { state, events: [], rng };
-  const { lastTurn } = BALANCE;
+  const lastTurn = lastTurnOf(state);
   announceLate(ctx);
   transfer(ctx);
   const norm = normalizeCommands(state, commands, rng);
@@ -193,6 +197,12 @@ export function resolveTurn(input, commands, rng) {
     }
   }
   if (!state.winner) { endOfTurn(ctx); checkWinner(ctx); }
+  if (!state.winner && state.turn >= lastTurn && state.raid) {
+    // 強敵戦: 判定せず時間切れ。強敵が残っているので B の勝ち扱い
+    ctx.events.push({ type: 'timeUp' });
+    state.winner = 'B';
+    ctx.events.push({ type: 'end', winner: state.winner });
+  }
   if (!state.winner && state.turn >= lastTurn) {
     const j = judge(state);
     ctx.events.push({ type: 'judge', ...j });

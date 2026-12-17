@@ -3,6 +3,7 @@ import { CHARACTERS } from '../data/characters.js';
 import { stonesSpent } from './awaken.js';
 import { normalizeProfile } from './profile.js';
 import { normalizeCosmetics } from './shop.js';
+import { normalizeEvents } from './event.js';
 
 // セーブデータ: 形・端末への保存・書き出し/読み込み(DOM に触れない)
 export const SAVE_KEY = 'cb-save2';   // 2026-12-13 仮キャラのデータを消すため cb-save から変更
@@ -71,6 +72,8 @@ export function normalize(raw) {
     ...normalizeProfile(raw),   // プロフィール・プレイヤーランク・勝敗(2026-12-14)
     // ショップの見た目(2026-12-16)。項目が無い古いセーブには作らない(読むときに cosmeticsOf で空にする)
     ...('cosmetics' in raw ? { cosmetics: normalizeCosmetics(raw.cosmetics) } : {}),
+    // イベントの進み具合(2026-12-16)。同じく項目が無ければ作らない
+    ...('events' in raw ? { events: normalizeEvents(raw.events) } : {}),
   };
 }
 

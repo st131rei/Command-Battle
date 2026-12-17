@@ -1,4 +1,4 @@
-import { CHARACTERS } from '../data/characters.js';
+import { CHARACTERS, regularIds } from '../data/characters.js';
 import { GROWTH, STAT_KEYS, expAt, statsOf, capOf, levelOf } from './growth.js';
 import { powerOf } from './power.js';
 import { META_TEAMS } from '../data/meta-teams.js';
@@ -66,7 +66,7 @@ function closestOwn(id, want) {
 }
 
 function pickTeam(rng) {
-  const ids = Object.keys(CHARACTERS).filter(k => !CHARACTERS[k].hidden);
+  const ids = regularIds();   // 限定キャラは CPU のランダムな相手に出さない(強さの目安を測り直さないため。2026-12-16)
   const t = [], fr = new Set();
   while (t.length < 3) {
     const id = ids[Math.floor(rng() * ids.length)];

@@ -1,3 +1,4 @@
+import { costumeImg } from '../data/cosmetics.js';
 import { CHARACTERS } from '../data/characters.js';
 import { BALANCE } from '../data/balance.js';
 
@@ -10,18 +11,20 @@ function makeUnit(f, side, i) {
     id: side + i, side, charId: f.charId, friend: t.friend, name: t.name, rank: t.rank,
     level: Number.isInteger(f.level) && f.level >= 1 ? f.level : 1,
     trait: t.trait, trait2: t.trait2 ?? null,
-    stats: { ...f.stats }, hp: f.stats.hp, mp: Math.floor(f.stats.mp * Math.min(1, BALANCE.mpStart + deepNum(f, 'mpStart'))),   // MP は最大の半分から(深層解放で増える)
+    stats: { ...f.stats }, hp: Number.isInteger(f.hp) && f.hp > 0 ? Math.min(f.hp, f.stats.hp) : f.stats.hp, mp: Math.floor(f.stats.mp * Math.min(1, BALANCE.mpStart + deepNum(f, 'mpStart'))),   // MP は最大の半分から(深層解放で増える)
     deep: { dmgUp: deepNum(f, 'dmgUp'), dmgDown: deepNum(f, 'dmgDown'), crit: deepNum(f, 'crit'), mpStart: deepNum(f, 'mpStart'), gauge: deepNum(f, 'gauge') },
     gauge: 0, gaugeMax: t.gaugeMax,
     mods: [], dots: [], guarding: false, countering: false,
     healBlock: 0, guardMult: 1, guardWide: false,
     caffeine: 0,   // カフェインチャージを使った回数(中毒で 0 に戻る)
     traitUsed: false, alive: true,
+    ...(costumeImg(f.costume, f.charId) ? { costume: f.costume } : {}),   // コスチューム(見た目だけ。相手の画面にも出る)
   };
 }
 
-// Fighter = { charId, stats, level? }(育成・愛情度の補正後の値。level が無い・不正なら 1)
-export function createBattle(teamA, teamB) {
+// Fighter = { charId, stats, level?, hp? }(育成・愛情度の補正後の値。level が無い・不正なら 1。hp は始まりの HP)(f.hp は最大以下の正の整数のときだけ。強敵戦の続き)
+// opts(2026-12-16 強敵戦): lastTurn = このバトルの最終ターン、raid = 最終ターンの終わりに判定せず時間切れ(B の勝ち扱い)
+export function createBattle(teamA, teamB, opts = {}) {
   const units = [...teamA.map((f, i) => makeUnit(f, 'A', i)), ...teamB.map((f, i) => makeUnit(f, 'B', i))];
   // 特性「予習済み」: その側の全員の必殺ゲージを最初からためておく(同じ側に何人いても1回)
   for (const side of ['A', 'B']) {
@@ -29,7 +32,9 @@ export function createBattle(teamA, teamB) {
     if (!mine.some(u => u.trait === 'prepared')) continue;
     for (const u of mine) u.gauge = Math.min(u.gaugeMax, u.gauge + BALANCE.preparedGauge);
   }
-  return { turn: 1, units, winner: null };
+  return { turn: 1, units, winner: null,
+    ...(Number.isInteger(opts.lastTurn) && opts.lastTurn > 0 ? { lastTurn: opts.lastTurn } : {}),
+    ...(opts.raid ? { raid: true } : {}) };
 }
 
 export const getUnit = (state, id) => state.units.find(u => u.id === id);

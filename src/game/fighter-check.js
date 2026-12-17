@@ -1,3 +1,4 @@
+import { costumeImg } from '../data/cosmetics.js';
 import { CHARACTERS } from '../data/characters.js';
 import { maxStatsOf } from './growth.js';
 
@@ -8,4 +9,5 @@ const STAT_KEYS = ['hp', 'mp', 'atk', 'def', 'spd', 'foc'];
 const withinMax = f => { const m = maxStatsOf(f.charId); return Object.keys(m).every(k => !(k in f.stats) || f.stats[k] <= m[k] + 1); };
 export const knownFighter = f => Object.hasOwn(CHARACTERS, f.charId) && !CHARACTERS[f.charId].hidden
   && STAT_KEYS.every(k => typeof f.stats[k] === 'number' && Number.isFinite(f.stats[k]) && f.stats[k] >= 0)
-  && withinMax(f) && f.deep === undefined;
+  && withinMax(f) && f.deep === undefined
+  && (f.costume === undefined || !!costumeImg(f.costume, f.charId));   // コスチュームはそのカード用のものだけ

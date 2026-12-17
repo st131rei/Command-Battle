@@ -1,4 +1,5 @@
-import { CHARACTERS } from '../data/characters.js';
+import { CHARACTERS, displayName } from '../data/characters.js';
+import { eventOf, countGachaPulls } from '../game/event.js';
 import { pull, banners, rateTable, RATES, PICKUP_SHARE, PICKUP_DAYS } from '../game/gacha.js';
 import { SHARD_PER_STONE } from '../game/awaken.js';
 import { PULL_COST, ownedIds } from '../game/save.js';
@@ -21,7 +22,7 @@ function card(r, i) {
   const c = el('div', `gacha-card ${ch.rank.toLowerCase()} ${r.kind}`);
   const tag = r.kind === 'new' ? 'NEW' : r.kind === 'stone' ? '覚醒石 +1' : r.kind === 'awaken' ? `覚醒 ${r.awaken}` : `経験値 +${r.exp}`;
   const info = el('div', 'gc-info');
-  info.append(el('div', 'rk', ch.rank), el('div', 'nm', ch.name), el('div', 'tag', tag));
+  info.append(el('div', 'rk', ch.rank), el('div', 'nm', displayName(ch)), el('div', 'tag', tag));
   c.append(portrait({ ...ch, charId: r.charId }, 'bust'), info);
   onLongPress(c, () => showCharDetail(r.charId, cardSave?.()?.roster[r.charId]));
   c.style.animationDelay = `${i * 80}ms`;
@@ -42,8 +43,10 @@ function showRates(b) {
   const explain = () => {
     const lines = [
       `「${b.name}」は、SSR・SR のキャラクターと飴が出るガチャです。`,
-      ...(pk ? [`SSR が出たとき、${PICKUP_SHARE * 100}% の確率でピックアップの「${pk.name}(SSR)」になります。`,
-        `ピックアップのキャラクターは ${PICKUP_DAYS} 日ごとに入れ替わります(${fmtUntil(b.until)})。`] : ['すべてのキャラクターが同じ確率で出ます。']),
+      ...(pk ? [`SSR が出たとき、${PICKUP_SHARE * 100}% の確率でピックアップの「${displayName(pk)}(SSR)」になります。`,
+        ...(b.srPickup ? [`SR が出たとき、${Math.round(b.srShare * 100)}% の確率でピックアップの「${displayName(CHARACTERS[b.srPickup])}(SR)」になります。`,
+          `限定キャラクターはこのガチャ(${fmtUntil(b.until)})とイベントの交換所でだけ手に入ります。`]
+          : [`ピックアップのキャラクターは ${PICKUP_DAYS} 日ごとに入れ替わります(${fmtUntil(b.until)})。`])] : ['すべてのキャラクターが同じ確率で出ます。']),
       '1回引くは星片 10、10回引くは星片 100 です。',
       '「10回引く」の10回目は、SR 以上のキャラクターが必ず出ます。',
       '持っていないキャラクターが出たら、手持ちに加わります。',
@@ -55,15 +58,15 @@ function showRates(b) {
     body.replaceChildren(el('div', 'gd-h', 'ガチャ概要'), ...lines.map(t => el('p', 'gd-p', '・' + t)));
   };
   const rates = () => {
-    const t = rateTable(b.pickup);
+    const t = rateTable(b.pickup, b.srPickup, b.srShare);
     const head = (title, x) => {
       const d = el('div', 'gd-sum');
       d.append(el('span', null, `SSR ${pct(x.SSR)}`), el('span', null, `SR ${pct(x.SR)}`), ...(x.candy ? [el('span', null, `飴 ${pct(x.candy)}`)] : []));
       return [el('div', 'gd-h', title), d];
     };
     const list = x => x.chars.map(c => {
-      const ch = CHARACTERS[c.id], row = el('div', 'gd-row' + (c.id === b.pickup ? ' pk' : ''));
-      row.append(el('span', 'rk ' + ch.rank.toLowerCase(), ch.rank), el('span', 'gd-nm', ch.name + (c.id === b.pickup ? '(ピックアップ)' : '')), el('span', 'gd-rate', pct(c.rate)));
+      const ch = CHARACTERS[c.id], row = el('div', 'gd-row' + (c.id === b.pickup || c.id === b.srPickup ? ' pk' : ''));
+      row.append(el('span', 'rk ' + ch.rank.toLowerCase(), ch.rank), el('span', 'gd-nm', displayName(ch) + (c.id === b.pickup || c.id === b.srPickup ? '(ピックアップ)' : '')), el('span', 'gd-rate', pct(c.rate)));
       return row;
     });
     body.replaceChildren(...head('「1回引く」と「10回引く」の1〜9回目', t.normal), ...head('「10回引く」の10回目', t.tenth),
@@ -109,9 +112,11 @@ export function openGacha({ show, getSave, setSave, audio, goTeams = null, needT
     $('gs-banner').className = 'gs-banner ' + cur.id;
     $('gs-until').textContent = cur.until ? fmtUntil(cur.until) : '';
     const ch = $('gs-char');
-    ch.replaceChildren(el('span', 'rk ' + c.rank.toLowerCase(), c.rank), el('b', null, c.name));
+    ch.replaceChildren(el('span', 'rk ' + c.rank.toLowerCase(), c.rank), el('b', null, displayName(c)));
     const tr = traitInfo(c.trait);
-    $('gs-desc').textContent = cur.pickup
+    $('gs-desc').textContent = cur.srPickup
+      ? `限定！ SSR「${displayName(c)}」と SR「${displayName(CHARACTERS[cur.srPickup])}」の出る確率アップ！`
+      : cur.pickup
       ? `SSR「${c.name}」の出る確率アップ！ SSR が出たら ${PICKUP_SHARE * 100}% で${c.name}。${tr ? `特性「${tr.name}」。` : ''}`
       : `SSR ${RATES.SSR * 100}%・SR ${RATES.SR * 100}%。すべてのキャラクターが同じ確率で出ます。`;
     fitPanel();
@@ -132,9 +137,11 @@ export function openGacha({ show, getSave, setSave, audio, goTeams = null, needT
     const before = cur.pickup;
     drawBanner();
     if (cur.pickup !== before) { toast('ガチャが入れ替わりました。確かめてから、もう一度押してください'); return; }   // 切り替わった: 新しいガチャを見てから引き直してもらう
-    const r = pull(getSave(), times, Math.random, { pickup: cur.pickup });
+    const r = pull(getSave(), times, Math.random, { pickup: cur.pickup, srPickup: cur.srPickup, srShare: cur.srShare });
     if (!r.results) return;
-    setSave(r.save);
+    // 限定ガチャはイベントのミッション(限定ガチャを引く)に数える
+    const ev = cur.ev ? eventOf(cur.ev) : null;
+    setSave(ev ? countGachaPulls(r.save, ev, times) : r.save);
     $('gacha-results').replaceChildren(...r.results.map(card));
     $('gacha-results').classList.toggle('one', times === 1);
     $('gacha-result-ov').hidden = false;

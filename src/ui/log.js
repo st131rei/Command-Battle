@@ -61,6 +61,7 @@ export function formatEvent(e, state, mySide) {
       return e.addicted ? line(`${n(e.unit)}はカフェイン中毒になった`, 'bad') : line(`${n(e.unit)}のカフェイン ${e.count}/${BALANCE.caffeineLimit}`, 'info');
     case 'late': return line(`${lateTitle(e)}ダメージ量が${e.mult}倍になる！`, 'combo');
     case 'judge': return line(judgeText(e, mySide), 'combo');
+    case 'timeUp': return line('時間切れ！', 'combo');
     case 'faint': return line(`${n(e.unit)}は倒れた`, 'bad');
     case 'mod': {
       const up = e.mult > 1;
