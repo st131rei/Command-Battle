@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { COSMETICS, costumeImg } from '../src/data/cosmetics.js';
 import { shopItems, equipCostume, grantCosmetic } from '../src/game/shop.js';
 import { fightersOf } from '../src/game/teams.js';
@@ -18,16 +19,17 @@ const withTeam = (ids, extra = s => s) => {
   return extra({ ...s, teams: [ids], activeTeam: 0 });
 };
 
-test('コスチューム: 人気の SSR 数枚。決まった1枚のカード用・飴 2000 以上・絵待ちは売り場に出ない', () => {
+test('コスチューム: 人気の SSR 数枚。決まった1枚のカード用・飴 2000 以上・絵があって売り場に出ている', () => {
   const list = costumes();
   assert.ok(list.length >= 3 && list.length <= 5);
   for (const [id, c] of list) {
     assert.match(c.charId, /-ssr$/, id);
     assert.ok(c.price >= 2000, id);
     assert.equal(c.img, `assets/chars/${id}.jpg`, id);
-    assert.equal(c.ready, false, id);
+    assert.notEqual(c.ready, false, id);
+    assert.ok(existsSync(new URL(`../${c.img}`, import.meta.url)), c.img);
   }
-  assert.deepEqual(shopItems('costume'), []);
+  assert.equal(shopItems('costume').length, list.length);
 });
 
 test('コスチューム: costumeImg は、そのカード用のときだけ絵の場所を返す', () => {

@@ -8,7 +8,7 @@ const title = (text, price) => ({ kind: 'title', name: text, text, price });
 const look = (kind, name, price, css) => ({ kind, name, price, css });
 
 // 値段(2026-12-16 見直し): 称号は 200〜600、背景は 500〜、プレイマットは 1000〜
-const costume = (charId, name, price) => ({ kind: 'costume', name, price, charId, ready: false });
+const costume = (charId, name, price) => ({ kind: 'costume', name, price, charId });   // 絵は 2026-12-17 にそろった(Codex で作成)
 export const COSMETICS = {
   // ---- 称号(文字だけ) ----
   't-rookie': title('駆け出し', 200),
