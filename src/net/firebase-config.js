@@ -8,14 +8,14 @@ export const PROD = Object.freeze({
   messagingSenderId: '798688555167',
   appId: '1:798688555167:web:e787f2d754b27ec3c832aa',
 });
-// 開発用プロジェクト。ここに入れる: Firebase コンソールの「プロジェクトの設定 → マイアプリ」の値(まだもらっていないので仮の値)
+// 開発用プロジェクト command-battle-dev(2026-12-17 ユーザーからもらった値)
 export const DEV = Object.freeze({
-  apiKey: 'DEV-API-KEY',
+  apiKey: 'AIzaSyCrMGKgux3AJHG1I_GQf4NTurTwKq7QXKU',
   authDomain: 'command-battle-dev.firebaseapp.com',
   projectId: 'command-battle-dev',
   storageBucket: 'command-battle-dev.firebasestorage.app',
-  messagingSenderId: '000000000000',
-  appId: '1:000000000000:web:0000000000000000',
+  messagingSenderId: '178164594394',
+  appId: '1:178164594394:web:72d5219a8f8eba6dd297e3',
 });
 
 // dev. で始まるホスト(Cloudflare Pages の dev ブランチ)・localhost・127.0.0.1 は DEV、それ以外はすべて PROD
