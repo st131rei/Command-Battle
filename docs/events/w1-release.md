@@ -11,6 +11,8 @@
 | `assets/chars/boss-w1.jpg` | 強敵「ゴーレムキーパー」〈鉄壁の守護神〉: 石でできた巨大なゴールキーパー | イベント画面・強敵戦の札 |
 
 絵の形は今のキャラ絵と同じ(縦長・顔が上 1/3)。
+
+声(2026-12-17 追加): 限定2人は別の声 `assets/voice/sugai-w1/`・`assets/voice/kinpara-w1/`(各9本)、強敵のうなり `assets/voice/boss-w1/`(8本)。台本と作り方は `docs/voice/limited-w1.md`。**声がそろったらイベントを始める**(ユーザー)。
 絵と覚醒石は 2026-12-17 にそろった(Codex で作成。キャラ絵は `scripts/art-to-jpg.ps1`、覚醒石は `scripts/stone-from-art.ps1` で変換)。コスチュームの絵もそろい、売り場に出した。
 
 ## 2. Claude の作業
