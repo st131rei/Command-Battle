@@ -1,18 +1,11 @@
 // Firebase(匿名ログイン + 任意の Google 連携 + Firestore)のアダプタ。2026-12-14
 // SDK は Google の配布サーバーから読み込む(2026-12-16 から、セーブのクラウド化のため起動時に必ず読み込む)
-// 設定の値はブラウザに公開する前提のもの。データはサーバーのルール(firestore.rules)で守る
 import { methodsOf, loginEmail } from './account.js';
+import { pickConfig } from './firebase-config.js';
 
 const V = '12.12.0';
 const SDK = name => `https://www.gstatic.com/firebasejs/${V}/firebase-${name}.js`;
-const CONFIG = {
-  apiKey: 'AIzaSyCm-sTahGKLh0ITEmNRkd1sd5DVDNUgkWA',
-  authDomain: 'ursula-fight.firebaseapp.com',
-  projectId: 'ursula-fight',
-  storageBucket: 'ursula-fight.firebasestorage.app',
-  messagingSenderId: '798688555167',
-  appId: '1:798688555167:web:e787f2d754b27ec3c832aa',
-};
+const CONFIG = pickConfig(globalThis.location?.hostname);   // 本番 / 開発用(firebase-config.js)
 
 let ready = null;
 // { A: auth モジュール, F: firestore モジュール, auth, db }

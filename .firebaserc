@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "dev": "command-battle-dev",
+    "prod": "ursula-fight"
+  }
+}
