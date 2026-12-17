@@ -24,7 +24,7 @@
    firebase deploy --only firestore:rules -P dev
    ```
 6. 下の「スマホで確かめる」。
-7. 問題がなければ、本番のルール公開(`firebase deploy --only firestore:rules -P prod`)と、`dev` を `main` へマージ。
+7. 問題がなければ、本番のルール公開(`firebase deploy --only firestore:rules -P prod`)と、`dev` を `main` へマージ。マージのときに、お知らせ `cloudsave` の id・日付を公開日に直し、版の印を上げる。
 
 ## スマホで確かめる(設計書「確かめること」)
 すべて `https://dev.<プロジェクト名>.pages.dev` で行う。

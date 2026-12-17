@@ -2,6 +2,7 @@ import * as fb from '../net/firebase.js';
 import { CHARACTERS } from '../data/characters.js';
 import { rankOf, MODES } from '../game/profile.js';
 import { profileBadge } from './profile-screen.js';
+import { titleText } from '../game/shop.js';
 import { makeFriendCode, normalizeFriendCode, formatCode, cleanName, pairId, isOnline, defenseOf, validDefense, tally, recordText, inviteFresh, HEARTBEAT_MS, LIST_REFRESH_MS, NAME_MAX } from '../game/friends.js';
 import { $, el } from './dom.js';
 
@@ -34,7 +35,8 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
     const s = getSave(), d = defenseOf(s);
     const key = JSON.stringify(d);
     // プロフィール(アイコン・一言・ランク・勝敗)もフレンドに見せる
-    const pub = { icon: s.profile.icon, comment: s.profile.comment, rank: rankOf(s.playerExp).rank, records: Object.fromEntries(MODES.map(m => [m, s.records[m]])) };
+    // 称号(2026-12-17)。Firestore のルールに title を足して公開済み
+    const pub = { icon: s.profile.icon, comment: s.profile.comment, rank: rankOf(s.playerExp).rank, records: Object.fromEntries(MODES.map(m => [m, s.records[m]])), title: titleText(s) };
     const data = { seen: Date.now(), pub };
     if (s.profile.name && s.profile.name !== profile.name) { data.name = s.profile.name; profile = { ...profile, name: s.profile.name }; }
     if (key !== lastDefense) data.defense = d;
@@ -260,7 +262,8 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
       const row = el('div', 'fr-row');
       const head = el('div', 'fr-head');
       const pub = f.pub;
-      const badge = profileBadge({ name: f.name, icon: typeof pub.icon === 'string' && Object.hasOwn(CHARACTERS, pub.icon) && !CHARACTERS[pub.icon].hidden ? pub.icon : '' }, Number.isInteger(pub.rank) ? pub.rank : 1);
+      const badge = profileBadge({ name: f.name, icon: typeof pub.icon === 'string' && Object.hasOwn(CHARACTERS, pub.icon) && !CHARACTERS[pub.icon].hidden ? pub.icon : '' }, Number.isInteger(pub.rank) ? pub.rank : 1,
+        typeof pub.title === 'string' ? pub.title.slice(0, 12) : '');
       head.append(el('span', 'fr-dot' + (on ? ' on' : ''), ''), badge, el('span', 'fr-on', on ? 'オンライン' : 'オフライン'));
       if (typeof pub.comment === 'string' && pub.comment) head.append(el('span', 'fr-cm', `「${pub.comment.slice(0, 20)}」`));
       const team = el('div', 'fr-team', f.defense

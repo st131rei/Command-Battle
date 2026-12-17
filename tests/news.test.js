@@ -59,8 +59,9 @@ test('お知らせ: メニューの更新に混ざっていたフレンドの読
 });
 
 test('お知らせ: 先頭はセーブのクラウド化(新機能)', () => {
-  assert.equal(NEWS[0].id, '2026-12-16-cloudsave');
+  assert.equal(NEWS[0].id, '2026-12-17-cloudsave');
   assert.equal(NEWS[0].cat, 'feature');
   assert.ok(NEWS[0].body.some(t => t.includes('名前とパスワード')));
-  assert.equal(NEWS[1].id, '2026-12-16-shopprice');
+  assert.equal(NEWS[1].id, '2026-12-17-title');
+  assert.equal(NEWS[2].id, '2026-12-16-shopprice');
 });
