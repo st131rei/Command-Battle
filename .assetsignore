@@ -1,0 +1,20 @@
+# Cloudflare に上げないもの(ゲームに要らないもの)。書き方は .gitignore と同じ
+.git
+.github
+node_modules
+.wrangler
+wrangler.jsonc
+.assetsignore
+.gitignore
+.devflow-verify.json
+.firebaserc
+firebase.json
+firestore.rules
+package.json
+package-lock.json
+bun.lock
+bun.lockb
+docs
+scripts
+tests
+*.md
