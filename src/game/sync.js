@@ -107,6 +107,7 @@ export function createSyncer({ send, now = Date.now, setTimer = setTimeout, clea
     stop() { stopped = true; cancel(); },
     resume() { stopped = false; },
     dirty: () => dirty,
+    busy: () => sending !== null,
     now,
   };
 }

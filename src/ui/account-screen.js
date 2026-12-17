@@ -366,6 +366,8 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
     // 送れなかったら切り替えない(切り替えた先のデータで、送っていない分の端末のセーブが置き換わるため。2026-12-18 レビュー)
     if (live) {
       try { await withTimeout(syncer.settle(), CONNECT_TIMEOUT_MS); } catch { const e = new Error('unsynced'); e.code = 'unsynced'; throw e; }
+      // 待っている間に変わった分があれば、止めずに断る(止める直前にもう一度確かめる)
+      if (syncer.dirty() || syncer.busy()) { const e = new Error('unsynced'); e.code = 'unsynced'; throw e; }
     }
     live = false; syncer.stop(); unwatch?.(); unwatch = null;
   }
