@@ -155,7 +155,7 @@ export function openGacha({ show, getSave, setSave, audio, goTeams = null, needT
   $('gacha-10').onclick = () => go(10);
   $('gacha-result-close').onclick = () => { $('gacha-result-ov').hidden = true; };
   $('gacha-result-teams').onclick = () => { $('gacha-result-ov').hidden = true; audio?.playSe('se-tap'); goTeams?.(); };
-  $('gs-get').onclick = () => showCharDetail(cur.main, null, { max: true, title: '獲得詳細' });
+  $('gs-get').onclick = () => showCharDetail(cur.main, null, { max: true, title: '獲得詳細', choices: [cur.main, cur.pickup, cur.srPickup].filter((id, i, a) => id && a.indexOf(id) === i) });
   $('gs-rates').onclick = () => showRates(cur);
   $('gacha-result-ov').hidden = true;
   $('gacha-results').replaceChildren();

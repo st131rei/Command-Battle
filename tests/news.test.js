@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { unreadCount, NEWS, NEWS_CATS, newsOf } from '../src/game/news.js';
+import { EVENTS } from '../src/data/events.js';
 
 const list = [{ id: 'c' }, { id: 'b' }, { id: 'a' }];   // 新しい順
 
@@ -59,8 +60,13 @@ test('お知らせ: メニューの更新に混ざっていたフレンドの読
 });
 
 test('お知らせ(2026-12-18 dev): 先頭はイベント開催(開催情報)、ショップの分類(仕様変更)、長押しの連携ボーナス(新機能)、Google ボタン(バグ修正)', () => {
-  assert.deepEqual(NEWS.slice(0, 4).map(n => [n.id, n.cat]), [
-    ['2026-12-18-event-w1', 'event'], ['2026-12-18-shoptabs', 'change'], ['2026-12-18-combodetail', 'feature'], ['2026-12-18-googlebtn', 'fix']]);
+  // イベントのお知らせの日付は開始日に合わせて変える(docs/events/w1-release.md)ので、id は「<date>-event-w1」で、date は開始日(JST)
+  assert.equal(NEWS[0].id, `${NEWS[0].date}-event-w1`);
+  assert.equal(NEWS[0].cat, 'event');
+  const w1 = EVENTS.find(e => e.id === 'w1');
+  if (w1.start) assert.equal(NEWS[0].date, new Date(w1.start + 9 * 3600 * 1000).toISOString().slice(0, 10));
+  assert.deepEqual(NEWS.slice(1, 4).map(n => [n.id, n.cat]), [
+    ['2026-12-18-shoptabs', 'change'], ['2026-12-18-combodetail', 'feature'], ['2026-12-18-googlebtn', 'fix']]);
   const ev = NEWS[0].body.join('');
   for (const w of ['ミッション', '交換所', '限定ガチャ', '特効', '3日間']) assert.ok(ev.includes(w), w);
 });

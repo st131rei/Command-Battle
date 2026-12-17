@@ -60,7 +60,15 @@ export function showCharDetail(charId, own = null, opts = {}) {
   const bonus = c.skills[3].combo ? [el('div', 'cd-row', `「${c.skills[3].name}」に ${c.skills[3].combo.text}`)] : [];
   const note = opts.max ? [el('div', 'cd-note', '※ Lv50・覚醒5 で、それぞれのステータスにポイントを上限まで振ったときの値です(ポイントの合計には上限があるので、全部同時には届きません)')] : [];
   if (opts.title) box.classList.add('titled');
-  main.append(...(opts.title ? [el('div', 'cd-head', opts.title)] : []), h, power, stats, ...note, sec('特性', traits.length ? traits : [el('div', 'cd-row', 'なし')]), sec('技', skills),
+  // opts.choices: 切り替えて見られるキャラ(ガチャのピックアップが2人いるときなど。2026-12-18)
+  const choices = (opts.choices || []).filter(id => CHARACTERS[id]);
+  const pick = el('div', 'cd-choices');
+  for (const id of choices.length > 1 ? choices : []) {
+    const b = el('button', 'cd-choice' + (id === charId ? ' on' : ''), `${CHARACTERS[id].rank} ${displayName(CHARACTERS[id])}`);
+    b.onclick = () => { if (id !== charId) { ov.remove(); showCharDetail(id, own, opts); } };
+    pick.append(b);
+  }
+  main.append(...(opts.title ? [el('div', 'cd-head', opts.title)] : []), ...(pick.childElementCount ? [pick] : []), h, power, stats, ...note, sec('特性', traits.length ? traits : [el('div', 'cd-row', 'なし')]), sec('技', skills),
     sec('連携ボーナス(仲間と同じターンに必殺技)', bonus.length ? bonus : [el('div', 'cd-row', 'なし')]));
   const close = el('button', 'n-iconbtn cd-x');
   close.setAttribute('aria-label', '閉じる');
