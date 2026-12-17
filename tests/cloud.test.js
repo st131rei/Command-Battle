@@ -290,3 +290,14 @@ test('送る: stop したら、もう送らない(別の端末で開かれたと
 test('authMessage: 送れていない分があって切り替えをやめたとき(2026-12-18 レビュー)', () => {
   assert.match(authMessage({ code: 'unsynced' }), /まだ送れていない/);
 });
+
+test('createSyncer.settle: 送っている最中の分が届くまで待ち、失敗なら投げる(2026-12-18 レビュー)', async () => {
+  let release, fail = false, n = 0;
+  const s = createSyncer({ send: () => { n++; return new Promise((ok, ng) => { release = () => (fail ? ng(new Error('x')) : ok()); }); }, setTimer: () => 1, clearTimer: () => {} });
+  s.changed(); const f = s.flush().catch(() => {});
+  let done = false; const st = s.settle().then(() => { done = true; });
+  await Promise.resolve(); assert.equal(done, false);   // 送っている最中は戻らない
+  release(); await f; await st; assert.equal(done, true); assert.equal(n, 1);
+  fail = true; s.changed(); const st2 = s.settle(); await Promise.resolve(); release();
+  await assert.rejects(st2);
+});

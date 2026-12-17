@@ -93,6 +93,15 @@ export function createSyncer({ send, now = Date.now, setTimer = setTimeout, clea
       else if (!sending && fails === 0) later();
     },
     flush,
+    // 送っている最中の分も、まだ送っていない分も、全部届くまで待つ。届かなければ投げる(アカウントを切り替える前。2026-12-18 レビュー)
+    async settle() {
+      for (let i = 0; i < 5; i++) {
+        if (sending) { await sending; continue; }
+        if (!dirty) return;
+        await flush();
+      }
+      if (sending || dirty) throw new Error('unsynced');
+    },
     // 前の書き込みが届いた・電波が戻った: 間を空けるのをやめて、変更があればすぐ送る
     kick() { fails = 0; if (dirty && !stopped) flush().catch(() => {}); },
     stop() { stopped = true; cancel(); },
