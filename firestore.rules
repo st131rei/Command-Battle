@@ -50,6 +50,19 @@ service cloud.firestore {
         allow update: if false;
       }
 
+      match /private/{doc} {
+        allow read: if signedIn() && me() == uid;
+        allow write: if signedIn() && me() == uid && doc == 'session'
+          && request.resource.data.keys().hasOnly(['device', 'at'])
+          && str(request.resource.data.device, 40) && request.resource.data.at == request.time;
+        allow write: if signedIn() && me() == uid && doc == 'save'
+          && request.resource.data.keys().hasOnly(['data', 'v', 'at', 'device'])
+          && request.resource.data.device == getAfter(/databases/$(database)/documents/users/$(uid)/private/session).data.device
+          && str(request.resource.data.data, 200000)
+          && request.resource.data.v is int
+          && request.resource.data.at == request.time;
+      }
+
       match /requests/{from} {
         allow read: if signedIn() && (me() == uid || me() == from);
         allow create: if signedIn() && me() == from && uid != from

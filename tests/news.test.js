@@ -58,10 +58,11 @@ test('お知らせ: メニューの更新に混ざっていたフレンドの読
   assert.equal(NEWS.find(n => n.id === '2026-12-15-friendfix').cat, 'fix');
 });
 
-test('お知らせ: 先頭はショップの値段の見直し(仕様変更)、その次がショップ(新機能)', () => {
-  assert.equal(NEWS[0].id, '2026-12-16-shopprice');
-  assert.equal(NEWS[0].cat, 'change');
-  assert.ok(NEWS[0].body.some(t => t.includes('200〜600')));
-  assert.equal(NEWS[1].id, '2026-12-16-shop');
-  assert.equal(NEWS[1].cat, 'feature');
+test('お知らせ: 先頭は称号のフレンド表示(新機能)、その次がショップの値段の見直し(仕様変更)', () => {
+  assert.equal(NEWS[0].id, '2026-12-17-title');
+  assert.equal(NEWS[0].cat, 'feature');
+  assert.ok(NEWS[0].body.some(t => t.includes('フレンド')));
+  assert.equal(NEWS[1].id, '2026-12-16-shopprice');
+  assert.equal(NEWS[1].cat, 'change');
+  assert.equal(NEWS[2].id, '2026-12-16-shop');
 });

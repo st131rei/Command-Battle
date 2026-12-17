@@ -36,7 +36,7 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
     const s = getSave(), d = defenseOf(s);
     const key = JSON.stringify(d);
     // プロフィール(アイコン・一言・ランク・勝敗)もフレンドに見せる
-    // 称号(2026-12-16)は Firestore のルールに title を足してから(ルールより先に送るとプロフィールの書き込みが拒否される)
+    // 称号(2026-12-17)。Firestore のルールに title を足して公開済み
     const pub = { icon: s.profile.icon, comment: s.profile.comment, rank: rankOf(s.playerExp).rank, records: Object.fromEntries(MODES.map(m => [m, s.records[m]])), title: titleText(s) };
     const data = { seen: Date.now(), pub };
     if (s.profile.name && s.profile.name !== profile.name) { data.name = s.profile.name; profile = { ...profile, name: s.profile.name }; }

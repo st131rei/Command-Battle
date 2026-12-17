@@ -5,6 +5,10 @@ export const NEWS_CATS = { feature: '新機能', event: '開催情報', fix: '�
 export const newsOf = (news, cat) => (cat === 'all' ? news : news.filter(n => n.cat === cat));
 
 export const NEWS = [
+  { id: '2026-12-17-title', date: '2026-12-17', cat: 'feature', title: '称号がフレンドにも見えるように', body: [
+    'ショップで買って「使う」にした称号が、フレンドの一覧のプロフィールの札にも出るようになりました。',
+    'フレンドの画面を開くと、自分の称号がフレンドに送られます。',
+  ] },
   { id: '2026-12-16-shopprice', date: '2026-12-16', cat: 'change', title: 'ショップの値段を見直しました', body: [
     '称号: 飴 200〜600(これまでの4倍)になりました。',
     '背景: 飴 500〜800 になりました。',

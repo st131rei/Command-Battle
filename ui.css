@@ -406,6 +406,8 @@
 .cs-pts { margin-right: auto; font-size: 12px; } .cs-pts.has b { color: #ffd166; }
 .cs-mini { min-height: 28px; padding: 2px 8px; font-size: 12px; }
 .cs-st { display: flex; align-items: center; gap: 4px; min-height: 30px; }
+.cs-deep-tg { gap: 8px; } .cs-deep-tg small { font-size: 11px; color: #8fd0ff; }
+.cs-tg { min-height: 26px; padding: 2px 10px; font-size: 12px; opacity: .7; } .cs-tg.on { opacity: 1; box-shadow: 0 0 8px var(--n-glow, #6cf); }
 .cs-st-name { margin-right: auto; display: flex; gap: 6px; align-items: baseline; font-size: 13px; }
 .cs-st-name small { font-size: 10px; color: #8fd0ff; }
 .cs-st b { min-width: 3.5ch; text-align: right; font-size: 15px; }

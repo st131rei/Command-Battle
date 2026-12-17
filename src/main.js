@@ -34,7 +34,7 @@ import { portrait, setCostumeSource } from './ui/portrait.js';
 import { icon, awakenStone } from './ui/icons.js';
 import { openModal, closeModals } from './ui/modal.js';
 import { homeLinesOf, homeCharId, pickLine, homeVoiceCue } from './game/home.js';
-import { activeTeam, activeSlot, fightersOf, randomTeam } from './game/teams.js';
+import { activeTeam, activeSlot, fightersOf, onlineFightersOf, randomTeam } from './game/teams.js';
 import { $ } from './ui/dom.js';
 import { readText, writeText } from './game/prefs.js';
 
@@ -311,6 +311,8 @@ function renderHomeTeam(warn = '') {
 }
 // 練習・対戦に使うチーム。編成が無ければ null
 const myFighters = () => { const ids = activeTeam(save); return ids ? fightersOf(save, ids) : null; };
+// オンライン対戦(部屋・フレンドのリアルタイム・フレンドの防衛編成)に使うチーム。深層解放は使わない(2026-12-17)
+const myOnlineFighters = () => { const ids = activeTeam(save); return ids ? onlineFightersOf(save, ids) : null; };
 
 // CPU戦: 自分 = A、相手 = B(CPU。Lv に合わせた強さのチームと賢さ)
 // 決着したときの石・レベルの増減(練習・オンライン対戦共通)。結果画面に出す1行を返す
@@ -551,7 +553,7 @@ function loadTurn() {
 function saveTurn(t) { writeText(storage, TURN_KEY, JSON.stringify(t)); }
 // extra: フレンド対戦のときの追加(startOnline の title・onCode・onCleanup・back と、friend: { uid, me })
 function online(mode, initialCode = '', extra = {}) {
-  const team = myFighters();
+  const team = myOnlineFighters();
   if (busyElsewhere()) return;
   if (!team && !initialCode) {
     // バトルの入口から: その場で知らせて、編成へ案内する
@@ -636,7 +638,7 @@ const friends = createFriends({
       turn: () => (inv.turn?.app && inv.turn?.key ? inv.turn : loadTurn()) });
   },
   onTeamBattle: f => {
-    const mine = myFighters();
+    const mine = myOnlineFighters();
     if (!mine) { teamFirst(); return; }
     const record = surrendered => st => {
       addResult(pairId(f.me, f.uid), { mode: 'team', winner: winnerUid(st.winner, { A: f.me, B: f.uid }) }).catch(() => {});
