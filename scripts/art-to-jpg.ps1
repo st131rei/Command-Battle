@@ -1,7 +1,8 @@
 # 生成した立ち絵(1024x1536 の PNG、背景は無地)を、ゲーム用の 512x768 JPEG(背景は黒)にする。2026-12-17
-# 使い方: powershell -File scripts/art-to-jpg.ps1 <入力.png> <出力.jpg> [許容差=40] [-All]
+# 使い方: powershell -File scripts/art-to-jpg.ps1 <入力.png> <出力.jpg> [許容差=40] [-All] [-NoFill]
+# -NoFill: 背景が透明な PNG(友人のキャラ絵の元画像)。塗りつぶさず、黒の上に重ねるだけ
 # 背景: 四隅の色に近い画素を、外側からつながっている所だけ黒にする(人物の中の同じ色は残す)。-All は囲まれた所も含めて全部(人物に背景と同じ色が無いときだけ)
-param([string]$In, [string]$Out, [int]$Tol = 40, [switch]$All)
+param([string]$In, [string]$Out, [int]$Tol = 40, [switch]$All, [switch]$NoFill)
 Add-Type -AssemblyName System.Drawing
 Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
 using System; using System.Collections.Generic; using System.Drawing; using System.Drawing.Imaging; using System.Runtime.InteropServices;
@@ -32,9 +33,11 @@ public static class BgFill {
 $src = [System.Drawing.Bitmap]::FromFile((Resolve-Path $In))
 $full = New-Object System.Drawing.Bitmap($src.Width, $src.Height, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
 $g = [System.Drawing.Graphics]::FromImage($full); $g.DrawImage($src, 0, 0, $src.Width, $src.Height); $g.Dispose(); $src.Dispose()
-[BgFill]::Run($full, $Tol, [bool]$All)
-$small = New-Object System.Drawing.Bitmap(512, 768)
+if (-not $NoFill) { [BgFill]::Run($full, $Tol, [bool]$All) }
+# 黒の上に重ねる(半透明の所をそのまま JPEG にすると、透明度が捨てられて明るい斑点になる。2026-12-17)
+$small = New-Object System.Drawing.Bitmap(512, 768, [System.Drawing.Imaging.PixelFormat]::Format24bppRgb)
 $g = [System.Drawing.Graphics]::FromImage($small)
+$g.Clear([System.Drawing.Color]::Black)
 $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
 $g.DrawImage($full, 0, 0, 512, 768); $g.Dispose(); $full.Dispose()
 $enc = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' }
