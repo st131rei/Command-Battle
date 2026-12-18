@@ -1,5 +1,6 @@
 import { el } from './dom.js';
 import { portrait } from './portrait.js';
+import { onLongPress, showCharDetail } from './char-detail.js';
 import { TOWER } from '../data/tower.js';
 import { CHARACTERS } from '../data/characters.js';
 import { activeTeam } from '../game/teams.js';
@@ -12,19 +13,29 @@ export function towerSelection(save, n = Math.min(TOWER.floors, (save.tower?.bes
   return { n, problem, disabled: !!problem };
 }
 
-function faces(ids) {
+// grow があれば長押しで詳細(その場で育てられる。自分の編成だけ。2026-12-18)
+function faces(ids, grow = null) {
   const row = el('div', 'practice-team tower-faces');
-  for (const charId of ids) row.append(portrait({ ...CHARACTERS[charId], charId }, 'bust'));
+  for (const charId of ids) {
+    const p = portrait({ ...CHARACTERS[charId], charId }, 'bust');
+    if (grow) onLongPress(p, () => showCharDetail(charId, grow.getSave().roster[charId], { grow }));
+    row.append(p);
+  }
   return row;
 }
 
-export function openTower({ getSave, onChallenge, onTeams }) {
+export function openTower({ getSave, setSave = null, audio = null, onChallenge, onTeams }) {
   const list = el('div', 'tower-list');
   const detail = el('div', 'tower-detail');
   document.getElementById('tower').replaceChildren(list, detail);
   const save = getSave();
   const cleared = n => save.tower?.cleared.includes(n);
+  // 長押しで育てたら、今の階を描き直す(戦闘力の縛りの判定が変わるので)
+  let cur = 0;
+  const grow = setSave ? { getSave, setSave, audio, onChange: () => select(cur) } : null;
   function select(n) {
+    cur = n;
+    const save = getSave();
     const { problem, disabled } = towerSelection(save, n);
     const { boss, rule, reward } = floorOf(n);
     const enemy = buildTowerTeam(n);
@@ -39,7 +50,7 @@ export function openTower({ getSave, onChallenge, onTeams }) {
     const fight = el('button', 'n-btn primary p-start', '挑む');
     fight.disabled = disabled;
     fight.onclick = () => onChallenge(n);
-    mine.append(el('b', 'n-tag cyan', '使う編成'), faces(activeTeam(save) || []),
+    mine.append(el('b', 'n-tag cyan', '使う編成'), faces(activeTeam(save) || [], grow),
       el('small', 'tower-warning', problem), edit, fight);
     detail.replaceChildren(foe, mine);
     Array.from(list.children).forEach((b, i) => b.setAttribute('aria-pressed', String(i + 1 === n)));

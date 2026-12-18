@@ -6,6 +6,7 @@ import { powerOfStats } from '../game/power.js';
 import { portrait } from './portrait.js';
 import { icon } from './icons.js';
 import { el } from './dom.js';
+import { openLevel, openAwaken, openPoints, growMarks } from './grow-pop.js';
 
 // ガチャ・キャラ・編成の画面で使うキャラ詳細(長押しで開く)。バトル中の詳細とは別(こちらは px で組む)
 const LABEL = { hp: 'HP', mp: 'MP', atk: '攻撃', def: '防御', spd: '素早さ', foc: '集中' };
@@ -32,51 +33,82 @@ export function onLongPress(node, onLong) {
 
 // own: 手持ちのデータ(育成後のステータスで出す)。無ければ Lv1 の基本値
 // opts.max: ガチャの「獲得詳細」。Lv50・覚醒5 の理論値で出す
+// opts.grow: { getSave, setSave, audio, onChange }。Lv強化・覚醒・ステータスのボタンを出し、その場で育てられる
+//   (編成・バトル前の画面で長押し。画面は移らない。2026-12-18)。onChange は育てたあと下の画面を描き直すため
 export function showCharDetail(charId, own = null, opts = {}) {
   const c = CHARACTERS[charId];
   if (!c) return;
-  const st = opts.max ? maxStatsOf(charId) : own ? statsOf(charId, own) : { ...c.base };
   const ov = el('div', 'cd-overlay');
   const box = el('div', 'cd-box');
-  const pic = el('div', 'cd-pic');
-  pic.append(portrait({ ...c, charId }, 'bust'));
-  const main = el('div', 'cd-main');
-  const h = el('h3');
-  h.append(el('span', 'rk ' + c.rank.toLowerCase(), c.rank + ' '), document.createTextNode(displayName(c)),
-    el('small', null, opts.max ? `  Lv${GROWTH.maxLevel}/${GROWTH.maxLevel}  覚醒5/5  必殺ゲージ ${c.gaugeMax}` : `  Lv${own ? levelOf(own.exp).level : 1}${own?.awaken ? ` 覚醒${own.awaken}` : ''}  必殺ゲージ ${c.gaugeMax}`));
-  const power = el('div', 'cd-power');
-  power.append(el('span', null, opts.max ? '戦闘力(理論値)' : '戦闘力'), el('b', null, String(powerOfStats(charId, st, own && !opts.max ? deepEffects(own) : null))));
-  const stats = el('div', 'cd-stats');
-  for (const k of STAT_KEYS) { const r = el('div'); r.append(el('span', null, LABEL[k]), el('b', null, String(st[k]))); stats.append(r); }
-  const sec = (title, rows) => { const d = el('div', 'cd-sec'); d.append(el('div', 'cd-title', title), ...rows); return d; };
-  const traits = [c.trait, c.trait2].map(traitInfo).filter(Boolean).map(t => el('div', 'cd-row', `${t.name}: ${t.text}`));
-  const skills = c.skills.map((sk, i) => {
-    const r = el('div', 'cd-skill' + (i === 3 ? ' sp' : ''));
-    const top = el('div', 'cd-sk-top');
-    top.append(el('b', null, (i === 3 ? '必殺 ' : '') + sk.name), el('span', null, i === 3 ? `ゲージ ${c.gaugeMax}` : sk.mp ? `MP ${sk.mp}` : 'MP 0'));
-    r.append(top, el('div', null, describeSkill(sk)));
-    return r;
-  });
-  const bonus = c.skills[3].combo ? [el('div', 'cd-row', `「${c.skills[3].name}」に ${c.skills[3].combo.text}`)] : [];
-  const note = opts.max ? [el('div', 'cd-note', '※ Lv50・覚醒5 で、それぞれのステータスにポイントを上限まで振ったときの値です(ポイントの合計には上限があるので、全部同時には届きません)')] : [];
-  if (opts.title) box.classList.add('titled');
-  // opts.choices: 切り替えて見られるキャラ(ガチャのピックアップが2人いるときなど。2026-12-18)
-  const choices = (opts.choices || []).filter(id => CHARACTERS[id]);
-  const pick = el('div', 'cd-choices');
-  for (const id of choices.length > 1 ? choices : []) {
-    const b = el('button', 'cd-choice' + (id === charId ? ' on' : ''), `${CHARACTERS[id].rank} ${displayName(CHARACTERS[id])}`);
-    b.onclick = () => { if (id !== charId) { ov.remove(); showCharDetail(id, own, opts); } };
-    pick.append(b);
-  }
-  main.append(...(opts.title ? [el('div', 'cd-head', opts.title)] : []), ...(pick.childElementCount ? [pick] : []), h, power, stats, ...note, sec('特性', traits.length ? traits : [el('div', 'cd-row', 'なし')]), sec('技', skills),
-    sec('連携ボーナス(仲間と同じターンに必殺技)', bonus.length ? bonus : [el('div', 'cd-row', 'なし')]));
-  const close = el('button', 'n-iconbtn cd-x');
-  close.setAttribute('aria-label', '閉じる');
-  close.append(icon('close'));
+  const grow = opts.grow && !opts.max ? opts.grow : null;
+  const fill = () => {
+    if (grow) {
+      own = grow.getSave().roster[charId];
+      if (!own) { ov.remove(); return; }
+    }
+    const y = box.querySelector('.cd-main')?.scrollTop || 0;   // 描き直しても読んでいた所のまま
+    box.replaceChildren(...build(own));
+    box.querySelector('.cd-main').scrollTop = y;
+  };
+  const build = own => {
+    const st = opts.max ? maxStatsOf(charId) : own ? statsOf(charId, own) : { ...c.base };
+    const pic = el('div', 'cd-pic');
+    pic.append(portrait({ ...c, charId }, 'bust'));
+    const main = el('div', 'cd-main');
+    const h = el('h3');
+    h.append(el('span', 'rk ' + c.rank.toLowerCase(), c.rank + ' '), document.createTextNode(displayName(c)),
+      el('small', null, opts.max ? `  Lv${GROWTH.maxLevel}/${GROWTH.maxLevel}  覚醒5/5  必殺ゲージ ${c.gaugeMax}` : `  Lv${own ? levelOf(own.exp).level : 1}${own?.awaken ? ` 覚醒${own.awaken}` : ''}  必殺ゲージ ${c.gaugeMax}`));
+    const power = el('div', 'cd-power');
+    power.append(el('span', null, opts.max ? '戦闘力(理論値)' : '戦闘力'), el('b', null, String(powerOfStats(charId, st, own && !opts.max ? deepEffects(own) : null))));
+    const stats = el('div', 'cd-stats');
+    for (const k of STAT_KEYS) { const r = el('div'); r.append(el('span', null, LABEL[k]), el('b', null, String(st[k]))); stats.append(r); }
+    const sec = (title, rows) => { const d = el('div', 'cd-sec'); d.append(el('div', 'cd-title', title), ...rows); return d; };
+    const traits = [c.trait, c.trait2].map(traitInfo).filter(Boolean).map(t => el('div', 'cd-row', `${t.name}: ${t.text}`));
+    const skills = c.skills.map((sk, i) => {
+      const r = el('div', 'cd-skill' + (i === 3 ? ' sp' : ''));
+      const top = el('div', 'cd-sk-top');
+      top.append(el('b', null, (i === 3 ? '必殺 ' : '') + sk.name), el('span', null, i === 3 ? `ゲージ ${c.gaugeMax}` : sk.mp ? `MP ${sk.mp}` : 'MP 0'));
+      r.append(top, el('div', null, describeSkill(sk)));
+      return r;
+    });
+    const bonus = c.skills[3].combo ? [el('div', 'cd-row', `「${c.skills[3].name}」に ${c.skills[3].combo.text}`)] : [];
+    const note = opts.max ? [el('div', 'cd-note', '※ Lv50・覚醒5 で、それぞれのステータスにポイントを上限まで振ったときの値です(ポイントの合計には上限があるので、全部同時には届きません)')] : [];
+    // opts.choices: 切り替えて見られるキャラ(ガチャのピックアップが2人いるときなど。2026-12-18)
+    const choices = (opts.choices || []).filter(id => CHARACTERS[id]);
+    const pick = el('div', 'cd-choices');
+    for (const id of choices.length > 1 ? choices : []) {
+      const b = el('button', 'cd-choice' + (id === charId ? ' on' : ''), `${CHARACTERS[id].rank} ${displayName(CHARACTERS[id])}`);
+      b.onclick = () => { if (id !== charId) { ov.remove(); showCharDetail(id, own, opts); } };
+      pick.append(b);
+    }
+    // 育成のボタン(印の「!」はキャラクター強化の画面と同じ)
+    const growRow = [];
+    if (grow) {
+      const ctx = { ...grow, onChange: () => { fill(); grow.onChange?.(); } };
+      const mk = growMarks(grow.getSave(), charId);
+      const row = el('div', 'cd-grow');
+      const act = (label, fn, off, mark) => {
+        const b = el('button', 'n-btn cs-act', label);
+        b.disabled = off;
+        if (mark) b.append(el('i', 'cs-mark', '!'));
+        b.onclick = () => fn(charId, ctx);
+        return b;
+      };
+      row.append(act('Lv強化', openLevel, mk.levelOff, mk.level), act('覚醒', openAwaken, mk.awakenOff, mk.awaken), act('ステータス', openPoints, false, mk.points));
+      growRow.push(row);
+    }
+    main.append(...(opts.title ? [el('div', 'cd-head', opts.title)] : []), ...(pick.childElementCount ? [pick] : []), h, power, stats, ...growRow, ...note, sec('特性', traits.length ? traits : [el('div', 'cd-row', 'なし')]), sec('技', skills),
+      sec('連携ボーナス(仲間と同じターンに必殺技)', bonus.length ? bonus : [el('div', 'cd-row', 'なし')]));
+    const close = el('button', 'n-iconbtn cd-x');
+    close.setAttribute('aria-label', '閉じる');
+    close.append(icon('close'));
+    close.onclick = done;
+    return [pic, main, close];
+  };
   const done = () => ov.remove();
-  close.onclick = done;
   ov.addEventListener('click', e => { if (e.target === ov) done(); });
-  box.append(pic, main, close);
+  if (opts.title) box.classList.add('titled');
+  fill();
   ov.append(box);
   document.getElementById('app').append(ov);
   return ov;

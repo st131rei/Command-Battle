@@ -36,6 +36,7 @@ import { openTeams } from './ui/team-screen.js';
 import { portrait, setCostumeSource } from './ui/portrait.js';
 import { icon, awakenStone } from './ui/icons.js';
 import { openModal, closeModals } from './ui/modal.js';
+import { onLongPress, showCharDetail } from './ui/char-detail.js';
 import { homeLinesOf, homeCharId, pickLine, homeVoiceCue } from './game/home.js';
 import { activeTeam, activeSlot, fightersOf, onlineFightersOf, randomTeam } from './game/teams.js';
 import { $ } from './ui/dom.js';
@@ -153,7 +154,7 @@ function show(id) {
   if (!tabbed && id !== 'friends') { try { friends.hideInvite(); } catch { /* 起動直後はまだ無い */ } }
   if (id === 'home') renderHomeTeam();
   if (id === 'practice') renderPracticeTeam();
-  if (id === 'tower') openTower({ getSave, onChallenge: startTower,
+  if (id === 'tower') openTower({ getSave, setSave, audio, onChallenge: startTower,
     onTeams: () => { teamsFrom = 'tower'; openTab('teams'); } });
   if (id === 'arena') drawArena();
   if (id === 'upgrade') drawUpgrade();
@@ -225,6 +226,8 @@ function renderPracticeTeam() {
       const info = el('div', 'pt-info');
       info.append(el('span', 'rk ' + c.rank.toLowerCase(), c.rank), el('b', 'nm', c.name), el('span', 'pw', `戦闘力 ${powerOfStats(f.charId, f.stats, f.deep)}`));
       d.append(portrait({ ...c, charId: f.charId }, 'bust'), info);
+      // 長押しで詳細。その場で Lv強化・覚醒・ステータスもできる(画面は移らない。2026-12-18)
+      onLongPress(d, () => showCharDetail(f.charId, save.roster[f.charId], { grow: { getSave, setSave, audio, onChange: renderPracticeTeam } }));
       return d;
     }));
   }

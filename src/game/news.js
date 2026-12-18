@@ -5,6 +5,10 @@ export const NEWS_CATS = { feature: '新機能', event: '開催情報', fix: '�
 export const newsOf = (news, cat) => (cat === 'all' ? news : news.filter(n => n.cat === cat));
 
 export const NEWS = [
+  { id: '2026-12-18-quickgrow', date: '2026-12-18', cat: 'feature', title: '編成・CPU戦の画面から、そのままキャラを育てられるように', body: [
+    'チーム編成やCPU戦の画面でキャラを長押しすると出る詳細に、「Lv強化」「覚醒」「ステータス」のボタンを付けました。',
+    '「キャラクター強化」の画面に移らずに、その場で飴を使ったり、ポイントを振ったりできます。育てると戦闘力の表示もすぐ変わります。',
+  ] },
   // イベント w1 のお知らせ(2026-12-18 dev で拡充)。main に出すときは id・date・本文の日付を開始日に直す(docs/events/w1-release.md)
   { id: '2026-12-18-tower', deep: true, date: '2026-12-18', cat: 'feature', title: '深層の塔が登場', body: [
     '「バトル」から全30階の深層の塔に挑めます。各階の初勝利で星片100と深層の雫1個、10階ごとのボスでは雫が3個になります。',

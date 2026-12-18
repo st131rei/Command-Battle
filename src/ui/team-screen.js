@@ -15,6 +15,8 @@ export function openTeams({ show, getSave, setSave, audio, goGacha = null }) {
   let draft = teamsOf(getSave())[slot] ? [...teamsOf(getSave())[slot]] : [];
   let msg = '';
 
+  // 長押しの詳細で、その場で Lv強化・覚醒・ステータス(画面は移らない。戦闘力の表示は育てたら描き直す。2026-12-18)
+  const grow = { getSave, setSave, audio, onChange: () => render() };
   const load = s => { slot = s; draft = teamsOf(getSave())[s] ? [...teamsOf(getSave())[s]] : []; msg = ''; };
 
   function toggle(id) {
@@ -49,7 +51,7 @@ export function openTeams({ show, getSave, setSave, audio, goGacha = null }) {
       if (id) {
         b.append(portrait(unitOf(id), 'face'), el('span', 'ts-name', `${CHARACTERS[id].rank} ${CHARACTERS[id].name}`), el('span', 'pw', `戦闘力 ${powerOf(id, save.roster[id])}`));
         b.onclick = () => toggle(id);
-        onLongPress(b, () => showCharDetail(id, getSave().roster[id]));
+        onLongPress(b, () => showCharDetail(id, getSave().roster[id], { grow }));
       } else b.textContent = '空き';
       return b;
     }));
@@ -73,7 +75,7 @@ export function openTeams({ show, getSave, setSave, audio, goGacha = null }) {
       nm.append(top, el('span', 'pw', `Lv${levelOf(save.roster[id].exp).level}・戦闘力 ${powerOf(id, save.roster[id])}`));
       b.append(portrait(unitOf(id), 'face'), nm);
       b.onclick = () => toggle(id);
-      onLongPress(b, () => showCharDetail(id, getSave().roster[id]));
+      onLongPress(b, () => showCharDetail(id, getSave().roster[id], { grow }));
       return b;
     }) : [emptyBox()]));
   }
