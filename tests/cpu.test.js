@@ -6,16 +6,14 @@ import { CHARACTERS } from '../src/data/characters.js';
 import { pointsLeft } from '../src/game/growth.js';
 import { makeRng } from '../src/battle/rng.js';
 
-test('CPU の強さは Lv1〜10。Lv が上がるほど、賢さ・組み合わせの順位・戦闘力の差のどれも下がらない', () => {
+test('CPU の強さは Lv1〜10。Lv が上がるほど、賢さ・組み合わせの順位・戦闘力のどれも下がらない', () => {
   assert.equal(CPU_LEVELS.length, CPU_MAX);
   assert.equal(CPU_MAX, 10);
   for (let i = 1; i < CPU_MAX; i++) {
-    assert.ok(CPU_LEVELS[i].target < CPU_LEVELS[i - 1].target);   // 自分の勝率の目安は下がっていく
     assert.ok(CPU_LEVELS[i].smart >= CPU_LEVELS[i - 1].smart);
-    assert.ok(CPU_LEVELS[i].gap > CPU_LEVELS[i - 1].gap, `gap Lv${i + 1}`);
+    assert.ok(CPU_LEVELS[i].power > CPU_LEVELS[i - 1].power, `power Lv${i + 1}`);
     assert.ok(CPU_LEVELS[i].band[0] <= CPU_LEVELS[i - 1].band[0] && CPU_LEVELS[i].band[1] <= CPU_LEVELS[i - 1].band[1], `band Lv${i + 1}`);
   }
-  assert.ok(CPU_LEVELS[5].target < 0.5);   // Lv6 から五分を切る
   assert.equal(cpuLevel(0), CPU_LEVELS[0]);
   assert.equal(cpuLevel(99), CPU_LEVELS[9]);
 });
@@ -55,7 +53,7 @@ test('賢い CPU: 必殺技が撃てれば撃ち、単体攻撃は一番 HP の�
   }
 });
 
-import { cpuStoneMult } from '../src/game/cpu.js';
+import { cpuUnderMult, cpuStoneMult } from '../src/game/cpu.js';
 import { applyOutcome } from '../src/game/outcome.js';
 import { newSave } from '../src/game/save.js';
 
@@ -67,6 +65,17 @@ test('CPU戦の石: Lv1 ×0.5・Lv4 ×1・Lv10 ×2。生き残り3人なら Lv10
   const s = { ...newSave(), stones: 0 };
   assert.equal(applyOutcome(s, { ids: [], winner: 'A', mySide: 'A', alive: 3, stoneMult: cpuStoneMult(10) }).stones, 200);
   assert.equal(applyOutcome(s, { ids: [], winner: 'A', mySide: 'A', alive: 1, stoneMult: cpuStoneMult(1) }).stones, 15);
+});
+
+test('格下補正は85%以上で等倍、60%以下で下限、その間は直線', () => {
+  const power = cpuLevel(10).power;
+  assert.equal(cpuUnderMult(10, 5000), 1);
+  assert.equal(cpuUnderMult(10, 6000), 1);
+  assert.equal(cpuUnderMult(10, power / 0.725), 0.6);
+  assert.equal(cpuUnderMult(10, 7000), 0.61);
+  assert.equal(cpuUnderMult(10, 8500), 0.2);
+  assert.equal(cpuUnderMult(10, 9000), 0.2);
+  for (const p of [0, -1, NaN, Infinity, '9000']) assert.equal(cpuUnderMult(10, p), 1);
 });
 
 import { META_TEAMS } from '../src/data/meta-teams.js';

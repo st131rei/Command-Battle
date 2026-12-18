@@ -13,7 +13,7 @@ export function applyOutcome(save0, { ids, winner, mySide, alive, stoneMult = 1 
   const save = clearMatch(save0);   // 決着したので「対戦中」の印を消す
   if (winner === 'draw' || !winner) return { save, stones: 0, levelDown: 0 };
   if (winner === mySide) {
-    const stones = Math.round((WIN_STONES[alive] ?? 0) * stoneMult);
+    const stones = Math.round(Math.round((WIN_STONES[alive] ?? 0) * stoneMult * 1e6) / 1e6);   // 掛け算の誤差(14.4999…)で1つ減らないように
     return { save: addStones(save, stones), stones, levelDown: 0 };
   }
   if (!LOSE_LEVELS) return { save, stones: 0, levelDown: 0 };

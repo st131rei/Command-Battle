@@ -3,23 +3,21 @@ import { GROWTH, STAT_KEYS, expAt, statsOf, capOf, levelOf } from './growth.js';
 import { powerOf } from './power.js';
 import { META_TEAMS } from '../data/meta-teams.js';
 
-// CPU戦: Lv1〜10。Lv が上がるほど、どの点でも強くなる(2026-12-14 Lv の順に強くならないと言われたので作り直し):
-//  smart: 技の選び方の賢さ / band: 強い組み合わせの順位(src/data/meta-teams.js、上から何割目)のどの範囲から選ぶか /
-//  gap: 相手の戦闘力の合計 − 自分の合計(Lv が上がるほど大きい)
-// gap は scripts/cpu-calibrate.mjs で「賢く動く自分」の勝率が target 付近になるよう、前の Lv 以上の範囲で測った値
+// 相手の戦闘力は Lv ごとに固定(2026-12-18)。自分に合わせるのをやめ、育てるほど高い Lv に勝てるように。
+// 根拠は docs/superpowers/specs/2026-12-18-cpu-fixed-power-design.md と scripts/cpu-calibrate.mjs
+// smart は技選びの賢さ、band は強い組み合わせの順位の範囲
 export const CPU_MAX = 10;
 export const CPU_LEVELS = [
-  // target は賢く動く自分の勝率の目安(Lv6 から五分を切る)
-  { smart: 0, gap: -280, target: 0.95, band: [0.75, 1] },
-  { smart: 0.15, gap: -90, target: 0.9, band: [0.6, 0.9] },
-  { smart: 0.3, gap: -60, target: 0.85, band: [0.45, 0.8] },
-  { smart: 0.45, gap: -30, target: 0.75, band: [0.35, 0.65] },
-  { smart: 0.6, gap: 10, target: 0.62, band: [0.25, 0.5] },
-  { smart: 0.75, gap: 50, target: 0.45, band: [0.15, 0.35] },
-  { smart: 0.9, gap: 80, target: 0.35, band: [0.07, 0.22] },
-  { smart: 1, gap: 110, target: 0.25, band: [0.03, 0.12] },
-  { smart: 1, gap: 200, target: 0.16, band: [0.01, 0.06] },
-  { smart: 1, gap: 420, target: 0.08, band: [0, 0.02] },
+  { smart: 0, power: 2600, band: [0.75, 1] },
+  { smart: 0.15, power: 2750, band: [0.6, 0.9] },
+  { smart: 0.3, power: 2900, band: [0.45, 0.8] },
+  { smart: 0.45, power: 3050, band: [0.35, 0.65] },
+  { smart: 0.6, power: 3450, band: [0.25, 0.5] },
+  { smart: 0.75, power: 3550, band: [0.15, 0.35] },
+  { smart: 0.9, power: 3700, band: [0.07, 0.22] },
+  { smart: 1, power: 4150, band: [0.03, 0.12] },
+  { smart: 1, power: 4450, band: [0.01, 0.06] },
+  { smart: 1, power: 5100, band: [0, 0.02] },
 ];
 // 裏モード: 上位の強い組み合わせから
 export const HARD_BAND = [0, 0.045];
@@ -28,6 +26,19 @@ export const hardBand = band => [Math.min(HARD_BAND[0], band[0]), Math.min(HARD_
 // CPU戦で勝ったときの石の倍率: Lv1 ×0.5 〜 Lv4 ×1 〜 Lv10 ×2(易しい Lv で集めるより、強い相手に勝つほうが得)
 export const cpuStoneMult = n => Math.round((0.5 + (Math.min(CPU_MAX, Math.max(1, n)) - 1) / 6) * 100) / 100;
 export const cpuLevel = n => CPU_LEVELS[Math.min(CPU_MAX, Math.max(1, Math.round(n) || 1)) - 1];
+
+// 格下の相手には戦闘力の比に応じて星片を減らす
+export const UNDER_FULL = 0.85;
+export const UNDER_FLOOR = 0.6;
+export const UNDER_MIN = 0.2;
+export const cpuUnderMult = (level, myPower) => {
+  if (!Number.isFinite(myPower) || myPower <= 0) return 1;
+  const r = cpuLevel(level).power / myPower;
+  if (r >= UNDER_FULL) return 1;
+  if (r <= UNDER_FLOOR) return UNDER_MIN;
+  const mult = UNDER_MIN + (r - UNDER_FLOOR) / (UNDER_FULL - UNDER_FLOOR) * (1 - UNDER_MIN);
+  return Math.round(mult * 100) / 100;
+};
 
 // 振り方の重み(攻撃と HP を多めに)。上限まで来たら次へ
 const BUILD = { atk: 4, hp: 3, foc: 2, def: 2, spd: 1, mp: 0 };

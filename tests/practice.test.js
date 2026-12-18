@@ -18,6 +18,13 @@ test('practiceLevel: 通常は cpuLevel、裏モードは必ず賢く強い組�
     assert.deepEqual(practiceLevel(lv, true), { ...cpuLevel(lv), smart: 1, band: hardBand(cpuLevel(lv).band) });
   }
 });
+test('practiceStoneMult: 格下補正と裏モードの倍率を両方掛ける', () => {
+  assert.equal(practiceStoneMult(10, false, 8500), 2 * 0.2);
+  assert.equal(practiceStoneMult(10, true, 8500), 2 * 0.2 * HARD_STONE_MULT);
+  // 100 × 0.5 × 0.29 は浮動小数で 14.4999… になる。精算で丸めて 3人生存の勝ちが 15 になること
+  assert.equal(applyOutcome(newSave(), { ids: [], winner: 'A', mySide: 'A', alive: 3, stoneMult: practiceStoneMult(1, false, 4140) }).stones, 15);
+});
+
 test('practiceStoneMult: 裏モードは HARD_STONE_MULT 倍', () => {
   for (let lv = 1; lv <= CPU_MAX; lv++) {
     assert.equal(practiceStoneMult(lv, false), cpuStoneMult(lv));

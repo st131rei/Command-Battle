@@ -149,7 +149,7 @@ export function gacha() {
     for (let seed = 1; seed <= 4; seed++) {
       for (const hard of [false, true]) {
         const opts = hard ? { ...l, smart: 1, band: hardBand(l.band) } : l;
-        const team = buildCpuTeam(3000 + seed * 1500 + lv * 300 + (l.gap || 0), makeRng(seed * 100 + lv), opts);
+        const team = buildCpuTeam(l.power + (seed - 1) * 200, makeRng(seed * 100 + lv), opts);
         out.cpu.push({ lv, seed, hard, team, mult: cpuStoneMult(lv) });
       }
     }

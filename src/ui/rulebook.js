@@ -6,7 +6,7 @@ import { MAX_AWAKEN, AWAKEN_COST, SHARD_PER_STONE, SHARD_PRICE } from '../game/a
 import { WIN_STONES } from '../game/outcome.js';
 import { HARD_UNLOCK_LEVEL, HARD_STONE_MULT, HARD_RULES } from '../game/hard.js';
 import { TURN_MS } from '../battle/session.js';
-import { CPU_MAX, cpuStoneMult } from '../game/cpu.js';
+import { CPU_LEVELS, CPU_MAX, cpuStoneMult, UNDER_FULL, UNDER_FLOOR, UNDER_MIN } from '../game/cpu.js';
 import { RANK } from '../game/profile.js';
 import { START_STONES } from '../game/save.js';
 import { ONLINE_MS, INVITE_MS } from '../game/friends.js';
@@ -112,10 +112,10 @@ export function rulebook() {
         `はじめは星片 ${START_STONES}。`,
         `ピックアップガチャ: SSR が出たら ${pct(PICKUP_SHARE)} でピックアップの SSR。${PICKUP_DAYS}日ごとに入れ替わる。`] },
       { h: '星片のもらい方', p: [`勝つと、生き残った人数で 3人 ${WIN_STONES[3]}・2人 ${WIN_STONES[2]}・1人 ${WIN_STONES[1]} 星片。負けたら何もない(Lv も下がらない)。`,
-        `CPU戦は CPU の Lv で星片が変わる(Lv1 ×${cpuStoneMult(1)}・Lv4 ×${cpuStoneMult(4)}・Lv${CPU_MAX} ×${cpuStoneMult(CPU_MAX)})。オンライン対戦は ×1。フレンド戦では星片は増えない。`,
+        `CPU戦は CPU の Lv で星片が変わる(Lv1 ×${cpuStoneMult(1)}・Lv4 ×${cpuStoneMult(4)}・Lv${CPU_MAX} ×${cpuStoneMult(CPU_MAX)})。ただし相手の戦闘力が自分のチームの ${UNDER_FULL * 100}% より低いと星片が減り、${UNDER_FLOOR * 100}% 以下では ×${UNDER_MIN} 倍になる。オンライン対戦は ×1。フレンド戦では星片は増えない。`,
         'プレイヤーランクが上がったときにも星片がもらえる。'] },
       { h: 'CPU戦', p: [`CPU の強さは Lv1〜${CPU_MAX}。Lv が上がるほど、相手チームの戦闘力が高く、強い組み合わせで、技の選び方も賢くなる。`,
-        '相手チームの戦闘力は、自分のチームの合計に合わせて作られる。',
+        `相手チームの戦闘力は Lv ごとに決まっている(Lv1 約${CPU_LEVELS[0].power}〜Lv${CPU_MAX} 約${CPU_LEVELS[CPU_MAX - 1].power})。キャラを育てるほど、高い Lv に勝てるようになる。`,
         '編成を作っていないときは、ランダムな3人で練習できる(勝っても負けても何も変わらない)。'] },
       { h: '裏モード', p: [`CPU Lv${HARD_UNLOCK_LEVEL} 以上に勝つと出てくる。編成に縛りを付けて戦い、勝てば星片がさらに ×${HARD_STONE_MULT}。`,
         ...HARD_RULES.map(r => `${r.name}: ${r.text}`)] },

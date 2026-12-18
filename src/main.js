@@ -10,7 +10,7 @@ import { openTower } from './ui/tower-screen.js';
 import { buildTowerTeam, finishTowerMatch, towerProblem } from './game/tower.js';
 import { settleBattle, startMatch, settlePending, clearMatch, matchLive } from './game/outcome.js';
 import { cpuCommands } from './battle/ai.js';
-import { CPU_MAX, cpuLevel, buildCpuTeam } from './game/cpu.js';
+import { CPU_MAX, cpuLevel, cpuUnderMult, buildCpuTeam } from './game/cpu.js';
 import { cpuWord, practiceLevel, practiceStoneMult, unlocksHard } from './game/practice.js';
 import { powerOfStats } from './game/power.js';
 import { rulebook } from './ui/rulebook.js';
@@ -237,8 +237,10 @@ function renderPracticeTeam() {
   $('cpu-minus').disabled = cpuLv <= 1;
   $('cpu-plus').disabled = cpuLv >= CPU_MAX;
   const mine = myTotal();
+  const mult = Math.round(practiceStoneMult(cpuLv, hardOn(), mine) * 100) / 100;
+  const under = cpuUnderMult(cpuLv, mine) < 1;
   $('cpu-note').textContent = ids
-    ? `自分のチームの戦闘力 ${mine} / 相手の目安 約${Math.max(0, mine + cpuLevel(cpuLv).gap)}\n勝ったときの星片 ×${Math.round(practiceStoneMult(cpuLv, hardOn()) * 10) / 10}`
+    ? `自分のチームの戦闘力 ${mine} / 相手の戦闘力 約${cpuLevel(cpuLv).power}\n勝ったときの星片 ×${mult}${under ? '(相手が格下なので減っています)' : ''}`
     : 'Lv が上がるほど相手は強く、技の選び方も賢くなります(編成なしでは星片は増えません)';
   $('btn-practice').disabled = false;
   renderHard();
@@ -422,14 +424,14 @@ function startPractice() {
   const level = cpuLv;
   const lvl = practiceLevel(level, isHard);   // 裏モード: CPU は必ず賢く、強い組み合わせの上位から
   const total = mine.reduce((a, f) => a + powerOfStats(f.charId, f.stats, f.deep), 0);
-  const state = createBattle(mine, buildCpuTeam(total + lvl.gap, Math.random, lvl));
+  const state = createBattle(mine, buildCpuTeam(lvl.power, Math.random, lvl));
   const owned = !!myFighters();   // 編成なし(手持ちでないランダムな3人)の練習は、勝っても負けても何も変わらない
   if (owned) beginMatch(mine.map(f => f.charId), 'cpu');   // 途中で閉じたら次に開いたとき負け
   runCpuBattle({
     state, smart: lvl.smart, back: 'practice', leaveLabel: 'CPU戦にもどる', retry: startPractice,
     onEnd: st => {
       if (!owned) return '';
-      let note = settle(mine.map(f => f.charId), st, 'A', practiceStoneMult(level, isHard));
+      let note = settle(mine.map(f => f.charId), st, 'A', practiceStoneMult(level, isHard, total));
       // CPU Lv7 以上に勝つと裏モードが出てくる
       if (unlocksHard(save, st.winner, level)) {
         setSave({ ...save, hardUnlocked: true });
