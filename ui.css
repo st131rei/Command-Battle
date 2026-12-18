@@ -20,11 +20,11 @@
   color: var(--n-ink);
 }
 /* 上の帯・下のタブがある画面: 間の高さを使う(≡ は上の帯に移したので右の余白は要らない) */
-#app.tabbed { padding-top: calc(env(safe-area-inset-top) + var(--top-h)); }
+#app.tabbed { padding-top: calc(var(--sa-t) + var(--top-h)); }
 #app.tabbed > .screen { height: calc(100% - var(--tab-h)); }
 
 /* ---- 上の帯 ---- */
-.n-topbar { position: absolute; top: env(safe-area-inset-top); left: env(safe-area-inset-left); right: env(safe-area-inset-right); height: var(--top-h);
+.n-topbar { position: absolute; top: var(--sa-t); left: var(--sa-l); right: var(--sa-r); height: var(--top-h);
   display: flex; align-items: center; gap: 10px; padding: 0 10px; z-index: 21;
   background: linear-gradient(180deg, rgba(5,8,28,.85), rgba(5,8,28,.35)); border-bottom: 1px solid rgba(63,240,255,.18); }
 .n-topbar[hidden] { display: none; }
@@ -73,7 +73,7 @@
 
 /* ---- ポップアップ ---- */
 .n-modal { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; background: rgba(2,4,16,.72); animation: n-fade .15s ease-out; }
-.n-modal-box { width: min(560px, 86vw); max-height: 88vh; display: flex; flex-direction: column; background: linear-gradient(170deg, #141a48, #1c0f40);
+.n-modal-box { width: min(560px, calc(86 * var(--vw))); max-height: calc(88 * var(--vh)); display: flex; flex-direction: column; background: linear-gradient(170deg, #141a48, #1c0f40);
   border: 1px solid var(--n-line); box-shadow: 0 0 30px rgba(122,92,255,.45);
   clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px); animation: n-pop .18s ease-out; }
 .n-modal-head { display: flex; align-items: center; padding: 10px 10px 0 0; }
@@ -133,7 +133,7 @@
 .h-sidebtn[hidden] { display: none; }
 .h-sidebtn .n-badge { top: 4px; right: 6px; }
 /* 小さい画面(iPhone SE 横 667×375 など) */
-@media (max-width: 720px), (max-height: 380px) {
+@media (orientation: landscape) and (max-width: 720px), (orientation: portrait) and (max-height: 720px), (orientation: landscape) and (max-height: 380px), (orientation: portrait) and (max-width: 380px) {
   .h-battle { min-height: 84px; } .h-battle-t { font-size: 28px; }
   .h-sidebtn { width: 72px; height: 56px; } .h-main { right: 94px; }
   .h-bubble p { font-size: 13px; }
@@ -210,7 +210,7 @@
 /* ガチャ(段階③で作り直すまでのつなぎ): 星片・飴は上の帯に出るので財布の欄と題名を隠し、引くボタンが切れないよう詰める */
 #app.tabbed #gacha .gs-wallet, #app.tabbed #gacha .gacha-list > h2 { display: none; }
 #app.tabbed #gacha .gs-panel { top: 10px; gap: 4px; }
-@media (max-height: 380px) {
+@media (orientation: landscape) and (max-height: 380px), (orientation: portrait) and (max-width: 380px) {
   #app.tabbed #gacha .gs-banner { font-size: 18px; padding: 1px 12px; }
   #app.tabbed #gacha .gs-char { font-size: 20px; }
   #app.tabbed #gacha .gs-panel { gap: 3px; bottom: 8px; }
@@ -230,7 +230,7 @@
 .a-card .a-text { display: flex; }
 
 /* ===== 小さい画面(高さ 380 以下)では上下の帯を細くして、中身の高さを取る ===== */
-@media (max-height: 380px) {
+@media (orientation: landscape) and (max-height: 380px), (orientation: portrait) and (max-width: 380px) {
   :root { --top-h: 40px; --tab-h: 48px; }
   .n-coin { height: 28px; }
   .tabbar.n-tabbar button .n-ic { width: 21px; height: 21px; }
@@ -240,14 +240,14 @@
 }
 .cpu-desc { white-space: nowrap; }
 .a-text b { word-break: keep-all; overflow-wrap: anywhere; }
-@media (max-width: 620px) { .a-text b { font-size: 20px; } }
+@media (orientation: landscape) and (max-width: 620px), (orientation: portrait) and (max-height: 620px) { .a-text b { font-size: 20px; } }
 /* 押す所の大きさ */
 .n-topbar .menu-btn { width: 44px; height: 38px; }
 .hard-toggle { min-height: 40px; }
 #app.tabbed #gacha .gs-info button { min-height: 36px; }
 
 /* ===== とても小さい画面(高さ 340 以下、初代 iPhone SE の横など) ===== */
-@media (max-height: 340px) {
+@media (orientation: landscape) and (max-height: 340px), (orientation: portrait) and (max-width: 340px) {
   .h-main { gap: 6px; width: min(38%, 300px); }
   .h-battle { min-height: 62px; } .h-battle-t { font-size: 24px; }
   .h-sub .n-btn { min-height: 40px; padding: 6px 8px; font-size: 15px; white-space: nowrap; }
@@ -289,12 +289,12 @@
 .m-row .n-btn { flex: 0 1 220px; min-height: 46px; font-size: 16px; }
 .m-row.m-small .n-btn { flex-basis: 250px; min-height: 40px; font-size: 14px; }
 .m-close { min-width: 160px; min-height: 44px; margin-top: 2px; }
-@media (max-height: 380px) {
+@media (orientation: landscape) and (max-height: 380px), (orientation: portrait) and (max-width: 380px) {
   .m-panel { gap: 8px; padding: 22px 16px 10px; }
   .m-card { height: 92px; }
   .m-row .n-btn { min-height: 42px; } .m-row.m-small .n-btn { min-height: 38px; }
 }
-@media (max-width: 620px) {
+@media (orientation: landscape) and (max-width: 620px), (orientation: portrait) and (max-height: 620px) {
   .m-cards { gap: 8px; } .m-card b { font-size: 14px; letter-spacing: 0; }
   .m-row.m-small .n-btn { font-size: 13px; }
 }
@@ -346,8 +346,8 @@
 .dp-table { width: 100%; border-collapse: collapse; margin: 4px 0 8px; font-size: 13px; }
 .dp-table th, .dp-table td { border-bottom: 1px solid rgba(63,240,255,.2); padding: 3px 6px; text-align: left; }
 .dp-table th { color: var(--n-cyan); font-weight: 800; }
-@media (max-height: 340px) { .dp-btns .n-btn { min-height: 40px; } }
-@media (max-width: 620px) { .dp-ring { margin: 0 2%; } .dp-btns .n-btn { font-size: 14px; padding: 4px 6px; } .dp-side { padding: 8px; } }
+@media (orientation: landscape) and (max-height: 340px), (orientation: portrait) and (max-width: 340px) { .dp-btns .n-btn { min-height: 40px; } }
+@media (orientation: landscape) and (max-width: 620px), (orientation: portrait) and (max-height: 620px) { .dp-ring { margin: 0 2%; } .dp-btns .n-btn { font-size: 14px; padding: 4px 6px; } .dp-side { padding: 8px; } }
 
 /* ===== 段階② 強化・編成の入口(2026-12-15) ===== */
 #upgrade:not([hidden]) { display: flex; gap: 14px; padding: 10px 14px 12px; }
@@ -459,11 +459,11 @@
 .st-opt input { width: 20px; height: 20px; }
 .st-go { margin-left: auto; min-height: 44px; min-width: 160px; }
 #teams-back { min-height: 40px; }
-@media (max-height: 340px) {
+@media (orientation: landscape) and (max-height: 340px), (orientation: portrait) and (max-width: 340px) {
   .cs-st { min-height: 26px; } .cs-pm { height: 24px; } .cs-ic { width: 44px; height: 42px; } .cs-num b { font-size: 17px; }
   .cs-act, .cs-chip { min-height: 38px; }
 }
-@media (max-width: 620px) {
+@media (orientation: landscape) and (max-width: 620px), (orientation: portrait) and (max-height: 620px) {
   .cs-left { width: 30%; } .cs-name b { font-size: 17px; } .cs-st-name small { display: none; }
   .cs-ic { width: 44px; } .cs-act { font-size: 14px; padding: 4px; } .st-help { display: none; }
 }
@@ -474,7 +474,7 @@
 .cs-icons { flex-wrap: nowrap; gap: 4px; }
 .cs-ic { width: 46px; height: 46px; flex: none; }
 .cs-ic.tr { flex: 1; min-width: 0; } .cs-ic.tr small { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-@media (max-width: 620px) {
+@media (orientation: landscape) and (max-width: 620px), (orientation: portrait) and (max-height: 620px) {
   .cs-stats { grid-template-columns: 1fr; } .cs-st { min-height: 25px; } .cs-pm { width: 28px; height: 24px; }
   .cs-ic { width: 34px; height: 38px; } .cs-ic .n-ic { width: 18px; height: 18px; } .cs-ic small { font-size: 9px; }
   .cs-mini { padding: 2px 5px; font-size: 11px; } .cs-pts { font-size: 11px; }
@@ -482,7 +482,7 @@
 }
 .cs-ic { width: 44px; }
 .cs-st-name { white-space: nowrap; }
-@media (max-width: 620px) {
+@media (orientation: landscape) and (max-width: 620px), (orientation: portrait) and (max-height: 620px) {
   .cs-left { width: 23%; }
   .cs-stats { grid-template-columns: 1fr 1fr; column-gap: 6px; padding: 3px 4px; }
   .cs-st { gap: 2px; } .cs-st b { font-size: 13px; min-width: 3ch; } .cs-st-name { font-size: 11px; }
@@ -503,7 +503,7 @@
 .c-feature { color: #3ff0ff; } .c-event { color: #ffd166; } .c-fix { color: #7dffa8; } .c-change { color: #ff8fd8; }
 .rb-tabs button { text-align: left; font-size: 13px; }
 .nw-empty { color: #8f9bc4; margin-top: 14px !important; }
-@media (max-width: 620px) { .nw-cats { grid-template-columns: repeat(2, 1fr); } .nw-cats button { min-height: 26px; font-size: 11px; } }
+@media (orientation: landscape) and (max-width: 620px), (orientation: portrait) and (max-height: 620px) { .nw-cats { grid-template-columns: repeat(2, 1fr); } .nw-cats button { min-height: 26px; font-size: 11px; } }
 .cs-note.ng { color: #ff8fa3; }
 /* お知らせ: 読んでいないものに new!! */
 .nw-new { display: inline-block; margin-right: 5px; padding: 0 5px; font-size: 11px; font-weight: 900; font-style: italic; color: #fff; background: #ff3d6e; box-shadow: 0 0 8px rgba(255,61,110,.7); vertical-align: 1px; }
@@ -518,13 +518,13 @@
 #news-body .gd-h { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; line-height: 1.35; }
 #news-body .gd-h .nw-new, #news-body .gd-h .nw-tag { margin: 0; flex: none; }
 .nw-tag, .nw-new { white-space: nowrap; flex: none; }
-@media (max-width: 620px) { .nw-side { width: 36%; } .nw-side .rb-tabs button { padding: 5px 6px; } .nw-title { font-size: 12px; } }
+@media (orientation: landscape) and (max-width: 620px), (orientation: portrait) and (max-height: 620px) { .nw-side { width: 36%; } .nw-side .rb-tabs button { padding: 5px 6px; } .nw-title { font-size: 12px; } }
 
 /* ===== ガチャ: 文字が大きめの端末でも引くボタンが切れないように(2026-12-15) ===== */
 #gacha .gs-panel > * { flex: none; }
 #gacha .gs-desc { flex: 0 1 auto; min-height: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
 #gacha .gs-pull { margin-top: auto; padding-bottom: 2px; }
-@media (max-height: 420px) {
+@media (orientation: landscape) and (max-height: 420px), (orientation: portrait) and (max-width: 420px) {
   #app.tabbed #gacha .gs-banner { font-size: 18px; padding: 1px 12px; }
   #app.tabbed #gacha .gs-char { font-size: 20px; }
   #app.tabbed #gacha .gs-panel { gap: 3px; top: 8px; bottom: 8px; }
@@ -566,7 +566,7 @@
 .cs-mark { position: absolute; top: -6px; right: -2px; width: 18px; height: 18px; border-radius: 50%; background: #ff3d6e; color: #fff; font-style: normal; font-size: 12px; font-weight: 900; line-height: 18px; text-align: center; box-shadow: 0 0 6px rgba(255,61,110,.8); }
 #roster .cs-chip { flex: none; }
 /* ステータスのポップアップ */
-.cs-pts-pop { display: flex; flex-direction: column; gap: 6px; min-width: min(520px, 80vw); }
+.cs-pts-pop { display: flex; flex-direction: column; gap: 6px; min-width: min(520px, calc(80 * var(--vw))); }
 .cs-pts-pop .cs-st-head { gap: 8px; }
 .cs-pts-pw { margin-right: auto; color: var(--n-cyan); font-weight: 900; font-size: 13px; }
 .cs-pts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; }
@@ -575,21 +575,21 @@
 .cs-pt-name small { font-size: 10px; color: #8fd0ff; min-height: 1em; }
 .cs-pt b { min-width: 4ch; text-align: right; font-size: 16px; font-variant-numeric: tabular-nums; }
 .cs-pt .cs-pm { width: 40px; height: 34px; }
-@media (max-width: 620px) {
+@media (orientation: landscape) and (max-width: 620px), (orientation: portrait) and (max-height: 620px) {
   #roster .cs-ic { height: 40px; } #roster .cs-ic small { display: none; }
   #roster .cs-icons.tr .cs-ic small { display: block; font-size: 10px; }
   #roster .cs-act { font-size: 13px; padding: 4px 2px; }
   #roster .cs-chip span { display: none; }
   .cs-pts-grid { gap: 2px 8px; } .cs-pt .cs-pm { width: 34px; height: 30px; }
 }
-@media (max-height: 340px) { #roster .cs-st { font-size: 12px; } #roster .cs-st b { font-size: 13px; } #roster .cs-icons.tr .cs-ic { height: 36px; } }
+@media (orientation: landscape) and (max-height: 340px), (orientation: portrait) and (max-width: 340px) { #roster .cs-st { font-size: 12px; } #roster .cs-st b { font-size: 13px; } #roster .cs-icons.tr .cs-ic { height: 36px; } }
 .cs-mark { top: 3px; right: 10px; width: 16px; height: 16px; line-height: 16px; font-size: 11px; }
 /* ステータスのポップアップ: 小さい画面でもスクロールしない(閉じるは右上の ×) */
-.cs-pts-pop { min-width: 0; width: min(560px, 82vw); }
+.cs-pts-pop { min-width: 0; width: min(560px, calc(82 * var(--vw))); }
 .cs-pts-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .cs-pts-pop .cs-st-head { flex-wrap: nowrap; }
 .cs-pts-pop .cs-mini { flex: none; min-height: 30px; padding: 2px 10px; font-size: 12px; }
-@media (max-height: 340px) {
+@media (orientation: landscape) and (max-height: 340px), (orientation: portrait) and (max-width: 340px) {
   .cs-pts-grid { gap: 2px 10px; } .cs-pt .cs-pm { width: 32px; height: 28px; }
   .cs-pt-name { flex-direction: row; gap: 4px; align-items: baseline; } .cs-pt b { font-size: 14px; }
   .cs-pts-pop .cs-mini { min-height: 28px; padding: 2px 6px; }
@@ -606,7 +606,7 @@
 
 /* ===== 2026-12-16 UI・UX レビューの直し ===== */
 /* 短い知らせ(Lv が上がった など) */
-.n-toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 56px); z-index: 95; transform: translate(-50%, -12px); opacity: 0; pointer-events: none;
+.n-toast { position: fixed; left: 50%; top: calc(var(--sa-t) + 56px); z-index: 95; transform: translate(-50%, -12px); opacity: 0; pointer-events: none;
   padding: 8px 22px; font-size: 15px; font-weight: 900; color: #fff; background: linear-gradient(90deg, rgba(255,79,216,.95), rgba(122,92,255,.95));
   clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); box-shadow: 0 0 18px rgba(255,79,216,.5); transition: opacity .2s, transform .2s; white-space: nowrap; }
 .n-toast.show { opacity: 1; transform: translate(-50%, 0); }
@@ -627,8 +627,8 @@
 .cs-pm.n-btn { min-height: 0; padding: 0; font-size: 17px; letter-spacing: 0; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
 .cs-pm.n-btn:disabled { opacity: .45; }
 /* 低い画面では覚醒のポップアップを詰める(交換ボタンと注記が下の帯に隠れていた) */
-@media (max-height: 380px) {
-  .n-modal-box { max-height: 94vh; }
+@media (orientation: landscape) and (max-height: 380px), (orientation: portrait) and (max-width: 380px) {
+  .n-modal-box { max-height: calc(94 * var(--vh)); }
   .n-modal-head { padding-top: 4px; }
   .n-modal-body { padding: 6px 18px; }
   .n-modal-foot { padding: 2px 16px 8px; }
@@ -664,7 +664,7 @@
 /* お知らせ・ルールブック: 選んでいる項目は暗い地のまま金の枠と左の帯(色付きの札が沈まないように) */
 .rb-tabs button.on { background: #1a1f45; border-color: #ffd24a; box-shadow: inset 4px 0 0 #ffd24a; color: #fff6d0; }
 .nw-cats button { min-height: 36px; }
-@media (max-width: 620px) { .nw-cats button { min-height: 32px; } }
+@media (orientation: landscape) and (max-width: 620px), (orientation: portrait) and (max-height: 620px) { .nw-cats button { min-height: 32px; } }
 /* 下に続きがあることが分かるように、タブの列の下をぼかす */
 /* 続きがあるときだけ、最後の 18px をぼかす(一番下まで来たら外す。main.js の fadeTabs) */
 .rb-tabs.more { -webkit-mask-image: linear-gradient(#000 calc(100% - 18px), transparent); mask-image: linear-gradient(#000 calc(100% - 18px), transparent); }
@@ -699,7 +699,7 @@
 .gacha-card:not(.candy) .portrait { position: absolute; inset: 0; }
 .gacha-card:not(.candy) .portrait .pic { background-position: 50% 15%; }
 .gacha-card:not(.candy) .gc-info { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(transparent, rgba(0,0,0,.85) 40%); padding-top: 14px; }
-@media (max-height: 380px) { .gacha-result-ov { gap: 6px; padding-top: 8px; } .gr-foot .n-btn { min-height: 38px; } }
+@media (orientation: landscape) and (max-height: 380px), (orientation: portrait) and (max-width: 380px) { .gacha-result-ov { gap: 6px; padding-top: 8px; } .gr-foot .n-btn { min-height: 38px; } }
 /* チーム編成: 押せないときも文字が読めるように。案内を目立たせる */
 #teams-use:disabled:not(.using) { opacity: .6; }
 #teams-msg.guide { color: var(--n-cyan); font-weight: 800; }
@@ -734,7 +734,7 @@
 .sh-price.short { color: #ff9a7a; }
 .n-modal .sh-sample { height: 90px; margin-bottom: 8px; }
 .sh-ask { margin: 0; }
-@media (max-height: 340px) { .sh-sample { height: 48px; } .sh-tabs .n-btn { min-height: 32px; } }
+@media (orientation: landscape) and (max-height: 340px), (orientation: portrait) and (max-width: 340px) { .sh-sample { height: 48px; } .sh-tabs .n-btn { min-height: 32px; } }
 /* 称号(ショップ): ホームの札・プロフィール */
 .pf-bt .pf-title { font-size: 10px; font-weight: 800; color: #ffd24a; white-space: nowrap; }
 .pf-info .pf-title { display: inline-block; align-self: flex-start; margin: 2px 0; padding: 1px 10px; font-size: 13px; font-weight: 900; color: #ffd24a;
@@ -750,7 +750,7 @@
 .ac-body .n-btn.back { min-height: 36px; opacity: .85; }
 .ac-in { font-size: 16px; padding: 8px 10px; border: 1px solid #3a4670; background: rgba(10,14,44,.8); color: #fff; border-radius: 4px; }   /* 16px: iPhone で入力時に拡大されない */
 .ac-msg { margin: 0; min-height: 1.4em; font-size: 13px; color: #ffd24a; }
-.ac-modal { display: flex; flex-direction: column; gap: 8px; min-width: min(420px, 80vw); }
+.ac-modal { display: flex; flex-direction: column; gap: 8px; min-width: min(420px, calc(80 * var(--vw))); }
 .ac-modal .ac-in { width: 100%; box-sizing: border-box; }
 .ac-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; font-size: 13px; }
 .ac-row .n-btn { min-height: 34px; padding: 2px 10px; }
@@ -782,7 +782,7 @@ small.ltd { display: inline-block; margin-left: 4px; padding: 0 4px; font-size: 
 .ev-btns .n-btn { position: relative; flex: 1; min-height: 44px; white-space: nowrap; }
 .ev-btns .ev-go { flex-basis: 100%; min-height: 52px; font-size: 19px; }
 .ev-btns .n-badge { position: absolute; top: 4px; right: 8px; }   /* ボタンの斜めの切り欠きで欠けないよう内側に */
-.ev-missions { display: flex; flex-direction: column; gap: 6px; max-height: 56vh; overflow-y: auto; min-width: 0; }
+.ev-missions { display: flex; flex-direction: column; gap: 6px; max-height: calc(56 * var(--vh)); overflow-y: auto; min-width: 0; }
 .ev-m { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid #3a4670; background: rgba(20,24,60,.7); font-size: 13px; }
 .ev-m.is-done { border-color: #ffd24a; }
 .ev-m.is-got { opacity: .55; }
@@ -800,7 +800,7 @@ small.ltd { display: inline-block; margin-left: 4px; padding: 0 4px; font-size: 
 .sh-ex small { grid-row: 2; font-size: 11px; color: var(--n-dim); }
 .sh-ex b { grid-row: 1 / 3; grid-column: 2; color: #ffd24a; }
 .sh-ex .n-btn { grid-row: 1 / 3; grid-column: 3; min-height: 36px; padding: 2px 12px; }
-@media (max-height: 340px) { .ev-title { font-size: 19px; } .ev-desc { display: none; } .ev-btns .ev-go { min-height: 44px; } }
+@media (orientation: landscape) and (max-height: 340px), (orientation: portrait) and (max-width: 340px) { .ev-title { font-size: 19px; } .ev-desc { display: none; } .ev-btns .ev-go { min-height: 44px; } }
 
 /* 深層の塔 */
 #tower:not([hidden]) { display: flex; padding: 8px; gap: 10px; }
@@ -816,16 +816,16 @@ small.ltd { display: inline-block; margin-left: 4px; padding: 0 4px; font-size: 
 .tower-side .n-btn { flex: none; padding: 4px; }
 .tower-warning { color: #ffb1ba; }
 .tower-warning:empty { display: none; }
-@media (max-height: 380px) {
+@media (orientation: landscape) and (max-height: 380px), (orientation: portrait) and (max-width: 380px) {
   #tower:not([hidden]), .tower-side { padding: 3px; gap: 3px; }
   #tower .n-btn { min-height: 31px; padding: 2px; font-size: 14px; }
   .tower-side small { font-size: 11px; }
   #arena .a-text b { font-size: 18px; }
 }
 /* バトルの入口が4枚(深層の塔)になっても、狭い横画面で題が折り返さないように(2026-12-18) */
-#arena .a-text b { font-size: clamp(16px, 2.6vw, 26px); }
+#arena .a-text b { font-size: clamp(16px, calc(2.6 * var(--vw)), 26px); }
 #arena .a-text { padding: 0 10px 10px; }
-#arena .a-text small { font-size: clamp(10px, 1.6vw, 12px); }
+#arena .a-text small { font-size: clamp(10px, calc(1.6 * var(--vw)), 12px); }
 
 /* 長押しの詳細から育てる(編成・CPU戦・塔。2026-12-18) */
 .cd-grow { display: flex; gap: 6px; margin-top: 6px; }

@@ -5,11 +5,24 @@ html, .unit { touch-action: manipulation; }
 button { font: inherit; color: inherit; border: 0; border-radius: 8px; background: #2c3140; padding: 6px 10px; touch-action: manipulation; }
 button:disabled { opacity: .35; }
 button.primary { background: #3d6df2; font-size: 20px; padding: 12px 32px; }
-#app { height: 100vh; height: 100dvh; width: 100vw; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+/* 常に横画面(2026-12-18): 縦持ち(画面の回転をロックしていても)のときは、ページ全体を右に90度回して横長に出す(ページの上が画面の右端)
+   (iPhone の横持ちゲームと同じく、ホームボタン側を右にして持つ)。
+   回している間は、幅と高さ・切り欠きの余白を入れ替えて使う: --vw/--vh(1vw/1vh の代わり)・--sa-t/r/b/l(env(safe-area-inset-*) の代わり)。
+   CSS の @media の幅・高さも、縦持ちでは入れ替えて書いてある */
+:root { --vw: 1vw; --vh: 1vh; --sa-t: env(safe-area-inset-top); --sa-r: env(safe-area-inset-right); --sa-b: env(safe-area-inset-bottom); --sa-l: env(safe-area-inset-left); }
+#app { height: 100vh; height: 100dvh; width: 100vw; padding: var(--sa-t) var(--sa-r) var(--sa-b) var(--sa-l); }
+@media (orientation: portrait) {
+  :root { --vw: 1vh; --vh: 1vw; --sa-t: env(safe-area-inset-right); --sa-r: env(safe-area-inset-bottom); --sa-b: env(safe-area-inset-left); --sa-l: env(safe-area-inset-top); }
+  body { position: fixed; top: 0; left: 0; width: 100vh; width: 100dvh; height: 100vw; transform-origin: 0 0; transform: rotate(90deg) translateY(-100%); }
+  #app { width: 100%; height: 100%; }
+}
+/* ブラウザのバーが出ている間も、画面の大きさ(#app は dvh)と合わせる */
+@supports (height: 1dvh) {
+  :root { --vh: 1dvh; }
+  @media (orientation: portrait) { :root { --vw: 1dvh; --vh: 1vw; } }
+}
 .screen { height: 100%; }
 .note { font-size: 12px; color: #999; margin: 0; }
-#rotate { display: none; position: fixed; inset: 0; background: #14161c; z-index: 100; align-items: center; justify-content: center; font-size: 22px; }
-@media (orientation: portrait) { #rotate { display: flex; } }
 
 /* ===== バトル(844×390 基準の割合。cqw/cqh はバトル画面の幅・高さの 1%) ===== */
 #battle:not([hidden]) {
@@ -184,12 +197,12 @@ button.primary { background: #3d6df2; font-size: 20px; padding: 12px 32px; }
 .panel label.check { justify-content: flex-start; }
 .panel input[type=checkbox] { width: 22px; height: 22px; }
 .panel button.back { min-height: 44px; min-width: 140px; }
-#credits-text { max-width: 80vw; max-height: 60vh; overflow: auto; white-space: pre-wrap; font-family: inherit; font-size: 14px; background: #0e1220; padding: 12px 16px; border-radius: 8px; margin: 0; }
+#credits-text { max-width: calc(80 * var(--vw)); max-height: calc(60 * var(--vh)); overflow: auto; white-space: pre-wrap; font-family: inherit; font-size: 14px; background: #0e1220; padding: 12px 16px; border-radius: 8px; margin: 0; }
 
 /* ===== 部屋 ===== */
 .room-code { font-size: 56px; font-weight: 900; letter-spacing: 10px; text-align: center; }
 #lobby-host { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-#lobby-link { width: 70vw; font-size: 13px; }
+#lobby-link { width: calc(70 * var(--vw)); font-size: 13px; }
 #join-code { font-size: 28px; width: 6.5em; text-align: center; letter-spacing: 6px; text-transform: uppercase; background: #0e1220; color: #fff; border: 1px solid #3a4670; border-radius: 8px; padding: 6px; }
 #lobby-status { font-size: 15px; color: #cfd8f5; min-height: 1.4em; }
 .panel input[type=text] { background: #0e1220; color: #fff; border: 1px solid #3a4670; border-radius: 6px; padding: 6px 8px; font-size: 16px; }
@@ -277,7 +290,7 @@ button.primary { background: #3d6df2; font-size: 20px; padding: 12px 32px; }
 @keyframes gacha-in { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* ===== データ ===== */
-#data-text { width: 80vw; height: 30vh; font: 16px/1.4 monospace; background: #0e1220; color: #fff; border: 1px solid #3a4670; border-radius: 8px; padding: 8px; box-sizing: border-box; resize: none; }
+#data-text { width: calc(80 * var(--vw)); height: calc(30 * var(--vh)); font: 16px/1.4 monospace; background: #0e1220; color: #fff; border: 1px solid #3a4670; border-radius: 8px; padding: 8px; box-sizing: border-box; resize: none; }
 #data-status { min-height: 1.4em; font-size: 15px; color: #cfd8f5; }
 .panel { overflow-y: auto; }
 
@@ -324,7 +337,7 @@ button.primary { background: #3d6df2; font-size: 20px; padding: 12px 32px; }
 
 /* ---- タブ・メニュー(2026-12-13) ---- */
 #app { box-sizing: border-box; position: relative; }
-.tabbar { position: absolute; left: env(safe-area-inset-left); right: env(safe-area-inset-right); bottom: env(safe-area-inset-bottom); height: var(--tab-h); display: grid; grid-template-columns: repeat(5, 1fr); background: #0e1220; border-top: 1px solid #2a3350; z-index: 20; }
+.tabbar { position: absolute; left: var(--sa-l); right: var(--sa-r); bottom: var(--sa-b); height: var(--tab-h); display: grid; grid-template-columns: repeat(5, 1fr); background: #0e1220; border-top: 1px solid #2a3350; z-index: 20; }
 .tabbar[hidden] { display: none; }
 
 /* 画面のキャラ絵(バトル以外) */

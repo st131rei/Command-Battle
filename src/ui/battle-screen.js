@@ -9,7 +9,7 @@ import { skillSummary, describeSkill, comboText, traitInfo, statLines } from './
 import {
   createPicker, currentUnit, skillOptions, chooseSkill, targetOptions, suggestedTarget, tapUnit, toggleAnchor, toggleStage, isSecondStage, isComplete, commandsOf,
 } from './picker.js';
-import { el } from './dom.js';
+import { el, turned } from './dom.js';
 
 const LONG_PRESS_MS = 450;
 const fmtTime = ms => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -361,6 +361,8 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   // ---- 演出 ----
   function cardPos(id) {
     const r = cards[id].getBoundingClientRect(), base = root.getBoundingClientRect();
+    // 画面を回しているとき: 画面の右がページの上、画面の上がページの左
+    if (turned()) return { x: r.top - base.top + r.height / 2, y: base.right - r.right + r.width * 0.35 };
     return { x: r.left - base.left + r.width / 2, y: r.top - base.top + r.height * 0.35 };
   }
 
