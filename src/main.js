@@ -10,7 +10,7 @@ import { openTower } from './ui/tower-screen.js';
 import { buildTowerTeam, finishTowerMatch, towerProblem } from './game/tower.js';
 import { settleBattle, startMatch, settlePending, clearMatch, matchLive } from './game/outcome.js';
 import { cpuCommands } from './battle/ai.js';
-import { CPU_MAX, cpuLevel, cpuUnderMult, buildCpuTeam } from './game/cpu.js';
+import { CPU_MAX, cpuLevel, buildCpuTeam } from './game/cpu.js';
 import { cpuWord, practiceLevel, practiceStoneMult, unlocksHard } from './game/practice.js';
 import { powerOfStats } from './game/power.js';
 import { rulebook } from './ui/rulebook.js';
@@ -238,9 +238,8 @@ function renderPracticeTeam() {
   $('cpu-plus').disabled = cpuLv >= CPU_MAX;
   const mine = myTotal();
   const mult = Math.round(practiceStoneMult(cpuLv, hardOn(), mine) * 100) / 100;
-  const under = cpuUnderMult(cpuLv, mine) < 1;
   $('cpu-note').textContent = ids
-    ? `自分のチームの戦闘力 ${mine} / 相手の戦闘力 約${cpuLevel(cpuLv).power}\n勝ったときの星片 ×${mult}${under ? '(相手が格下なので減っています)' : ''}`
+    ? `自分のチームの戦闘力 ${mine} / 相手の戦闘力 約${cpuLevel(cpuLv).power}\n勝ったときの星片 ×${mult}`
     : 'Lv が上がるほど相手は強く、技の選び方も賢くなります(編成なしでは星片は増えません)';
   $('btn-practice').disabled = false;
   renderHard();
