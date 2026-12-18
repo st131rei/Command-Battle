@@ -20,11 +20,9 @@ export function openStones({ show, getSave, setSave, audio, onBack, setBack = ()
     if (first) { for (const id of ids) if (crushable(save, id, keep) > 0) checked.add(id); first = false; }
     for (const id of [...checked]) if (!ids.includes(id)) checked.delete(id);
 
-    const head = el('div', 'st-head');
-    head.append(el('span', 'st-help', 'チェックした覚醒石をまとめて砕いて、聖晶にします(SR 1個=聖晶5・SSR 1個=聖晶20)'));
 
     const grid = el('div', 'st-grid n-frame');
-    if (!ids.length) grid.append(el('p', 'empty', '覚醒石を持っていません。ガチャで同じキャラが出ると手に入ります'));
+    if (!ids.length) grid.append(el('p', 'empty', '覚醒石がありません'));
     for (const id of ids) {
       const c = CHARACTERS[id], have = stonesOf(save, id), n = crushable(save, id, keep);
       const card = el('label', `st-card ${c.rank.toLowerCase()}${n ? '' : ' none'}`);
@@ -64,7 +62,7 @@ export function openStones({ show, getSave, setSave, audio, onBack, setBack = ()
       ] });
     };
     foot.append(el('span', 'st-shards', `聖晶 ${save.shards || 0}${gain ? ` → ${(save.shards || 0) + gain}` : ''}`), all, kp, go);
-    $('stones').replaceChildren(head, grid, foot);
+    $('stones').replaceChildren(grid, foot);
     grid.scrollTop = scroll;
   }
 

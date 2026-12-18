@@ -31,7 +31,7 @@ export function openRoster({ show, getSave, setSave, audio, onDeep = null, start
     if (!ids.length) {
       // 空のとき: 文と、ガチャへ進むボタン(2026-12-16 レビュー)
       const e = el('div', 'empty');
-      e.append(el('p', null, 'まだキャラがいません。ガチャで仲間を集めましょう'));
+      e.append(el('p', null, 'キャラがいません'));
       if (goGacha) { const g = el('button', 'n-btn primary', 'ガチャへ'); g.onclick = () => { audio?.playSe('se-tap'); goGacha(); }; e.append(g); }
       grid.append(e);
     }

@@ -117,7 +117,7 @@ export function openLevel(id, { getSave, setSave, audio, onChange = () => {} }) 
     cmp.replaceChildren(el('span', null, `Lv ${now.level}`), el('i', null, '▶'), el('b', null, `Lv ${after.level}`), el('small', 'cs-gain', `経験値 +${qty * GROWTH.expPerCandy}`));
     num.textContent = `飴 ${qty}個`;
     note.textContent = max === 0
-      ? (now.need ? '飴がありません(ガチャ・CPU戦で手に入る)' : 'Lv50(最大)です')
+      ? (now.need ? '飴がありません' : 'Lv50 MAX')
       : `手持ち ${getSave().candy}個${after.need ? `・強化後、Lv ${after.level + 1} まであと ${after.need - after.into}` : '・強化後は最大'}`;
     minus.disabled = qty <= 1;
     plus.disabled = all.disabled = qty >= max;
@@ -174,7 +174,7 @@ export function openAwaken(id, { getSave, setSave, audio, onChange = () => {} })
     // 覚醒に使い切れない分は交換できない(交換しても砕くと損になるので)
     ex.disabled = c.hidden || (sv.shards || 0) < SHARD_PRICE[c.rank] || have >= stonesNeeded(own);
     ex.onclick = () => { const next = exchange(getSave(), id); if (next !== getSave()) { setSave(next); audio?.playSe('se-tap'); onChange(); draw(); } };
-    const note = el('p', 'cs-note', own.awaken >= MAX_AWAKEN ? '覚醒は最大です' : have < need ? `覚醒石があと ${need - have}個 足りません(ガチャで同じキャラが出る・聖晶と交換で手に入ります)` : '覚醒1段階ごとに、全ステータス +6.5%');
+    const note = el('p', 'cs-note', own.awaken >= MAX_AWAKEN ? '覚醒は最大です' : have < need ? `覚醒石があと ${need - have}個 必要です` : '');
     note.classList.toggle('ng', own.awaken < MAX_AWAKEN && have < need);
     box.replaceChildren(cmp, mat, row, ex, note);
     goBtn = { need, have, max: own.awaken >= MAX_AWAKEN };

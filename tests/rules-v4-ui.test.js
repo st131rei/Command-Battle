@@ -16,7 +16,7 @@ test('説明: 乾杯・発勁・触媒・死ぬ気でかばう・カフェイン
   assert.equal(skillSummary(C['matsumura-ssr'].skills[2]).split(' ')[0], '味方全体・HP8%回復・毒やけど半減');
   assert.equal(describeSkill(C['matsumura-ssr'].skills[1]), '敵1体に威力130の攻撃(防御を無視)');
   assert.equal(skillSummary(C['matsumura-ssr'].skills[1]), '敵1体・威力130・防御無視');
-  assert.equal(describeSkill(C['usukura-ssr'].skills[2]), '敵1体の継続ダメージ(毒・電気など)を、その場でもう1回受けさせる');
+  assert.equal(describeSkill(C['usukura-ssr'].skills[2]), '敵1体に継続ダメージをもう1回与える');
   assert.equal(skillSummary(C['usukura-ssr'].skills[2]), '敵1体・継続ダメージをもう1回');
   assert.equal(describeSkill(C['ogata-ssr'].skills[1]), 'このターン、他の味方への単体攻撃と全体攻撃(毒などの技も)を代わりに受ける。受けるダメージは1.2倍。この技は誰よりも先に動く');
   assert.equal(skillSummary(C['ogata-ssr'].skills[1]), '最初に動いて味方を全体攻撃からもかばう');
@@ -26,7 +26,7 @@ test('説明: 乾杯・発勁・触媒・死ぬ気でかばう・カフェイン
 
 test('特性: 予習済み・乗り換え上手', () => {
   assert.deepEqual(traitInfo('prepared'), { name: '予習済み', text: '試合開始時、味方全員の必殺ゲージが+20' });
-  assert.deepEqual(traitInfo('transfer'), { name: '乗り換え上手', text: 'ターンの始めに、自分の弱体(ステータスダウン)か回復無効をランダムに1つ解く' });
+  assert.deepEqual(traitInfo('transfer'), { name: '乗り換え上手', text: 'ターンの始めに、自分の弱体か回復無効をランダムに1つ解く' });
   assert.equal(traitInfo('decoy'), null);
 });
 

@@ -220,7 +220,6 @@
 /* フレンドからの対戦の申し込みは、ポップアップより上に出す */
 .fr-invite { z-index: 85; }
 /* ホームのキャラは押せることを見せる */
-.h-hint { display: block; margin-top: 2px; text-align: right; font-size: 11px; font-weight: 800; color: var(--n-cyan); opacity: .8; }
 .h-stage:focus-visible { outline: 2px solid var(--n-cyan); outline-offset: -4px; }
 .n-modal .n-iconbtn { width: 44px; height: 40px; }
 /* 裏モードの欄があるときも、押す所は 44×40 以上 */
@@ -255,7 +254,6 @@
   .h-sidebtn { height: 50px; } .h-side { gap: 6px; }
   #app.tabbed #gacha .gs-desc, #app.tabbed #gacha .gs-until { display: none; }
   #app.tabbed #gacha .gs-panel { top: 6px; bottom: 6px; }
-  #practice.with-hard #hard-text { display: none; }
   #practice.with-hard .p-lv b { font-size: 18px; }
   #practice.with-hard .cpu-level, .hard-box { padding: 4px 8px; }
   .hard-box { gap: 2px; }
@@ -441,8 +439,6 @@
 
 /* ===== 覚醒石変換 ===== */
 #stones:not([hidden]) { display: flex; flex-direction: column; gap: 8px; padding: 8px 14px 10px; }
-.st-head { display: flex; align-items: center; gap: 12px; flex: none; }
-.st-help { font-size: 12px; color: #c8d2f5; }
 .st-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px; align-content: start; padding: 8px; }
 .st-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px; border: 1px solid #3a4670; background: linear-gradient(160deg, #1b1f5a, #120a32); cursor: pointer; }
 .st-card.ssr { border-color: rgba(255,79,216,.6); }
@@ -465,7 +461,7 @@
 }
 @media (orientation: landscape) and (max-width: 620px), (orientation: portrait) and (max-height: 620px) {
   .cs-left { width: 30%; } .cs-name b { font-size: 17px; } .cs-st-name small { display: none; }
-  .cs-ic { width: 44px; } .cs-act { font-size: 14px; padding: 4px; } .st-help { display: none; }
+  .cs-ic { width: 44px; } .cs-act { font-size: 14px; padding: 4px; }
 }
 /* 詳細: ステータスは2列、技は1行に4つ */
 .cs-stats { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: min-content; column-gap: 10px; align-content: start; flex: 1.6; }
@@ -718,7 +714,6 @@
 .sh-tabs { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: row; gap: 4px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .sh-tabs .n-btn { flex: none; min-height: 36px; padding: 4px 18px; font-size: 14px; white-space: nowrap; }
 .sh-tabs .n-btn.on { border-color: #ffd24a; box-shadow: inset 0 -3px 0 #ffd24a; color: #fff6d0; }
-.sh-note { flex: 0 1 150px; margin: 0; font-size: 10px; color: var(--n-dim); line-height: 1.3; }
 .sh-grid { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; align-content: start; padding: 8px; }
 .sh-grid.sh-extra { display: block; }
 .sh-card { display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 6px; color: var(--n-ink); border: 1px solid #3a4670; border-radius: 0;

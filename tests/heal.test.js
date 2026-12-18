@@ -151,7 +151,7 @@ test('20ターンで決着しなければ判定: 倒した数 → 残りの体�
   // 倒した数が同じ → 残りの体力の合計
   j = judge(full(s => { getUnit(s, 'A0').hp = 10; }));
   assert.equal(j.by, 'hp'); assert.equal(j.winner, 'B'); assert.ok(j.b > j.a);
-  assert.match(formatEvent({ type: 'judge', ...j }, battle(), 'A').text, /^20ターン終了！倒した数が同じなので、残りの体力の合計で判定\(自分 \d+ 対 相手 \d+\)$/);
+  assert.match(formatEvent({ type: 'judge', ...j }, battle(), 'A').text, /^20ターン終了！残り体力で判定\(自分 \d+ 対 相手 \d+\)$/);
   // まったく同じ → 引き分け
   j = judge(full(s => { for (const u of s.units) u.hp = 100; }));
   assert.equal(j.by, 'draw'); assert.equal(j.winner, 'draw');

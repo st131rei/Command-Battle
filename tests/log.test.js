@@ -63,7 +63,7 @@ test('trait の知らせ', () => {
   assert.deepEqual(f({ type: 'trait', unit: 'A0', trait: 'reviveOnce', hp: 138 }), { text: '仮Aは立ち上がった!', kind: 'trait' });
   assert.equal(f({ type: 'trait', unit: 'B0', trait: 'poisonImmune' }).text, '相手の仮Bは毒を受けつけない');
   assert.equal(f({ type: 'trait', unit: 'B0', trait: 'counterChance' }).text, '相手の仮Bの特性:反撃');
-  assert.equal(f({ type: 'trait', unit: 'A2', trait: 'anchor' }).text, '仮Cの特性:アンカー(最後に全力で動く)');
+  assert.equal(f({ type: 'trait', unit: 'A2', trait: 'anchor' }).text, '仮Cの特性:アンカー');
   assert.equal(f({ type: 'trait', unit: 'A2', trait: 'holyLight' }).text, '仮Cの特性:聖なる光! もう一度');
   assert.equal(f({ type: 'trait', unit: 'A2', trait: 'small' }).text, '仮Cの特性:スモール! もう一度動く');
 });

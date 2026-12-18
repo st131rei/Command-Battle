@@ -12,8 +12,8 @@ export function judgeText(e, mySide) {
   const [me, them] = mySide === 'B' ? [e.b, e.a] : [e.a, e.b];
   const head = `${BALANCE.lastTurn}ターン終了！`;
   if (e.by === 'down') return `${head}倒した数で判定(自分 ${me} 対 相手 ${them})`;
-  if (e.by === 'hp') return `${head}倒した数が同じなので、残りの体力の合計で判定(自分 ${me} 対 相手 ${them})`;
-  return `${head}倒した数も残りの体力も同じ。引き分け`;
+  if (e.by === 'hp') return `${head}残り体力で判定(自分 ${me} 対 相手 ${them})`;
+  return `${head}引き分け`;
 }
 
 // まとめたコマ(複数の対象への同じ効果)の1行。例: 「相手の3人に ダメージ」「味方3人の攻撃力が上がった」
@@ -88,7 +88,7 @@ export function formatEvent(e, state, mySide) {
       }
       const t = {
         reviveOnce: '{u}は立ち上がった!', poisonImmune: '{u}は毒を受けつけない',
-        counterChance: '{u}の特性:反撃', anchor: '{u}の特性:アンカー(最後に全力で動く)',
+        counterChance: '{u}の特性:反撃', anchor: '{u}の特性:アンカー',
         holyLight: '{u}の特性:聖なる光! もう一度', small: '{u}の特性:スモール! もう一度動く',
         mpRegen: '{u}の特性:MP回復+'
       }[e.trait];

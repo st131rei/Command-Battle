@@ -233,7 +233,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
         break;
       case 'late': {   // サドンデス: 画面の真ん中に大きく
         const title = lateTitle(e);
-        push(e, BEAT_MS.banner, { fx: [{ type: 'banner', text: title || `ダメージ ${e.mult}倍！`, sub: `ダメージ量が${e.mult}倍になる！` }], se: 'se-cutin' });
+        push(e, BEAT_MS.banner, { fx: [{ type: 'banner', text: title || `ダメージ ${e.mult}倍！`, sub: title ? `ダメージ量が${e.mult}倍になる！` : '' }], se: 'se-cutin' });
         break;
       }
       case 'judge': {
@@ -243,7 +243,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
         break;
       }
       case 'timeUp':   // 強敵戦の時間切れ(2026-12-16)
-        push(e, BEAT_MS.banner, { fx: [{ type: 'banner', text: '時間切れ！', sub: 'ここまでのダメージは強敵に残る' }], se: 'se-cutin' });
+        push(e, BEAT_MS.banner, { fx: [{ type: 'banner', text: '時間切れ！', sub: '' }], se: 'se-cutin' });
         break;
       case 'miss': case 'cover': case 'stance':
         push(e, BEAT_MS.info, {});

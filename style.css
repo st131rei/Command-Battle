@@ -513,7 +513,6 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
 .fr-dot.on { background: #4adf7a; box-shadow: 0 0 6px #4adf7a; }
 .fr-on { font-size: 11px; color: #9fb0d8; }
 .fr-team { color: #cfd8f5; }
-.fr-rec { color: #ffe0a0; font-weight: 700; }
 .fr-btns { display: flex; gap: 6px; justify-content: flex-end; }
 .fr-btns .primary { font-size: 13px; min-height: 34px; padding: 4px 12px; }
 .fr-invite { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; }
@@ -596,9 +595,6 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
 .pf-comment { margin-top: auto; background: #0008; border-radius: 6px; padding: 5px 7px; color: #f0e6d0; word-break: break-all; }
 .pf-side .back { min-height: 40px; }
 .pf-edit { flex: 1; min-width: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-.pf-recs { display: flex; flex-direction: column; gap: 3px; }
-.pf-rec { display: grid; grid-template-columns: 1fr auto 7.5em; gap: 8px; font-size: 13px; padding: 2px 4px; border-bottom: 1px solid #222a44; }
-.pf-rec b { color: #ffe0a0; text-align: right; }
 .pf-form { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .pf-row { display: flex; align-items: center; gap: 6px; flex: 1 1 45%; }
 .pf-row span { font-size: 12px; color: #cfd8f5; flex: none; }

@@ -10,7 +10,7 @@ const KINDS = Object.keys(DEEP.kinds);
 const pct = x => `${Math.round(x * 1000) / 10}%`;
 // マスの効果の文
 export function tileText(tile, slot) {
-  if (!tile) return isSpecial(slot) ? '特別なマス(戦い方の効果)' : '普通のマス(ステータス1つ)';
+  if (!tile) return isSpecial(slot) ? '特別なマス' : '普通のマス';
   if (!isSpecial(slot)) return `${DEEP_STAT_NAMES[tile.stat]} +${pct(DEEP.statPct[tile.rank])}`;
   const v = DEEP.kinds[tile.kind][tile.rank];
   return `${DEEP_KIND_NAMES[tile.kind]} ${tile.kind === 'dmgDown' ? '-' : '+'}${pct(v)}`;
@@ -70,7 +70,7 @@ export function openDeep({ show, getSave, setSave, audio, charId, onBack }) {
       u.disabled = drops < unlockCost(slot);
       u.onclick = () => { if (!quiet()) commit(unlockTile(getSave(), charId, slot, rng)); };
       btns.append(u);
-      if (drops < unlockCost(slot)) cost.append(el('small', 'dp-warn', '深層の雫が足りません(深層の塔で手に入ります)'));
+      if (drops < unlockCost(slot)) cost.append(el('small', 'dp-warn', '深層の雫が足りません'));
     } else {
       const one = el('button', 'n-btn', '引き直す');
       one.disabled = candy < rerollCost(slot);
@@ -97,7 +97,7 @@ export function openDeep({ show, getSave, setSave, audio, charId, onBack }) {
     const cap = rerollsAffordable(save, slot);
     let max = Math.min(10, cap);
     const box = el('div', 'dp-bulk');
-    box.append(el('p', 'dp-note', `選んだ「レアリティ」と「${special ? '効果' : 'ステータス'}」の両方に合う結果が出たら止まります。${special ? '' : 'ステータスを1つも選ばなければ、どのステータスでも止まります。'}使う飴は、引いた回数分だけです。`));
+    box.append(el('p', 'dp-note', `選んだ「レアリティ」と「${special ? '効果' : 'ステータス'}」の両方に合う結果が出たら止まります。${special ? '' : 'ステータスを1つも選ばなければ、どのステータスでも止まります。'}`));
     const now = deepOf(save.roster[charId])[slot];
     if (now && now.rank !== 'R') box.append(el('p', 'dp-warn', `今の効果「${now.rank} ${tileText(now, slot)}」は、1回目で消えます。条件に合わなければ、最後に出た結果になります。`));
     const checks = (label, values, set, name) => {
@@ -174,7 +174,7 @@ export function openDeep({ show, getSave, setSave, audio, charId, onBack }) {
     head.append(info);
     const body = el('div', 'dp-body');
     body.append(ring(save), side(save));
-    $('deep').replaceChildren(head, body, el('p', 'dp-note', 'オンライン対戦(フレンド戦を含む)では深層解放の効果は使われません'));
+    $('deep').replaceChildren(head, body, el('p', 'dp-note', 'オンライン対戦では無効です'));
   }
 
   show('deep');

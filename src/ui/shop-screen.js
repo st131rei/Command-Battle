@@ -27,7 +27,7 @@ export function openShop({ show, getSave, setSave, audio, setBack = () => {}, on
     const save = getSave(), c = COSMETICS[id], have = owns(save, id), using = inUse(save, id);
     const forWhom = c.kind === COSTUME_KIND ? `(${displayName(CHARACTERS[c.charId])}の絵)` : '';
     const body = [sample(c), el('p', 'sh-ask', have
-      ? (c.kind === 'voice' ? `「${c.name}」を持っています。ホームでセリフが増えています` : using ? `「${c.name}」${forWhom}を使っています` : `「${c.name}」${forWhom}を使いますか？`)
+      ? (c.kind === 'voice' ? `「${c.name}」を持っています` : using ? `「${c.name}」${forWhom}を使っています` : `「${c.name}」${forWhom}を使いますか？`)
       : save.candy >= c.price ? `「${c.name}」を 飴 ${c.price} で買いますか？(飴 ${save.candy} → ${save.candy - c.price})` : `飴が足りません(あと ${c.price - save.candy})`)];
     const act = (label, fn, primary = false) => ({ label, primary, onClick: () => { const next = fn(getSave()); if (next !== getSave()) setSave(next); render(); } });
     const actions = have
@@ -49,7 +49,7 @@ export function openShop({ show, getSave, setSave, audio, setBack = () => {}, on
       b.onclick = () => { audio?.playSe('se-tap'); cur = t.id; render(); };
       list.append(b);
     }
-    side.append(list, el('p', 'sh-note', '見た目だけのアイテムです。強さは変わりません'));
+    side.append(list);
     const box = el('div', 'sh-grid n-frame');
     const extra = extraTabs.find(t => t.id === cur);
     if (extra) { box.classList.add('sh-extra'); extra.render(box, render); }

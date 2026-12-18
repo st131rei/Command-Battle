@@ -3,7 +3,7 @@ import { CHARACTERS } from '../data/characters.js';
 import { rankOf, MODES } from '../game/profile.js';
 import { profileBadge } from './profile-screen.js';
 import { titleText } from '../game/shop.js';
-import { makeFriendCode, normalizeFriendCode, formatCode, cleanName, pairId, isOnline, defenseOf, validDefense, tally, recordText, inviteFresh, HEARTBEAT_MS, LIST_REFRESH_MS, NAME_MAX } from '../game/friends.js';
+import { makeFriendCode, normalizeFriendCode, formatCode, cleanName, isOnline, defenseOf, validDefense, inviteFresh, HEARTBEAT_MS, LIST_REFRESH_MS, NAME_MAX } from '../game/friends.js';
 import { $, el } from './dom.js';
 
 // フレンド画面と、裏で動く部分(最後に開いた時刻・防衛編成の送信、申し込みの受け取り)。2026-12-14
@@ -22,7 +22,7 @@ const ERR = e => {
 export function createFriends({ show, getSave, setSave, audio, storage, canPopup, nameLocked = () => false, onBeforeSwitch = async () => {}, onSwitchFailed = () => {}, onSwitched = () => {}, onTeamBattle, onRealtime, onAccept, onBack = () => show('home'), onRequests = () => {} }) {
   let uid = null, google = false, profile = null, booted = null;
   let beat = null, unwatch = null, lastDefense = '';
-  let list = [];   // [{ uid, name, seen, defense, record }] / 承認待ち: { uid, pending: true, code }
+  let list = [];   // [{ uid, name, seen, defense, pub }] / 承認待ち: { uid, pending: true, code }
   let reqs = [];   // 自分あての申請 [{ uid, name }]
   let loaded = false;   // 一覧を一度でも読めたか(読む前に「まだフレンドがいません」と出して、消えたように見せない)
   const names = new Map();   // uid → 名前(申し込みの表示に使う。申し込みに書かれた名前は信用しない)
@@ -155,7 +155,7 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
       await fb.saveProfile(profile);
       lastDefense = JSON.stringify(profile.defense);
       await startBackground();
-      msg('フレンドコードを相手に送ると、フレンドになれます');
+      msg('');
       render();
     } catch (e) { msg(ERR(e)); }
   }
@@ -193,7 +193,7 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
         msg('切り替えました。そのアカウントのデータを読み込みます…');
         onSwitched();   // 2026-12-16 セーブのクラウド化: 開き直して、切り替えた先のセーブとフレンドを読み込む
         return;
-      } else { google = true; msg('Google と連携しました。機種変更しても、Google でログインし直せば戻せます'); }
+      } else { google = true; msg('Google と連携しました'); }
       render();
     } catch (e) { msg(ERR(e)); }
   }
@@ -207,9 +207,9 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
       const fid = await fb.lookupCode(code);
       if (!fid) { msg('そのコードの人が見つかりません'); return; }
       const had = list.find(f => f.uid === fid);
-      if (had) { msg(had.pending ? 'もう申請しています。相手の承認を待っています' : 'もうフレンドです'); return; }
-      if (reqs.some(q => q.uid === fid)) { await fb.acceptRequest(fid); msg('相手からの申請を承認しました。フレンドになりました'); }
-      else { await fb.addFriend(fid, code, profile.name); msg('申請しました。相手が承認するとフレンドになります'); }
+      if (had) { msg(had.pending ? '承認待ちです' : 'もうフレンドです'); return; }
+      if (reqs.some(q => q.uid === fid)) { await fb.acceptRequest(fid); msg('フレンドになりました'); }
+      else { await fb.addFriend(fid, code, profile.name); msg('申請しました'); }
       $('fr-code-in').value = '';
       await loadList();
     } catch (e) { msg(ERR(e)); }
@@ -223,9 +223,9 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
       .map(q => ({ uid: q.uid, name: cleanName(q.name) || '(名前なし)' }));
     list = await Promise.all(mine.map(async ({ uid: fid, code }) => {
       if (!(await fb.isMutual(fid).catch(() => false))) return { uid: fid, pending: true, code };   // 相手がまだ承認していない
-      const [p, rs] = await Promise.all([fb.getProfile(fid).catch(() => null), fb.results(pairId(uid, fid)).catch(() => [])]);
+      const p = await fb.getProfile(fid).catch(() => null);
       if (p?.name) names.set(fid, p.name);
-      return { uid: fid, name: p?.name || '(名前なし)', seen: p?.seen, pub: p?.pub || {}, defense: validDefense(p?.defense) ? p.defense : null, record: tally(rs, uid) };
+      return { uid: fid, name: p?.name || '(名前なし)', seen: p?.seen, pub: p?.pub || {}, defense: validDefense(p?.defense) ? p.defense : null };
     }));
     list.sort((a, b) => (!!a.pending - !!b.pending) || (b.seen || 0) - (a.seen || 0));
     loaded = true;
@@ -234,9 +234,9 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
 
   function renderList() {
     const box = $('fr-list');
-    if (!profile) { box.replaceChildren(el('p', 'empty', '名前を決めると、フレンドコードが作られます')); return; }
+    if (!profile) { box.replaceChildren(); return; }
     if (!loaded) { box.replaceChildren(el('p', 'empty', 'フレンドを読み込んでいます…')); return; }
-    if (!list.length && !reqs.length) { box.replaceChildren(el('p', 'empty', 'まだフレンドがいません。フレンドコードを送って申請しましょう')); return; }
+    if (!list.length && !reqs.length) { box.replaceChildren(el('p', 'empty', 'フレンドがいません')); return; }
     const now = Date.now();
     // 自分あての申請(承認 / 断る)
     const reqRows = reqs.map(q => {
@@ -269,7 +269,6 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
       const team = el('div', 'fr-team', f.defense
         ? `編成: ${f.defense.fighters.map(x => CHARACTERS[x.charId].name + (CHARACTERS[x.charId].rank === 'SSR' ? '(SSR)' : '')).join('・')}  戦闘力 ${f.defense.power}`
         : '編成: まだありません');
-      const rec = el('div', 'fr-rec', `リアルタイム ${recordText(f.record.rt)} ・ 編成戦 ${recordText(f.record.team)}`);
       const btns = el('div', 'fr-btns');
       const rt = el('button', 'primary', '対戦を申し込む');
       rt.disabled = !on;
@@ -292,12 +291,12 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
         try { await fb.removeFriend(f.uid); msg(`${f.name}さんをフレンドから外しました`); await loadList(); } catch (e) { msg(ERR(e)); }
       };
       btns.append(rt, tb, rm);
-      row.append(head, team, rec, btns);
+      row.append(head, team, btns);
       return row;
     }), ...pendRows);
   }
 
-  const loadFailed = e => { msg(ERR(e)); if (!loaded) $('fr-list').replaceChildren(el('p', 'empty', 'フレンドを読み込めませんでした。「更新」を押してください(フレンドは消えていません)')); };
+  const loadFailed = e => { msg(ERR(e)); if (!loaded) $('fr-list').replaceChildren(el('p', 'empty', 'フレンドを読み込めませんでした。「更新」を押してください')); };
   function render() { renderMe(); renderList(); if (profile) loadList().catch(loadFailed); }
 
   $('fr-add').onclick = addByCode;

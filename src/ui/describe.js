@@ -13,7 +13,7 @@ const alsoLabel = a => (a.kind === 'poison' ? dotName(a.dot) : ALSO_LABEL[a.kind
 const pct = x => `${Math.round(x * 100)}%`;
 // 実際の判定(statusChance)と同じ範囲に収める
 const clampChance = c => Math.min(BALANCE.statusChanceMax, Math.max(BALANCE.statusChanceMin, c));
-const chanceNote = c => `基本確率${pct(clampChance(c))}、集中の差で上下`;
+const chanceNote = c => `基本確率${pct(clampChance(c))}`;
 
 // 技ボタンの1行
 export function skillSummary(sk) {
@@ -44,7 +44,7 @@ export function describeSkill(sk) {
   let s;
   switch (sk.kind) {
     case 'attack': s = `${t}に威力${sk.power}の攻撃${sk.pierce ? '(防御を無視)' : ''}`; break;
-    case 'heal': s = `${t}のHPを最大の${pct(sk.ratio)}回復${sk.cure ? 'し、継続ダメージ(毒・やけどなど)を治す' : ''}${sk.soften ? 'し、毒・やけどの効果量を半減する(重ねがけ不可)' : ''}`; break;
+    case 'heal': s = `${t}のHPを最大の${pct(sk.ratio)}回復${sk.cure ? 'し、継続ダメージを治す' : ''}${sk.soften ? 'し、毒・やけどの効果量を半減する(重ねがけ不可)' : ''}`; break;
     case 'buff': s = `${t}の${MOD_LABEL[sk.stat]}を${sk.mult}倍にする(${sk.turns}ターン)`; break;
     case 'debuff': s = `${t}の${MOD_LABEL[sk.stat]}を${sk.mult}倍にする(${sk.turns}ターン・${sk.sure ? '必ず効く' : chanceNote(sk.chance)})`; break;
     case 'poison': {
@@ -58,8 +58,8 @@ export function describeSkill(sk) {
     case 'counter': s = `このターン、単体攻撃を受けたら威力${BALANCE.counterPower}で反撃`; break;
     case 'gauge': s = `${t}の必殺ゲージを${sk.amount}増やす`; break;
     case 'mp': s = `${t}のMPを${sk.amount}回復`; break;
-    case 'healBlock': s = `${t}に回復無効化(${sk.turns}ターン、HP が回復しなくなる。必ず効く)`; break;
-    case 'catalyst': s = `${t}の継続ダメージ(毒・電気など)を、その場でもう1回受けさせる`; break;
+    case 'healBlock': s = `${t}に回復無効化(${sk.turns}ターン・必中)`; break;
+    case 'catalyst': s = `${t}に継続ダメージをもう1回与える`; break;
     case 'extendDots': s = `${t}の継続ダメージを${sk.amount}ターン長く続かせる`; break;
     default: s = t;
   }
@@ -76,14 +76,14 @@ export function traitInfo(trait) {
     case 'poisonImmune': return { name: '毒無効', text: '毒にならない' };
     case 'counterChance': return { name: '反撃', text: `単体攻撃を受けると${pct(BALANCE.counterTraitChance)}の確率で反撃する` };
     case 'regen': return { name: '再生', text: `ターンの終わりにHPを最大の${pct(BALANCE.regenRatio)}回復する` };
-    case 'tough': return { name: 'タフネス', text: `受ける継続ダメージ(毒・やけどなど)が${pct(BALANCE.toughRatio)}になる` };
-    case 'cleanse': return { name: '浄化', text: '生きている間、味方の継続ダメージ(毒・やけどなど)が1ターン早く切れる' };
+    case 'tough': return { name: 'タフネス', text: `受ける継続ダメージが${pct(BALANCE.toughRatio)}になる` };
+    case 'cleanse': return { name: '浄化', text: '生きている間、味方の継続ダメージが1ターン早く切れる' };
     case 'anchor': return { name: 'アンカー', text: `技を選ぶとき「最後に動く」にすると、全員の後に動いてダメージが${BALANCE.anchorMult}倍` };
     case 'holyLight': return { name: '聖なる光', text: `攻撃の技(必殺技を除く)のあと、${pct(BALANCE.holyChance)}の確率で同じ技をもう1回` };
     case 'small': return { name: 'スモール', text: `ターンの始めにHPが最大の${pct(BALANCE.smallHp)}以上なら、技を2つ選んで続けて2回動く` };
     case 'prepared': return { name: '予習済み', text: `試合開始時、味方全員の必殺ゲージが+${BALANCE.preparedGauge}` };
-    case 'transfer': return { name: '乗り換え上手', text: 'ターンの始めに、自分の弱体(ステータスダウン)か回復無効をランダムに1つ解く' };
-    case 'mpRegen': return { name: 'MP回復+', text: `ターンの終わりのMP回復が${BALANCE.mpRegenTrait}(ふつうは${BALANCE.mpRegen})` };
+    case 'transfer': return { name: '乗り換え上手', text: 'ターンの始めに、自分の弱体か回復無効をランダムに1つ解く' };
+    case 'mpRegen': return { name: 'MP回復+', text: `ターン終了時のMP回復が${BALANCE.mpRegenTrait}` };
     default: return null;
   }
 }

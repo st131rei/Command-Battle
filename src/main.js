@@ -21,7 +21,7 @@ import { createFriends } from './ui/friends-screen.js';
 import { createCloud } from './ui/account-screen.js';
 import { addResult, sendInvite, watchInvite, dropInvite } from './net/firebase.js';
 import { pairId, winnerUid, INVITE_MS } from './game/friends.js';
-import { HARD_RULES, HARD_STONE_MULT, hardRule } from './game/hard.js';
+import { HARD_RULES, hardRule } from './game/hard.js';
 import { aliveUnits } from './battle/state.js';
 import { openGacha } from './ui/gacha-screen.js';
 import { openRoster } from './ui/roster-screen.js';
@@ -219,7 +219,7 @@ function renderPracticeTeam() {
   const box = $('practice-team');
   const el = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; if (text != null) e.textContent = text; return e; };
   const team = myFighters();
-  if (!ids) box.replaceChildren(el('p', 'p-empty', '編成なし(自分もランダムな3人で戦います。勝っても負けても星片とレベルは変わりません)'));
+  if (!ids) box.replaceChildren(el('p', 'p-empty', '編成なし。ランダムな3人で戦い、星片と Lv は変わりません'));
   else {
     box.replaceChildren(...team.map(f => {
       const c = CHARACTERS[f.charId], d = el('div', 'pt-member');
@@ -239,8 +239,8 @@ function renderPracticeTeam() {
   const mine = myTotal();
   const mult = Math.round(practiceStoneMult(cpuLv, hardOn(), mine) * 100) / 100;
   $('cpu-note').textContent = ids
-    ? `自分のチームの戦闘力 ${mine} / 相手の戦闘力 約${cpuLevel(cpuLv).power}\n勝ったときの星片 ×${mult}`
-    : 'Lv が上がるほど相手は強く、技の選び方も賢くなります(編成なしでは星片は増えません)';
+    ? `相手の戦闘力 約${cpuLevel(cpuLv).power}\n勝ったときの星片 ×${mult}`
+    : '';
   $('btn-practice').disabled = false;
   renderHard();
   $('btn-practice').textContent = hardOn() ? '裏モードで戦う' : '戦う';
@@ -267,9 +267,8 @@ function renderHard() {
   $('hard-toggle').classList.toggle('on', hard.on);
   $('hard-rule-row').hidden = !hard.on;
   $('hard-name').textContent = `縛り: ${r.name}`;
-  $('hard-text').textContent = `${r.text}。CPU は強い組み合わせで賢く来る。勝てば星片さらに ×${HARD_STONE_MULT}`;
   const p = hard.on ? hardProblem() : '';
-  $('hard-msg').textContent = p ? `${p}。「編成を変える」で縛りに合う3人にしてください` : '';
+  $('hard-msg').textContent = p || '';
   $('btn-practice').disabled = !!p;
 }
 $('hard-toggle').addEventListener('click', () => { hard.on = !hard.on; saveHard(); audio.playSe('se-tap'); renderPracticeTeam(); });
@@ -408,7 +407,7 @@ function startTower(n) {
     const won = st.winner === 'A';
     setSave(result.save);
     if (result.first) return `${n}階 初勝利！深層の雫 +${result.drops}・星片 +${result.stones}`;
-    return won ? `${n}階 勝利（報酬は初勝利のときだけ）` : st.winner === 'draw' ? '引き分け' : '負け';
+    return won ? `${n}階 勝利` : st.winner === 'draw' ? '引き分け' : '負け';
   }
   runCpuBattle({ state, smart: 1, back: 'tower', leaveLabel: '塔にもどる',
     retry: () => startTower(n), onEnd: finish, onSurrender: finish });
@@ -502,7 +501,6 @@ $('btn-practice').addEventListener('click', startPractice);
 $('practice-teams').addEventListener('click', () => { audio.playSe('se-tap'); teamsFrom = 'practice'; openTab('teams'); });
 
 // ---- バトルの入口(2026-12-15 UI 大改善): CPU戦・オンライン対戦・フレンド ----
-$('arena-cpu-desc').textContent = `強さは Lv1〜${CPU_MAX}・勝つと星片`;
 // カードの絵: 手持ちの SSR から(足りなければ全キャラから)重ならない3人。起動中は同じ3人
 let arenaPics = null;
 // メニューの札の絵: プロフィールは自分のアイコンのキャラ
@@ -588,9 +586,7 @@ tapGo('arena-friends', () => { friendsFrom = 'arena'; friends.open(); });
 $('arena-online').addEventListener('click', () => {
   if (justShown()) return;
   audio.playSe('se-tap');
-  const p = document.createElement('p');
-  p.textContent = '部屋を作って部屋コードを相手に伝えるか、相手から聞いたコードで入ります。2人とも最新の版で遊んでください。';
-  openModal({ title: 'オンライン対戦', body: p, actions: [
+  openModal({ title: 'オンライン対戦', actions: [
     { label: '部屋を作る', primary: true, onClick: () => { online('host', '', { back: 'arena' }); } },
     { label: 'コードで入る', onClick: () => { online('join', '', { back: 'arena' }); } },
     { label: 'キャンセル' },
@@ -646,7 +642,7 @@ function friendMatch(friend) {
     onMatchEnd: (state, side, { hello, surrendered } = {}) => {
       // ホスト: 部屋に入ってきたのが申し込んだフレンド本人のときだけ記録する(部屋コードを当てた別の人なら記録しない)
       if (side === 'A' && hello?.uid !== friend.uid) return '申し込んだ相手と違う人が入ったので、記録しませんでした';
-      const note = ['フレンド戦の記録に入りました', settleFriend(state, side, 'friendRt', surrendered)].filter(Boolean).join('・');
+      const note = settleFriend(state, side, 'friendRt', surrendered);
       if (side !== 'A') return note;
       addResult(pairId(friend.me, friend.uid), { mode: 'rt', winner: winnerUid(state.winner, { A: friend.me, B: friend.uid }) })
         .catch(() => {});
@@ -676,9 +672,9 @@ const friends = createFriends({
           if (done) { dropInvite(inviteId); return; }
           unwatch = await watchInvite(inviteId, inv => {
             if (inv?.state === 'no') lobby?.status(`${f.name}さんに断られました`);
-            else if (inv?.state === 'ok') { clearTimeout(timer); lobby?.status('受けてもらえました。つないでいます…'); }
+            else if (inv?.state === 'ok') { clearTimeout(timer); lobby?.status('接続しています…'); }
           });
-          timer = setTimeout(() => lobby?.status('返事がありません。「やめる」で戻れます'), INVITE_MS);
+          timer = setTimeout(() => lobby?.status('返事がありません'), INVITE_MS);
         } catch { lobby?.status('申し込みを送れませんでした'); }
       },
       onCleanup: () => {
@@ -700,7 +696,7 @@ const friends = createFriends({
     if (!mine) { teamFirst(); return; }
     const record = surrendered => st => {
       addResult(pairId(f.me, f.uid), { mode: 'team', winner: winnerUid(st.winner, { A: f.me, B: f.uid }) }).catch(() => {});
-      return [`${f.name}さんとの編成戦の記録に入りました`, settleFriend(st, 'A', 'friendTeam', surrendered)].filter(Boolean).join('・');
+      return settleFriend(st, 'A', 'friendTeam', surrendered);
     };
     runCpuBattle({ state: createBattle(mine, f.defense.fighters), smart: 1, back: 'friends', leaveLabel: 'フレンドにもどる', onEnd: record(false), onSurrender: record(true) });
   },
@@ -720,7 +716,7 @@ $('data-export').addEventListener('click', async () => {
   const box = $('data-text');
   box.value = exportSave(save);
   box.select();
-  try { await navigator.clipboard.writeText(box.value); $('data-status').textContent = 'コピーしました。メモなどに貼って保存してください'; }
+  try { await navigator.clipboard.writeText(box.value); $('data-status').textContent = 'コピーしました'; }
   catch { $('data-status').textContent = '表示された文字をすべてコピーして保存してください'; }
 });
 const summary = s => `星片 ${s.stones}・手持ち ${ownedIds(s).length} 体・飴 ${s.candy} 個`;
@@ -784,18 +780,18 @@ $('btn-items').addEventListener('click', () => {
   const item = (cls, name, n, note) => { const d = mk('div', 'it-item ' + cls); d.append(mk('span', 'it-name', name), mk('b', null, String(n)), mk('small', null, note)); return d; };
   const stones = save.awakenStones || {};
   $('it-main').replaceChildren(
-    item('stone', '星片', save.stones, 'ガチャを引く(1回 10)'),
-    item('candy', '飴', save.candy, 'キャラクター強化の Lv強化で経験値 +100'),
-    item('shard', '聖晶', save.shards || 0, '覚醒石と交換(SR 50・SSR 200)'),
-    item('awk', '覚醒石(合計)', Object.values(stones).reduce((a, n) => a + n, 0), 'キャラクター強化で覚醒・覚醒石変換で砕く'),
-    item('look', '見た目', cosmeticsOf(save).owned.filter(id => Object.hasOwn(COSMETICS, id)).length, 'ショップで買った称号・背景・プレイマット'));
+    item('stone', '星片', save.stones, 'ガチャ'),
+    item('candy', '飴', save.candy, 'Lv強化'),
+    item('shard', '聖晶', save.shards || 0, '覚醒石と交換'),
+    item('awk', '覚醒石(合計)', Object.values(stones).reduce((a, n) => a + n, 0), '覚醒・聖晶への変換'),
+    item('look', '見た目', cosmeticsOf(save).owned.filter(id => Object.hasOwn(COSMETICS, id)).length, '称号・背景・プレイマット'));
   const ids = Object.keys(CHARACTERS).filter(id => !CHARACTERS[id].hidden && (stones[id] || save.roster[id]))
     .sort((a, b) => (stones[b] || 0) - (stones[a] || 0) || CHARACTERS[a].name.localeCompare(CHARACTERS[b].name, 'ja'));
   $('it-list').replaceChildren(...(ids.length ? ids.map(id => {
     const c = CHARACTERS[id], row = mk('div', 'it-row' + (stones[id] ? '' : ' none'));
     row.append(awakenStone(id), mk('span', 'rk ' + c.rank.toLowerCase(), c.rank), mk('span', 'it-nm', c.name), mk('b', null, `${stones[id] || 0}個`));
     return row;
-  }) : [mk('p', 'empty', 'まだありません。同じキャラがガチャで出るともらえます')]));
+  }) : [mk('p', 'empty', '覚醒石がありません')]));
   show('items');
 });
 $('btn-rules').addEventListener('click', () => {
@@ -859,7 +855,7 @@ function openNews(from) {
       return b;
     }));
     if (list.length) open(list[0]);
-    else { const p = document.createElement('p'); p.className = 'nw-empty'; p.textContent = cat === 'event' ? '今、開催中のものはありません。' : 'この種類のお知らせはまだありません。'; body.replaceChildren(p); }
+    else { const p = document.createElement('p'); p.className = 'nw-empty'; p.textContent = cat === 'event' ? '今、開催中のものはありません。' : 'この種類のお知らせはありません'; body.replaceChildren(p); }
   };
   cats.replaceChildren(...['all', ...Object.keys(NEWS_CATS)].map(cat => {
     const b = document.createElement('button'); b.dataset.cat = cat; b.textContent = cat === 'all' ? 'すべて' : NEWS_CATS[cat];

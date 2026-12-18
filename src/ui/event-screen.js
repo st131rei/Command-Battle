@@ -40,7 +40,7 @@ export function drawEvent({ getSave, setSave, audio, now = () => Date.now(), onC
   if (phase === 'open') panel.append(el('p', 'ev-desc', ev.desc));
   panel.append(el('div', 'ev-medals', `${ev.medal.name} ${st.medals.toLocaleString('ja-JP')}`));
   const boost = Object.entries(ev.boost).map(([id, b]) => `${displayName(CHARACTERS[id])} +${Math.round(b * 100)}%`).join('・');
-  if (phase === 'open') panel.append(el('small', 'ev-boost', `特効(編成に入れるとメダルが増える): ${boost}`));
+  if (phase === 'open') panel.append(el('small', 'ev-boost', `メダル特効: ${boost}`));
   const row = el('div', 'ev-btns');
   if (phase === 'open') {
     const go = el('button', 'n-btn primary ev-go', '強敵に挑む');
@@ -99,7 +99,8 @@ export function exchangeTab({ deepReady = false, getSave, setSave, audio, now = 
     render(box, rerender) {
       const st = evSave(getSave(), ev);
       const head = el('div', 'sh-ex-head');
-      head.append(el('b', null, `${ev.medal.name} ${st.medals.toLocaleString('ja-JP')}`), el('small', null, e.phase === 'shop' ? 'イベントは終了しました。交換所はもうしばらく開いています' : '強敵に挑む・ミッションでメダルが手に入ります'));
+      head.append(el('b', null, `${ev.medal.name} ${st.medals.toLocaleString('ja-JP')}`));
+      if (e.phase === 'shop') head.append(el('small', null, 'イベントは終了しました'));
       const list = el('div', 'sh-ex-list');
       for (const x of exchangeItems(getSave(), ev)) {
         if (!deepReady && x.kind === 'drops') continue;

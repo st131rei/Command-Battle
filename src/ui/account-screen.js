@@ -67,7 +67,7 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
     if (mode === 'link') {
       screen('アカウントの連携',
         el('p', 'ac-lead', 'セーブをサーバーに預けます。機種変更しても、ログインすれば同じデータで遊べます。'),
-        el('p', 'ac-lead', 'どちらか(両方でもよい)を設定すると、ゲームに進めます。'),
+        el('p', 'ac-lead', 'どちらかを設定すると、ゲームに進めます。'),
         button('Google と連携する', 'primary', b => linkGoogle([b])),
         button('名前とパスワードを設定する', '', () => passwordForm('link')),
         // ほかの端末で名前とパスワードを設定した人は、ここからそのアカウントに入る(レビュー)
@@ -90,7 +90,7 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
     const go = button(kind === 'link' ? '設定する' : 'ログイン', 'primary', b => submit([b]));
     const back = button('もどる', 'back', () => gate(from));
     screen(kind === 'link' ? '名前とパスワードを設定' : '名前とパスワードでログイン',
-      el('p', 'ac-lead', kind === 'link' ? '設定した名前は、あとから変えられません。パスワードは忘れないように控えてください。' : '設定した名前とパスワードを入れてください。'),
+      ...(kind === 'link' ? [el('p', 'ac-lead', '設定した名前は、あとから変えられません。パスワードは忘れないように控えてください。')] : []),
       name, pw, ...(kind === 'link' ? [pw2] : []), go, back);
     async function submit(btns) {
       const n = name.value.replace(/\s+/g, ' ').trim().slice(0, PROFILE_NAME_MAX);
@@ -144,11 +144,10 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
     onBlock();   // これ以降、ほかの画面に切り替わらないようにする(裏の処理が show を呼んでも。レビュー)
     screen('別の端末で開かれています',
       el('p', 'ac-lead', 'このアカウントは、ほかの端末(かブラウザ)で開かれています。遊べるのは、最後に開いた1台だけです。'),
-      el('p', 'ac-lead', '「この端末で続ける」を押すと、サーバーのデータを読み込んで、この端末で続けます。'),
       button('この端末で続ける', 'primary', () => location.reload()));   // 開き直して、最初から同期をやり直す(対戦の途中なら「途中で閉じた」扱い)
   }
   function newer() {
-    screen('新しい版のデータがあります', el('p', 'ac-lead', '新しい版のゲームでデータが保存されています。ページを読み込み直してください。'), button('読み込み直す', 'primary', () => location.reload()));
+    screen('新しい版のデータがあります', el('p', 'ac-lead', 'ページを読み込み直してください。'), button('読み込み直す', 'primary', () => location.reload()));
   }
 
   // ---- 同期 ----

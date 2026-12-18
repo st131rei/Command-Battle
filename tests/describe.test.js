@@ -29,12 +29,12 @@ test('skillSummary', () => {
 
 test('describeSkill', () => {
   assert.equal(describeSkill(atk('x', 150)), '敵1体に威力150の攻撃');
-  assert.equal(describeSkill(debuff('x', 'enemy', 'def', 0.7, 0.6)), '敵1体の防御を0.7倍にする(2ターン・基本確率60%、集中の差で上下)');
+  assert.equal(describeSkill(debuff('x', 'enemy', 'def', 0.7, 0.6)), '敵1体の防御を0.7倍にする(2ターン・基本確率60%)');
   assert.equal(describeSkill({ name: 'x', kind: 'guard', target: 'self', mp: 10 }), 'このターン、他の味方への単体攻撃(毒などの技も)を代わりに受ける');
   assert.equal(describeSkill({ name: 'x', kind: 'counter', target: 'self', mp: 10 }), 'このターン、単体攻撃を受けたら威力60で反撃');
   assert.equal(describeSkill(heal('x', 'allyAll', 0.5, 0, { cure: true, also: [buff('y', 'allyAll', 'def', 1.2)] })),
-    '味方全体のHPを最大の50%回復し、継続ダメージ(毒・やけどなど)を治す。味方全体の防御を1.2倍にする(2ターン)');
-  assert.equal(describeSkill({ ...poison('x', 'enemy', 0.6), power: 80 }), '敵1体に威力80の攻撃。毒にする(3ターン、毎ターンかけた人の攻撃×0.5のダメージ・重ねがけできる・基本確率60%、集中の差で上下)');
+    '味方全体のHPを最大の50%回復し、継続ダメージを治す。味方全体の防御を1.2倍にする(2ターン)');
+  assert.equal(describeSkill({ ...poison('x', 'enemy', 0.6), power: 80 }), '敵1体に威力80の攻撃。毒にする(3ターン、毎ターンかけた人の攻撃×0.5のダメージ・重ねがけできる・基本確率60%)');
   assert.equal(describeSkill({ name: 'x', kind: 'gauge', target: 'ally', amount: 30 }), '味方1体の必殺ゲージを30増やす');
 });
 
@@ -65,6 +65,6 @@ test('全キャラの全技で説明と要約が空でなく、undefined や NaN
 
 test('確率は実際のバトルと同じく 10〜95% に収めて出す', () => {
   assert.equal(skillSummary(debuff('x', 'enemy', 'def', 0.7, 1)), '敵1体・防御×0.7・95%');
-  assert.equal(describeSkill(poison('x', 'enemy', 1)), '敵1体を毒にする(3ターン、毎ターンかけた人の攻撃×0.5のダメージ・重ねがけできる・基本確率95%、集中の差で上下)');
+  assert.equal(describeSkill(poison('x', 'enemy', 1)), '敵1体を毒にする(3ターン、毎ターンかけた人の攻撃×0.5のダメージ・重ねがけできる・基本確率95%)');
   assert.equal(skillSummary(poison('x', 'enemy', 0.05)), '敵1体・毒10%');
 });

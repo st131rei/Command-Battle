@@ -144,7 +144,7 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
   $('lobby-link').hidden = true;
   $('lobby-code').textContent = '----';
   $('lobby-copy').onclick = null;   // 前の部屋のリンクをコピーしないように
-  status(mode === 'host' ? '部屋を準備しています…' : '部屋コードを入れてください');
+  status(mode === 'host' ? '部屋を準備しています…' : '');
 
   if (mode === 'host') {
     let match = createHost(team, Date.now(), Math.random);
@@ -176,13 +176,13 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
           $('lobby-code').textContent = code;
           const url = inviteUrl(location.href, { room: code, ...turn() });
           $('lobby-copy').onclick = async () => {
-            try { await navigator.clipboard.writeText(url); status('招待リンクをコピーしました。相手に送ってください'); }
+            try { await navigator.clipboard.writeText(url); status('招待リンクをコピーしました'); }
             catch { const i = $('lobby-link'); i.hidden = false; i.value = url; i.select(); status('このリンクをコピーして相手に送ってください'); }
           };
-          status(onCode ? '相手の返事を待っています…' : '相手を待っています…(このコードかリンクを相手に送ってください)');
+          status(onCode ? '相手の返事を待っています…' : '相手を待っています…');
           onCode?.(code);
         },
-        onOpen: () => status('接続しました。準備中…'),
+        onOpen: () => status('準備中…'),
         onData: msg => { if (msg?.t === 'hello' && !screen) lastHello = msg; if (!ended && !onSurrendered(msg)) apply(onGuest(match, msg, Date.now())); },
         onClose,
       });

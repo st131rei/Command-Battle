@@ -184,7 +184,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
       if (lastSelect !== cur) { lastSelect = cur; audio?.playVoice(voiceOf(u), 'select'); }
     } else if (phase === 'pick' || phase === 'wait') {
       lastSelect = null;
-      setLine(phase === 'wait' ? '相手を待っています…' : '「選択完了」で決定', 'hint');
+      setLine(phase === 'wait' ? '相手を待っています…' : '', 'hint');
     }
     skills.hidden = phase !== 'pick' || !cur;
     const cu = cur ? getUnit(shown, cur) : null;
@@ -332,17 +332,17 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
       top.append(el('b', null, (i === 3 ? '必殺 ' : '') + sk.name), el('span', 'cost', cost));
       row.append(top, el('div', 'd-sk-text', describeSkill(sk)));
       // 必殺技の連携ボーナス(仲間と同じターンに必殺技を撃つと付く。2026-12-18)
-      if (i === 3 && comboText(sk)) row.append(el('div', 'd-sk-combo', `${comboText(sk)}(仲間と同じターンに必殺技を撃つと付く)`));
+      if (i === 3 && comboText(sk)) row.append(el('div', 'd-sk-combo', `${comboText(sk)}`));
       return row;
     });
     const states = [];
     for (const d of u.dots || []) states.push(`${BALANCE.dots[d.kind]?.name ?? d.kind} あと${d.turns}ターン(ターンの終わりに ${d.dmg} ダメージ${d.kind === 'devour' ? '・かけた相手が回復' : ''})`);
     for (const m of u.mods || []) {
       const label = statLines(u).find(l => l.key === m.stat)?.label ?? m.stat;
-      states.push(`${label}×${m.mult}(${m.mult > 1 ? '強化' : '弱体'}) あと${m.turns}ターン`);
+      states.push(`${label}×${m.mult} あと${m.turns}ターン`);
     }
     if (u.healBlock > 0) states.push(`回復無効 あと${u.healBlock}ターン`);
-    if (skillsOf(u).some(sk => sk.caffeine)) states.push(`カフェイン ${u.caffeine || 0}/${BALANCE.caffeineLimit}(${BALANCE.caffeineLimit}回で中毒: ${BALANCE.caffeineBlockTurns}ターン回復無効)`);
+    if (skillsOf(u).some(sk => sk.caffeine)) states.push(`カフェイン ${u.caffeine || 0}/${BALANCE.caffeineLimit}`);
     if (u.guarding) states.push('かばう構え(このターン)');
     if (u.countering) states.push('反撃の構え(このターン)');
     if (!u.alive) states.push('戦闘不能');

@@ -30,9 +30,9 @@ export function authMessage(e) {
   if (c.includes('weak-password')) return `パスワードは${PASSWORD_MIN}文字以上にしてください`;
   if (c === 'unsynced') return 'まだ送れていないデータがあります。電波のよい所で、もう一度ためしてください';
   if (c.includes('network') || c.includes('unavailable')) return '通信できません。電波を確かめてください';
-  if (c.includes('operation-not-allowed')) return '名前とパスワードのログインは、まだ使えません(運営の設定待ち)。Google で連携してください';
+  if (c.includes('operation-not-allowed')) return '名前とパスワードのログインは、まだ使えません。Google で連携してください';
   if (c.includes('too-many-requests')) return '何度も失敗したので、しばらく待ってからもう一度ためしてください';
-  if (c.includes('requires-recent-login')) return '安全のため、一度ログインし直してから変えてください';
+  if (c.includes('requires-recent-login')) return '一度ログインし直してから変えてください';
   if (c.includes('popup-blocked')) return 'ポップアップが止められました。もう一度押してください';
   if (c.includes('popup-closed') || c.includes('cancelled-popup')) return '連携をやめました';
   return 'うまくいきませんでした。もう一度ためしてください' + (c ? `(${c})` : '');

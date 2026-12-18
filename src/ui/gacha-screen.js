@@ -129,7 +129,7 @@ export function openGacha({ show, getSave, setSave, audio, goTeams = null, needT
     $('gacha-1').disabled = s.stones < PULL_COST;
     $('gacha-10').disabled = s.stones < PULL_COST * 10;
     // 足りないときは、ボタンの小さい字で足りない数を知らせる(押せない理由が分かるように。2026-12-16 レビュー)
-    const cost = (n, b) => { b.querySelector('small').textContent = s.stones < PULL_COST * n ? `あと ${PULL_COST * n - s.stones}(CPU戦で集める)` : `星片 ${PULL_COST * n}`; };
+    const cost = (n, b) => { b.querySelector('small').textContent = s.stones < PULL_COST * n ? `あと ${PULL_COST * n - s.stones}` : `星片 ${PULL_COST * n}`; };
     cost(1, $('gacha-1')); cost(10, $('gacha-10'));
   };
   const go = times => {
