@@ -6,13 +6,15 @@ import { createAudio, loadSettings, saveSettings } from './ui/audio.js';
 import { startOnline } from './ui/lobby.js';
 import { parseInvite } from './net/protocol.js';
 import { loadSave, writeSave, exportSave, importSave, ownedIds, SAVE_KEY, newerSaved } from './game/save.js';
+import { openTower } from './ui/tower-screen.js';
+import { buildTowerTeam, finishTowerMatch, towerProblem } from './game/tower.js';
 import { settleBattle, startMatch, settlePending, clearMatch, matchLive } from './game/outcome.js';
 import { cpuCommands } from './battle/ai.js';
 import { CPU_MAX, cpuLevel, buildCpuTeam } from './game/cpu.js';
 import { cpuWord, practiceLevel, practiceStoneMult, unlocksHard } from './game/practice.js';
 import { powerOfStats } from './game/power.js';
 import { rulebook } from './ui/rulebook.js';
-import { NEWS, NEWS_CATS, newsOf, unreadCount } from './game/news.js';
+import { NEWS as ALL_NEWS, NEWS_CATS, newsOf, unreadCount } from './game/news.js';
 import { recordBattle, resultOf, rankText, rankOf } from './game/profile.js';
 import { openProfile, profileBadge } from './ui/profile-screen.js';
 import { createFriends } from './ui/friends-screen.js';
@@ -40,7 +42,7 @@ import { $ } from './ui/dom.js';
 import { readText, writeText } from './game/prefs.js';
 
 // 公開の直後は、ブラウザが古い index.html と新しいプログラムを混ぜて読むことがある。画面の部品が足りなければ1回だけ読み込み直す
-if (!$('topbar') || !$('arena') || !$('btn-friends-menu') || !$('deep') || !$('upgrade') || !$('event') || !$('account')) {
+if (!$('topbar') || !$('arena') || !$('btn-friends-menu') || !$('deep') || !$('upgrade') || !$('event') || !$('account') || !$('tower') || !$('arena-tower')) {
   let again = false;
   try { again = !sessionStorage.getItem('cb-reloaded'); if (again) sessionStorage.setItem('cb-reloaded', '1'); } catch { /* 読み込み直さない */ }
   if (again) location.reload();
@@ -112,8 +114,8 @@ window.addEventListener('storage', e => {
 // 下のタブで切り替える画面。右上の ≡ はメニュー(設定・データ・クレジット)
 // 2026-12-15 UI 大改善: 「対戦」「CPU戦」のタブを「バトル」(arena)にまとめた。CPU戦(practice)はバトルの中の画面で、タブと上の帯は出したまま
 const TABS = ['home', 'gacha', 'upgrade', 'arena', 'event'];   // 2026-12-15 段階②: キャラ・編成を「強化・編成」にまとめた
-const TAB_OF = { practice: 'arena', roster: 'upgrade', teams: 'upgrade', stones: 'upgrade', deep: 'upgrade', shop: 'home' };
-const TITLES = { upgrade: '強化・編成', roster: 'キャラクター強化', teams: 'チーム編成', stones: '覚醒石変換', home: '', gacha: 'ガチャ', arena: 'バトル', event: 'イベント', practice: 'CPU戦', deep: '深層解放', shop: 'ショップ' };
+const TAB_OF = { tower: 'arena', practice: 'arena', roster: 'upgrade', teams: 'upgrade', stones: 'upgrade', deep: 'upgrade', shop: 'home' };
+const TITLES = { tower: '深層の塔', upgrade: '強化・編成', roster: 'キャラクター強化', teams: 'チーム編成', stones: '覚醒石変換', home: '', gacha: 'ガチャ', arena: 'バトル', event: 'イベント', practice: 'CPU戦', deep: '深層解放', shop: 'ショップ' };
 const withTabs = id => TABS.includes(id) || Object.hasOwn(TAB_OF, id);
 let lastTab = 'home';
 const onTabScreen = () => TABS.some(t => !$(t).hidden) || Object.keys(TAB_OF).some(t => !$(t).hidden);
@@ -139,7 +141,7 @@ function show(id) {
   $('topbar').hidden = !tabbed;
   $('topbar-title').textContent = TITLES[id] ?? '';
   setBack(null);   // 上の帯の戻る矢印は、開いた画面が出すときだけ
-  if (id === 'practice') setBack(() => { audio.playSe('se-tap'); show('arena'); });   // CPU戦はバトルの入口へ(画面の中の「もどる」はやめた。2026-12-16 レビュー)
+  if (id === 'practice' || id === 'tower') setBack(() => { audio.playSe('se-tap'); show('arena'); });   // CPU戦はバトルの入口へ(画面の中の「もどる」はやめた。2026-12-16 レビュー)
   $('menu-btn').hidden = !tabbed || id === 'home';   // ホームは右の列にメニューがある
   $('home-profile').hidden = id !== 'home';          // ホームだけ、上の帯の左にプロフィール
   drawWallet();
@@ -151,6 +153,8 @@ function show(id) {
   if (!tabbed && id !== 'friends') { try { friends.hideInvite(); } catch { /* 起動直後はまだ無い */ } }
   if (id === 'home') renderHomeTeam();
   if (id === 'practice') renderPracticeTeam();
+  if (id === 'tower') openTower({ getSave, onChallenge: startTower,
+    onTeams: () => { teamsFrom = 'tower'; openTab('teams'); } });
   if (id === 'arena') drawArena();
   if (id === 'upgrade') drawUpgrade();
   if (id === 'event') drawEvent();
@@ -160,6 +164,8 @@ function show(id) {
 }
 // 深層解放(2026-12-15): 高難度コンテンツ(深層の雫が手に入る)と一緒に公開するまで隠す
 const DEEP_READY = true;   // dev だけ true(開発用サイトで見るため。main にマージするときは false に戻す)
+// 深層解放・深層の塔のお知らせ(deep: true)は DEEP_READY のときだけ出す(本番で隠している機能を案内しないように)
+const NEWS = ALL_NEWS.filter(n => DEEP_READY || !n.deep);
 const toUpgrade = () => openTab('upgrade');
 // 上の帯のタイトルの左の戻る矢印(2026-12-15)。fn が null なら隠す
 // (押したときの処理はボタンに持たせる。show() がこの行より先に呼ばれても困らないように)
@@ -179,7 +185,7 @@ function openTab(id) {
   else if (id === 'teams') { openTeams(ctx); setBack(() => { audio.playSe('se-tap'); openTab(teamsFrom); }); }
   else if (id === 'stones') view = openStones({ ...ctx, onBack: toUpgrade, setBack });
   else if (id === 'shop') {
-    const ex = exchangeTab({ getSave, setSave, audio });
+    const ex = exchangeTab({ deepReady: DEEP_READY, getSave, setSave, audio });
     view = openShop({ ...ctx, setBack, onBack: () => openTab(shopFrom), tab: shopTab, extraTabs: ex ? [ex] : [] });
     shopTab = null;
   }
@@ -381,6 +387,29 @@ function settleFriend(state, mySide, mode, surrendered = false) {
   return rankText(k);
 }
 
+function startTower(n) {
+  if (!DEEP_READY) return;
+  if (busyElsewhere()) return;
+  const ids = activeTeam(save);
+  if (towerProblem(save, n, ids)) return show('tower');
+  const state = createBattle(fightersOf(save, ids), buildTowerTeam(n));
+  // CPU戦と同じ中断判定。戦績の対象外にするため印の種類を分ける。
+  beginMatch(ids, 'tower');
+  const matchId = liveId;
+  function finish(st) {
+    // ほかのタブが片付けた対戦は二重に記録しない(CPU戦の settle と同じ。端末への保存に失敗しても手元の save を正とする)
+    const result = mineStillPending() ? finishTowerMatch(save, matchId, n, st.winner, aliveUnits(st, 'A').length) : null;
+    liveId = '';
+    if (!result) return 'ほかのタブで記録済みのため、この対戦は記録しません';
+    const won = st.winner === 'A';
+    setSave(result.save);
+    if (result.first) return `${n}階 初勝利！深層の雫 +${result.drops}・星片 +${result.stones}`;
+    return won ? `${n}階 勝利（報酬は初勝利のときだけ）` : st.winner === 'draw' ? '引き分け' : '負け';
+  }
+  runCpuBattle({ state, smart: 1, back: 'tower', leaveLabel: '塔にもどる',
+    retry: () => startTower(n), onEnd: finish, onSurrender: finish });
+}
+
 function startPractice() {
   // 相手は本物のキャラからランダムに3人。編成が無ければ自分もランダム(初期値)
   const isHard = hardOn();
@@ -541,13 +570,15 @@ function drawArena() {
     const shown = Object.keys(CHARACTERS).filter(id => !CHARACTERS[id].hidden);
     const ssr = shuffle(ownedIds(save).filter(id => !CHARACTERS[id].hidden && CHARACTERS[id].rank === 'SSR'));
     const rest = shuffle(shown.filter(id => CHARACTERS[id].rank === 'SSR' && !ssr.includes(id)));
-    arenaPics = [...ssr, ...rest].slice(0, 3);
+    arenaPics = [...ssr, ...rest].slice(0, 4);
   }
-  ['arena-cpu', 'arena-online', 'arena-friends'].forEach((id, i) => {
+  ['arena-cpu', 'arena-online', 'arena-friends', 'arena-tower'].forEach((id, i) => {
     const c = arenaPics[i];
     $(id).querySelector('.a-pic').replaceChildren(...(c ? [portrait({ ...CHARACTERS[c], charId: c }, 'bust')] : []));
   });
 }
+$('arena-tower').hidden = !DEEP_READY;
+tapGo('arena-tower', () => { if (DEEP_READY) show('tower'); });
 tapGo('arena-cpu', () => { show('practice'); });
 tapGo('arena-friends', () => { friendsFrom = 'arena'; friends.open(); });
 $('arena-online').addEventListener('click', () => {

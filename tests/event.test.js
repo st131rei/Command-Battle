@@ -151,7 +151,13 @@ test('交換所: 本体は手持ちに、持っていれば覚醒石。上限・
   let u = rich(1000);
   u = exchange(u, EV, 'x-stones', now); assert.equal(u.stones, newSave().stones + 100);
   u = exchange(u, EV, 'x-shards', now); assert.equal(u.shards, 10);
-  assert.equal(EV.exchange.some(x => x.kind === 'drops'), false, '深層解放を出すまで雫は並べない');
+  let d = rich(1200);
+  for (let i = 1; i <= 3; i++) {
+    d = exchange(d, EV, 'x-drops', now);
+    assert.equal(d.drops, i);
+    assert.equal(evSave(d, EV).medals, 1200 - 300 * i);
+  }
+  assert.equal(exchange(d, EV, 'x-drops', now), d);
   u = exchange(u, EV, 'x-mat', now); assert.ok(cosmeticsOf(u).owned.includes('mat-w1'));
   // 延長期間は交換できる、その後はできない
   assert.notEqual(exchange(rich(1000), EV, 'x-stones', START + 5 * DAY), undefined);

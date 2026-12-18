@@ -59,17 +59,19 @@ test('お知らせ: メニューの更新に混ざっていたフレンドの読
   assert.equal(NEWS.find(n => n.id === '2026-12-15-friendfix').cat, 'fix');
 });
 
-test('お知らせ(2026-12-18 dev): 先頭はイベント開催(開催情報)、深層解放の変更、圏外対応、ショップの分類(仕様変更)、長押しの連携ボーナス(新機能)、Google ボタン(バグ修正)', () => {
+test('お知らせ(2026-12-18 dev): 先頭は深層の塔・深層解放の変更(既読の人にも新着で出るよう、イベントより上)。次にイベント開催、圏外対応、ショップの分類、長押しの連携ボーナス、Google ボタン', () => {
+  // 未読は「最後に読んだ id より上」で数えるので、新しいお知らせは必ず一番上に足す
+  assert.deepEqual(NEWS.slice(0, 2).map(n => [n.id, n.cat, n.deep]), [['2026-12-18-tower', 'feature', true], ['2026-12-18-deepstat', 'change', true]]);
   // イベントのお知らせの日付は開始日に合わせて変える(docs/events/w1-release.md)ので、id は「<date>-event-w1」で、date は開始日(JST)
-  assert.equal(NEWS[0].id, `${NEWS[0].date}-event-w1`);
-  assert.equal(NEWS[0].cat, 'event');
+  const ev = NEWS[2];
+  assert.equal(ev.id, `${ev.date}-event-w1`);
+  assert.equal(ev.cat, 'event');
   const w1 = EVENTS.find(e => e.id === 'w1');
-  if (w1.start) assert.equal(NEWS[0].date, new Date(w1.start + 9 * 3600 * 1000).toISOString().slice(0, 10));
-  assert.deepEqual(NEWS.slice(1, 6).map(n => [n.id, n.cat]), [
-    ['2026-12-18-deepstat', 'change'],
+  if (w1.start) assert.equal(ev.date, new Date(w1.start + 9 * 3600 * 1000).toISOString().slice(0, 10));
+  assert.deepEqual(NEWS.slice(3, 7).map(n => [n.id, n.cat]), [
     ['2026-12-18-offline', 'feature'], ['2026-12-18-shoptabs', 'change'], ['2026-12-18-combodetail', 'feature'], ['2026-12-18-googlebtn', 'fix']]);
-  const ev = NEWS[0].body.join('');
-  for (const w of ['ミッション', '交換所', '限定ガチャ', '特効', '3日間']) assert.ok(ev.includes(w), w);
+  const body = ev.body.join('');
+  for (const w of ['ミッション', '交換所', '限定ガチャ', '特効', '3日間']) assert.ok(body.includes(w), w);
 });
 
 test('お知らせ: その次はセーブのクラウド化(新機能)、声の録り直し(仕様変更)、キャラ絵の修正(バグ修正)、称号のフレンド表示(新機能)', () => {

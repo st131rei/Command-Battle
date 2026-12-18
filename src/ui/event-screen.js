@@ -84,7 +84,7 @@ export function drawEvent({ getSave, setSave, audio, now = () => Date.now(), onC
 }
 
 // ショップの「交換所」タブ(イベント開催中と、その後の延長期間だけ)
-export function exchangeTab({ getSave, setSave, audio, now = () => Date.now() }) {
+export function exchangeTab({ deepReady = false, getSave, setSave, audio, now = () => Date.now() }) {
   const e = eventState(now());
   if (!e) return null;
   const { ev } = e;
@@ -102,6 +102,7 @@ export function exchangeTab({ getSave, setSave, audio, now = () => Date.now() })
       head.append(el('b', null, `${ev.medal.name} ${st.medals.toLocaleString('ja-JP')}`), el('small', null, e.phase === 'shop' ? 'イベントは終了しました。交換所はもうしばらく開いています' : '強敵に挑む・ミッションでメダルが手に入ります'));
       const list = el('div', 'sh-ex-list');
       for (const x of exchangeItems(getSave(), ev)) {
+        if (!deepReady && x.kind === 'drops') continue;
         const r = el('div', 'sh-ex' + (x.left ? '' : ' none'));
         r.append(el('span', 'sh-ex-nm', nameOf(x)), el('small', null, `残り ${x.left}/${x.limit}`), el('b', null, `${x.price}`));
         const b = el('button', 'n-btn', x.left ? '交換' : '交換済み');

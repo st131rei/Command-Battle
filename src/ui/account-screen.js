@@ -14,7 +14,7 @@ const CONNECT_TIMEOUT_MS = 12000;
 const RETRY_MS = 30000;
 const withTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(Object.assign(new Error('timeout'), { code: 'network-timeout' })), ms))]);
 // 失うと痛い操作(ガチャ・覚醒・深層解放など、石・雫・聖晶・覚醒石を使ったとき)は、待たずにすぐ送る
-const spent = (a, b) => b.stones < a.stones || b.drops < a.drops || b.shards < a.shards || JSON.stringify(a.awakenStones) !== JSON.stringify(b.awakenStones);
+const spent = (a, b) => b.stones < a.stones || b.drops !== a.drops || b.shards < a.shards || JSON.stringify(a.awakenStones) !== JSON.stringify(b.awakenStones);
 
 export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show, audio, onEnter, onNameChange = () => {}, onBlock = () => {} }) {
   const device = deviceId(storage);

@@ -801,3 +801,28 @@ small.ltd { display: inline-block; margin-left: 4px; padding: 0 4px; font-size: 
 .sh-ex b { grid-row: 1 / 3; grid-column: 2; color: #ffd24a; }
 .sh-ex .n-btn { grid-row: 1 / 3; grid-column: 3; min-height: 36px; padding: 2px 12px; }
 @media (max-height: 340px) { .ev-title { font-size: 19px; } .ev-desc { display: none; } .ev-btns .ev-go { min-height: 44px; } }
+
+/* 深層の塔 */
+#tower:not([hidden]) { display: flex; padding: 8px; gap: 10px; }
+.tower-list { position: relative; width: 18%; overflow-y: auto; }
+.tower-list .n-btn { width: 100%; padding: 4px; margin-bottom: 4px; font-size: 14px; }
+.tower-list button:disabled { opacity: .38; }
+.tower-list [aria-pressed=true] { color: #3ff0ff; border-color: currentColor; }
+.tower-detail { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; min-width: 0; }
+.tower-side { display: flex; flex-direction: column; min-width: 0; min-height: 0; gap: 6px; text-align: center;
+  background: rgba(10,12,40,.65); border: 1px solid var(--n-line); padding: 8px; }
+.tower-faces { overflow: hidden; }
+.tower-faces .portrait { flex: 1; min-width: 0; height: 100%; }
+.tower-side .n-btn { flex: none; padding: 4px; }
+.tower-warning { color: #ffb1ba; }
+.tower-warning:empty { display: none; }
+@media (max-height: 380px) {
+  #tower:not([hidden]), .tower-side { padding: 3px; gap: 3px; }
+  #tower .n-btn { min-height: 31px; padding: 2px; font-size: 14px; }
+  .tower-side small { font-size: 11px; }
+  #arena .a-text b { font-size: 18px; }
+}
+/* バトルの入口が4枚(深層の塔)になっても、狭い横画面で題が折り返さないように(2026-12-18) */
+#arena .a-text b { font-size: clamp(16px, 2.6vw, 26px); }
+#arena .a-text { padding: 0 10px 10px; }
+#arena .a-text small { font-size: clamp(10px, 1.6vw, 12px); }

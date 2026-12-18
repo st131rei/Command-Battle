@@ -4,6 +4,7 @@ import { CHARACTERS } from '../data/characters.js';
 import { stonesSpent } from './awaken.js';
 import { normalizeProfile } from './profile.js';
 import { normalizeCosmetics } from './shop.js';
+import { normalizeTower } from './tower.js';
 import { normalizeEvents } from './event.js';
 
 // セーブデータ: 形・端末への保存・書き出し/読み込み(DOM に触れない)
@@ -86,6 +87,7 @@ export function normalize(raw) {
     // ショップの見た目(2026-12-16)。項目が無い古いセーブには作らない(読むときに cosmeticsOf で空にする)
     ...('cosmetics' in raw ? { cosmetics: normalizeCosmetics(raw.cosmetics) } : {}),
     // イベントの進み具合(2026-12-16)。同じく項目が無ければ作らない
+    ...('tower' in raw ? { tower: normalizeTower(raw.tower) } : {}),
     ...('events' in raw ? { events: normalizeEvents(raw.events) } : {}),
   };
 }

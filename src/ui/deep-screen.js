@@ -70,7 +70,7 @@ export function openDeep({ show, getSave, setSave, audio, charId, onBack }) {
       u.disabled = drops < unlockCost(slot);
       u.onclick = () => { if (!quiet()) commit(unlockTile(getSave(), charId, slot, rng)); };
       btns.append(u);
-      if (drops < unlockCost(slot)) cost.append(el('small', 'dp-warn', '深層の雫が足りません(高難度コンテンツで手に入ります)'));
+      if (drops < unlockCost(slot)) cost.append(el('small', 'dp-warn', '深層の雫が足りません(深層の塔で手に入ります)'));
     } else {
       const one = el('button', 'n-btn', '引き直す');
       one.disabled = candy < rerollCost(slot);

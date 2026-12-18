@@ -19,6 +19,7 @@
 
 1. `src/data/events.js` の `start` に開始日時を入れる(例: `start: jst(2026, 12, 20)` は 12/20 0:00 JST)。5日間開催、そのあと交換所だけ3日間。
 2. お知らせは dev で `src/game/news.js` に入れ済み(`2026-12-18-event-w1`。2026-12-18 に拡充)。id・date と本文の「12月18日から」を開始日に直す(下の下書きは古い)。
+   - 未読は「最後に読んだ id より上」で数えるので、イベントのお知らせは main に出すときに一番上へ(tests/news.test.js の並びも直す)。深層解放・深層の塔のお知らせ(`deep: true`)は、DEEP_READY を false に戻せば本番では出ない。深層の塔の交換所の雫(x-drops)も同じく出ない
 3. `index.html` の版の印を上げ、`python scripts/make-importmap.py`。
 4. `npm test`。main に merge して push。
 5. 公開ページで、イベント画面・強敵戦・ミッション・交換所・限定ガチャを確認する。
