@@ -32,7 +32,7 @@ test('深層あり: CPU戦などの fighter には 0 でない効果だけが載
 });
 
 // オンライン対戦(部屋・フレンドのリアルタイム・フレンドの防衛編成)では深層解放を使わない(2026-12-17 ユーザー指示)
-const ALL_SSR = [...Array(8)].map(() => ({ rank: 'SSR' })).concat([{ rank: 'SSR', kind: 'dmgUp' }, { rank: 'SSR', kind: 'crit' }]);
+const ALL_SSR = [...Array(8)].map(() => ({ rank: 'SSR', stat: 'atk' })).concat([{ rank: 'SSR', kind: 'dmgUp' }, { rank: 'SSR', kind: 'crit' }]);
 test('オンライン: 深層解放のステータス%も特別な効果も乗らない', () => {
   const o = own({ deep: ALL_SSR, awaken: 2 });
   const s = { ...newSave(), roster: { [ID]: o, 'ogata-sr': own(), 'kazuma-sr': own() }, teams: [[ID, 'ogata-sr', 'kazuma-sr']], activeTeam: 0 };

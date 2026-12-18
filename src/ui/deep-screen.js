@@ -1,5 +1,5 @@
 import { CHARACTERS } from '../data/characters.js';
-import { DEEP, DEEP_KIND_NAMES, RANKS } from '../data/deep.js';
+import { DEEP, DEEP_KIND_NAMES, DEEP_STAT_NAMES, DEEP_STAT_SHORT, RANKS } from '../data/deep.js';
 import { deepOf, isSpecial, unlockCost, rerollCost, unlockTile, rerollTile, rerollUntil, rerollsAffordable } from '../game/deep.js';
 import { portrait } from './portrait.js';
 import { openModal } from './modal.js';
@@ -10,8 +10,8 @@ const KINDS = Object.keys(DEEP.kinds);
 const pct = x => `${Math.round(x * 1000) / 10}%`;
 // マスの効果の文
 export function tileText(tile, slot) {
-  if (!tile) return isSpecial(slot) ? '特別なマス(戦い方の効果)' : '普通のマス(全ステータス)';
-  if (!isSpecial(slot)) return `全ステータス +${pct(DEEP.statPct[tile.rank])}`;
+  if (!tile) return isSpecial(slot) ? '特別なマス(戦い方の効果)' : '普通のマス(ステータス1つ)';
+  if (!isSpecial(slot)) return `${DEEP_STAT_NAMES[tile.stat]} +${pct(DEEP.statPct[tile.rank])}`;
   const v = DEEP.kinds[tile.kind][tile.rank];
   return `${DEEP_KIND_NAMES[tile.kind]} ${tile.kind === 'dmgDown' ? '-' : '+'}${pct(v)}`;
 }
@@ -44,7 +44,9 @@ export function openDeep({ show, getSave, setSave, audio, charId, onBack }) {
       b.style.left = `${50 + r * Math.cos(ang)}%`;
       b.style.top = `${50 + r * Math.sin(ang) * 1.0}%`;
       b.setAttribute('aria-label', `マス${i + 1}: ${t ? `${t.rank} ${tileText(t, i)}` : '未解放'}`);
-      b.append(el('span', null, t ? t.rank : special ? '◆' : '・'));
+      const label = el('span', null, t ? t.rank : special ? '◆' : '・');
+      if (t && !special) label.append(el('br'), DEEP_STAT_SHORT[t.stat]);
+      b.append(label);
       b.onclick = () => { slot = i; audio?.playSe('se-tap'); render(); };
       box.append(b);
     });
@@ -91,11 +93,11 @@ export function openDeep({ show, getSave, setSave, audio, charId, onBack }) {
   // まとめて引く: 止める条件(レアリティ かつ 種類)と最大回数
   function bulk() {
     const save = getSave(), special = isSpecial(slot);
-    const ranks = new Set(['SSR']), kinds = new Set(KINDS);
+    const ranks = new Set(['SSR']), kinds = new Set(KINDS), stats = new Set();
     const cap = rerollsAffordable(save, slot);
     let max = Math.min(10, cap);
     const box = el('div', 'dp-bulk');
-    box.append(el('p', 'dp-note', '選んだ「レアリティ」と「効果」の両方に合う結果が出たら止まります。使う飴は、引いた回数分だけです。'));
+    box.append(el('p', 'dp-note', `選んだ「レアリティ」と「${special ? '効果' : 'ステータス'}」の両方に合う結果が出たら止まります。${special ? '' : 'ステータスを1つも選ばなければ、どのステータスでも止まります。'}使う飴は、引いた回数分だけです。`));
     const now = deepOf(save.roster[charId])[slot];
     if (now && now.rank !== 'R') box.append(el('p', 'dp-warn', `今の効果「${now.rank} ${tileText(now, slot)}」は、1回目で消えます。条件に合わなければ、最後に出た結果になります。`));
     const checks = (label, values, set, name) => {
@@ -112,6 +114,7 @@ export function openDeep({ show, getSave, setSave, audio, charId, onBack }) {
     };
     box.append(checks('レアリティ', RANKS, ranks, v => v));
     if (special) box.append(checks('効果', KINDS, kinds, v => DEEP_KIND_NAMES[v]));
+    else box.append(checks('ステータス', DEEP.STATS, stats, v => DEEP_STAT_NAMES[v]));
     const cnt = el('div', 'dp-count');
     const minus = el('button', 'n-btn', '−'), plus = el('button', 'n-btn', '+'), all = el('button', 'n-btn', '最大'), num = el('b');
     const upd = () => { num.textContent = `最大 ${max}回 / 飴 ${max * rerollCost(slot)}個まで`; minus.disabled = max <= 1; plus.disabled = all.disabled = max >= cap; };
@@ -126,7 +129,7 @@ export function openDeep({ show, getSave, setSave, audio, charId, onBack }) {
     openModal({ title: 'まとめて引く', body: box, actions: [
       { label: '引く', primary: true, onClick: () => {
         if (!ranks.size || (special && !kinds.size)) { warn.textContent = special ? 'レアリティと効果を1つ以上選んでください' : 'レアリティを1つ以上選んでください'; return false; }
-        const r = rerollUntil(getSave(), charId, slot, rng, { ranks: [...ranks], kinds: [...kinds], max });
+        const r = rerollUntil(getSave(), charId, slot, rng, { ranks: [...ranks], kinds: [...kinds], stats: [...stats], max });
         if (!r.tries) return true;
         setSave(r.save); audio?.playSe(r.hit ? 'se-buff' : 'se-tap'); render();
         const t = deepOf(r.save.roster[charId])[slot];
@@ -147,7 +150,7 @@ export function openDeep({ show, getSave, setSave, audio, charId, onBack }) {
     const t2 = el('table', 'dp-table');
     t2.innerHTML = '<tr><th>普通のマス</th><th>R</th><th>SR</th><th>SSR</th></tr>';
     const row = (name, vals) => { const tr = el('tr'); tr.append(el('td', null, name), ...vals.map(v => el('td', null, v))); return tr; };
-    t2.append(row('全ステータス', RANKS.map(r => `+${pct(DEEP.statPct[r])}`)));
+    t2.append(row('ステータス1つ(HP・MP・攻撃・防御・素早さ・集中から等確率)', RANKS.map(r => `+${pct(DEEP.statPct[r])}`)));
     const t3 = el('table', 'dp-table');
     t3.innerHTML = `<tr><th>特別なマス(種類は ${KINDS.length} つから同じ確率)</th><th>R</th><th>SR</th><th>SSR</th></tr>`;
     for (const k of KINDS) t3.append(row(DEEP_KIND_NAMES[k], RANKS.map(r => `${k === 'dmgDown' ? '-' : '+'}${pct(DEEP.kinds[k][r])}`)));

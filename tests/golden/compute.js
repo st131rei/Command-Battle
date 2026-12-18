@@ -36,7 +36,7 @@ function grownFighter(rng, id) {
     own.deep = Array.from({ length: DEEP.slots }, (_, i) => {
       if (rng() < 0.5) return null;
       const rank = pick(rng, ['R', 'SR', 'SSR']);
-      return DEEP.special.includes(i) ? { rank, kind: pick(rng, DEEP_KINDS) } : { rank };
+      return DEEP.special.includes(i) ? { rank, kind: pick(rng, DEEP_KINDS) } : { rank, stat: DEEP.STATS[i % DEEP.STATS.length] };
     });
   }
   const save = { roster: { [id]: own } };
@@ -102,7 +102,7 @@ export function stats() {
     }
     // 振りすぎ(未振り扱いになる)と深層解放つき
     const over = { exp: 0, awaken: 0, points: { atk: 99 } };
-    const deep = { exp: expAt(30), awaken: 2, points: {}, deep: [{ rank: 'SSR' }, { rank: 'R' }, null, { rank: 'SR' }, null, null, null, null, { rank: 'SR', kind: 'crit' }, { rank: 'R', kind: 'gauge' }] };
+    const deep = { exp: expAt(30), awaken: 2, points: {}, deep: [{ rank: 'SSR', stat: 'atk' }, { rank: 'R', stat: 'hp' }, null, { rank: 'SR', stat: 'atk' }, null, null, null, null, { rank: 'SR', kind: 'crit' }, { rank: 'R', kind: 'gauge' }] };
     out[id] = {
       rank: CHARACTERS[id].rank,
       base: CHARACTERS[id].base,

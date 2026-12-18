@@ -319,6 +319,7 @@
   background: radial-gradient(circle at 40% 35%, #2a2f5c, #0b0d24); color: #8f9bc4; font-weight: 900; }
 .dp-tile.sp { border-radius: 6px; transform: translate(-50%, -50%) rotate(45deg); width: 13%; height: 13%; border-color: #7a5cff; }
 .dp-tile.sp > span { display: inline-block; transform: rotate(-45deg); }
+.dp-tile.on:not(.sp) > span { font-size: 4.5cqw; line-height: 1.1; display: inline-block; }
 .dp-tile.on { color: #fff; }
 .dp-tile.on.R { border-color: #8fd0ff; box-shadow: 0 0 10px rgba(143,208,255,.5); }
 .dp-tile.on.SR { border-color: #ffcc4d; box-shadow: 0 0 12px rgba(255,204,77,.6); background: radial-gradient(circle at 40% 35%, #6b4e10, #1d1406); }

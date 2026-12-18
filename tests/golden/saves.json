@@ -506,9 +506,7 @@
       "foc": 0
      },
      "deep": [
-      {
-       "rank": "SSR"
-      },
+      null,
       null,
       null,
       null,
@@ -525,7 +523,7 @@
     }
    },
    "candy": 0,
-   "drops": 0,
+   "drops": 1,
    "teams": [],
    "awakenStones": {},
    "shards": 0,
@@ -558,7 +556,7 @@
     }
    }
   },
-  "exported": "CB1:eyJ2IjoxLCJzdG9uZXMiOjAsIm1wUmVmdW5kZWQiOnRydWUsImF3YWtlblJlZnVuZGVkIjp0cnVlLCJyb3N0ZXIiOnsieWFtYWd1Y2hpLXNzciI6eyJhd2FrZW4iOjUsImV4cCI6OTk5OTk5LCJwb2ludHMiOnsiaHAiOjAsIm1wIjowLCJhdGsiOjAsImRlZiI6MCwic3BkIjowLCJmb2MiOjB9LCJkZWVwIjpbeyJyYW5rIjoiU1NSIn0sbnVsbCxudWxsLG51bGwsbnVsbCxudWxsLG51bGwsbnVsbCx7InJhbmsiOiJSIiwia2luZCI6ImRtZ1VwIn0sbnVsbF19fSwiY2FuZHkiOjAsImRyb3BzIjowLCJ0ZWFtcyI6W10sImF3YWtlblN0b25lcyI6e30sInNoYXJkcyI6MCwicHJvZmlsZSI6eyJuYW1lIjoiIiwiaWNvbiI6IiIsImNvbW1lbnQiOiIifSwicGxheWVyRXhwIjowLCJyZWNvcmRzIjp7ImNwdSI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9LCJvbmxpbmUiOnsid2luIjowLCJsb3NlIjowLCJkcmF3IjowfSwiZnJpZW5kUnQiOnsid2luIjowLCJsb3NlIjowLCJkcmF3IjowfSwiZnJpZW5kVGVhbSI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9fX0=",
+  "exported": "CB1:eyJ2IjoxLCJzdG9uZXMiOjAsIm1wUmVmdW5kZWQiOnRydWUsImF3YWtlblJlZnVuZGVkIjp0cnVlLCJyb3N0ZXIiOnsieWFtYWd1Y2hpLXNzciI6eyJhd2FrZW4iOjUsImV4cCI6OTk5OTk5LCJwb2ludHMiOnsiaHAiOjAsIm1wIjowLCJhdGsiOjAsImRlZiI6MCwic3BkIjowLCJmb2MiOjB9LCJkZWVwIjpbbnVsbCxudWxsLG51bGwsbnVsbCxudWxsLG51bGwsbnVsbCxudWxsLHsicmFuayI6IlIiLCJraW5kIjoiZG1nVXAifSxudWxsXX19LCJjYW5keSI6MCwiZHJvcHMiOjEsInRlYW1zIjpbXSwiYXdha2VuU3RvbmVzIjp7fSwic2hhcmRzIjowLCJwcm9maWxlIjp7Im5hbWUiOiIiLCJpY29uIjoiIiwiY29tbWVudCI6IiJ9LCJwbGF5ZXJFeHAiOjAsInJlY29yZHMiOnsiY3B1Ijp7IndpbiI6MCwibG9zZSI6MCwiZHJhdyI6MH0sIm9ubGluZSI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9LCJmcmllbmRSdCI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9LCJmcmllbmRUZWFtIjp7IndpbiI6MCwibG9zZSI6MCwiZHJhdyI6MH19fQ==",
   "imported": {
    "ok": true,
    "save": {
@@ -579,9 +577,7 @@
        "foc": 0
       },
       "deep": [
-       {
-        "rank": "SSR"
-       },
+       null,
        null,
        null,
        null,
@@ -598,7 +594,7 @@
      }
     },
     "candy": 0,
-    "drops": 0,
+    "drops": 1,
     "teams": [],
     "awakenStones": {},
     "shards": 0,

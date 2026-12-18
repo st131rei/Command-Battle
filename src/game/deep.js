@@ -2,7 +2,7 @@ import { CHARACTERS } from '../data/characters.js';
 import { DEEP, RANKS } from '../data/deep.js';
 
 // 深層解放の計算(DOM に触れない)。2026-12-15
-// own.deep: 長さ 10 の配列。null = 未解放、{ rank } = 普通のマス、{ rank, kind } = 特別なマス
+// own.deep: 長さ 10 の配列。null = 未解放、{ rank, stat } = 普通のマス、{ rank, kind } = 特別なマス
 const KINDS = Object.keys(DEEP.kinds);
 const ZERO = () => Object.fromEntries(KINDS.map(k => [k, 0]));
 export const DEEP_MAX_PCT = (DEEP.slots - DEEP.special.length) * DEEP.statPct.SSR;
@@ -13,7 +13,7 @@ export const rerollCost = slot => costOf(slot).reroll;
 
 function cleanTile(t, slot) {
   if (!t || typeof t !== 'object' || !RANKS.includes(t.rank)) return null;
-  if (!isSpecial(slot)) return { rank: t.rank };
+  if (!isSpecial(slot)) return DEEP.STATS.includes(t.stat) ? { rank: t.rank, stat: t.stat } : null;
   return KINDS.includes(t.kind) ? { rank: t.rank, kind: t.kind } : null;
 }
 export function deepOf(own) {
@@ -23,15 +23,23 @@ export function deepOf(own) {
 // セーブ用: 解放済みが1つも無ければ undefined(項目を作らない)
 export const normalizeDeep = d => { const t = deepOf({ deep: d }); return t.some(Boolean) ? t : undefined; };
 
-// 乱数はレアリティ → 種類(特別なマスだけ)の順
+// 乱数はレアリティ → 種類の順
 export function rollTile(rng, slot) {
   const r = rng();
   const rank = r < DEEP.rates.R ? 'R' : r < DEEP.rates.R + DEEP.rates.SR ? 'SR' : 'SSR';
-  if (!isSpecial(slot)) return { rank };
-  return { rank, kind: KINDS[Math.min(KINDS.length - 1, Math.floor(rng() * KINDS.length))] };
+  const special = isSpecial(slot);
+  const choices = special ? KINDS : DEEP.STATS;
+  const value = choices[Math.min(choices.length - 1, Math.floor(rng() * choices.length))];
+  return special ? { rank, kind: value } : { rank, stat: value };
 }
 
-export const deepStatPct = own => deepOf(own).reduce((a, t, i) => a + (t && !isSpecial(i) ? DEEP.statPct[t.rank] : 0), 0);
+export function deepStatPcts(own) {
+  const totals = Object.fromEntries(DEEP.STATS.map(k => [k, 0]));
+  for (const t of deepOf(own)) {
+    if (t?.stat) totals[t.stat] += DEEP.statPct[t.rank];
+  }
+  return totals;
+}
 export function deepEffects(own) {
   const e = ZERO();
   deepOf(own).forEach((t, i) => { if (t && isSpecial(i)) e[t.kind] += DEEP.kinds[t.kind][t.rank]; });
@@ -60,9 +68,12 @@ export function rerollTile(save, id, slot, rng) {
   if ((save.candy || 0) < cost) return save;
   return { ...setTile(save, id, slot, rollTile(rng, slot)), candy: save.candy - cost };
 }
-// まとめて引く: レアリティが ranks のどれか かつ(特別なマスなら)種類が kinds のどれか、が出たら止まる。
+// まとめて引く: レアリティと種類が両方一致したら止まる。普通のマスは種類の指定を省略できる。
 // 飴が尽きる・max 回で止まる。{ save, tries, hit }
-export const matches = (tile, slot, { ranks, kinds }) => !!tile && ranks.includes(tile.rank) && (!isSpecial(slot) || kinds.includes(tile.kind));
+export function matches(tile, slot, { ranks, kinds, stats = [] }) {
+  if (!tile || !ranks.includes(tile.rank)) return false;
+  return isSpecial(slot) ? kinds.includes(tile.kind) : !stats.length || stats.includes(tile.stat);
+}
 export function rerollUntil(save, id, slot, rng, cond) {
   let s = save, tries = 0;
   const max = Number.isInteger(cond.max) ? cond.max : 0;

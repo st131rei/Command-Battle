@@ -1,4 +1,5 @@
-import { normalizeDeep } from './deep.js';
+import { DEEP, RANKS } from '../data/deep.js';
+import { normalizeDeep, isSpecial } from './deep.js';
 import { CHARACTERS } from '../data/characters.js';
 import { stonesSpent } from './awaken.js';
 import { normalizeProfile } from './profile.js';
@@ -42,8 +43,20 @@ function normalizeOwned(o) {
 export function normalize(raw) {
   if (!isObj(raw)) return null;
   const roster = {};
+  let refund = 0;
   if (isObj(raw.roster)) {
-    for (const [id, o] of Object.entries(raw.roster)) if (id !== '__proto__' && !CHARACTERS[id]?.hidden) roster[id] = normalizeOwned(o);   // 仮キャラは消す
+    for (const [id, o] of Object.entries(raw.roster)) {
+      if (id === '__proto__' || CHARACTERS[id]?.hidden) continue;   // 仮キャラは消す
+      // 旧形式の普通のマスは normalizeOwned で消える前に解放費を返す。
+      if (Array.isArray(o?.deep)) {
+        o.deep.slice(0, DEEP.slots).forEach((tile, i) => {
+          if (!isSpecial(i) && RANKS.includes(tile?.rank) && !DEEP.STATS.includes(tile.stat)) {
+            refund += DEEP.cost.normal.unlock;
+          }
+        });
+      }
+      roster[id] = normalizeOwned(o);
+    }
   }
   // 2026-12-14 MP を半分にした: それまでに MP へ振ったポイントは1度だけ返す(未振りに戻す)
   if (raw.mpRefunded !== true) for (const o of Object.values(roster)) o.points = { ...o.points, mp: 0 };
@@ -62,7 +75,7 @@ export function normalize(raw) {
     // 石が壊れていたら 0(最初の 1000 個をもう一度もらえないように)。項目が無い新しいデータだけ最初の石
     stones: 'stones' in raw ? intIn(raw.stones, 0, Number.MAX_SAFE_INTEGER, 0) : START_STONES,
     candy: intIn(raw.candy, 0, Number.MAX_SAFE_INTEGER, 0),
-    drops: intIn(raw.drops, 0, Number.MAX_SAFE_INTEGER, 0),   // 深層の雫(2026-12-15)
+    drops: Math.min(Number.MAX_SAFE_INTEGER, intIn(raw.drops, 0, Number.MAX_SAFE_INTEGER, 0) + refund),   // 深層の雫(2026-12-15)
     roster,
     teams: Array.isArray(raw.teams) ? raw.teams : [],
     mpRefunded: true,

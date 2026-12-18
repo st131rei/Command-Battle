@@ -59,13 +59,14 @@ test('お知らせ: メニューの更新に混ざっていたフレンドの読
   assert.equal(NEWS.find(n => n.id === '2026-12-15-friendfix').cat, 'fix');
 });
 
-test('お知らせ(2026-12-18 dev): 先頭はイベント開催(開催情報)、ショップの分類(仕様変更)、長押しの連携ボーナス(新機能)、Google ボタン(バグ修正)', () => {
+test('お知らせ(2026-12-18 dev): 先頭はイベント開催(開催情報)、深層解放の変更、圏外対応、ショップの分類(仕様変更)、長押しの連携ボーナス(新機能)、Google ボタン(バグ修正)', () => {
   // イベントのお知らせの日付は開始日に合わせて変える(docs/events/w1-release.md)ので、id は「<date>-event-w1」で、date は開始日(JST)
   assert.equal(NEWS[0].id, `${NEWS[0].date}-event-w1`);
   assert.equal(NEWS[0].cat, 'event');
   const w1 = EVENTS.find(e => e.id === 'w1');
   if (w1.start) assert.equal(NEWS[0].date, new Date(w1.start + 9 * 3600 * 1000).toISOString().slice(0, 10));
-  assert.deepEqual(NEWS.slice(1, 5).map(n => [n.id, n.cat]), [
+  assert.deepEqual(NEWS.slice(1, 6).map(n => [n.id, n.cat]), [
+    ['2026-12-18-deepstat', 'change'],
     ['2026-12-18-offline', 'feature'], ['2026-12-18-shoptabs', 'change'], ['2026-12-18-combodetail', 'feature'], ['2026-12-18-googlebtn', 'fix']]);
   const ev = NEWS[0].body.join('');
   for (const w of ['ミッション', '交換所', '限定ガチャ', '特効', '3日間']) assert.ok(ev.includes(w), w);

@@ -1,6 +1,6 @@
 import { CHARACTERS } from '../data/characters.js';
 import { STAT_VALUE } from '../data/power.js';
-import { deepStatPct, DEEP_MAX_PCT } from './deep.js';
+import { deepStatPcts, DEEP_MAX_PCT } from './deep.js';
 
 // 育成の計算(DOM に触れない)。数値を直すときは GROWTH だけ触る
 export const GROWTH = {
@@ -62,9 +62,10 @@ const rawStat = (charId, own, k) =>
 export function statsOf(charId, own) {
   // 振れる数を超えて保存されている(読み込んだデータ・数値の調整後)なら未振り扱い。振り直せば戻る
   if (pointsLeft(own) < 0) own = { ...own, points: {} };
-  const mul = 1 + GROWTH.awakenBonus * (own.awaken || 0) + deepStatPct(own);   // 深層解放の%も覚醒と同じく足す(2026-12-15)
+  const mul = 1 + GROWTH.awakenBonus * (own.awaken || 0);
+  const deep = deepStatPcts(own);
   const out = {};
-  for (const k of STAT_KEYS) out[k] = Math.round(rawStat(charId, own, k) * mul);
+  for (const k of STAT_KEYS) out[k] = Math.round(rawStat(charId, own, k) * (mul + deep[k]));
   return out;
 }
 
