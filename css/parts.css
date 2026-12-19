@@ -194,7 +194,9 @@ button[aria-busy=true]::after {
 #tabbar button.on::after { bottom:0; }
 #tabbar button .n-ic { filter:none; width:16px; height:16px; }
 #tabbar #btn-home-battle { min-height:0 !important; color:var(--c-on-accent) !important; }
-.n-topbar .pf-bt { min-width:0; }
+/* 上の帯の札は高さが決まっているので、2行目にランクと称号を並べる(縦に3行だと切れていた 2026-12-20) */
+.n-topbar .pf-bt { min-width:0; display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:var(--gap); align-items:baseline; }
+.n-topbar .pf-bt b { grid-column:1 / -1; }
 .n-topbar .pf-bt > * { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .n-topbar .n-coin { flex-shrink:0; }
 .n-topbar button:not(.home-profile),.n-iconbtn,.p-step { min-width:var(--tap) !important; }

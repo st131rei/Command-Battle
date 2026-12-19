@@ -17,7 +17,8 @@ OUT = ROOT / "ui-check"
 SIZES = [(844, 390), (667, 375), (932, 430)]
 IDS = ["nakata-ssr", "ogata-sr", "yamaguchi-sr", "usukura-sr"]
 SAVE = dict(v=1, stones=1000, roster={i: {} for i in IDS}, teams=[IDS[:3]],
-            tower=dict(best=3, cleared=[1, 2, 3]), mpRefunded=True, awakenRefunded=True)
+            tower=dict(best=3, cleared=[1, 2, 3]), mpRefunded=True, awakenRefunded=True,
+            cosmetics=dict(owned=['t-w1-breaker'], equip=dict(title='t-w1-breaker')))  # 称号: 上の帯の札が3行になる
 
 # Each row continues from the previous one. Plain words are button IDs.
 ROUTES = [

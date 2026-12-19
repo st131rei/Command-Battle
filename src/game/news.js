@@ -5,6 +5,9 @@ export const NEWS_CATS = { feature: '新機能', event: '開催情報', fix: '�
 export const newsOf = (news, cat) => (cat === 'all' ? news : news.filter(n => n.cat === cat));
 
 export const NEWS = [
+  { id: '2026-12-20-badge', date: '2026-12-20', cat: 'fix', title: 'ホームの名前の札を直しました', body: [
+    '称号を付けているとき、ホームの左上の札で名前と称号が切れていたのを直しました。',
+  ] },
   { id: '2026-12-20-tempo', date: '2026-12-20', cat: 'change', title: 'バトルを少しゆっくりにしました', body: [
     'ダメージや回復の数字が見えるよう、バトルの動きの間を長くし、数字が出ている時間も長くしました。',
     '確認のボタンの並びをそろえました。決めるボタンは右、キャンセルは左です。',
