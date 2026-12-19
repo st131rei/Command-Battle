@@ -5,6 +5,13 @@ export const NEWS_CATS = { feature: '新機能', event: '開催情報', fix: '�
 export const newsOf = (news, cat) => (cat === 'all' ? news : news.filter(n => n.cat === cat));
 
 export const NEWS = [
+  { id: '2026-12-19-fix', date: '2026-12-19', cat: 'fix', title: 'ショップの表示とBGMを直しました', body: [
+    'ショップで値段が隠れることがあったのを直しました。',
+    'ホームの曲が流れないことがあったのを直しました。',
+  ] },
+  { id: '2026-12-19-fx', date: '2026-12-19', cat: 'change', title: 'バトルの演出を新しくしました', body: [
+    '攻撃や回復、必殺技の見た目を変えました。',
+  ] },
   { id: '2026-12-19-ui', date: '2026-12-19', cat: 'change', title: '画面の見た目を新しくしました', body: [
     'ホームの配置を変えました。',
     'ガチャを引く前に消費する星片と残りを確認できます。',

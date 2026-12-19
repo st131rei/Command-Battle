@@ -16,8 +16,8 @@ function toward(stage, a, b, dest) {
   return { x: dx / d, y: dy / d, p, q };
 }
 
-function lungeOf(ctx, from, to, lp) {
-  const { stage, scope } = ctx, el = stage.card(from), v = toward(stage, from, to);
+export function lungeOf(ctx, from, to, lp, direction) {
+  const { stage, scope } = ctx, el = stage.card(from), v = direction ?? toward(stage, from, to);
   const frames = [
     { transform: 'translate(0,0) scale(1)' },
     { transform: `translate(${v.x * lp.dist}px,${v.y * lp.dist}px) scale(${lp.scale})`, offset: 0.4 },
@@ -28,7 +28,7 @@ function lungeOf(ctx, from, to, lp) {
 }
 
 // 着弾: 札の揺れと光・火花・輪・数字・HP・画面の揺れと光・ヒットストップ
-function impactOn(ctx, from, to, hp, { amount, kind = 'dmg', hpFrom, hpTo, dest } = {}) {
+export function impactOn(ctx, from, to, hp, { amount, kind = 'dmg', hpFrom, hpTo, dest, grouped, row = 0 } = {}) {
   const { stage, scope } = ctx, el = stage.card(to), c = dest ? { x: dest.x, y: dest.y - el.offsetHeight * 0.1 } : centerIn(stage.layer, el, 0.4);
   if (hp.hitstop > 0) scope.hitstop(hp.hitstop);
   shake(scope, el, hp.shake);
@@ -38,7 +38,7 @@ function impactOn(ctx, from, to, hp, { amount, kind = 'dmg', hpFrom, hpTo, dest 
   const dir = from ? Math.atan2(c.y - centerIn(stage.layer, stage.card(from)).y, c.x - centerIn(stage.layer, stage.card(from)).x) : -Math.PI / 2;
   stage.fxc?.sparks(c.x, c.y, { ...hp.sparks, dir, spread: Math.PI * 1.3 });
   stage.fxc?.ring(c.x, c.y, hp.ring);
-  if (amount != null) popNumber(scope, stage.layer, { x: c.x, y: c.y - el.offsetHeight * 0.1, text: commas(amount), kind, scale: hp.number.scale, ms: hp.number.ms });
+  if (amount != null) popNumber(scope, stage.layer, { x: c.x, y: c.y + row * 38, maxWidth: grouped ? el.offsetWidth : Infinity, text: commas(amount), kind, scale: hp.number.scale, ms: Math.min(hp.number.ms, hp.ms + 110) });
   if (hpFrom != null && stage.bars) { const b = stage.bars(to); gauge(scope, b.bar, b.trail, { from: hpFrom, to: hpTo, ...P(ctx, 'gauge') }); }
   ctx.onSe?.(hp.hitstop > 0 ? 'se-hit-strong' : 'se-hit');
 }
@@ -63,7 +63,7 @@ export const MOVES = {
       slash: () => slashOf(ctx, from, to, sp),
       impact: c => {
         const n = c.n || 0, last = hits <= 1 || n === hits - 1;
-        impactOn(ctx, from, to, n ? mp : hp, { amount: last ? amount - per * (hits - 1) : per, kind: crit && !n ? 'crit' : 'dmg', hpFrom: step ? hpFrom - step * n : hpFrom, hpTo: step ? hpFrom - step * (n + 1) : hpTo });
+        impactOn(ctx, from, to, n ? mp : hp, { row: n % 3, amount: last ? amount - per * (hits - 1) : per, kind: crit && !n ? 'crit' : 'dmg', hpFrom: step ? hpFrom - step * n : hpFrom, hpTo: step ? hpFrom - step * (n + 1) : hpTo });
       },
     });
   },
@@ -74,7 +74,7 @@ export const MOVES = {
     return runCues(ctx.scope, attackCues(lp, sp, hp), {
       lunge: () => lungeOf(ctx, from, targets[0].id, lp),
       slash: () => { for (const t of targets) slashOf(ctx, from, t.id, sp); },
-      impact: () => { targets.forEach((t, i) => impactOn(ctx, from, t.id, i ? { ...hp, camera: { px: 0 }, hitstop: 0 } : hp, { amount: t.amount, hpFrom: t.hpFrom, hpTo: t.hpTo })); },
+      impact: () => { targets.forEach((t, i) => impactOn(ctx, from, t.id, i ? { ...hp, camera: { px: 0 }, hitstop: 0 } : hp, { grouped: targets.length > 1, amount: t.amount, hpFrom: t.hpFrom, hpTo: t.hpTo })); },
     });
   },
   // かばう: guard が target の前に滑り込み、guard が受ける
@@ -86,6 +86,7 @@ export const MOVES = {
     const dest = { x: g.x + dx, y: g.y + dy };
     return runCues(scope, coverCues(cp, lp, sp, hp), {
       cover: () => {
+        animate(scope, stage.card(guard), [{ zIndex: 5 }, { zIndex: 5 }], { ms: cp.dash.ms + hp.ms + 500 });
         animate(scope, stage.card(guard), [{ transform: 'translate(0,0)' }, { transform: `translate(${dx}px,${dy}px)`, offset: 0.35 }, { transform: `translate(${dx}px,${dy}px)`, offset: 0.8 }, { transform: 'translate(0,0)' }],
           { ms: cp.dash.ms + hp.ms + 500, ease: 'cubic-bezier(.2,.9,.3,1)', composite: 'add' });
         scope.after(cp.dash.ms * 0.6, () => stage.fxc?.ring(dest.x, dest.y, { ...cp.shield, radius: cp.shield.radius }));
@@ -100,7 +101,7 @@ export const MOVES = {
     const c = centerIn(stage.layer, el, 0.4), box = centerIn(stage.layer, el, 0);
     stage.fxc?.rise(box.x - el.offsetWidth / 2, box.y, el.offsetWidth, el.offsetHeight, p.rise);
     animate(scope, el, [{ filter: 'brightness(1)' }, { filter: `brightness(1.4) drop-shadow(0 0 0 ${p.glow.color})`, offset: 0.3 }, { filter: 'brightness(1)' }], { ms: p.glow.ms });
-    if (amount != null) popNumber(scope, stage.layer, { x: c.x, y: c.y, text: `+${commas(amount)}`, kind: 'heal', ms: p.number.ms });
+    if (amount != null) popNumber(scope, stage.layer, { x: c.x, y: c.y, text: `+${commas(amount)}`, kind: 'heal', maxWidth: ctx.grouped ? el.offsetWidth : Infinity, ms: p.number.ms });
     if (hpFrom != null && stage.bars) { const b = stage.bars(to); gauge(scope, b.bar, b.trail, { from: hpFrom, to: hpTo, ...P(ctx, 'gauge') }); }
     ctx.onSe?.('se-heal');
     return p.ms;
@@ -128,7 +129,7 @@ export const MOVES = {
       cutin: () => { cutin(scope, stage.layer, { pic: stage.pic?.(from), label, name, color: cp.color, ms: cp.ms, dim: cp.dim, tilt: cp.tilt, slideMs: cp.slideMs, lines: cp.lines, fxc: stage.fxc, mirror }); ctx.onSe?.(combo ? 'se-combo' : 'se-cutin'); },
       lunge: () => lungeOf(ctx, from, targets[0].id, lp),
       slash: () => { for (const t of targets) slashOf(ctx, from, t.id, sp); },
-      impact: () => targets.forEach((t, i) => impactOn(ctx, from, t.id, i ? { ...hp, hitstop: 0, camera: { px: 0 } } : hp, { amount: t.amount, kind: 'crit', hpFrom: t.hpFrom, hpTo: t.hpTo })),
+      impact: () => targets.forEach((t, i) => impactOn(ctx, from, t.id, i ? { ...hp, flash: { alpha: 0 }, hitstop: 0, camera: { px: 0 } } : hp, { grouped: targets.length > 1, amount: t.amount, kind: 'crit', hpFrom: t.hpFrom, hpTo: t.hpTo })),
     });
   },
   victory(ctx, { ids }) {

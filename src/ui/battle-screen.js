@@ -9,7 +9,11 @@ import { skillSummary, describeSkill, comboText, traitInfo, statLines } from './
 import {
   createPicker, currentUnit, skillOptions, chooseSkill, targetOptions, suggestedTarget, tapUnit, toggleAnchor, toggleStage, isSecondStage, isComplete, commandsOf,
 } from './picker.js';
-import { el, turned } from './dom.js';
+import { createClock, createScope } from './fx/core.js';
+import { createFxCanvas } from './fx/canvas.js';
+import { QUALITY } from './fx/presets.js';
+import { playBeatFx } from './fx/beat.js';
+import { el } from './dom.js';
 
 const LONG_PRESS_MS = 450;
 const fmtTime = ms => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -96,7 +100,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
       const c = cards[u.id];
       const w = (v, max) => `${Math.max(0, Math.min(100, (100 * v) / max))}%`;
       c.querySelector('.hp-num').textContent = `HP ${u.hp}/${u.stats.hp}`;
-      c.querySelector('.hp > i').style.width = w(u.hp, u.stats.hp);
+      c.querySelector('.hp > i:not(.trail)').style.transform = `scaleX(${u.hp / u.stats.hp})`;
       c.querySelector('.mp-num').textContent = `MP ${u.mp}/${u.stats.mp}`;
       c.querySelector('.mp > i').style.width = w(u.mp, u.stats.mp);
       const g = c.querySelector('.gauge');
@@ -237,7 +241,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     draw();
     onSubmit(commandsOf(picker));
   });
-  speedBtn.addEventListener('click', e => { e.stopPropagation(); opts = { ...opts, speed: opts.speed === 2 ? 1 : 2 }; onSettings(opts); drawControls(); });
+  speedBtn.addEventListener('click', e => { e.stopPropagation(); opts = { ...opts, speed: opts.speed === 2 ? 1 : 2 }; clock.setSpeed(opts.speed); onSettings(opts); drawControls(); });
   muteBtn.addEventListener('click', e => { e.stopPropagation(); opts = { ...opts, muted: !opts.muted }; onSettings(opts); drawControls(); });
   logBtn.addEventListener('click', e => {
     e.stopPropagation();
@@ -359,82 +363,49 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   }
 
   // ---- 演出 ----
-  function cardPos(id) {
-    const r = cards[id].getBoundingClientRect(), base = root.getBoundingClientRect();
-    // 画面を回しているとき: 画面の右がページの上、画面の上がページの左
-    if (turned()) return { x: r.top - base.top + r.height / 2, y: base.right - r.right + r.width * 0.35 };
-    return { x: r.left - base.left + r.width / 2, y: r.top - base.top + r.height * 0.35 };
+  const clock = createClock({ speed: opts.speed || 1 });
+  const quality = matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.hardwareConcurrency <= 4 ? 'low' : 'high';
+  let battleScope, beatScope;
+  function stopFx() {
+    battleScope?.cancel();
+    battleScope = beatScope = null;
   }
 
-  function runFx(f, ms) {
-    const c = cards[f.unit];
-    switch (f.type) {
-      case 'lunge': {
-        const u = getUnit(shown, f.unit);
-        setHero(f.unit, u.side !== mySide);
-        restart(c, 'lunge');
-        break;
-      }
-      case 'shake': restart(c, 'shake'); break;
-      case 'revive': restart(c, 'revive'); break;
-      case 'down': break; // alive=false の描画で沈む
-      case 'number': {
-        const p = cardPos(f.unit);
-        const n = el('div', 'dmg ' + f.kind, (f.kind === 'heal' ? '+' : '') + f.amount);
-        n.style.left = `${p.x}px`; n.style.top = `${p.y}px`;
-        fxLayer.append(n);
-        setTimeout(() => n.remove(), 1200);
-        break;
-      }
-      case 'cutin': {
-        const u = getUnit(shown, f.unit);
-        setHero(f.unit, u.side !== mySide);
-        const ci = el('div', `cutin ${f.variant}${u.side === mySide ? '' : ' theirs'}`);
-        const band = el('div', 'band');
-        const pic = el('div', 'ci-pic');
-        pic.append(portrait(u, 'bust'));
-        const label = { special: '必殺技', combo: '連携!' }[f.variant];
-        const txt = el('div', 'ci-text');
-        txt.append(el('div', 'ci-label', `${u.side === mySide ? '' : '相手の'}${u.name}の${label}`), el('div', 'ci-name', f.name));
-        band.append(pic, txt);
-        ci.append(band);
-        ci.style.setProperty('--ci-ms', `${ms}ms`);
-        fxLayer.append(ci);
-        setTimeout(() => ci.remove(), ms);
-        break;
-      }
-      case 'aura': {   // 状態変化: 良い変化は赤い線が上がる、悪い変化は青い線が下がる
-        const a = el('div', `aura ${f.dir}`);
-        for (let i = 0; i < 6; i++) { const ln = el('i'); ln.style.left = `${8 + i * 16}%`; ln.style.animationDelay = `${(i % 3) * 90}ms`; a.append(ln); }
-        a.style.setProperty('--au-ms', `${Math.max(400, ms)}ms`);
-        c.append(a);
-        setTimeout(() => a.remove(), Math.max(400, ms));
-        break;
-      }
-      case 'banner': {   // サドンデス・判定: 真ん中に大きく
-        const bn = el('div', 'banner');
-        bn.append(el('div', 'bn-text', f.text), el('div', 'bn-sub', f.sub || ''));
-        bn.style.setProperty('--bn-ms', `${ms}ms`);
-        fxLayer.append(bn);
-        setTimeout(() => bn.remove(), ms);
-        break;
-      }
-      default: break;
-    }
+  function runFx(b, before) {
+    battleScope ??= createScope(clock);
+    beatScope = battleScope.child();
+    if (!b.ms || !b.fx.length) return;
+    const stage = {
+      root, layer: fxLayer, card: id => cards[id],
+      fxc: createFxCanvas(beatScope, fxLayer, QUALITY[quality]),
+      hero(id) {
+        const u = getUnit(shown, id), mirror = u.side !== mySide;
+        setHero(id, mirror);
+        return { mirror, name: u.name };
+      },
+      pic: id => portrait(getUnit(shown, id), 'bust'),
+    };
+    playBeatFx({ scope: beatScope, stage, quality }, b, before);
   }
 
   function applyBeat(b, withFx) {
     if (b.line) { history.push(...(b.history || [b.line])); setLine(b.line.text, b.line.kind); }   // まとめたコマは履歴に1人ずつ
+    const before = new Map();
+    for (const p of b.patch) if (withFx && p.set.hp != null) {
+      const u = getUnit(shown, p.unit);
+      before.set(p.unit, { from: u.hp / u.stats.hp, to: p.set.hp / u.stats.hp });
+    }
     for (const p of b.patch) Object.assign(getUnit(shown, p.unit), structuredClone(p.set));
     drawUnits();
     if (!withFx) return;
-    for (const f of b.fx) runFx(f, b.ms);
+    runFx(b, before);
     const v = b.voice ? audio?.playVoice(b.voice.friend, b.voice.cue, { overlap: true }) : null;
     if (b.se) audio?.playSe(b.se);
     return v || null;
   }
 
   function step() {
+    beatScope?.cancel();
     cancelBeat = null;
     if (!beats.length) { finishPlayback(); return; }
     const b = beats.shift();
@@ -445,8 +416,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   function finishPlayback() {
     cancelBeat?.(); cancelBeat = null;
     while (beats.length) { const b = beats.shift(); if (b.line) history.push(...(b.history || [b.line])); }
-    fxLayer.replaceChildren();
-    for (const c of Object.values(cards)) c.classList.remove('lunge', 'shake', 'revive');
+    stopFx();
     shown = resolved.state;
     if (shown.winner) {
       showResult();
@@ -487,8 +457,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   function skipAction() {
     cancelBeat?.(); cancelBeat = null;
     audio?.stopVoice?.();
-    fxLayer.replaceChildren();
-    for (const c of Object.values(cards)) c.classList.remove('lunge', 'shake', 'revive');
+    stopFx();
     while (beats.length && !beats[0].head) applyBeat(beats.shift(), false);
     step();
   }
@@ -527,8 +496,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
       cancelBeat?.(); cancelBeat = null;
       while (beats.length) { const b = beats.shift(); if (b.line) history.push(...(b.history || [b.line])); }   // ログを途中で切らない
       audio?.stopVoice?.();
-      fxLayer.replaceChildren();
-      for (const c of Object.values(cards)) c.classList.remove('lunge', 'shake', 'revive');
+      stopFx();
       timerEl.textContent = '';
       setLine('');
       for (const o of root.querySelectorAll('.overlay')) o.remove();
@@ -540,7 +508,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     },
     currentCommands() { return phase === 'pick' ? commandsOf(picker) : {}; },
     setRemaining(ms) { timerEl.textContent = phase === 'pick' || phase === 'wait' ? fmtTime(ms) : ''; },
-    setSettings(s) { opts = { ...s }; drawControls(); },
-    destroy() { destroyed = true; audio?.stopVoice?.(); clearInterval(iconTimer); cancelBeat?.(); cancelBeat = null; root.removeEventListener('click', onSkipTap, true); root.removeEventListener('pointerdown', onPointerDown, true); root.classList.remove('playing'); root.replaceChildren(); },
+    setSettings(s) { opts = { ...s }; clock.setSpeed(opts.speed); drawControls(); },
+    destroy() { stopFx(); destroyed = true; audio?.stopVoice?.(); clearInterval(iconTimer); cancelBeat?.(); cancelBeat = null; root.removeEventListener('click', onSkipTap, true); root.removeEventListener('pointerdown', onPointerDown, true); root.classList.remove('playing'); root.replaceChildren(); },
   };
 }

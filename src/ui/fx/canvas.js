@@ -68,6 +68,7 @@ export function createFxCanvas(scope, container, { dprCap = 2 } = {}) {
     },
     // 衝撃の輪: 広がりながら薄くなる
     ring(x, y, { radius = 56, ms = 260, width = 3, color = '#fff' } = {}) {
+      radius = Math.max(0, Math.min(radius, Math.min(x, y, w - x, h - y) - width / 2));
       add({ life: ms, draw: (c, p) => {
         const e = 1 - (1 - p) ** 3;
         c.globalAlpha = 1 - p; c.strokeStyle = color; c.lineWidth = width * (1 - p * 0.5);

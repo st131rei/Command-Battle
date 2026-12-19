@@ -59,16 +59,16 @@ test('お知らせ: メニューの更新に混ざっていたフレンドの読
   assert.equal(NEWS.find(n => n.id === '2026-12-15-friendfix').cat, 'fix');
 });
 
-test('お知らせの先頭は画面の更新、過去のお知らせは順序を保つ', () => {
+test('お知らせの先頭はショップと曲の修正、過去のお知らせは順序を保つ', () => {
   // 未読は「最後に読んだ id より上」で数えるので、新しいお知らせは必ず一番上に足す
-  assert.deepEqual(NEWS.slice(0, 7).map(n => [n.id, n.cat, n.deep]), [['2026-12-19-ui', 'change', undefined], ['2026-12-19-tempo', 'change', undefined], ['2026-12-18-text', 'change', undefined], ['2026-12-18-cpu-fixed', 'change', undefined], ['2026-12-18-quickgrow', 'feature', undefined], ['2026-12-18-tower', 'feature', true], ['2026-12-18-deepstat', 'change', true]]);
+  assert.deepEqual(NEWS.slice(0, 9).map(n => [n.id, n.cat, n.deep]), [['2026-12-19-fix', 'fix', undefined], ['2026-12-19-fx', 'change', undefined], ['2026-12-19-ui', 'change', undefined], ['2026-12-19-tempo', 'change', undefined], ['2026-12-18-text', 'change', undefined], ['2026-12-18-cpu-fixed', 'change', undefined], ['2026-12-18-quickgrow', 'feature', undefined], ['2026-12-18-tower', 'feature', true], ['2026-12-18-deepstat', 'change', true]]);
   // イベントのお知らせの日付は開始日に合わせて変える(docs/events/w1-release.md)ので、id は「<date>-event-w1」で、date は開始日(JST)
-  const ev = NEWS[7];
+  const ev = NEWS[9];
   assert.equal(ev.id, `${ev.date}-event-w1`);
   assert.equal(ev.cat, 'event');
   const w1 = EVENTS.find(e => e.id === 'w1');
   if (w1.start) assert.equal(ev.date, new Date(w1.start + 9 * 3600 * 1000).toISOString().slice(0, 10));
-  assert.deepEqual(NEWS.slice(8, 12).map(n => [n.id, n.cat]), [
+  assert.deepEqual(NEWS.slice(10, 14).map(n => [n.id, n.cat]), [
     ['2026-12-18-offline', 'feature'], ['2026-12-18-shoptabs', 'change'], ['2026-12-18-combodetail', 'feature'], ['2026-12-18-googlebtn', 'fix']]);
   const body = ev.body.join('');
   for (const w of ['ミッション', '交換所', '限定ガチャ', '特効', '3日間']) assert.ok(body.includes(w), w);

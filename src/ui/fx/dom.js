@@ -137,10 +137,13 @@ export function gauge(scope, bar, trail, { from, to, ms = 220, trailDelay = 280,
 }
 
 // 浮き上がる数字(ダメージ・回復)。x, y は layer の中の位置
-export function popNumber(scope, layer, { x, y, text, kind = '', scale = 1, ms = 900 } = {}) {
+export function popNumber(scope, layer, { x, y, text, kind = '', maxWidth = Infinity, scale = 1, ms = 900 } = {}) {
   const n = scope.track(Object.assign(document.createElement('div'), { className: `fx-num ${kind}`, textContent: text }));
-  Object.assign(n.style, { left: `${x}px`, top: `${y}px` });
   layer.append(n);
+  scale = Math.min(scale, (maxWidth - 6) / (1.15 * Math.max(1, n.offsetWidth)));
+  const half = n.offsetWidth * scale * .58;
+  n.style.left = Math.max(half, Math.min(x, layer.clientWidth - half)) + 'px';
+  n.style.top = Math.max(n.offsetHeight * (1 + scale * .4), y) + 'px';
   const a = animate(scope, n, [
     { transform: `translate(-50%,-30%) scale(${0.5 * scale})`, opacity: 0 },
     { transform: `translate(-50%,-70%) scale(${1.15 * scale})`, opacity: 1, offset: 0.18 },

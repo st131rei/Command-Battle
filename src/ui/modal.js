@@ -45,6 +45,8 @@ export function openModal({ title, body, actions = [], onClose = null, confirmat
   x.className = 'n-iconbtn';
   x.setAttribute('aria-label', '閉じる');
   x.append(icon('close'));
+  const backIndex = actions.findIndex(a => !a.disabled && ['もどる', '戻る', 'キャンセル', 'やめる', '閉じる', 'とじる'].includes(a.label));
+  x.hidden = backIndex >= 0;
   head.append(t, x);
 
   const main = document.createElement('div');
@@ -99,6 +101,6 @@ export function openModal({ title, body, actions = [], onClose = null, confirmat
   document.body.append(root);
   const handle = { close, buttons };   // buttons: 下のボタン(actions の順)。中身に合わせて押せる・押せないを変えるときに使う
   open.add(handle);
-  (foot.querySelector('.primary') || x).focus();
+  (foot.querySelector('.primary:enabled') || buttons[backIndex] || x).focus();
   return handle;
 }

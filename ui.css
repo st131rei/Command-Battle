@@ -661,13 +661,16 @@ body { font-variant-numeric: tabular-nums; }
 /* 分類は上に横一列(2026-12-18): 縦に並べるとスマホの横画面で3つしか見えず、ボイス・コスチューム・交換所が隠れていた */
 #shop:not([hidden]) { display: flex; flex-direction: column; gap: 6px; padding: 6px 14px 8px; box-sizing: border-box; }
 .sh-side { flex: none; display: flex; flex-direction: row; align-items: center; gap: 10px; min-width: 0; }
-.sh-side h2 { margin: 0; font-size: 18px; white-space: nowrap; color: #fff;  }
 .sh-candy { padding: 4px 10px; border: 1px solid var(--c-line); font-weight: 900; color: var(--c-currency); white-space: nowrap; }
 #app.tabbed .sh-candy { display: none; }   /* 上のバーに飴が出ている */
 .sh-tabs { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: row; gap: 4px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .sh-tabs .n-btn { flex: none; min-height: 36px; padding: 4px 18px; font-size: 14px; white-space: nowrap; }
 .sh-tabs .n-btn.on { border-color: var(--c-currency);  color: #fff6d0; }
 .sh-grid { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; align-content: start; padding: 8px; }
+/* スクロール内の行はボタンの最小高まで縮めず、内容に合わせる */
+.sh-grid, .sh-ex-list, .teams-pool, .cs-grid, .st-grid { grid-auto-rows: max-content; }
+#roster-items > .roster-item, .dp-side > * { flex-shrink: 0; }
+.gacha-banners .gb-item { height: auto; min-height: 74px !important; padding-bottom: 8px; }
 .sh-grid.sh-extra { display: block; }
 .sh-card { display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 6px; color: var(--c-text); border: 1px solid var(--c-line); border-radius: var(--radius);
   background: var(--c-surface); text-align: center; }
@@ -677,9 +680,11 @@ body { font-variant-numeric: tabular-nums; }
 .sh-sample.title { display: flex; align-items: center; justify-content: center; padding: 0 6px; font-size: 15px; font-weight: 900; color: var(--c-currency);
   background: var(--c-surface);  }
 .sh-name { font-size: 13px; }
-.sh-price { font-size: 12px; color: #c8d2f5; }
+.sh-grid .sh-sample.title { height: auto; min-height: 32px; }
+.sh-price { margin-top: auto; font-size: 12px; color: #c8d2f5; }
 .sh-price.short { color: #ff9a7a; }
 .n-modal .sh-sample { height: 90px; margin-bottom: 8px; }
+.n-modal .sh-sample.costume { height: min(220px, calc(36 * var(--vh))); background-size: contain; background-repeat: no-repeat; }
 .sh-ask { margin: 0; }
 @media (orientation: landscape) and (max-height: 340px), (orientation: portrait) and (max-width: 340px) { .sh-sample { height: 48px; } .sh-tabs .n-btn { min-height: 32px; } }
 /* 称号(ショップ): ホームの札・プロフィール */

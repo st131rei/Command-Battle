@@ -117,7 +117,7 @@ window.addEventListener('storage', e => {
 // 下のタブで切り替える画面。右上の ≡ はメニュー(設定・データ・クレジット)
 // 2026-12-15 UI 大改善: 「対戦」「CPU戦」のタブを「バトル」(arena)にまとめた。CPU戦(practice)はバトルの中の画面で、タブと上の帯は出したまま
 const TABS = ['home', 'gacha', 'upgrade', 'arena', 'event'];   // 2026-12-15 段階②: キャラ・編成を「強化・編成」にまとめた
-const TAB_OF = { tower: 'arena', practice: 'arena', roster: 'upgrade', teams: 'upgrade', stones: 'upgrade', deep: 'upgrade', shop: 'home' };
+const TAB_OF = { tower: 'arena', practice: 'arena', roster: 'upgrade', teams: 'upgrade', stones: 'upgrade', deep: 'upgrade', shop: null };
 const TITLES = { tower: '深層の塔', upgrade: '強化・編成', roster: 'キャラクター強化', teams: 'チーム編成', stones: '覚醒石変換', home: '', gacha: 'ガチャ', arena: 'バトル', event: 'イベント', practice: 'CPU戦', deep: '深層解放', shop: 'ショップ' };
 const withTabs = id => TABS.includes(id) || Object.hasOwn(TAB_OF, id);
 let lastTab = 'home';
@@ -149,7 +149,7 @@ function show(id) {
   $('btn-news').hidden = $('btn-home-menu').hidden = id !== 'home';
   $('home-profile').hidden = id !== 'home';          // ホームだけ、上の帯の左にプロフィール
   drawWallet();
-  const tab = TAB_OF[id] || id;
+  const tab = TABS.includes(id) ? id : TAB_OF[id] ?? null;
   for (const b of $('tabbar').querySelectorAll('button')) b.classList.toggle('on', b.dataset.tab === tab);
   if (id === 'menu') drawMenu();
   if (id === 'home') { renderHomeProfile(); renderHomeChar(); try { friends.countRequests(); } catch { /* 起動直後はまだ無い */ } }
@@ -494,9 +494,9 @@ function runCpuBattle({ state, smart, back, onEnd, onSurrender, leaveLabel = '�
 let unlocked = false;
 document.addEventListener('pointerdown', () => {
   // iPhone は着信やアプリの切り替えで音が止まり、自分では戻らない。止まっていたらタップのたびに戻す
-  if (unlocked) { if (audio.suspended()) audio.unlock(); return; }
-  unlocked = true;
-  audio.unlock();
+  // 最初のタップが通常の画面の外(アカウントの画面など)だと曲が始まらなかったので、通常の画面でタップしたら毎回確かめる(鳴っていれば何もしない。2026-12-19)
+  if (unlocked) { if (audio.suspended()) audio.unlock(); }
+  else { unlocked = true; audio.unlock(); }
   if (onTabScreen()) audio.playBgm('bgm-home');
 }, { capture: true });
 

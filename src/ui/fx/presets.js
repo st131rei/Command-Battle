@@ -1,6 +1,6 @@
 // 演出の設定値(2026-12-19)。設計: docs/fx/2026-12-18-fx-design.md 4.5
 // 時間は ms(論理時間。倍速なら速く進む)、大きさは CSS px(演出を出す舞台の px)。DOM に触らない
-// 演出プレビュー画面(lab/fx.html)で変えた値は、この形のまま書き出せる
+// 演出プレビュー画面で変えた値は、この形のまま書き出せる
 
 // 色は役割で持つ(キャラ・技ごとに上書きできる)。値に役割の名前を書くと、その色になる
 export const ROLE_COLORS = { attack: '#ff6a3d', heal: '#3ddc84', buff: '#ffc83d', debuff: '#9b6bff', crit: '#fff2a8', combo: '#3ff0ff', cover: '#7fd8ff' };

@@ -25,10 +25,12 @@ export function openShop({ show, getSave, setSave, audio, setBack = () => {}, on
 
   function ask(id) {
     const save = getSave(), c = COSMETICS[id], have = owns(save, id), using = inUse(save, id);
-    const forWhom = c.kind === COSTUME_KIND ? `(${displayName(CHARACTERS[c.charId])}の絵)` : '';
-    const body = [sample(c), el('p', 'sh-ask', have
+    const forWhom = c.kind === COSTUME_KIND ? `の${displayName(CHARACTERS[c.charId])}用イラスト` : '';
+    const preview = sample(c);
+    if (c.kind === COSTUME_KIND) preview.classList.add('costume');
+    const body = [preview, el('p', 'sh-ask', have
       ? (c.kind === 'voice' ? `「${c.name}」を持っています` : using ? `「${c.name}」${forWhom}を使っています` : `「${c.name}」${forWhom}を使いますか？`)
-      : save.candy >= c.price ? `「${c.name}」を 飴 ${c.price} で買いますか？(飴 ${save.candy} → ${save.candy - c.price})` : `飴が足りません(あと ${c.price - save.candy})`)];
+      : save.candy >= c.price ? `「${c.name}」を 飴 ${c.price} で買いますか？ 飴 ${save.candy} → ${save.candy - c.price}` : `飴があと ${(c.price - save.candy).toLocaleString('ja-JP')} 足りません`)];
     const act = (label, fn, primary = false) => ({ label, primary, onClick: () => { const next = fn(getSave()); if (next !== getSave()) setSave(next); render(); } });
     const actions = have
       ? (c.kind === 'voice' ? [{ label: 'もどる' }] : [using ? act('外す', s => use(s, id, false)) : act('使う', s => use(s, id, true), true), { label: 'もどる' }])
@@ -42,7 +44,7 @@ export function openShop({ show, getSave, setSave, audio, setBack = () => {}, on
   function render() {
     const save = getSave();
     const side = el('div', 'sh-side');
-    side.append(el('h2', null, 'ショップ'), el('div', 'sh-candy', `飴 ${save.candy}`));
+    side.append(el('div', 'sh-candy', `飴 ${save.candy}`));
     const list = el('div', 'sh-tabs');
     for (const t of tabs) {
       const b = el('button', 'n-btn' + (t.id === cur ? ' on' : ''), t.name);
