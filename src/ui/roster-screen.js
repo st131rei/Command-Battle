@@ -17,7 +17,7 @@ import { $, el } from './dom.js';
 const LABEL = { hp: 'HP', mp: 'MP', atk: '攻撃', def: '防御', spd: '素早さ', foc: '集中' };
 const unitOf = id => ({ ...CHARACTERS[id], charId: id });
 
-export function openRoster({ getSave, setSave, audio, onDeep = null, start = null, onBack = null, setBack = () => {}, goGacha = null }) {
+export function openRoster({ getSave, setSave, audio, onDeep = null, start = null, goGacha = null }) {
   let current = start && getSave().roster[start] ? start : null;   // null = 一覧
   let deepOn = true;   // ステータス欄: 深層解放の効果を入れて見るか(ON/OFF で見比べる。2026-12-17)
   const change = next => { if (next !== getSave()) { if (setSave(next) === false) return false; audio?.playSe('se-tap'); } render(); };
@@ -158,10 +158,17 @@ export function openRoster({ getSave, setSave, audio, onDeep = null, start = nul
     if (current && !save.roster[current]) current = null;
     $('roster').classList.toggle('cs-detail', !!current);
     // 上の帯の「キャラクター強化」の左の矢印: 詳細なら一覧へ、一覧なら強化・編成へ
-    setBack(() => { audio?.playSe('se-tap'); if (current) { current = null; render(); } else onBack?.(); });
     if (current) renderDetail(save); else renderList(save);
   }
 
   render();
-  return { refresh: render };
+  return {
+    refresh: render,
+    handleBack() {
+      if (!current) return false;
+      current = null;
+      render();
+      return true;
+    },
+  };
 }

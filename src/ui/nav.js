@@ -1,5 +1,5 @@
 // menu を積むときだけ下の画面を保持する。
-export function createNav({ screens, render, ctx }) {
+export function createNav({ screens, render, ctx, canNavigate = () => true }) {
   const stack = [];
   const top = () => stack.at(-1);
   const current = () => top()?.route;
@@ -36,6 +36,7 @@ export function createNav({ screens, render, ctx }) {
   }
 
   function go(id, params) {
+    if (!canNavigate(id)) return;
     if (id !== 'menu') close(top());
     stack.push(entry(id, params));
     display();
@@ -44,15 +45,18 @@ export function createNav({ screens, render, ctx }) {
   return {
     current, go,
     tab(id, params) {
+      if (!canNavigate(id)) return;
       while (stack.length) close(stack.pop());
       go(id, params);
     },
     back() {
+      if (top()?.view?.handleBack?.()) return;
       if (stack.length < 2) return;
       close(stack.pop());
       display();
     },
     replace(id, params) {
+      if (!canNavigate(id)) return;
       close(stack.pop());
       go(id, params);
     },

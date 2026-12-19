@@ -19,7 +19,7 @@ const ERR = e => {
   return 'フレンド機能につながりませんでした。電波を確かめて「更新」を押してください' + (c ? `(${c})` : '');
 };
 
-export function createFriends({ show, getSave, setSave, audio, storage, canPopup, nameLocked = () => false, onBeforeSwitch = async () => {}, onSwitchFailed = () => {}, onSwitched = () => {}, onTeamBattle, onRealtime, onAccept, onBack = () => show('home'), onArena = () => {}, onRequests = () => {} }) {
+export function createFriends({ getSave, setSave, audio, storage, canPopup, nameLocked = () => false, onBeforeSwitch = async () => {}, onSwitchFailed = () => {}, onSwitched = () => {}, onTeamBattle, onRealtime, onAccept, onBack, onArena = () => {}, onRequests = () => {} }) {
   let uid = null, google = false, profile = null, booted = null;
   let beat = null, unwatch = null, lastDefense = '';
   let list = [];   // [{ uid, name, seen, defense, pub }] / 承認待ち: { uid, pending: true, code }
@@ -325,13 +325,11 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
     refreshShown,
     countRequests() { if (Date.now() - countedAt > 60 * 1000) countRequests(); },
     async open() {
-      show('friends');
       msg('つないでいます…');
       $('fr-me').replaceChildren();
       $('fr-list').replaceChildren();
       try { await boot(); msg(''); render(); } catch (e) { msg(ERR(e)); }
     },
-    reopen() { show('friends'); if (profile) { renderMe(); loadList().catch(() => {}); } },
     myName: () => profile?.name || '',
     myCode: () => profile?.code || '',
     hideInvite,

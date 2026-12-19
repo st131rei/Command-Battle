@@ -19,7 +19,7 @@ const REASONS = {
 // フレンド対戦(2026-12-14): title で見出しを変え、onCode で部屋コードを受け取り(申し込みに載せる)、
 // onCleanup で後片付け(申し込みの削除)、back で戻る画面を変える
 // helloExtra: ゲストが最初に送る hello に足すもの(フレンド対戦: 自分の uid)。ホストは受け取った hello を onMatchEnd の3つ目で渡す
-export function startOnline(mode, { show, team, turn, audio, getSettings, onSettings, onMatchStart, onMatchEnd, initialCode = '', title = '', onCode = null, onCleanup = null, back = 'home', helloExtra = null, onMatchVoid = null }) {
+export function startOnline(mode, { onBattle, team, turn, audio, getSettings, onSettings, onMatchStart, onMatchEnd, initialCode = '', title = '', onCode = null, onCleanup = null, back, helloExtra = null, onMatchVoid = null }) {
   let link = null, screen = null, loop = null, draftLoop = null;
   let ended = false, over = false;
 
@@ -53,7 +53,7 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
     $('notice').hidden = true;
     try { onCleanup?.(); } catch { /* 無視 */ }
   }
-  function goHome() { cleanup(); typeof back === 'function' ? back() : show(back); audio.playBgm('bgm-home'); }
+  function goHome() { if (!ended) back(); }
   function notice(text) {
     if (ended) return;
     $('notice-text').textContent = text;
@@ -125,7 +125,7 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
   function mount(state, side, onSubmit) {
     lastState = state; mySide = side;
     onMatchStart?.();
-    show('battle');
+    onBattle();
     audio.playBgm('bgm-battle');
     screen = mountBattle($('battle'), {
       state, mySide: side, onSubmit, audio, settings: getSettings(), onSettings,
@@ -137,7 +137,6 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
   }
 
   // ---- 画面の準備 ----
-  show('lobby');
   $('lobby-title').textContent = title || (mode === 'host' ? '部屋を作る' : 'コードで入る');
   $('lobby-host').hidden = mode !== 'host';
   $('lobby-join').hidden = mode !== 'join';
@@ -236,5 +235,5 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
     $('join-go').onclick = go;
     if (initialCode) go();
   }
-  return { cancel: goHome, status: t => { if (!ended) status(t); } };
+  return { close: cleanup, cancel: goHome, status: t => { if (!ended) status(t); } };
 }

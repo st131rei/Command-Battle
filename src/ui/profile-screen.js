@@ -23,7 +23,7 @@ export function profileBadge(p, rank, title = '') {
   return b;
 }
 
-export function openProfile({ show, getSave, setSave, audio, code = () => '', nameLocked = () => false }) {
+export function openProfile({ getSave, setSave, audio, code = () => '', nameLocked = () => false }) {
   let msg = '';
   function render() {
     const s = getSave(), p = s.profile, r = rankOf(s.playerExp);
@@ -75,5 +75,4 @@ export function openProfile({ show, getSave, setSave, audio, code = () => '', na
     $('pf-edit').replaceChildren(sec('名前と一言', form), sec('アイコン', icons));
   }
   render();
-  show('profile');
 }
