@@ -339,10 +339,11 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
           try {
             if (kind === 'link') {
               info = await fb.linkPassword(n, pw.value);
-              replaceSave({ ...getSave(), profile: { ...getSave().profile, name: n } });
+              const saved = replaceSave({ ...getSave(), profile: { ...getSave().profile, name: n } });
               cloudChanged();
               onNameChange();
-              m.textContent = '設定しました'; draw();
+              if (saved.ok) m.textContent = '設定しました';
+              draw();
             } else {
               await stop();   // 今のアカウントの分を送ってから止める(ログインした先に送らないように)
               await fb.signInPassword(n, pw.value);

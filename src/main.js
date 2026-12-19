@@ -1,3 +1,4 @@
+import { createSaveGateway } from './ui/save-gateway.js';
 import { createNav } from './ui/nav.js';
 import { refreshHomeTeam, setTeamWarning } from './ui/home-team.js';
 import { createBattle } from './battle/state.js';
@@ -9,7 +10,7 @@ import { createAudio, loadSettings, saveSettings } from './ui/audio.js';
 import { startOnline } from './ui/lobby.js';
 import { parseInvite } from './net/protocol.js';
 import { loadSync, canPreviewHome, canChangeSave } from './game/sync.js';
-import { loadSave, writeSave, exportSave, importSave, ownedIds, SAVE_KEY, newerSaved } from './game/save.js';
+import { loadSave, exportSave, importSave, ownedIds, SAVE_KEY } from './game/save.js';
 import { TOWER } from './data/tower.js';
 import { openTower } from './ui/tower-screen.js';
 import { buildTowerTeam, finishTowerMatch, towerProblem } from './game/tower.js';
@@ -76,31 +77,32 @@ let save = loadSave(storage);
 const getSave = () => save;
 // コスチューム(2026-12-16): メニューの画面の絵は、使っているコスチュームの絵にする(バトルの札は元の絵)
 setCostumeSource(id => costumeOf(save, id));
-let warnedNewer = false;
+let warnedNewer = false, warnedStorage = false;
 const preview = canPreviewHome(!firstRun, loadSync(storage));
 let syncing = true;
 const canEdit = () => canChangeSave(syncing, blockedNow);
-function setSave(next) {
-  if (!canEdit()) return false;
-  const prev = save;
-  save = next;
-  drawWallet();
-  cloud.changed(prev, next);   // クラウドへ送る(2026-12-16)
-  if (writeSave(storage, save) || warnedNewer || !newerSaved(storage)) return;
-  // 新しい版のページで保存されている: この古いページで遊んだ分は保存されないので、読み込み直してもらう
-  warnedNewer = true;
-  alert('新しい版のゲームでデータが保存されています。ページを読み込み直します');
-  location.reload();
-}
-// クラウドから読み込んだセーブに置き換える(送り返さない)。2026-12-16 セーブのクラウド化
 let cloudDiffers = false;
-function replaceSave(next) {
-  if (syncing) cloudDiffers = JSON.stringify(save) !== JSON.stringify(next);
-  save = next;
-  writeSave(storage, save);
-  drawWallet();
-  nav.saveChanged(save);
-}
+const { setSave, replaceSave, onStorage } = createSaveGateway({
+  storage, getSave, canEdit, drawWallet,
+  apply: next => { save = next; },
+  send: (prev, next) => cloud.changed(prev, next),
+  notify: (next, refreshCurrent) => nav.saveChanged(next, refreshCurrent),
+  received: changed => { if (syncing) cloudDiffers = changed; },
+  warn(reason, source) {
+    if (reason === 'stale' && source === 'local') {
+      if (warnedNewer) return;
+      warnedNewer = true;
+      alert('新しい版のゲームでデータが保存されています。ページを読み込み直します');
+      location.reload();
+      return;
+    }
+    // 編集できない間(同期中・別の端末)は今までどおり黙って何もしない。端末に書けないことは自分の操作のときに1回だけ知らせる
+    if (reason === 'storage' && source === 'local' && !warnedStorage) {
+      warnedStorage = true;
+      alert('端末に保存できませんでした');
+    }
+  },
+});
 let blockedNow = false;   // 別の端末で開かれて止まっている
 // アカウントとクラウドのセーブ(2026-12-16)。起動の最後に cloud.start() で、連携と同期が済んでからゲームに入る
 const cloud = createCloud({
@@ -111,12 +113,7 @@ const cloud = createCloud({
   onBlock: () => { blockedNow = true; },
 });
 // 別のタブ(や別に開いたアプリ)で保存されたら、こちらも読み直す。古い内容で上書きしないため
-window.addEventListener('storage', e => {
-  if (e.key !== SAVE_KEY) return;
-  save = loadSave(storage);
-  drawWallet();
-  nav.saveChanged(save);
-});
+window.addEventListener('storage', onStorage);
 
 // ---- 画面とタブ ----
 const ctx = {
@@ -434,13 +431,13 @@ function settle(ids, state, mySide, stoneMult = 1, mode = 'cpu', surrendered = f
   if (!mineStillPending()) { liveId = ''; return 'ほかのタブで記録済みのため、この対戦は記録しません'; }
   liveId = '';
   const r = settleBattle(save, { ids, winner: state.winner, mySide, alive: aliveUnits(state, mySide).length, stoneMult, mode, surrendered });
-  setSave(r.save);
+  if (!setSave(r.save).ok) return '';
   return r.text;
 }
 // フレンド戦: 石は変わらず、勝敗とランク経験値だけ
 function settleFriend(state, mySide, mode, surrendered = false) {
   const k = recordBattle(save, mode, resultOf(state.winner, mySide), { surrendered });
-  setSave(k.save);
+  if (!setSave(k.save).ok) return '';
   return rankText(k);
 }
 
@@ -460,7 +457,7 @@ function startTower(n) {
     liveId = '';
     if (!result) return 'ほかのタブで記録済みのため、この対戦は記録しません';
     const won = st.winner === 'A';
-    setSave(result.save);
+    if (!setSave(result.save).ok) return '';
     if (result.first) return `${n}階 初勝利！深層の雫 +${result.drops}・星片 +${result.stones}`;
     return won ? `${n}階 勝利` : st.winner === 'draw' ? '引き分け' : '負け';
   }
@@ -488,7 +485,7 @@ function startPractice() {
       let note = settle(mine.map(f => f.charId), st, 'A', practiceStoneMult(level, isHard, total));
       // CPU Lv7 以上に勝つと裏モードが出てくる
       if (unlocksHard(save, st.winner, level)) {
-        setSave({ ...save, hardUnlocked: true });
+        if (!setSave({ ...save, hardUnlocked: true }).ok) return note;
         note += '。通常戦に「裏モード」が出現しました！';
       }
       return note;
@@ -633,7 +630,7 @@ function startRaid(ev) {
     const killed = st.winner === 'A';
     const damage = killed ? startHp : Math.max(0, startHp - b.hp);
     const r = settleAttempt(save, ev, { damage, killed, ids });
-    setSave(r.save);
+    if (!setSave(r.save).ok) return '';
     return [`与えたダメージ ${damage.toLocaleString('ja-JP')}`, `${ev.medal.name} +${r.medals.total}${r.medals.bonusPct ? `(特効 +${r.medals.bonusPct}%)` : ''}`,
       ...(killed ? [`撃破！ 強敵が Lv${lv + 1} になった`] : []),
       ...(r.firstKill ? [`初撃破ボーナス ${ev.medal.name} +${r.firstKill.medals}${r.firstKill.stones ? `・星片 +${r.firstKill.stones}` : ''}`] : [])].join('・');
@@ -834,8 +831,7 @@ $('data-import').addEventListener('click', () => {
   p.replaceChildren(...amounts(`今のデータ(${summary(save)})を、読み込むデータ(${summary(r.save)})に置き換えます。今のデータは消えます。`));
   openModal({ title: 'データを置き換える', body: p, actions: [
     { label: '置き換える', primary: true, onClick: () => {
-      if (setSave({ ...r.save, profile: { ...r.save.profile, name: save.profile.name || r.save.profile.name } }) === false) return;
-      nav.saveChanged(save);
+      if (!setSave({ ...r.save, profile: { ...r.save.profile, name: save.profile.name || r.save.profile.name } }, true).ok) return;
       $('data-status').replaceChildren(...amounts(`読み込みました(${summary(r.save)})`));
     } },
     { label: 'キャンセル' },
@@ -999,7 +995,7 @@ function enterGame() {
   // 前回の対戦が途中で終わっていたら負けにする(途中切断は負け)
   {
     const p = settleStale(save);
-    if (p.note) { setSave(p.save); renderHomeTeam(p.note); }
+    if (p.note && setSave(p.save).ok) renderHomeTeam(p.note);
   }
   if (FRIENDS_READY) friends.init();
   // 招待リンクは、ホーム画面を出して前回の対戦を片付けた後で開く(先に開くと、ホームが部屋の画面を隠してしまう)

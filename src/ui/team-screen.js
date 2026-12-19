@@ -28,7 +28,7 @@ export function openTeams({ getSave, setSave, audio, canEdit = () => true, goGac
       const err = teamError(getSave(), draft);
       if (err) msg = err;
       else {
-        if (setSave(setTeam(getSave(), slot, draft)) === false) return false;
+        if (!setSave(setTeam(getSave(), slot, draft)).ok) return false;
         msg = '保存しました';
       }
     } else msg = '';
@@ -86,6 +86,6 @@ export function openTeams({ getSave, setSave, audio, canEdit = () => true, goGac
     return e;
   }
 
-  $('teams-use').onclick = () => { if (setSave(setActive(getSave(), slot)) === false) return false; msg = ''; render(); };
+  $('teams-use').onclick = () => { if (!setSave(setActive(getSave(), slot)).ok) return false; msg = ''; render(); };
   render();
 }

@@ -114,3 +114,13 @@ export function createSyncer({ send, now = Date.now, setTimer = setTimeout, clea
     now,
   };
 }
+
+export const saveDiffers = (prev, next) => JSON.stringify(prev) !== JSON.stringify(next);
+
+// ok は「変更が効いたか」。端末に書けなかっただけ(storage)は、メモリとクラウドには効いているので ok のまま warning を付ける
+export function saveResult({ blocked = false, written = true, newer = false }) {
+  if (blocked) return { ok: false, reason: 'blocked' };
+  if (!written && newer) return { ok: false, reason: 'stale' };
+  if (!written) return { ok: true, warning: 'storage' };
+  return { ok: true };
+}

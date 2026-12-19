@@ -64,7 +64,7 @@ export function drawEvent({ getSave, setSave, audio, now = () => Date.now(), onC
   function openMissions() {
     const list = el('div', 'ev-missions');
     const handle = openModal({ title: 'ミッション', body: list, actions: [
-      { label: 'まとめて受け取る', primary: true, onClick: () => { const r = claimAll(getSave(), ev); if (r.count) { if (setSave(r.save) === false) return false; audio?.playSe('se-buff'); } fill(); return false; } },
+      { label: 'まとめて受け取る', primary: true, onClick: () => { const r = claimAll(getSave(), ev); if (r.count) { if (!setSave(r.save).ok) return false; audio?.playSe('se-buff'); } fill(); return false; } },
       { label: '閉じる', onClick: () => { redraw(); } },
     ], onClose: () => redraw() });
     function fill() {
@@ -74,7 +74,7 @@ export function drawEvent({ getSave, setSave, audio, now = () => Date.now(), onC
         r.append(el('span', 'ev-mt', m.text), el('small', null, `${Math.min(m.progress, m.goal).toLocaleString('ja-JP')}/${m.goal.toLocaleString('ja-JP')}`), amountEl('span', 'ev-mr', rewardText(m.reward)));
         const b = el('button', 'n-btn', m.claimed ? '受取済み' : '受け取る');
         b.disabled = !m.done || m.claimed;
-        b.onclick = () => { if (setSave(claimMission(getSave(), ev, m.id)) === false) return false; audio?.playSe('se-buff'); fill(); };
+        b.onclick = () => { if (!setSave(claimMission(getSave(), ev, m.id)).ok) return false; audio?.playSe('se-buff'); fill(); };
         r.append(b);
         return r;
       }));
@@ -114,7 +114,7 @@ export function exchangeTab({ deepReady = false, getSave, setSave, audio, now = 
           openModal({ title: '交換所', body: amountEl('p', null, `${nameOf(x)} を ${ev.medal.name} ${x.price} で交換しますか？`), actions: [
             { label: '交換する', primary: true, onClick: () => {
               const next = exchange(getSave(), ev, x.id, now());
-              if (next !== getSave()) { if (setSave(next) === false) return false; audio?.playSe('se-buff'); }
+              if (next !== getSave()) { if (!setSave(next).ok) return false; audio?.playSe('se-buff'); }
               rerender();
             } },
             { label: 'キャンセル' },

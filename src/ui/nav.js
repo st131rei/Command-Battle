@@ -60,10 +60,10 @@ export function createNav({ screens, render, ctx, canNavigate = () => true }) {
       close(stack.pop());
       go(id, params);
     },
-    saveChanged(save) {
+    saveChanged(save, refreshCurrent = true) {
       for (const frame of stack) {
         if (!frame.active) continue;
-        if (frame === top()) update(frame, save);
+        if (frame === top()) { if (refreshCurrent) update(frame, save); }
         else frame.pending = save;
       }
     },

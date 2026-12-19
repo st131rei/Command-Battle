@@ -31,7 +31,7 @@ export function openShop({ getSave, setSave, audio, tab = null, extraTabs = [] }
     const body = [preview, amountEl('p', 'sh-ask', have
       ? (c.kind === 'voice' ? `「${c.name}」を持っています` : using ? `「${c.name}」を使っています` : `「${c.name}」を使いますか？`)
       : save.candy >= c.price ? `「${c.name}」を 飴 ${c.price} で買いますか？ 飴 ${save.candy} → 飴 ${save.candy - c.price}` : `飴があと ${(c.price - save.candy).toLocaleString('ja-JP')} 足りません`)];
-    const act = (label, fn, primary = false) => ({ label, primary, onClick: () => { const next = fn(getSave()); if (next !== getSave() && setSave(next) === false) return false; render(); } });
+    const act = (label, fn, primary = false) => ({ label, primary, onClick: () => { const next = fn(getSave()); if (next !== getSave() && !setSave(next).ok) return false; render(); } });
     const actions = have
       ? (c.kind === 'voice' ? [{ label: 'もどる' }] : [using ? act('外す', s => use(s, id, false)) : act('使う', s => use(s, id, true), true), { label: 'もどる' }])
       : save.candy >= c.price

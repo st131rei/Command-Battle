@@ -25,7 +25,7 @@ export function openDeep({ getSave, setSave, audio, canEdit = () => true, charId
   function commit(next, se = 'se-buff') {
     if (next === getSave()) return false;
     quietUntil = Date.now() + 400;
-    if (setSave(next) === false) return false; audio?.playSe(se); render(); return true;
+    if (!setSave(next).ok) return false; audio?.playSe(se); render(); return true;
   }
 
   function tileGrid(save) {
@@ -124,7 +124,7 @@ export function openDeep({ getSave, setSave, audio, canEdit = () => true, charId
         if (!ranks.size || (special && !kinds.size)) { warn.textContent = special ? 'レアリティと効果を1つ以上選んでください' : 'レアリティを1つ以上選んでください'; return false; }
         const r = rerollUntil(getSave(), charId, slot, rng, { ranks: [...ranks], kinds: [...kinds], stats: [...stats], max });
         if (!r.tries) return true;
-        if (setSave(r.save) === false) return false; audio?.playSe(r.hit ? 'se-buff' : 'se-tap'); render();
+        if (!setSave(r.save).ok) return false; audio?.playSe(r.hit ? 'se-buff' : 'se-tap'); render();
         const t = deepOf(r.save.roster[charId])[slot];
         const p = amountEl('p', null, `${r.tries}回引きました(飴 ${r.tries * rerollCost(slot)}個)。${r.hit ? '条件に合う結果が出ました' : '条件に合う結果は出ませんでした'}: ${t.rank} ${tileText(t, slot)}`);
         setTimeout(() => openModal({ title: '結果', body: p, actions: [{ label: 'OK', primary: true }] }), 0);

@@ -145,7 +145,7 @@ export function openGacha({ getSave, setSave, audio, canEdit = () => true, goTea
     if (!r.results) return;
     // 限定ガチャはイベントのミッション(限定ガチャを引く)に数える
     const ev = cur.ev ? eventOf(cur.ev) : null;
-    if (setSave(ev ? countGachaPulls(r.save, ev, times) : r.save) === false) return false;
+    if (!setSave(ev ? countGachaPulls(r.save, ev, times) : r.save).ok) return false;
     $('gacha-results').replaceChildren(...r.results.map(card));
     $('gacha-results').classList.toggle('one', times === 1);
     $('gacha-result-ov').hidden = false;
