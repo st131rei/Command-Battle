@@ -5,7 +5,7 @@ export const jst = (y, m, d) => Date.UTC(y, m - 1, d - 1, 15);
 export const DAY = 24 * 60 * 60 * 1000;
 
 export const EVENTS = [{
-  id: 'w1', name: 'ウィンターカップ', start: Date.parse('2026-12-18T00:00:00+09:00'),   // dev だけ開催中にする(main にマージするときは null か本番の開始日に)
+  id: 'w1', name: 'ウィンターカップ', start: Date.parse('2026-12-20T00:00:00+09:00'),   // 2026-12-20 0:00 から5日間(本番の公開。ユーザーの決定)
   days: 5, shopDays: 3,
   desc: '冬の選手権の決勝に、鉄壁の守護神が立ちはだかる。何度も挑んで削り切れ！',
   limited: { ssr: 'sugai-ssr-w1', sr: 'kinpara-sr-w1' },

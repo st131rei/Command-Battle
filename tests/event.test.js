@@ -14,7 +14,6 @@ const EV = { ...EVENTS[0], start: START };
 const LIST = [EV];
 const rich = (m = 100000) => ({ ...newSave(), events: { w1: { ...evSave(newSave(), EV), medals: m } } });
 
-// dev だけ: 開発用サイトで見るため w1 を開催中にしている(main にマージするときは元に戻す)
 test('イベント: 開始日が決まっていなければ開催しない', () => {
   assert.equal(eventState(Date.now(), [{ ...EVENTS[0], start: null }]), null);
 });

@@ -143,7 +143,7 @@ const screens = {
 const nav = createNav({ screens, render, ctx, canNavigate: id => !blockedNow || id === 'account' });
 function onTabScreen() { return screens[nav.current()?.id]?.tabbar; }
 // 深層解放(2026-12-15): 高難度コンテンツ(深層の雫が手に入る)と一緒に公開するまで隠す
-const DEEP_READY = true;   // dev だけ true(開発用サイトで見るため。main にマージするときは false に戻す)
+const DEEP_READY = true;   // 深層解放・深層の塔・交換所の雫を出す(2026-12-20 本番に公開。ユーザーの決定)
 const FRIENDS_READY = true;
 // 通常戦・塔・強敵戦に使うチーム。編成が無ければ null
 const myFighters = () => { const ids = activeTeam(save); return ids ? fightersOf(save, ids) : null; };
