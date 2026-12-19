@@ -3,7 +3,7 @@ import { PASSWORD_MIN, authMessage, cleanLoginName } from '../net/account.js';
 import { decide, cloudDoc, createSyncer, deviceId, loadSync, writeSync } from '../game/sync.js';
 import { PROFILE_NAME_MAX, rankOf } from '../game/profile.js';
 import { openModal } from './modal.js';
-import { $, el } from './dom.js';
+import { $, el, amountEl } from './dom.js';
 
 // セーブのクラウド化とアカウント連携(2026-12-16。設計: docs/superpowers/specs/2026-12-16-cloud-save-design.md)
 // - 起動したら Firebase につなぎ、ログイン方法(Google / 名前+パスワード)が無ければ、閉じられない連携画面を出す
@@ -240,8 +240,8 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
     return new Promise(res => {
       screen('どちらのデータで遊びますか',
         el('p', 'ac-lead', 'このアカウントのデータがサーバーにあります。この端末にも別のデータがあります。片方だけを使います(もう片方は使えなくなります)。'),
-        el('p', 'ac-lead', `サーバー: ${sum(d.cloud)}`),
-        el('p', 'ac-lead', `この端末: ${sum(d.save)}`),
+        amountEl('p', 'ac-lead', `サーバー: ${sum(d.cloud)}`),
+        amountEl('p', 'ac-lead', `この端末: ${sum(d.save)}`),
         button('サーバーのデータで遊ぶ', 'primary', () => { connecting('データを読み込んでいます…'); res({ action: 'adopt', save: d.cloud }); }),
         button('この端末のデータで遊ぶ(サーバーを上書き)', '', () => {
           openModal({ title: 'サーバーのデータを上書きします', body: el('p', null, 'サーバーにあったデータは使えなくなります(元に戻せません)。この端末のデータで遊びますか？'), actions: [

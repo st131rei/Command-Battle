@@ -4,7 +4,7 @@ import { MAX_AWAKEN, SHARD_PRICE, awakenTo, exchange, stonesOf, stonesSpent, sto
 import { powerOf } from '../game/power.js';
 import { awakenStone } from './icons.js';
 import { openModal, toast } from './modal.js';
-import { el } from './dom.js';
+import { el, coin } from './dom.js';
 
 // 育成のポップアップ(Lv強化・覚醒・ステータス)。キャラクター強化の画面と、編成・バトル前の長押しの詳細で使う(2026-12-18)
 // ctx: { getSave, setSave, audio, onChange }。onChange はセーブが変わったとき・ポップアップを閉じたときに呼ぶ(下の画面を描き直す)
@@ -115,7 +115,7 @@ export function openLevel(id, { getSave, setSave, audio, onChange = () => {} }) 
   const update = () => {
     const now = levelOf(own0.exp), after = levelOf(own0.exp + qty * GROWTH.expPerCandy);
     cmp.replaceChildren(el('span', null, `Lv ${now.level}`), el('i', null, '▶'), el('b', null, `Lv ${after.level}`), el('small', 'cs-gain', `経験値 +${qty * GROWTH.expPerCandy}`));
-    num.textContent = `飴 ${qty}個`;
+    num.replaceChildren(coin('飴', qty));
     note.textContent = max === 0
       ? (now.need ? '飴がありません' : 'Lv50 MAX')
       : `手持ち ${getSave().candy}個${after.need ? `・強化後、Lv ${after.level + 1} まであと ${after.need - after.into}` : '・強化後は最大'}`;

@@ -1,4 +1,4 @@
-import { el } from './dom.js';
+import { el, amountEl } from './dom.js';
 import { portrait } from './portrait.js';
 import { onLongPress, showCharDetail } from './char-detail.js';
 import { TOWER } from '../data/tower.js';
@@ -43,7 +43,7 @@ export function openTower({ getSave, setSave = null, audio = null, onChallenge, 
     const foe = el('div', 'tower-side');
     foe.append(el('b', 'n-tag', n + '階' + (boss ? ' ボス' : '') + '　戦闘力 ' + power),
       faces(enemy.map(f => f.charId)), el('span', null, rule ? hardRule(rule).name : '縛りなし'),
-      el('small', null, cleared(n) ? '練習（報酬なし）' : `初勝利　深層の雫 +${reward.drops}・星片 +${reward.stones}`));
+      amountEl('small', null, cleared(n) ? '練習（報酬なし）' : `初勝利　深層の雫 +${reward.drops}・星片 +${reward.stones}`));
     const mine = el('div', 'tower-side');
     const edit = el('button', 'n-btn', '編成を変える');
     edit.onclick = onTeams;

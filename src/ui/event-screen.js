@@ -3,7 +3,7 @@ import { COSMETICS } from '../data/cosmetics.js';
 import { eventState, evSave, bossFighter, bossHpLeft, missionStatus, claimMission, claimAll, exchangeItems, exchange } from '../game/event.js';
 import { portrait } from './portrait.js';
 import { openModal } from './modal.js';
-import { $, el } from './dom.js';
+import { $, el, amountEl } from './dom.js';
 
 // イベント画面(2026-12-16): 強敵の残り HP・挑む・ミッション・交換所
 // now: 時刻を返す関数。onChallenge(ev): 強敵戦を始める。onExchange(): ショップの交換所タブを開く
@@ -39,7 +39,7 @@ export function drawEvent({ getSave, setSave, audio, now = () => Date.now(), onC
   const details = el('div', 'ev-details');
   details.append(el('div', 'ev-title', ev.name), el('div', 'ev-until', phase === 'open' ? fmtLeft(ends - now()) : `イベントは終了しました。交換所は ${fmtLeft(ends - now())}`));
   if (phase === 'open') details.append(el('p', 'ev-desc', ev.desc));
-  details.append(el('div', 'ev-medals', `${ev.medal.name} ${st.medals.toLocaleString('ja-JP')}`));
+  details.append(amountEl('div', 'ev-medals', `${ev.medal.name} ${st.medals.toLocaleString('ja-JP')}`));
   const boost = Object.entries(ev.boost).map(([id, b]) => `${displayName(CHARACTERS[id])} +${Math.round(b * 100)}%`).join('・');
   if (phase === 'open') details.append(el('small', 'ev-boost', `メダル特効: ${boost}`));
   const row = el('div', 'ev-btns');
@@ -71,7 +71,7 @@ export function drawEvent({ getSave, setSave, audio, now = () => Date.now(), onC
       const all = missionStatus(getSave(), ev);
       list.replaceChildren(...all.map(m => {
         const r = el('div', 'ev-m' + (m.claimed ? ' is-got' : m.done ? ' is-done' : ''));
-        r.append(el('span', 'ev-mt', m.text), el('small', null, `${Math.min(m.progress, m.goal).toLocaleString('ja-JP')}/${m.goal.toLocaleString('ja-JP')}`), el('span', 'ev-mr', rewardText(m.reward)));
+        r.append(el('span', 'ev-mt', m.text), el('small', null, `${Math.min(m.progress, m.goal).toLocaleString('ja-JP')}/${m.goal.toLocaleString('ja-JP')}`), amountEl('span', 'ev-mr', rewardText(m.reward)));
         const b = el('button', 'n-btn', m.claimed ? '受取済み' : '受け取る');
         b.disabled = !m.done || m.claimed;
         b.onclick = () => { setSave(claimMission(getSave(), ev, m.id)); audio?.playSe('se-buff'); fill(); };
@@ -101,17 +101,17 @@ export function exchangeTab({ deepReady = false, getSave, setSave, audio, now = 
     render(box, rerender) {
       const st = evSave(getSave(), ev);
       const head = el('div', 'sh-ex-head');
-      head.append(el('b', null, `${ev.medal.name} ${st.medals.toLocaleString('ja-JP')}`));
+      head.append(amountEl('b', null, `${ev.medal.name} ${st.medals.toLocaleString('ja-JP')}`));
       if (e.phase === 'shop') head.append(el('small', null, 'イベントは終了しました'));
       const list = el('div', 'sh-ex-list');
       for (const x of exchangeItems(getSave(), ev)) {
         if (!deepReady && x.kind === 'drops') continue;
         const r = el('div', 'sh-ex' + (x.left ? '' : ' none'));
-        r.append(el('span', 'sh-ex-nm', nameOf(x)), el('small', null, `残り ${x.left}/${x.limit}`), el('b', null, `${x.price}`));
+        r.append(amountEl('span', 'sh-ex-nm', nameOf(x)), el('small', null, `残り ${x.left}/${x.limit}`), amountEl('b', null, `メダル ${x.price}`));
         const b = el('button', 'n-btn', x.left ? '交換' : '交換済み');
         b.disabled = !x.left || st.medals < x.price;
         b.onclick = () => {
-          openModal({ title: '交換所', body: el('p', null, `${nameOf(x)} を ${ev.medal.name} ${x.price} で交換しますか？`), actions: [
+          openModal({ title: '交換所', body: amountEl('p', null, `${nameOf(x)} を ${ev.medal.name} ${x.price} で交換しますか？`), actions: [
             { label: '交換する', primary: true, onClick: () => {
               const next = exchange(getSave(), ev, x.id, now());
               if (next !== getSave()) { setSave(next); audio?.playSe('se-buff'); }

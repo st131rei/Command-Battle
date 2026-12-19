@@ -8,13 +8,13 @@ import { portrait } from './portrait.js';
 import { onLongPress, showCharDetail } from './char-detail.js';
 import { toast, openModal } from './modal.js';
 import { icon } from './icons.js';
-import { $, el } from './dom.js';
+import { $, el, coin } from './dom.js';
 
 
 function card(r, i) {
   if (r.kind === 'candy') {
     const c = el('div', 'gacha-card candy');
-    c.append(el('i', 'gc-candy'), el('div', 'nm', `飴 ×${r.count}`));
+    c.append(coin('飴', r.count, '×'));
     c.style.animationDelay = `${i * 80}ms`;
     return c;
   }
@@ -123,13 +123,16 @@ export function openGacha({ show, getSave, setSave, audio, goTeams = null, needT
   };
   const render = () => {
     const s = getSave();
-    $('gacha-stones').textContent = s.stones;
+    $('gacha-stones').textContent = s.stones.toLocaleString('ja-JP');
     $('gacha-owned').textContent = ownedIds(s).length;
-    $('gacha-candy').textContent = s.candy;
+    $('gacha-candy').textContent = s.candy.toLocaleString('ja-JP');
     $('gacha-1').disabled = s.stones < PULL_COST;
     $('gacha-10').disabled = s.stones < PULL_COST * 10;
     // 足りないときは、ボタンの小さい字で足りない数を知らせる(押せない理由が分かるように。2026-12-16 レビュー)
-    const cost = (n, b) => { b.querySelector('small').textContent = s.stones < PULL_COST * n ? `あと ${PULL_COST * n - s.stones}` : `星片 ${PULL_COST * n}`; };
+    const cost = (n, b) => {
+      const price = PULL_COST * n;
+      b.querySelector('small').replaceChildren(...(s.stones < price ? ['あと ', coin('星片', price - s.stones)] : [coin('星片', price)]));
+    };
     cost(1, $('gacha-1')); cost(10, $('gacha-10'));
   };
   const go = times => {
@@ -153,7 +156,12 @@ export function openGacha({ show, getSave, setSave, audio, goTeams = null, needT
   };
   function ask(times) {
     audio?.playSe('se-tap');
-    openModal(pullConfirmation(times, getSave().stones, go));
+    const stones = getSave().stones;
+    const cost = times * PULL_COST;
+    openModal({
+      ...pullConfirmation(times, stones, go),
+      body: ['消費 ', coin('星片', cost), '\n今 ', coin('星片', stones), ' → 後 ', coin('星片', stones - cost)],
+    });
   }
   $('gacha-1').onclick = () => ask(1);
   $('gacha-10').onclick = () => ask(10);

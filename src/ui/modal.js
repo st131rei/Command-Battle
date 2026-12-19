@@ -1,3 +1,4 @@
+import { amounts } from './dom.js';
 import { icon } from './icons.js';
 
 // 共通のポップアップ(2026-12-15 UI 大改善): 上に題名の帯と ×、中身、下に横並びのボタン
@@ -10,10 +11,11 @@ export function closeModals() { for (const m of [...open]) m.close(); }
 
 // 短い知らせ(2026-12-16 レビュー): 画面の上の方に2秒ほど出して消える。「Lv 33 になりました」など
 let toastTimer = null;
+
 export function toast(text) {
   let t = document.getElementById('n-toast');
   if (!t) { t = document.createElement('div'); t.id = 'n-toast'; t.className = 'n-toast'; t.setAttribute('role', 'status'); document.body.append(t); }
-  t.textContent = text;
+  t.replaceChildren(...amounts(text));
   t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), 2200);

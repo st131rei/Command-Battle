@@ -30,9 +30,6 @@ body { font-variant-numeric: tabular-nums; }
 .n-coin { display: inline-flex; align-items: center; gap: 6px; height: 30px; min-width: 96px; padding: 0 12px 0 6px; font-size: 15px; font-weight: 800;
   background: rgba(8,12,36,.85); border: 1px solid var(--c-line);  }
 .n-coin b { margin-left: auto; color: var(--c-accent); font-variant-numeric: tabular-nums; }
-.n-coin i { width: 22px; height: 22px; flex: none; background: center / contain no-repeat; }
-.n-coin.star i { background-image: url(assets/ui/star-shard-64.png);  }
-.n-coin.candy i { border-radius: 50%; background: var(--c-surface); transform: scale(.8); }
 .n-iconbtn { width: 38px; height: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--c-text);
   background: rgba(8,12,36,.85); border: 1px solid var(--c-line); border-radius: var(--radius);  }
 .n-iconbtn .n-ic { width: 22px; height: 22px; }
@@ -575,7 +572,6 @@ body { font-variant-numeric: tabular-nums; }
 .gr-foot .n-btn { min-width: 150px; }
 .gacha-card.candy { opacity: 1; border-color: rgba(255,154,216,.55); background: var(--c-surface); align-items: center; }
 .gacha-card.candy .nm { color: #ffc4e6; font-size: 15px; }
-.gc-candy { display: block; width: 30px; height: 30px; border-radius: 50%; background: var(--c-surface);  }
 /* ガチャ詳細・キャラ詳細の閉じるは × */
 .cd-x { position: absolute; right: 10px; top: 10px; z-index: 2; }
 
@@ -804,7 +800,6 @@ button[aria-busy=true]::after {
 .n-topbar .pf-badge { height:46px; }
 .n-topbar .pf-ic { width:40px; height:40px; }
 .n-coin { height:40px; font-size:var(--fs-num); color:var(--c-text); }
-.gc-candy,.n-coin.candy i { background:var(--c-notice); border-radius:50%; }
 .n-topbar .n-badge,.home-links .n-badge,.tabbar.n-tabbar button .n-soon {
   top:-2px; right:-3px; background:var(--c-notice); color:var(--c-on-accent); font-size:12px;
   min-width:20px; line-height:20px; border-radius:10px;
@@ -1130,3 +1125,9 @@ button[aria-busy=true]::after {
   #roster .cs-name b { font-size:var(--fs-body); }
   #roster .cs-nav { top:24%; }
 }
+
+.n-coin img { width:22px; height:22px; flex:none; }
+.coin-amount { display:inline-flex; align-items:center; gap:.25em; vertical-align:middle; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.coin-amount img { width:1.35em; height:1.35em; flex:none; }
+#gacha-result-ov .coin-amount { flex-direction:column; }
+#gacha-result-ov .coin-amount img { width:30px; height:30px; }

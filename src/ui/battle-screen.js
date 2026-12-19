@@ -13,7 +13,7 @@ import { createClock, createScope } from './fx/core.js';
 import { createFxCanvas } from './fx/canvas.js';
 import { QUALITY } from './fx/presets.js';
 import { playBeatFx } from './fx/beat.js';
-import { el } from './dom.js';
+import { el, amountEl } from './dom.js';
 
 const LONG_PRESS_MS = 450;
 const fmtTime = ms => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -444,7 +444,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     home.addEventListener('click', () => onLeave());
     if (reason) r.append(el('div', 'result-note', reason));
     const note = resultNote();   // 石 +100 など
-    if (note) r.append(el('div', 'result-note', note));
+    if (note) r.append(amountEl('div', 'result-note', note));
     const row = el('div', 'result-btns');
     if (onRetry) { const again = el('button', 'primary', retryLabel); again.addEventListener('click', () => onRetry()); row.append(again); }
     row.prepend(home);

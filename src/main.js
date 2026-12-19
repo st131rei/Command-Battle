@@ -41,7 +41,7 @@ import { openModal, closeModals } from './ui/modal.js';
 import { onLongPress, showCharDetail } from './ui/char-detail.js';
 import { homeLinesOf, homeCharId, pickLine, homeVoiceCue } from './game/home.js';
 import { activeTeam, activeSlot, fightersOf, onlineFightersOf, randomTeam } from './game/teams.js';
-import { $, el } from './ui/dom.js';
+import { $, el, amounts, coin } from './ui/dom.js';
 import { readText, writeText } from './game/prefs.js';
 
 // 公開の直後は、ブラウザが古い index.html と新しいプログラムを混ぜて読むことがある。画面の部品が足りなければ1回だけ読み込み直す
@@ -240,9 +240,9 @@ function renderPracticeTeam() {
   $('cpu-plus').disabled = cpuLv >= CPU_MAX;
   const mine = myTotal();
   const mult = Math.round(practiceStoneMult(cpuLv, hardOn(), mine) * 100) / 100;
-  $('cpu-note').textContent = ids
-    ? `相手の戦闘力 約${cpuLevel(cpuLv).power}\n勝ったときの星片 ×${mult}`
-    : '';
+  $('cpu-note').replaceChildren(...amounts(ids
+    ? `相手の戦闘力 約${cpuLevel(cpuLv).power}\n勝利報酬 星片 ×${mult}`
+    : ''));
   $('btn-practice').disabled = false;
   renderHard();
   $('btn-practice').textContent = hardOn() ? '裏モードで戦う' : '戦う';
@@ -742,9 +742,9 @@ $('data-import').addEventListener('click', () => {
   const r = importSave($('data-text').value);
   if (!r.ok) { $('data-status').textContent = '読み込めませんでした: ' + r.error; return; }
   const p = document.createElement('p');
-  p.textContent = `今のデータ(${summary(save)})を、読み込むデータ(${summary(r.save)})に置き換えます。今のデータは消えます。`;
+  p.replaceChildren(...amounts(`今のデータ(${summary(save)})を、読み込むデータ(${summary(r.save)})に置き換えます。今のデータは消えます。`));
   openModal({ title: 'データを置き換える', body: p, actions: [
-    { label: '置き換える', primary: true, onClick: () => { setSave({ ...r.save, profile: { ...r.save.profile, name: save.profile.name || r.save.profile.name } }); $('data-status').textContent = `読み込みました(${summary(r.save)})`; } },
+    { label: '置き換える', primary: true, onClick: () => { setSave({ ...r.save, profile: { ...r.save.profile, name: save.profile.name || r.save.profile.name } }); $('data-status').replaceChildren(...amounts(`読み込みました(${summary(r.save)})`)); } },
     { label: 'キャンセル' },
   ] });
 });
@@ -793,7 +793,7 @@ function renderHomeProfile() { $('home-profile').replaceChildren(profileBadge(sa
 // 持ち物(2026-12-14): 石・飴・聖晶と、キャラごとの覚醒石
 $('btn-items').addEventListener('click', () => {
   const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-  const item = (cls, name, n, note) => { const d = mk('div', 'it-item ' + cls); d.append(mk('span', 'it-name', name), mk('b', null, String(n)), mk('small', null, note)); return d; };
+  const item = (cls, name, n, note) => { const d = mk('div', 'it-item ' + cls); d.append(mk('span', 'it-name', name), ['stone', 'candy'].includes(cls) ? coin(name, n) : mk('b', null, n.toLocaleString('ja-JP')), mk('small', null, note)); return d; };
   const stones = save.awakenStones || {};
   $('it-main').replaceChildren(
     item('stone', '星片', save.stones, 'ガチャ'),

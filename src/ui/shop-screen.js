@@ -2,7 +2,7 @@ import { COSMETICS, COSMETIC_KINDS, COSMETIC_KIND_NAMES } from '../data/cosmetic
 import { shopItems, shelfItems, owns, buyCosmetic, equipCosmetic, equipped, equipCostume, cosmeticsOf, COSTUME_KIND } from '../game/shop.js';
 import { CHARACTERS, displayName } from '../data/characters.js';
 import { openModal, closeModals } from './modal.js';
-import { $, el } from './dom.js';
+import { $, el, amountEl } from './dom.js';
 
 // ショップ(2026-12-16): 飴で見た目(称号・背景・プレイマット…)を買う・使う。勝敗に影響しない
 // extraTabs: [{ id, name, render(box) }] 飴の売り場のほかに足すタブ(イベントの交換所など)
@@ -28,9 +28,9 @@ export function openShop({ show, getSave, setSave, audio, setBack = () => {}, on
     const title = c.kind === COSTUME_KIND ? `${displayName(CHARACTERS[c.charId])}　${c.name}` : COSMETIC_KIND_NAMES[c.kind];
     const preview = sample(c);
     if (c.kind === COSTUME_KIND) preview.classList.add('costume');
-    const body = [preview, el('p', 'sh-ask', have
+    const body = [preview, amountEl('p', 'sh-ask', have
       ? (c.kind === 'voice' ? `「${c.name}」を持っています` : using ? `「${c.name}」を使っています` : `「${c.name}」を使いますか？`)
-      : save.candy >= c.price ? `「${c.name}」を 飴 ${c.price} で買いますか？ 飴 ${save.candy} → ${save.candy - c.price}` : `飴があと ${(c.price - save.candy).toLocaleString('ja-JP')} 足りません`)];
+      : save.candy >= c.price ? `「${c.name}」を 飴 ${c.price} で買いますか？ 飴 ${save.candy} → 飴 ${save.candy - c.price}` : `飴があと ${(c.price - save.candy).toLocaleString('ja-JP')} 足りません`)];
     const act = (label, fn, primary = false) => ({ label, primary, onClick: () => { const next = fn(getSave()); if (next !== getSave()) setSave(next); render(); } });
     const actions = have
       ? (c.kind === 'voice' ? [{ label: 'もどる' }] : [using ? act('外す', s => use(s, id, false)) : act('使う', s => use(s, id, true), true), { label: 'もどる' }])
@@ -44,7 +44,7 @@ export function openShop({ show, getSave, setSave, audio, setBack = () => {}, on
   function render() {
     const save = getSave();
     const side = el('div', 'sh-side');
-    side.append(el('div', 'sh-candy', `飴 ${save.candy}`));
+    side.append(amountEl('div', 'sh-candy', `飴 ${save.candy}`));
     const list = el('div', 'sh-tabs');
     for (const t of tabs) {
       const b = el('button', 'n-btn' + (t.id === cur ? ' on' : ''), t.name);
@@ -66,7 +66,7 @@ export function openShop({ show, getSave, setSave, audio, setBack = () => {}, on
           card.append(name);
         }
         card.append(
-          el('small', 'sh-price' + (!have && save.candy < c.price ? ' short' : ''), using ? '使用中' : have ? '持っている' : `飴 ${c.price}`));
+          amountEl('small', 'sh-price' + (!have && save.candy < c.price ? ' short' : ''), using ? '使用中' : have ? '持っている' : `飴 ${c.price}`));
         card.onclick = () => { audio?.playSe('se-tap'); ask(id); };
         box.append(card);
       }

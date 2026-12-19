@@ -2,7 +2,7 @@ import { CHARACTERS } from '../data/characters.js';
 import { DEEP, DEEP_KIND_NAMES, DEEP_STAT_NAMES, DEEP_STAT_SHORT, RANKS } from '../data/deep.js';
 import { deepOf, isSpecial, unlockCost, rerollCost, unlockTile, rerollTile, rerollUntil, rerollsAffordable } from '../game/deep.js';
 import { openModal } from './modal.js';
-import { $, el } from './dom.js';
+import { $, el, amountEl, amounts } from './dom.js';
 
 // 深層解放の画面(2026-12-15)。左に 10 マス。右の欄で選んだマスを解放・引き直し・まとめて引く
 const KINDS = Object.keys(DEEP.kinds);
@@ -53,8 +53,8 @@ export function openDeep({ show, getSave, setSave, audio, charId, setBack, onBac
     const need = el('div', 'dp-sec', '必要なもの');
     const cost = el('div', 'dp-cost');
     const drops = save.drops || 0, candy = save.candy || 0;
-    if (!tile) cost.append(el('span', null, `深層の雫 ${unlockCost(slot)}個　${drops} → ${Math.max(0, drops - unlockCost(slot))}`));
-    else cost.append(el('span', null, `引き直し 1回: 飴 ${rerollCost(slot)}個　手持ち ${candy}`));
+    if (!tile) cost.append(amountEl('span', null, `深層の雫 ${unlockCost(slot)}　深層の雫 ${drops} → 深層の雫 ${Math.max(0, drops - unlockCost(slot))}`));
+    else cost.append(amountEl('span', null, `引き直し 1回: 飴 ${rerollCost(slot)}個　手持ち 飴 ${candy}`));
     const btns = el('div', 'dp-btns');
     if (!tile) {
       const u = el('button', 'n-btn primary', '解放する');
@@ -69,7 +69,7 @@ export function openDeep({ show, getSave, setSave, audio, charId, setBack, onBac
         if (quiet()) return;
         const go = () => commit(rerollTile(getSave(), charId, slot, rng));
         if (tile.rank === 'R') { go(); return; }
-        const p = el('p', null, `今の効果「${tile.rank} ${tileText(tile, slot)}」は消えて、新しい結果に置き換わります。飴 ${rerollCost(slot)}個を使いますか？`);
+        const p = amountEl('p', null, `今の効果「${tile.rank} ${tileText(tile, slot)}」は消えて、新しい結果に置き換わります。飴 ${rerollCost(slot)}個を使いますか？`);
         openModal({ title: '引き直し', body: p, actions: [{ label: '引き直す', primary: true, onClick: go }, { label: 'キャンセル' }] });
       };
       const many = el('button', 'n-btn primary', 'まとめて引く');
@@ -110,7 +110,7 @@ export function openDeep({ show, getSave, setSave, audio, charId, setBack, onBac
     else box.append(checks('ステータス', DEEP.STATS, stats, v => DEEP_STAT_NAMES[v]));
     const cnt = el('div', 'dp-count');
     const minus = el('button', 'n-btn', '−'), plus = el('button', 'n-btn', '+'), all = el('button', 'n-btn', '最大'), num = el('b');
-    const upd = () => { num.textContent = `最大 ${max}回 / 飴 ${max * rerollCost(slot)}個まで`; minus.disabled = max <= 1; plus.disabled = all.disabled = max >= cap; };
+    const upd = () => { num.replaceChildren(...amounts(`最大 ${max}回 / 飴 ${max * rerollCost(slot)}個まで`)); minus.disabled = max <= 1; plus.disabled = all.disabled = max >= cap; };
     minus.onclick = () => { max = Math.max(1, max - 1); upd(); };
     plus.onclick = () => { max = Math.min(cap, max + 1); upd(); };
     all.onclick = () => { max = cap; upd(); };
@@ -126,7 +126,7 @@ export function openDeep({ show, getSave, setSave, audio, charId, setBack, onBac
         if (!r.tries) return true;
         setSave(r.save); audio?.playSe(r.hit ? 'se-buff' : 'se-tap'); render();
         const t = deepOf(r.save.roster[charId])[slot];
-        const p = el('p', null, `${r.tries}回引きました(飴 ${r.tries * rerollCost(slot)}個)。${r.hit ? '条件に合う結果が出ました' : '条件に合う結果は出ませんでした'}: ${t.rank} ${tileText(t, slot)}`);
+        const p = amountEl('p', null, `${r.tries}回引きました(飴 ${r.tries * rerollCost(slot)}個)。${r.hit ? '条件に合う結果が出ました' : '条件に合う結果は出ませんでした'}: ${t.rank} ${tileText(t, slot)}`);
         setTimeout(() => openModal({ title: '結果', body: p, actions: [{ label: 'OK', primary: true }] }), 0);
         return true;
       } },
@@ -147,7 +147,7 @@ export function openDeep({ show, getSave, setSave, audio, charId, setBack, onBac
     const t3 = el('table', 'dp-table');
     t3.innerHTML = `<tr><th>特別なマス(種類は ${KINDS.length} つから同じ確率)</th><th>R</th><th>SR</th><th>SSR</th></tr>`;
     for (const k of KINDS) t3.append(row(DEEP_KIND_NAMES[k], RANKS.map(r => `${k === 'dmgDown' ? '-' : '+'}${pct(DEEP.kinds[k][r])}`)));
-    const cost = el('p', 'dp-note', `解放: 普通のマス 深層の雫 ${DEEP.cost.normal.unlock}個・特別なマス ${DEEP.cost.special.unlock}個 / 引き直し: 普通のマス 飴 ${DEEP.cost.normal.reroll}個・特別なマス ${DEEP.cost.special.reroll}個`);
+    const cost = amountEl('p', 'dp-note', `解放: 普通のマス 深層の雫 ${DEEP.cost.normal.unlock}個・特別なマス 深層の雫 ${DEEP.cost.special.unlock}個 / 引き直し: 普通のマス 飴 ${DEEP.cost.normal.reroll}個・特別なマス 飴 ${DEEP.cost.special.reroll}個`);
     const online = el('p', 'dp-note', '深層解放の効果は CPU戦・イベントで使えます。オンライン対戦(フレンド戦・フレンドの防衛編成との対戦を含む)では使われません');
     box.append(t1, t2, t3, cost, online);
     openModal({ title: 'くじの中身', body: box, actions: [{ label: '閉じる', primary: true }] });
@@ -159,7 +159,7 @@ export function openDeep({ show, getSave, setSave, audio, charId, setBack, onBac
     const deep = deepOf(save.roster[charId]);
     const head = el('div', 'dp-head');
     head.append(el('b', 'dp-name', `${CHARACTERS[charId].name} ${CHARACTERS[charId].rank}`),
-      el('span', 'n-tag', `解放 ${deep.filter(Boolean).length}/${DEEP.slots}`), el('span', 'dp-drops', `深層の雫 ${save.drops || 0}`));
+      el('span', 'n-tag', `解放 ${deep.filter(Boolean).length}/${DEEP.slots}`), amountEl('span', 'dp-drops', `深層の雫 ${save.drops || 0}`));
     const info = el('button', 'n-btn dp-info', 'くじの中身');
     info.onclick = rates;
     head.append(info);
