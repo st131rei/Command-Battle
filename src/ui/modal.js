@@ -26,6 +26,13 @@ export function focusableButtons(buttons) {
     b.getClientRects().length && b.ownerDocument.defaultView.getComputedStyle(b).visibility === 'visible');
 }
 
+// はい・いいえの並び(2026-12-20 ユーザーの指示): いいえ側(キャンセル・やめる・閉じる など)を左、主のボタン(primary)を右の端に並べる
+export const NO_LABELS = ['もどる', '戻る', 'キャンセル', 'やめる', '閉じる', 'とじる', 'いいえ'];
+export const footOrder = actions => {
+  const rank = a => (NO_LABELS.includes(a.label) && !a.primary ? 0 : a.primary ? 2 : 1);
+  return actions.map((a, i) => i).sort((i, j) => rank(actions[i]) - rank(actions[j]) || i - j);
+};
+
 export function openModal({ title, body, actions = [], onClose = null, confirmation = false }) {
   const root = document.createElement('div');
   root.className = 'n-modal';
@@ -47,7 +54,8 @@ export function openModal({ title, body, actions = [], onClose = null, confirmat
   x.className = 'n-iconbtn';
   x.setAttribute('aria-label', '閉じる');
   x.append(icon('close'));
-  const backIndex = actions.findIndex(a => !a.disabled && ['もどる', '戻る', 'キャンセル', 'やめる', '閉じる', 'とじる'].includes(a.label));
+  const isNo = a => NO_LABELS.includes(a.label);
+  const backIndex = actions.findIndex(a => !a.disabled && isNo(a));
   x.hidden = backIndex >= 0;
   head.append(t, x);
 
@@ -91,8 +99,8 @@ export function openModal({ title, body, actions = [], onClose = null, confirmat
     });
     if (a.disabled) b.disabled = true;
     buttons.push(b);
-    foot.append(b);
   }
+  foot.append(...footOrder(actions).map(i => buttons[i]));
   if (!actions.length) foot.hidden = true;
 
   x.addEventListener('click', cancel);

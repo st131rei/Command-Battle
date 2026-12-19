@@ -7,6 +7,7 @@ export const newsOf = (news, cat) => (cat === 'all' ? news : news.filter(n => n.
 export const NEWS = [
   { id: '2026-12-20-tempo', date: '2026-12-20', cat: 'change', title: 'バトルを少しゆっくりにしました', body: [
     'ダメージや回復の数字が見えるよう、バトルの動きの間を少し長くしました。',
+    '確認のボタンの並びをそろえました。決めるボタンは右、キャンセルは左です。',
     'バトルの後、ホームの曲が流れないことがあったのを直しました。',
   ] },
   { id: '2026-12-20-event-w1', date: '2026-12-20', cat: 'event', title: 'イベント「ウィンターカップ」開催！', body: [

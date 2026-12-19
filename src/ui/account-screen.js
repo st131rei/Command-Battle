@@ -316,8 +316,8 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
           if (r.conflict) {
             // その Google は別のアカウントに付いている: 切り替えるなら、そのアカウントのデータで遊ぶ(開き直す)
             box.replaceChildren(el('p', null, 'この Google は、別のデータに付いています。切り替えると、そのデータで遊びます(今のデータは、このアカウントにログインすれば戻せます)。'),
-              small('切り替える', async b => { await busy([b], async () => { try { await stop(); await fb.switchTo(r.conflict); location.reload(); } catch (e) { m.textContent = authMessage(e); resumeIfSame(); } }); }),
-              small('やめる', () => { m.textContent = ''; draw(); }), m);
+              small('やめる', () => { m.textContent = ''; draw(); }),   // いいえを左、はいを右(2026-12-20)
+              small('切り替える', async b => { await busy([b], async () => { try { await stop(); await fb.switchTo(r.conflict); location.reload(); } catch (e) { m.textContent = authMessage(e); resumeIfSame(); } }); }), m);
             return;
           }
           info = await fb.account(); m.textContent = 'Google と連携しました'; draw();

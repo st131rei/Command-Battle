@@ -192,7 +192,7 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
     };
     const cancel = el('button', 'fr-small', 'やめる');
     cancel.onclick = renderMe;
-    box.replaceChildren(el('div', 'fr-lead', '新しい名前'), inp, ok, cancel);
+    box.replaceChildren(el('div', 'fr-lead', '新しい名前'), inp, cancel, ok);   // いいえを左、はいを右(2026-12-20)
   }
 
   async function linkGoogle() {
