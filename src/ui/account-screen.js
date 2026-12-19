@@ -68,7 +68,7 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
   };
   const input = (type, placeholder, value = '', max = 64) => { const i = el('input', 'ac-in'); i.type = type; i.placeholder = placeholder; i.value = value; i.maxLength = max; i.autocomplete = type === 'password' ? 'current-password' : 'username'; i.autocapitalize = 'off'; i.spellcheck = false; return i; };
 
-  function connecting(text = 'サーバーにつないでいます…') { screen('Ursula Fight', el('p', 'ac-lead', text)); }
+  function connecting(text = 'サーバーにつないでいます…') { screen('Ursula Stars', el('p', 'ac-lead', text)); }
   function offline() {
     screen('通信できません', el('p', 'ac-lead', '電波を確かめてください。つながったら自動で進みます。'), button('もう一度ためす', 'primary', () => start()));
     clearTimeout(retry); retry = setTimeout(() => start(), RETRY_MS);

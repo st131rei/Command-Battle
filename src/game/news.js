@@ -6,7 +6,7 @@ export const newsOf = (news, cat) => (cat === 'all' ? news : news.filter(n => n.
 
 export const NEWS = [
   { id: '2026-12-19-boot', date: '2026-12-19', cat: 'change', title: '起動を速くしました', body: [
-    'ゲームの名前を「Ursula Fight」にしました。',
+    'ゲームの名前を「Ursula Stars」にしました。ホーム画面に置いたときの名前は「ウルスタ」です。',
     'タイトル画面を足しました。',
     'ホームが早く出るようにしました。',
   ] },
