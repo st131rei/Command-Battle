@@ -1,0 +1,290 @@
+"""Offline Edge UI snapshots. Run from any directory."""
+import argparse
+import base64
+import difflib
+import json
+import re
+import threading
+import time
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "ui-check"
+SIZES = [(844, 390), (667, 375), (932, 430)]
+IDS = ["nakata-ssr", "ogata-sr", "yamaguchi-sr", "usukura-sr"]
+SAVE = dict(v=1, stones=1000, roster={i: {} for i in IDS}, teams=[IDS[:3]],
+            tower=dict(best=3, cleared=[1, 2, 3]), mpRefunded=True, awakenRefunded=True)
+
+# Each row continues from the previous one. Plain words are button IDs.
+ROUTES = [
+    ("home", "boot home-profile back btn-news back btn-friends fr-back"),
+    ("team", "btn-home-teams hold close-detail arrow"),
+    ("exchange", "home-event exchange arrow arrow"),
+    ("menu", "btn-home-menu btn-profile back btn-news-menu back btn-friends-menu fr-back"),
+    ("panels", "btn-items back btn-rules back btn-settings back btn-credits back btn-data back menu-close"),
+    ("shop", "btn-home-menu btn-shop home shop upgrade"),
+    ("upgrade", "up-teams arrow up-stones arrow"),
+    ("roster", "up-roster card deep menu-btn menu-close arrow arrow arrow"),
+    ("arena", "arena arena-friends fr-back arena-event arrow"),
+    ("practice", "arena-cpu practice-teams arrow btn-practice surrender yes leave arrow"),
+    ("tower", "arena-tower edit arrow challenge surrender yes leave arrow"),
+    ("raid", "arena-event raid surrender yes leave arrow"),
+    ("invite", "home invite lobby-cancel"),
+    ("gacha", "unformed gacha gacha-1 ok gacha-result-teams arrow"),
+    ("reenter", "home upgrade"),
+    ("replace", "up-roster card deep menu-btn btn-data paste data-import ok back menu-close"),
+    ("account", "account"),
+]
+BUTTONS = {
+    **{i: f'[data-tab="{i}"]:visible' for i in 'upgrade gacha home shop arena'.split()},
+    "back": ".screen:visible .back", "arrow": "#topbar-back",
+    "exchange": '#event button:text("交換所")', "card": ".cs-card",
+    "deep": ".cs-act.primary", "hold": "#teams-slots button", "close-detail": ".cd-x",
+    "edit": '#tower button:text("編成を変える")', "challenge": "#tower .p-start",
+    "raid": ".ev-go", "ok": ".n-modal-foot .primary",
+    "surrender": ".give-up", "yes": "#battle .danger",
+    "leave": '#battle button:has-text("もどる")',
+}
+
+# Only the in-memory HTTP responses are patched. Fail loudly if startup changes.
+PATCHES = {
+    "/src/main.js": ("cloud.start(preview);", """
+        $('boot-title').remove();
+        $('app').inert = false;
+        enterGame();
+        window.showAccount = cloud.gate;
+    """),
+    "/src/ui/account-screen.js": ("    start,", "    gate, start,"),
+    "/src/net/firebase.js": ("export async function connect() {",
+                             "export async function connect() { throw Error('offline');"),
+    "/src/net/peer.js": ("export function loadPeer() {",
+                         "export function loadPeer() { return new Promise(() => {});"),
+}
+
+
+class Server(ThreadingHTTPServer):
+    request_queue_size = 128  # parallel module requests on Windows
+
+
+class Handler(SimpleHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    def __init__(self, *args):
+        super().__init__(*args, directory=str(ROOT))
+
+    def log_message(self, *args):
+        pass
+
+    def do_GET(self):
+        path = urlsplit(self.path).path
+        if path not in PATCHES:
+            return super().do_GET()
+        old, new = PATCHES[path]
+        source = (ROOT / path[1:]).read_text(encoding="utf8")
+        if source.count(old) != 1:
+            return self.send_error(500, "Check UI fixture patch")
+        body = source.replace(old, new).encode()
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Content-Type", "text/javascript")
+        self.end_headers()
+        self.wfile.write(body)
+
+
+INIT = """
+let seed = 42, now = Date.parse('2026-12-19T12:00:00+09:00');
+document.addEventListener('DOMContentLoaded', () => {
+    const style = document.createElement('style');
+    style.textContent = '*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}';
+    document.head.append(style);
+});
+Math.random = () => ((seed = (Math.imul(seed,1664525)+1013904223) >>> 0) / 4294967296);
+Date.now = () => now;
+window.stepClock = () => now += 400;
+const save = SAVE_JSON;
+if (location.search === '?unformed') save.teams = [];
+localStorage.clear();
+localStorage.setItem('cb-save2', JSON.stringify(save));
+"""
+STATE = """() => ({
+    screen: [...document.querySelectorAll('section.screen')].filter(e=>e.checkVisibility()).map(e=>e.id),
+    tab: document.querySelector('#tabbar .on')?.dataset.tab ?? null,
+    back: document.querySelector('#topbar-back').checkVisibility(),
+    title: document.querySelector('#topbar-title').innerText
+})"""
+
+
+def act(page, step, url):
+    page.evaluate("stepClock()")  # pass the 350ms guard without sleeping
+    if step == "boot":
+        return
+    if step == "account":
+        page.evaluate("showAccount()")
+    elif step == "invite":
+        page.evaluate("location.hash='room=ABCD'")
+        page.wait_for_selector("#lobby:visible")
+    elif step == "unformed":
+        page.goto(url + "?unformed")
+        page.wait_for_function("!!window.showAccount")
+    elif step == "paste":
+        data = json.dumps(dict(SAVE, roster={}, teams=[])).encode()
+        page.fill("#data-text", "CB1:" + base64.b64encode(data).decode())
+    else:
+        page.locator(BUTTONS.get(step, "#" + step)).first.click(delay=550 if step == "hold" else 0)
+        if step == "btn-credits":
+            page.wait_for_function("document.querySelector('#credits-text').textContent !== '読み込み中…'")
+
+
+def capture(page, folder, name):
+    for w, h in SIZES:
+        page.set_viewport_size(dict(width=w, height=h))
+        page.mouse.move(0, 0)
+        page.evaluate("""async () => {
+            await new Promise(requestAnimationFrame);
+            await document.fonts.ready;
+            await Promise.all([...document.images].filter(i=>i.checkVisibility())
+                .map(i=>i.decode().catch(()=>{})));
+            // Repaint the entire viewport after resize, including rounded clips.
+            document.documentElement.style.visibility = 'hidden';
+            await new Promise(requestAnimationFrame);
+            await new Promise(requestAnimationFrame);
+            document.documentElement.style.visibility = '';
+            await new Promise(requestAnimationFrame);
+            await new Promise(requestAnimationFrame);
+        }""")
+        page.screenshot(path=folder / f"{name}-{w}x{h}.png", animations="disabled")
+    page.set_viewport_size(dict(width=844, height=390))
+
+
+def run(browser, folder, url):
+    shots = folder / "shots"
+    shots.mkdir(parents=True, exist_ok=True)
+    page = browser.new_page(viewport=dict(width=844, height=390), reduced_motion="reduce",
+                            service_workers="block", locale="ja-JP", timezone_id="Asia/Tokyo")
+    page.set_default_timeout(15000)
+    page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(url) else r.abort())
+    errors, nav, seen = [], [], set()
+    page.on("console", lambda m: errors.append(m.text.replace(url, "/")) if m.type == "error" else None)
+    page.on("pageerror", lambda e: errors.append(str(e).replace(url, "/")))
+    page.add_init_script(script=INIT.replace("SAVE_JSON", json.dumps(SAVE)))
+    page.goto(url)
+    page.wait_for_function("!!window.showAccount")
+    overlays = {"hold": "detail", "gacha-1": "confirm", "ok": "result"}
+    for route, steps in ROUTES:
+        for step in steps.split():
+            try:
+                act(page, step, url)
+                state = page.evaluate(STATE)
+                name, = state["screen"]
+                if step == "hold" or route == "gacha" and step in overlays:
+                    name = overlays[step]
+                    page.wait_for_selector(dict(detail=".cd-overlay", confirm=".confirmation",
+                                                result="#gacha-result-ov")[name])
+                if name not in seen:
+                    capture(page, shots, name)
+                    seen.add(name)
+                nav.append(dict(route=route, step=step, **state, errors=errors.copy()))
+                errors.clear()
+            except Exception:
+                print(route, step, page.evaluate(STATE), errors, page.locator("body").inner_text()[-300:])
+                raise
+    expected = set(page.locator("section.screen").evaluate_all("es=>es.map(e=>e.id)")) | set(overlays.values())
+    if seen != expected:
+        raise ValueError(expected ^ seen)
+    (folder / "nav.json").write_text(json.dumps(nav, ensure_ascii=False, indent=2), encoding="utf8")
+    print(len(ROUTES), "routes,", len(nav), "steps,", len(seen)*3, "shots")
+
+
+PIXELS = """async pair => {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d', {willReadFrequently:true});
+    function read(encoded) {
+        const bytes = Uint8Array.from(atob(encoded), c=>c.charCodeAt(0));
+        return createImageBitmap(new Blob([bytes], {type:'image/png'}));
+    }
+    const images = await Promise.all(pair.map(read));
+    const w = canvas.width = Math.max(...images.map(i=>i.width));
+    const h = canvas.height = Math.max(...images.map(i=>i.height));
+    const [a,b] = images.map(img=>{
+        ctx.clearRect(0,0,w,h);
+        ctx.drawImage(img,0,0);
+        const pixels = new Uint32Array(ctx.getImageData(0,0,w,h).data.buffer);
+        img.close();
+        return pixels;
+    });
+    const diff = ctx.getImageData(0,0,w,h);
+    let count = 0;
+    for(let i=0;i<a.length;i++) {
+        if(a[i]===b[i]) continue;
+        count++;
+        diff.data.set([255,0,0,255],4*i);
+    }
+    if(!count) return [0,null];
+    ctx.putImageData(diff,0,0);
+    return [100*count/a.length,canvas.toDataURL().split(',')[1]];
+}"""
+
+
+def compare(browser, left, right):
+    def lines(folder):
+        rows = json.loads((folder / "nav.json").read_text(encoding="utf8"))
+        return [json.dumps(row, ensure_ascii=False, sort_keys=True) for row in rows]
+
+    changes = list(difflib.unified_diff(lines(left), lines(right), left.name, right.name, lineterm=""))
+    print("\n".join(changes) or "nav.json OK")
+    dest = right / ("diff-from-" + left.name)
+    dest.mkdir(exist_ok=True)
+    page = browser.new_page()
+    files = {p.name for d in (left, right) for p in (d / "shots").glob("*.png")}
+    failed = 0
+    for name in sorted(files):
+        paths = [d / "shots" / name for d in (left, right)]
+        output = dest / name
+        output.unlink(missing_ok=True)
+        if not all(p.exists() for p in paths):
+            print(name, "missing", next(str(p) for p in paths if not p.exists()))
+            failed += 1
+            continue
+        ratio, png = page.evaluate(PIXELS, [base64.b64encode(p.read_bytes()).decode() for p in paths])
+        if png:
+            failed += 1
+            print(name, f"{ratio:.6f}%")
+            output.write_bytes(base64.b64decode(png))
+    print(f"{failed}/{len(files)} shots differ")
+    return int(bool(changes or failed or not files))
+
+
+def main():
+    start = time.monotonic()
+    parser = argparse.ArgumentParser()
+    commands = parser.add_subparsers(required=True, dest="command")
+    commands.add_parser("run").add_argument("names", nargs=1)
+    commands.add_parser("compare").add_argument("names", nargs=2)
+    args = parser.parse_args()
+    if not all(re.fullmatch(r"[\w-][\w.-]*", n) for n in args.names):
+        parser.error("invalid snapshot name")
+    folders = [OUT / n for n in args.names]
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(channel="msedge", args=[
+            "--disable-gpu", "--disable-lcd-text", "--disable-partial-raster",
+            "--num-raster-threads=1", "--disable-skia-runtime-opts",
+        ])
+        try:
+            if args.command == "compare":
+                return compare(browser, *folders)
+            with Server(("127.0.0.1", 0), Handler) as server:
+                threading.Thread(target=server.serve_forever, daemon=True).start()
+                try:
+                    run(browser, folders[0], f"http://127.0.0.1:{server.server_port}/")
+                finally:
+                    server.shutdown()
+        finally:
+            browser.close()
+            print(f"{time.monotonic()-start:.1f}s")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

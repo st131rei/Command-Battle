@@ -1,3 +1,4 @@
 .claude/worktrees/
 .superpowers/
 node_modules/
+/ui-check/
