@@ -7,7 +7,7 @@
   --page-top: 8px;
   --page-bottom: calc(10px + var(--sa-b));
   --tap: 36px; --btn-h: 36px; --btn-h-primary: 44px; --gap: 6px; --gap-l: 10px;
-  --radius: 6px; --icon: 20px; --top-h: 40px; --nav-h: 44px; --tab-h: var(--nav-h);
+  --radius: 6px; --icon: 20px; --top-h: 40px; --nav-h: 34px; --tab-h: var(--nav-h);
   --fs-title: 18px; --fs-h: 16px; --fs-num: 16px; --fs-btn: 14px; --fs-body: 14px; --fs-sub: 13px;
 }
 @media (max-height:380px), (max-width:380px) {
@@ -824,14 +824,14 @@ button[aria-busy=true]::after {
 }
 .tabbar.n-tabbar {
   left:0; right:0; margin-inline:auto; bottom:var(--page-bottom); gap:var(--gap);
-  width:max(70%, 540px); max-width:calc(100% - 2 * var(--page-x));
-  grid-template-columns:1fr minmax(100px,1fr) 1fr 1fr 1.35fr;
+  width:max(62%, 470px); max-width:calc(100% - 2 * var(--page-x));
+  grid-template-columns:1.2fr 1fr 1fr 1fr 1.3fr;   /* 強化・編成 / ガチャ / ホーム(中央) / ショップ / バトル(右端) */
   align-items:center; }
-#tabbar button { height:var(--nav-h); font-size:13px; line-height:1.2; padding:0; letter-spacing:0; border:none; border-radius:var(--radius); background:var(--c-surface); color:var(--c-text-sub) !important; }
+#tabbar button { height:var(--nav-h); gap:4px; font-size:12px; line-height:1.2; padding:0; letter-spacing:0; border:none; border-radius:var(--radius); background:var(--c-surface); color:var(--c-text-sub) !important; }
 #tabbar button.on { color:var(--c-accent) !important; }
 #tabbar button.on::after { bottom:0; }
-#tabbar button .n-ic { filter:none; }
-#tabbar #btn-home-battle { background:var(--c-accent) !important; color:var(--c-on-accent) !important; }
+#tabbar button .n-ic { filter:none; width:16px; height:16px; }
+#tabbar #btn-home-battle { min-height:0 !important; background:var(--c-accent) !important; color:var(--c-on-accent) !important; }
 #tabbar .n-soon { right:0; top:2px; min-width:18px; line-height:18px; padding:0; }
 #home .h-stage { left:0; top:0; width:min(62%,calc(100% - 272px)); }
 #home .h-bubble { left:2%; width:auto; max-width:min(46%,400px); padding:7px 12px; background:rgba(11,18,38,.88); border-radius:var(--radius); pointer-events:none; }
