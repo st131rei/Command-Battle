@@ -27,8 +27,8 @@ body { font-variant-numeric: tabular-nums; }
   background: var(--c-surface);
    }
 .n-title:empty { display: none; }
-.n-coin { display: inline-flex; align-items: center; gap: 6px; height: 28px; min-width: 96px; padding: 0 12px 0 6px; font-size: var(--fs-body); font-weight: 800;
-  background: rgba(8,12,36,.85); border: 1px solid var(--c-line);  }
+.n-coin { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 6px; font-size: var(--fs-body); font-weight: 800;
+  background: var(--c-surface); border-radius: var(--radius); }
 .n-coin b { margin-left: auto; color: var(--c-accent); font-variant-numeric: tabular-nums; }
 .n-iconbtn { width: var(--tap); height: var(--tap); padding: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--c-text);
   background: rgba(8,12,36,.85); border: 1px solid var(--c-line); border-radius: var(--radius);  }
@@ -40,7 +40,7 @@ body { font-variant-numeric: tabular-nums; }
 
 /* ---- 下のタブ ---- */
 .tabbar.n-tabbar { height: var(--tab-h); background: var(--c-surface); border-top: 0; box-shadow: inset 0 1px rgba(63,240,255,.25); }
-.tabbar.n-tabbar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; font-weight: 800; letter-spacing: .08em;
+.tabbar.n-tabbar button { display: flex; white-space: nowrap; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 800; letter-spacing: .08em;
   color: var(--c-text-sub); border-top: 0; position: relative; background: none; }
 .tabbar.n-tabbar button .n-ic { width:var(--icon); height:var(--icon); }
 .tabbar.n-tabbar button.on { color: var(--c-accent); background: var(--c-surface);  }
@@ -785,7 +785,7 @@ button[aria-busy=true]::after {
 .confirmation .n-modal-body { white-space:pre-line; padding:16px; }
 .confirmation .n-modal-foot { align-items:center; }
 .confirmation .n-modal-foot button { flex:1; }
-.n-frame,.n-modal-box,.n-coin,.n-topbar .pf-badge { background:var(--c-surface); border:1px solid var(--c-line); border-radius:var(--radius); }
+.n-frame,.n-modal-box,.n-topbar .pf-badge { background:var(--c-surface); border:1px solid var(--c-line); border-radius:var(--radius); }
 .n-topbar,.tabbar.n-tabbar { background:var(--c-bg); gap:var(--gap); padding:0 8px; }
 .n-topbar button { position:relative; flex-shrink:0; }
 .n-topbar .home-profile { flex-shrink:1; min-width:0; overflow:hidden; }
@@ -800,8 +800,8 @@ button[aria-busy=true]::after {
 #tabbar button.on { color:var(--c-accent) !important; }
 #tabbar button.on::after { bottom:0; }
 #tabbar button .n-ic { filter:none; }
-#tabbar #btn-home-battle { flex-direction:row; gap:var(--gap); background:var(--c-accent) !important; color:var(--c-on-accent) !important; }
-#tabbar .n-soon { right:14%; top:2px; }
+#tabbar #btn-home-battle { background:var(--c-accent) !important; color:var(--c-on-accent) !important; }
+#tabbar .n-soon { right:0; top:2px; min-width:18px; line-height:18px; padding:0; }
 #home .h-stage { left:0; top:0; width:54%; }
 #home .h-bubble { left:2%; width:auto; max-width:min(46%,400px); padding:7px 12px; background:rgba(11,18,38,.88); border-radius:var(--radius); pointer-events:none; }
 .home-actions { position:absolute; right:12px; bottom:10px; width:clamp(272px,42%,400px); display:grid; gap:var(--gap); }
@@ -821,7 +821,7 @@ button[aria-busy=true]::after {
 @media (max-height:350px),(max-width:350px) {
   .home-actions { bottom:6px; gap:5px; right:6px; }
   .n-topbar { gap:4px; }
-  .n-coin { min-width:68px; padding:0 4px; }
+  .n-coin { padding:0 4px; }
 }
 
 .n-coin b { color:var(--c-text); }
