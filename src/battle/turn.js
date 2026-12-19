@@ -7,7 +7,7 @@ import { pick } from './rng.js';
 import { BALANCE } from '../data/balance.js';
 
 // このバトルの最終ターン(強敵戦は短い)
-export const lastTurnOf = state => state.lastTurn ?? BALANCE.lastTurn;
+const lastTurnOf = state => state.lastTurn ?? BALANCE.lastTurn;
 
 function checkWinner(ctx) {
   const { state } = ctx;

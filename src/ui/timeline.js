@@ -25,7 +25,6 @@ export function scheduleBeat(ms, voice, next, timers = { set: (f, t) => setTimeo
 
 const STAT_SHORT = { atk: '攻', def: '防', spd: '速', foc: '集', gauge: 'ゲ' };
 const DOT_NAME = { poison: '毒', bruise: '打撲', shock: '電気', devour: '食撃', burn: 'やけど' };
-export const isDotBadge = b => b.startsWith('回復×') || Object.values(DOT_NAME).some(n => b.startsWith(n));
 
 export function badgesOf(unit) {
   const out = (unit.mods || []).map(m => (STAT_SHORT[m.stat] || m.stat) + (m.mult > 1 ? '↑' : '↓') + (m.turns ?? ''));
@@ -50,7 +49,7 @@ export function iconsOf(unit) {
   return out;
 }
 // 4つまで表示。それより多いときは page(2秒ごとに +1)で4つずつ切り替える
-export const ICONS_PER_PAGE = 4;
+const ICONS_PER_PAGE = 4;
 export function iconPage(list, page) {
   if (list.length <= ICONS_PER_PAGE) return list;
   const pages = Math.ceil(list.length / ICONS_PER_PAGE), p = page % pages;
@@ -261,7 +260,7 @@ const targetOf = e => (e.type === 'damage' ? e.target : e.unit);
 const sameKind = (a, b) => a.type === b.type && (a.type !== 'mod' || (a.stat === b.stat && (a.mult > 1) === (b.mult > 1)))
   && (a.type !== 'status' || a.status === b.status) && (a.type !== 'damage' || a.actor === b.actor);
 // イベント列 → [イベント | { group: [イベント…] }]。同じ種類の効果が別々の対象に続いたらまとめる
-export function groupEvents(events) {
+function groupEvents(events) {
   const out = [];
   for (let i = 0; i < events.length; i++) {
     const e = events[i];

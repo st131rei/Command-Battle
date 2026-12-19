@@ -15,7 +15,7 @@ export function addGauge(ctx, unit, amount) {
 }
 
 // HP を減らし、0 になったら戦闘不能にする。倒したら true
-export function applyHpLoss(ctx, unit, amount) {
+function applyHpLoss(ctx, unit, amount) {
   unit.hp = Math.max(0, unit.hp - amount);
   if (unit.hp > 0) return false;
   if (tryRevive(ctx, unit)) return false;
@@ -31,7 +31,7 @@ export function lateMultiplier(turn) {
   return suddenFirst + Math.floor((turn - suddenStart) / suddenEvery) * suddenStep;
 }
 
-export function dealDamage(ctx, actor, target, power, opts = {}) {
+function dealDamage(ctx, actor, target, power, opts = {}) {
   const mult = (opts.mult ?? 1) * (opts.takeMult ?? 1) * lateMultiplier(ctx.state.turn);
   const { amount, crit } = calcDamage(actor, target, power, ctx.rng, { ...opts, mult });
   ctx.events.push({ type: 'damage', actor: actor.id, target: target.id, amount, crit, hp: Math.max(0, target.hp - amount) });
@@ -97,10 +97,10 @@ function addMod(ctx, unit, skill) {
 }
 
 // 継続ダメージの一覧(表示・イベント用のコピー)
-export const dotsOf = unit => unit.dots.map(d => ({ ...d }));
+const dotsOf = unit => unit.dots.map(d => ({ ...d }));
 
 // HP を回復する(最大 HP まで)。倒れていれば何もしない
-export function healUnit(ctx, unit, amount) {
+function healUnit(ctx, unit, amount) {
   if (!unit.alive) return;
   if (unit.healBlock > 0) { ctx.events.push({ type: 'healBlocked', unit: unit.id }); return; }   // 回復無効化
   const v = Math.min(unit.stats.hp, unit.hp + Math.max(0, Math.round(amount)));

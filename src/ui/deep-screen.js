@@ -8,7 +8,7 @@ import { $, el, amountEl, amounts } from './dom.js';
 const KINDS = Object.keys(DEEP.kinds);
 const pct = x => `${Math.round(x * 1000) / 10}%`;
 // マスの効果の文
-export function tileText(tile, slot) {
+function tileText(tile, slot) {
   if (!tile) return isSpecial(slot) ? '特別なマス' : '普通のマス';
   if (!isSpecial(slot)) return `${DEEP_STAT_NAMES[tile.stat]} +${pct(DEEP.statPct[tile.rank])}`;
   const v = DEEP.kinds[tile.kind][tile.rank];

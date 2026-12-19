@@ -2,7 +2,7 @@
 // Firebase の「メール/パスワード」を使い、名前をメールアドレスの形に変えて ID にする(メールは送らない)
 // 日本語はメールアドレスに使えず、@ の前は 64 文字までなので、名前をそろえてからハッシュにする
 export const PASSWORD_MIN = 6;   // Firebase の決まり
-export const LOGIN_DOMAIN = 'command-battle.invalid';
+const LOGIN_DOMAIN = 'command-battle.invalid';
 
 // 表記ゆれ(全角/半角・前後の空白・空白の連続・大文字小文字)で別人にならないようにそろえる
 export const cleanLoginName = name => String(name ?? '').normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase();

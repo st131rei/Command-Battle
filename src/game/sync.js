@@ -19,7 +19,7 @@ export const cloudDoc = (save, device, at) => ({ data: JSON.stringify(save), v: 
 // - それ以外 → クラウドを採用する(最後に遊んだ端末が送ったものなので、いちばん新しい)
 // - クラウドが新しい版のデータ → どちらもしない(このページが古い。読み込み直してもらう)
 // 育成したことがあるか(手持ちのキャラがいる)。新しい端末の初期状態なら false
-export const hasProgress = save => !!save && Object.keys(save.roster || {}).length > 0;
+const hasProgress = save => !!save && Object.keys(save.roster || {}).length > 0;
 
 export function decide({ local, cloud, sync, session, device, uid }) {
   if (!cloud) return { action: 'upload', save: local };

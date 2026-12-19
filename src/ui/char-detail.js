@@ -14,7 +14,7 @@ export const LONG_PRESS_MS = 450;
 
 // 長押しで onLong。長押しのあとに来る click は止める(選択などが動かないように)
 // 指が少し動いた・画面がスクロールしたら長押しにしない(スクロールのつもりで詳細が出ないように)
-export const MOVE_TOLERANCE = 10;
+const MOVE_TOLERANCE = 10;
 export function onLongPress(node, onLong) {
   let t = null, long = false, x0 = 0, y0 = 0;
   const clear = () => { clearTimeout(t); t = null; window.removeEventListener('scroll', clear, true); };

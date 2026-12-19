@@ -21,7 +21,7 @@ export function saveSettings(storage, settings) {
 }
 
 // 勝利は最優先(決着の直前は必ず誰かの「倒れる」声が鳴っているため)
-export const VOICE_PRIORITY = { victory: 7, special: 6, faint: 5, attack1: 3, attack2: 3, damage1: 2, damage2: 2, heal: 1, select: 0 };
+const VOICE_PRIORITY = { victory: 7, special: 6, faint: 5, attack1: 3, attack2: 3, damage1: 2, damage2: 2, heal: 1, select: 0 };
 
 export function voiceWins(current, next) {
   if (current == null) return true;
@@ -29,8 +29,8 @@ export function voiceWins(current, next) {
 }
 
 // 音の混ぜ具合(設定の音量に掛ける)。BGM は鳴りっぱなしで声を隠すので控えめに、声は少し大きく(2026-12-13 測って調整)
-export const MIX = { bgm: 0.5, se: 1, voice: 1.25 };
-export const WAV_BGM = new Set(['bgm-win', 'bgm-lose']);
+const MIX = { bgm: 0.5, se: 1, voice: 1.25 };
+const WAV_BGM = new Set(['bgm-win', 'bgm-lose']);
 const SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 const defaultLoad = url => fetch(url).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); });
 

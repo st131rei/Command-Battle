@@ -316,7 +316,7 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
   function render() { renderMe(); renderList(); if (profile) loadList().catch(loadFailed); }
 
   $('fr-add').onclick = addByCode;
-  $('fr-back').onclick = () => { onBack(); };   // 開いた所(ホーム・バトルの入口)に戻る
+  $('fr-back').onclick = () => { onBack(); };   // 開いた所(ホーム・メニュー・バトルの入口)に戻る
   $('fr-reload').onclick = () => { if (profile) { msg(''); loadList().catch(loadFailed); } };
 
   return {

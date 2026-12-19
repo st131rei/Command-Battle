@@ -5,7 +5,7 @@
 const TAU = Math.PI * 2;
 
 // 粒子1つの位置(純粋関数。テスト用): 初速 v、角度 a、重力 g、経過 t(秒)
-export function particleAt(p, t) {
+function particleAt(p, t) {
   return { x: p.x + Math.cos(p.a) * p.v * t, y: p.y + Math.sin(p.a) * p.v * t + 0.5 * p.g * t * t };
 }
 

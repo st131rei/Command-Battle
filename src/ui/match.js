@@ -1,0 +1,319 @@
+import { createBattle } from '../battle/state.js';
+import { CHARACTERS } from '../data/characters.js';
+import { createSession, submit, tick, remainingMs, restartTimer } from '../battle/session.js';
+import { mountBattle } from './battle-screen.js';
+import { parseInvite } from '../net/protocol.js';
+import { buildTowerTeam, finishTowerMatch, towerProblem } from '../game/tower.js';
+import { settleBattle, startMatch, settlePending, clearMatch, matchLive } from '../game/outcome.js';
+import { cpuCommands } from '../battle/ai.js';
+import { buildCpuTeam } from '../game/cpu.js';
+import { practiceLevel, practiceStoneMult, unlocksHard } from '../game/practice.js';
+import { powerOfStats } from '../game/power.js';
+import { recordBattle, resultOf, rankText } from '../game/profile.js';
+import { addResult, sendInvite, watchInvite, dropInvite } from '../net/firebase.js';
+import { pairId, winnerUid, INVITE_MS } from '../game/friends.js';
+import { aliveUnits } from '../battle/state.js';
+import { settleRaidBattle, eventState, evSave, bossFighter, bossHpLeft } from '../game/event.js';
+import { openModal } from './modal.js';
+import { activeTeam, fightersOf, onlineFightersOf, randomTeam } from '../game/teams.js';
+import { $ } from './dom.js';
+import { readText, writeText } from '../game/prefs.js';
+
+export function createMatch(ctx) {
+  const { getSave, setSave, storage, audio, updateSettings, nav, canEdit, myFighters } = ctx;
+  const renderHomeTeam = message => ctx.renderHomeTeam(message);
+  const fighter = id => ({ charId: id, stats: { ...CHARACTERS[id].base } });
+  // オンライン対戦(部屋・フレンドのリアルタイム・フレンドの防衛編成)に使うチーム。深層解放は使わない(2026-12-17)
+  const myOnlineFighters = () => { const ids = activeTeam(getSave()); return ids ? onlineFightersOf(getSave(), ids) : null; };
+
+  // ---- 対戦中の印(2026-12-14) ----
+  // タブを2つ開いても、1回の対戦が「途中で閉じた負け」と「勝ち」の両方で記録されないようにする。
+  // 対戦中のタブは cb-live に { id, at } を書き続ける(バトル画面を離れたら止まる)。新しい印がある間は、
+  // ほかのタブは前回の対戦を負けにせず、新しい対戦も始めない
+  const LIVE_KEY = 'cb-live';
+  let liveId = '', liveTimer = null;
+  const readLive = () => { try { return JSON.parse(readText(storage, LIVE_KEY) || 'null'); } catch { return null; } };
+  const otherTabLive = () => matchLive(getSave(), readLive(), Date.now()) && getSave().pendingMatch.id !== liveId;
+  function beat() {
+    if (!liveId || $('battle').hidden) { clearInterval(liveTimer); liveTimer = null; return; }
+    writeText(storage, LIVE_KEY, JSON.stringify({ id: liveId, at: Date.now() }));
+  }
+  // 前回の対戦が途中で終わっていたら負けにする(ほかのタブで対戦中なら、そのまま)
+  const settleStale = s => (otherTabLive() ? { save: s, note: '' } : settlePending(s));
+  function beginMatch(ids, mode) {
+    liveId = Math.random().toString(36).slice(2, 10);
+    setSave(startMatch(settleStale(getSave()).save, ids, mode, liveId));
+    clearInterval(liveTimer);
+    liveTimer = setInterval(beat, 4000);
+    setTimeout(beat, 0);
+  }
+  // この対戦の印がもう無い(ほかのタブが片付けた)なら、二重に記録しない
+  const mineStillPending = () => !liveId || getSave().pendingMatch?.id === liveId;
+  // ほかのタブで対戦中なら始めない(ホームに戻して知らせる)
+  function busyElsewhere() {
+    if (!otherTabLive()) return false;
+    nav.tab('home');
+    renderHomeTeam('別のタブで対戦中です。そちらを終えてから始めてください');
+    return true;
+  }
+
+  function settle(ids, state, mySide, stoneMult = 1, mode = 'cpu', surrendered = false) {
+    if (!mineStillPending()) { liveId = ''; return 'ほかのタブで記録済みのため、この対戦は記録しません'; }
+    liveId = '';
+    const r = settleBattle(getSave(), { ids, winner: state.winner, mySide, alive: aliveUnits(state, mySide).length, stoneMult, mode, surrendered });
+    if (!setSave(r.save).ok) return '';
+    return r.text;
+  }
+  // フレンド戦: 石は変わらず、勝敗とランク経験値だけ
+  function settleFriend(state, mySide, mode, surrendered = false) {
+    const k = recordBattle(getSave(), mode, resultOf(state.winner, mySide), { surrendered });
+    if (!setSave(k.save).ok) return '';
+    return rankText(k);
+  }
+
+  function startTower(n) {
+    if (!canEdit()) return;
+    if (!ctx.deepReady) return;
+    if (busyElsewhere()) return;
+    const ids = activeTeam(getSave());
+    if (towerProblem(getSave(), n, ids)) return nav.current().id === 'battle' ? nav.back() : nav.replace('tower');
+    const state = createBattle(fightersOf(getSave(), ids), buildTowerTeam(n));
+    // CPU戦と同じ中断判定。戦績の対象外にするため印の種類を分ける。
+    beginMatch(ids, 'tower');
+    const matchId = liveId;
+    function finish(st) {
+      // ほかのタブが片付けた対戦は二重に記録しない(CPU戦の settle と同じ。端末への保存に失敗しても手元の getSave() を正とする)
+      const result = mineStillPending() ? finishTowerMatch(getSave(), matchId, n, st.winner, aliveUnits(st, 'A').length) : null;
+      liveId = '';
+      if (!result) return 'ほかのタブで記録済みのため、この対戦は記録しません';
+      const won = st.winner === 'A';
+      if (!setSave(result.save).ok) return '';
+      if (result.first) return `${n}階 初勝利！深層の雫 +${result.drops}・星片 +${result.stones}`;
+      return won ? `${n}階 勝利` : st.winner === 'draw' ? '引き分け' : '負け';
+    }
+    runCpuBattle({ state, smart: 1, leaveLabel: '塔にもどる',
+      retry: () => startTower(n), onEnd: finish, onSurrender: finish });
+  }
+
+  function startPractice() {
+    const { hardOn, hardProblem, cpuLv } = ctx.practice;
+    if (!canEdit()) return;
+    // 相手は本物のキャラからランダムに3人。編成が無ければ自分もランダム(初期値)
+    const isHard = hardOn();
+    if (isHard && hardProblem()) return;   // 縛りに合っていない
+    if (myFighters() && busyElsewhere()) return;
+    const mine = myFighters() || randomTeam(Math.random).map(fighter);
+    const level = cpuLv;
+    const lvl = practiceLevel(level, isHard);   // 裏モード: CPU は必ず賢く、強い組み合わせの上位から
+    const total = mine.reduce((a, f) => a + powerOfStats(f.charId, f.stats, f.deep), 0);
+    const state = createBattle(mine, buildCpuTeam(lvl.power, Math.random, lvl));
+    const owned = !!myFighters();   // 編成なし(手持ちでないランダムな3人)の練習は、勝っても負けても何も変わらない
+    if (owned) beginMatch(mine.map(f => f.charId), 'cpu');   // 途中で閉じたら次に開いたとき負け
+    runCpuBattle({
+      state, smart: lvl.smart, leaveLabel: '通常戦にもどる', retry: startPractice,
+      onEnd: st => {
+        if (!owned) return '';
+        let note = settle(mine.map(f => f.charId), st, 'A', practiceStoneMult(level, isHard, total));
+        // CPU Lv7 以上に勝つと裏モードが出てくる
+        if (unlocksHard(getSave(), st.winner, level)) {
+          if (!setSave({ ...getSave(), hardUnlocked: true }).ok) return note;
+          note += '。通常戦に「裏モード」が出現しました！';
+        }
+        return note;
+      },
+      onSurrender: st => (owned ? settle(mine.map(f => f.charId), st, 'A', 1, 'cpu', true) : ''),
+    });
+  }
+
+  // CPU が B を動かすバトル(通常戦・塔・強敵戦・フレンドの編成との対戦)。onEnd(決着した state) と onSurrender(負けにした state) は結果画面の1行を返す
+  function runCpuBattle(cpu) {
+    if (nav.current().id === 'battle') nav.replace('battle', { cpu });
+    else nav.go('battle', { cpu });
+  }
+  function openCpuBattle({ state, smart, onEnd, onSurrender, leaveLabel = 'もどる', retry = null, retryLabel, surrenderText }) {
+    // 相手(CPU)は必殺技が撃てれば撃ち、それ以外は使える技からランダム
+    const cpu = s => submit(s, 'B', cpuCommands(s.state, 'B', Math.random, { smart }), Date.now()).session;
+    let session = cpu(createSession(state, Date.now()));
+    let playing = false, note = '';
+    audio.playBgm('bgm-battle');
+
+    const handle = r => {
+      if (!r.result) { session = r.session; return; }
+      session = r.session;
+      playing = true;
+      if (r.result.state.winner) note = onEnd(r.result.state) || '';
+      screen.showTurn(r.result, () => {
+        playing = false;
+        session = restartTimer(session, Date.now());
+        if (!session.state.winner) session = cpu(session);
+      });
+    };
+
+    const screen = mountBattle($('battle'), {
+      state, mySide: 'A', audio, settings: ctx.settings,
+      onSettings: updateSettings,
+      onSubmit: cmds => handle(submit(session, 'A', cmds, Date.now())),
+      resultNote: () => note,
+      onSurrender: () => {
+        if (session.state.winner) return;   // 決着の再生中は、もう精算済み
+        clearInterval(loop);
+        note = onSurrender({ ...session.state, winner: 'B' }) || '';
+        screen.endMatch('B', '降参しました');
+      },
+      onLeave: nav.back,
+      leaveLabel,
+      onRetry: retry,
+      ...(retryLabel ? { retryLabel } : {}),
+      ...(surrenderText ? { surrenderText } : {}),
+    });
+    const loop = setInterval(() => {
+      if (playing) return;
+      handle(tick(session, Date.now(), { A: screen.currentCommands() }));
+      screen.setRemaining(remainingMs(session, Date.now()));
+    }, 250);
+    return { close() { clearInterval(loop); screen.destroy(); } };
+  }
+
+  // 強敵戦: 自分の編成で、強敵の残り HP から最大 maxTurns ターン。途中で閉じたら何も入らない(対戦中の印は付けない)
+  function startRaid(ev) {
+    if (!canEdit()) return;
+    const e = eventState(Date.now());
+    if (!e || e.phase !== 'open' || e.ev.id !== ev.id) return nav.current().id === 'battle' ? nav.back() : nav.replace('event');
+    const mine = myFighters();
+    if (!mine || busyElsewhere()) return;
+    const lv = evSave(getSave(), ev).boss.lv, startHp = bossHpLeft(getSave(), ev);
+    const boss = { ...bossFighter(ev, lv), hp: startHp };
+    const ids = mine.map(f => f.charId);
+    const state = createBattle(mine, [boss], { lastTurn: ev.maxTurns, raid: true });
+    const settleRaid = st => {
+      const { damage, killed, ...r } = settleRaidBattle(getSave(), ev, st, startHp, ids);
+      if (!setSave(r.save).ok) return '';
+      return [`与えたダメージ ${damage.toLocaleString('ja-JP')}`, `${ev.medal.name} +${r.medals.total}${r.medals.bonusPct ? `(特効 +${r.medals.bonusPct}%)` : ''}`,
+        ...(killed ? [`撃破！ 強敵が Lv${lv + 1} になった`] : []),
+        ...(r.firstKill ? [`初撃破ボーナス ${ev.medal.name} +${r.firstKill.medals}${r.firstKill.stones ? `・星片 +${r.firstKill.stones}` : ''}`] : [])].join('・');
+    };
+    runCpuBattle({
+      state, smart: 1, leaveLabel: 'イベントにもどる', retry: () => startRaid(ev), retryLabel: 'もう一度挑む',
+      surrenderText: '挑戦をやめますか？ ここまでのダメージは強敵に残ります',
+      onEnd: settleRaid, onSurrender: settleRaid,
+    });
+  }
+
+  // ---- オンライン対戦 ----
+  // 通信(TURN)の設定。リポジトリには置かず、端末に保存する
+  const TURN_KEY = 'cb-turn';
+  function loadTurn() {
+    try { const t = JSON.parse(readText(storage, TURN_KEY) || '{}'); return { app: String(t.app || ''), key: String(t.key || '') }; }
+    catch { return { app: '', key: '' }; }
+  }
+  function saveTurn(t) { writeText(storage, TURN_KEY, JSON.stringify(t)); }
+  // extra: フレンド対戦のときの追加(startOnline の title・onCode・onCleanup と、friend: { uid, me })
+  function online(mode, initialCode = '', extra = {}) {
+    if (!canEdit()) return;
+    const team = myOnlineFighters();
+    if (busyElsewhere()) return;
+    if (!team && !initialCode) {
+      // バトルの入口から: その場で知らせて、編成へ案内する
+      const p = document.createElement('p');
+      p.textContent = '対戦するには、先に「編成」で3人選んでください。';
+      openModal({ title: 'フレンド戦', body: p, actions: [{ label: '編成へ', primary: true, onClick: () => { nav.go('teams'); } }, { label: 'キャンセル' }] });
+      return;
+    }
+    if (!team) {
+      nav.tab('home');
+      renderHomeTeam(initialCode
+        ? `部屋 ${initialCode} に入るには、先に「編成」で3人選んでから、もう一度招待リンクを開いてください`
+        : '対戦するには、先に「編成」で3人選んでください');
+      return;
+    }
+    const params = { mode, options: {
+      audio, initialCode, team,
+      turn: loadTurn,
+      getSettings: () => ctx.settings,
+      onSettings: updateSettings,
+      onMatchStart: () => beginMatch(team.map(f => f.charId), 'online'),   // 前の印が残っていれば先に負けにする
+      onMatchEnd: (state, side, { surrendered } = {}) => settle(team.map(f => f.charId), state, side, 1, 'online', surrendered),
+      onMatchVoid: () => { if (mineStillPending()) setSave(clearMatch(getSave())); liveId = ''; },   // どちらの負けとも言えない切断: 記録しない
+      ...friendMatch(extra.friend),
+      ...extra,
+    } };
+    nav.go('lobby', params);
+    return params.session;
+  }
+
+  // ---- フレンド(2026-12-14) ----
+  // フレンドとの対戦は石・Lv が変わらず、勝敗とランク経験値だけ。リアルタイムは部屋を作った側(A)が記録を書く
+  function friendMatch(friend) {
+    if (!friend) return {};
+    return {
+      onMatchStart: () => {},
+      onMatchVoid: () => {},
+      onMatchEnd: (state, side, { hello, surrendered } = {}) => {
+        // ホスト: 部屋に入ってきたのが申し込んだフレンド本人のときだけ記録する(部屋コードを当てた別の人なら記録しない)
+        if (side === 'A' && hello?.uid !== friend.uid) return '申し込んだ相手と違う人が入ったので、記録しませんでした';
+        const note = settleFriend(state, side, 'friendRt', surrendered);
+        if (side !== 'A') return note;
+        addResult(pairId(friend.me, friend.uid), { mode: 'rt', winner: winnerUid(state.winner, { A: friend.me, B: friend.uid }) })
+          .catch(() => {});
+        return note;
+      },
+    };
+  }
+  const teamFirst = () => { if (nav.current().id !== 'friends') nav.go('friends'); $('fr-msg').textContent = '先に「編成」で3人選んでください'; };
+
+  // 招待リンクで開かれたとき: 通信設定を保存し、アドレス欄から鍵を消してから参加画面へ
+  function openInvite() {
+    const inv = parseInvite(location.hash);
+    // 通信設定は、まだ何も入れていない人だけ保存する(知らない人のリンクで、自分の設定を書き換えられないように)
+    if (inv.app && inv.key && !loadTurn().key) saveTurn({ app: inv.app, key: inv.key });
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    // 対戦中や部屋の画面にいるときは割り込まない
+    if (inv.room && ctx.onTabScreen()) online('join', inv.room);
+  }
+
+  return {
+    startPractice, startTower, startRaid, openCpuBattle, loadTurn, saveTurn, openInvite, settleStale,
+    get liveTimer() { return liveTimer; },
+    friendHandlers: {
+      onRealtime: f => {
+        if (!myFighters()) { teamFirst(); return; }
+        let inviteId = null, unwatch = null, timer = null, done = false;
+        const lobby = online('host', '', {
+          friend: f, title: `${f.name}さんに申し込み中`,
+          onCode: async code => {
+            try {
+              inviteId = await sendInvite({ to: f.uid, room: code, turn: loadTurn() });
+              if (done) { dropInvite(inviteId); return; }
+              unwatch = await watchInvite(inviteId, inv => {
+                if (inv?.state === 'no') lobby?.status(`${f.name}さんに断られました`);
+                else if (inv?.state === 'ok') { clearTimeout(timer); lobby?.status('接続しています…'); }
+              });
+              timer = setTimeout(() => lobby?.status('返事がありません'), INVITE_MS);
+            } catch { lobby?.status('申し込みを送れませんでした'); }
+          },
+          onCleanup: () => {
+            if (done) return;
+            done = true;
+            clearTimeout(timer); unwatch?.();
+            if (inviteId) dropInvite(inviteId);
+          },
+        });
+      },
+      onAccept: inv => {
+        if (!myFighters()) { teamFirst(); return; }
+        // 部屋を作った人の通信設定(TURN)でつなぐ。自分の uid を hello で送り、相手が本人確認に使う
+        online('join', inv.room, { friend: inv, title: `${inv.name}さんと対戦`, helloExtra: { uid: inv.me },
+          turn: () => (inv.turn?.app && inv.turn?.key ? inv.turn : loadTurn()) });
+      },
+      onTeamBattle: f => {
+        const mine = myOnlineFighters();
+        if (!mine) { teamFirst(); return; }
+        const record = surrendered => st => {
+          addResult(pairId(f.me, f.uid), { mode: 'team', winner: winnerUid(st.winner, { A: f.me, B: f.uid }) }).catch(() => {});
+          return settleFriend(st, 'A', 'friendTeam', surrendered);
+        };
+        runCpuBattle({ state: createBattle(mine, f.defense.fighters), smart: 1, leaveLabel: 'フレンドにもどる', onEnd: record(false), onSurrender: record(true) });
+      },
+    },
+  };
+}

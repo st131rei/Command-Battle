@@ -1,8 +1,8 @@
 export const TRAITS = ['reviveOnce', 'poisonImmune', 'counterChance', 'regen', 'tough', 'cleanse', 'prepared', 'transfer'];
-export const TRAITS2 = ['anchor', 'holyLight', 'small', 'mpRegen'];
-export const DOTS = ['poison', 'bruise', 'shock', 'devour', 'burn'];
+const TRAITS2 = ['anchor', 'holyLight', 'small', 'mpRegen'];
+const DOTS = ['poison', 'bruise', 'shock', 'devour', 'burn'];
 export const KINDS = ['attack', 'buff', 'debuff', 'poison', 'guard', 'counter', 'gauge', 'heal', 'mp', 'healBlock', 'catalyst', 'extendDots'];
-export const TARGETS = ['enemy', 'enemyAll', 'ally', 'allyAll', 'self'];
+const TARGETS = ['enemy', 'enemyAll', 'ally', 'allyAll', 'self'];
 const STATS = ['hp', 'mp', 'atk', 'def', 'spd', 'foc'];
 const MOD_STATS = ['atk', 'def', 'spd', 'foc'];
 const BUFF_STATS = [...MOD_STATS, 'gauge'];   // gauge: 必殺ゲージの上昇量(強化だけ)

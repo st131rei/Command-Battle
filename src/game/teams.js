@@ -45,7 +45,7 @@ export function activeTeam(save) {
 }
 
 // 深層解放の特別な効果は 0 でないものだけ deep に載せる(無ければ今までと同じ形)
-export const deepPayload = own => { const e = Object.entries(deepEffects(own)).filter(([, v]) => v > 0); return e.length ? Object.fromEntries(e) : null; };
+const deepPayload = own => { const e = Object.entries(deepEffects(own)).filter(([, v]) => v > 0); return e.length ? Object.fromEntries(e) : null; };
 // deep: false = 深層解放を使わない(ステータスの%も特別な効果も乗せない)
 export const fightersOf = (save, ids, { deep: useDeep = true } = {}) => ids.map(id => {
   const own = useDeep ? save.roster[id] : { ...save.roster[id], deep: undefined };

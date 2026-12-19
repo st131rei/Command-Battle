@@ -5,7 +5,7 @@ import { recordBattle, resultOf, rankText } from './profile.js';
 // バトルの勝ち負け(練習・オンライン対戦共通)
 // 勝ち: 生き残った人数で石。負け: 何もなし(LOSE_LEVELS が 0 より大きければ出たキャラの Lv を下げる)。引き分け: 何もなし
 export const WIN_STONES = { 3: 100, 2: 65, 1: 30 };
-export const LOSE_LEVELS = 0;   // 負けて下がる Lv。2026-12-13 ユーザーの指示でやめた(前は 5)
+const LOSE_LEVELS = 0;   // 負けて下がる Lv。2026-12-13 ユーザーの指示でやめた(前は 5)
 
 // ids: 自分の側で出たキャラ(手持ちの id)。alive: 自分の側で生き残った人数。
 // stoneMult: 石の倍率(CPU戦は CPU の Lv で変わる。オンライン対戦は 1)

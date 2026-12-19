@@ -11,7 +11,7 @@ const nat = (x, d = 0) => (Number.isInteger(x) && x >= 0 ? x : d);
 export const eventOf = id => EVENTS.find(e => e.id === id) || null;
 
 // その時刻のイベントの段階: open(開催中)・shop(交換所だけ)・null(どちらでもない)
-export function phaseOf(ev, now) {
+function phaseOf(ev, now) {
   if (!ev || !Number.isFinite(ev.start)) return null;
   const end = ev.start + ev.days * DAY, shopEnd = end + ev.shopDays * DAY;
   if (now >= ev.start && now < end) return { phase: 'open', ends: end };
@@ -108,7 +108,7 @@ export const countGachaPulls = (save, ev, n) => { const st = evSave(save, ev); r
 
 // ---- ミッション ----
 const progressOf = (st, kind) => ({ attempts: st.attempts, beaten: st.boss.lv - 1, damage: st.damage, withLimited: st.withLimited, gachaPulls: st.gachaPulls }[kind] ?? 0);
-export const MISSION_TEXT = { attempts: n => `強敵に ${n}回 挑む`, beaten: n => `強敵 Lv${n} を倒す`, damage: n => `累計 ${n.toLocaleString('ja-JP')} ダメージ`,
+const MISSION_TEXT = { attempts: n => `強敵に ${n}回 挑む`, beaten: n => `強敵 Lv${n} を倒す`, damage: n => `累計 ${n.toLocaleString('ja-JP')} ダメージ`,
   withLimited: n => `限定キャラを編成して ${n}回 挑む`, gachaPulls: n => `限定ガチャを ${n}回 引く` };
 export function missionStatus(save, ev) {
   const st = evSave(save, ev);
@@ -156,4 +156,12 @@ export function exchange(save, ev, id, now) {
   else if (x.kind === 'drops') s = { ...s, drops: (s.drops || 0) + x.amount };
   else if (x.kind === 'cosmetic') s = grantCosmetic(s, x.target);
   return s;
+}
+
+// 降参でも、それまでに削った HP を反映する。
+export function settleRaidBattle(save, ev, st, startHp, ids) {
+  const b = st.units.find(u => u.side === 'B');
+  const killed = st.winner === 'A';
+  const damage = killed ? startHp : Math.max(0, startHp - b.hp);
+  return { damage, killed, ...settleAttempt(save, ev, { damage, killed, ids }) };
 }

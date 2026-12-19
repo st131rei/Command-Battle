@@ -4,7 +4,7 @@ import { knownFighter } from './fighter-check.js';
 
 // フレンドと PvP の、サーバーに依存しない部分(2026-12-14)。DOM・Firebase に触れない
 export const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // 見間違えやすい I・O・0・1 を除く
-export const CODE_LEN = 8;
+const CODE_LEN = 8;
 export const NAME_MAX = 12;
 export const ONLINE_MS = 90 * 1000;    // 最後に開いてからこれ以内ならオンライン
 export const HEARTBEAT_MS = 45 * 1000;

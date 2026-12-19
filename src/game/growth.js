@@ -94,7 +94,7 @@ export const assign = (save, id, stat, delta) => update(save, id, own => {
   return { ...own, points: { ...zeroPoints(), ...own.points, [stat]: cur + delta } };
 });
 
-export const zeroPoints = () => Object.fromEntries(STAT_KEYS.map(k => [k, 0]));
+const zeroPoints = () => Object.fromEntries(STAT_KEYS.map(k => [k, 0]));
 export const resetPoints = (save, id) => update(save, id, own => ({ ...own, points: zeroPoints() }));
 
 // おまかせ(2026-12-15): 残りのポイントを1つずつ、戦闘力が一番上がるステータスに振る(上限のものは飛ばす)。手で振った分は変えない

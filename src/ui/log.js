@@ -8,7 +8,7 @@ const STAT_NAMES = { atk: '攻撃力', def: '防御力', spd: '素早さ', foc: 
 // サドンデスの見出し
 export const lateTitle = e => (e.first ? 'サドンデス！' : e.last ? '最終ターン！' : '');
 // 20ターンの判定の文(自分から見た数)
-export function judgeText(e, mySide) {
+function judgeText(e, mySide) {
   const [me, them] = mySide === 'B' ? [e.b, e.a] : [e.a, e.b];
   const head = `${BALANCE.lastTurn}ターン終了！`;
   if (e.by === 'down') return `${head}倒した数で判定(自分 ${me} 対 相手 ${them})`;

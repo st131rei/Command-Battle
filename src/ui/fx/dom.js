@@ -45,11 +45,6 @@ export function animate(scope, el, frames, { ms, ease = 'ease-out', delay = 0, f
 export const fade = (scope, el, { from = 0, to = 1, ms = 200, ease = 'ease-out' } = {}) =>
   animate(scope, el, [{ opacity: from }, { opacity: to }], { ms, ease, fill: 'forwards' });
 
-export const slide = (scope, el, { dx = 0, dy = 0, ms = 240, ease = 'cubic-bezier(.2,.9,.3,1)', back = false } = {}) =>
-  animate(scope, el, back
-    ? [{ transform: 'translate(0,0)' }, { transform: `translate(${dx}px,${dy}px)`, offset: 0.4 }, { transform: 'translate(0,0)' }]
-    : [{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'translate(0,0)' }], { ms, ease });
-
 export const zoom = (scope, el, { from = 1, to = 1.08, ms = 200, ease = 'ease-out', back = true } = {}) =>
   animate(scope, el, back ? [{ transform: `scale(${from})` }, { transform: `scale(${to})` }, { transform: `scale(${from})` }] : [{ transform: `scale(${from})` }, { transform: `scale(${to})` }], { ms, ease, fill: back ? 'none' : 'forwards' });
 
