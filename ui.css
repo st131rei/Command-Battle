@@ -256,29 +256,9 @@ body { font-variant-numeric: tabular-nums; }
 /* ===== 深層解放(2026-12-15) ===== */
 #deep:not([hidden]) { display: flex; flex-direction: column; gap: 8px; padding: 8px 14px 10px; }
 .dp-head { display: flex; align-items: center; gap: 10px; flex: none; }
-.dp-head .dp-back { min-height: 38px; padding: 4px 16px; }
 .dp-name { font-size: 16px; font-weight: 900; }
 .dp-drops { margin-left: auto; padding: 4px 12px; border: 1px solid rgba(122,92,255,.6); background: rgba(40,20,90,.6); font-weight: 900; color: #d9c8ff; }
 .dp-body { flex: 1; min-height: 0; display: flex; gap: 14px; }
-.dp-ring { position: relative; flex: none; height: 100%; aspect-ratio: 1; max-width: 55%; margin: 0 4%; container-type: size;
-  background: var(--c-surface); }
-.dp-ring::before { content: ''; position: absolute; left: 50%; top: 50%; width: 76%; height: 76%; transform: translate(-50%, -50%); border-radius: 50%;
-  border: 1px dashed rgba(63,240,255,.35); }
-.dp-core { position: absolute; left: 50%; top: 50%; width: 34%; height: 34%; transform: translate(-50%, -50%); border-radius: 50%; overflow: hidden;
-  border: 2px solid rgba(255,79,216,.7);  }
-.dp-core .portrait { width: 100%; height: 100%; }
-.dp-core .portrait .pic { background-position: 50% 15%; }
-/* マスは盤の大きさに合わせる(2026-12-18): 固定の 44px だと、スマホの横画面で盤が小さくなったとき左右の特別なマスが隣に重なった */
-.dp-tile { position: absolute; width: 16%; height: 16%; font-size: 5.5cqw; transform: translate(-50%, -50%); padding: 0; border-radius: 50%; border: 2px solid var(--c-line);
-  background: var(--c-surface); color: var(--c-text-sub); font-weight: 900; }
-.dp-tile.sp { border-radius: var(--radius); transform: translate(-50%, -50%) rotate(45deg); width: 13%; height: 13%; border-color: #7a5cff; }
-.dp-tile.sp > span { display: inline-block; transform: rotate(-45deg); }
-.dp-tile.on:not(.sp) > span { font-size: 4.5cqw; line-height: 1.1; display: inline-block; }
-.dp-tile.on { color: #fff; }
-.dp-tile.on.R { border-color: #8fd0ff;  }
-.dp-tile.on.SR { border-color: #ffcc4d;  background: var(--c-surface); }
-.dp-tile.on.SSR { border-color: var(--c-notice);  background: var(--c-surface); }
-.dp-tile.sel { outline: 2px solid var(--c-accent); outline-offset: 3px; }
 .dp-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; overflow-y: auto; }
 .dp-sec { font-size: 12px; font-weight: 900; color: var(--c-accent); letter-spacing: .1em; border-bottom: 1px solid var(--c-line); padding-bottom: 2px; }
 .dp-effect { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 800; min-height: 30px; }
@@ -286,7 +266,7 @@ body { font-variant-numeric: tabular-nums; }
 .dp-rank.R { color: #8fd0ff; border-color: #8fd0ff; } .dp-rank.SR { color: #ffcc4d; border-color: #ffcc4d; } .dp-rank.SSR { color: var(--c-notice); border-color: var(--c-notice); }
 .dp-cost { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
 .dp-warn { color: #ff8fa3; }
-.dp-btns { display: flex; gap: 8px; margin-top: auto; position: sticky; bottom: 0; }   /* 中身が入りきらなくてもボタンは見せる */
+.dp-btns { display: flex; gap: 8px; margin-top: auto; }
 .dp-btns .n-btn { flex: 1; min-height: 44px; }
 .dp-info { min-height: 38px; font-size: 13px; padding: 4px 12px; }
 .dp-note { margin: 0 0 6px; font-size: 13px; color: #c8d2f5; }
@@ -301,7 +281,7 @@ body { font-variant-numeric: tabular-nums; }
 .dp-table th, .dp-table td { border-bottom: 1px solid rgba(63,240,255,.2); padding: 3px 6px; text-align: left; }
 .dp-table th { color: var(--c-accent); font-weight: 800; }
 @media (orientation: landscape) and (max-height: 340px), (orientation: portrait) and (max-width: 340px) { .dp-btns .n-btn { min-height: 40px; } }
-@media (orientation: landscape) and (max-width: 620px), (orientation: portrait) and (max-height: 620px) { .dp-ring { margin: 0 2%; } .dp-btns .n-btn { font-size: 14px; padding: 4px 6px; } .dp-side { padding: 8px; } }
+@media (orientation: landscape) and (max-width: 620px), (orientation: portrait) and (max-height: 620px) { .dp-btns .n-btn { font-size: 14px; padding: 4px 6px; } .dp-side { padding: 8px; } }
 
 /* ===== 段階② 強化・編成の入口(2026-12-15) ===== */
 #upgrade:not([hidden]) { display: flex; gap: 14px; padding: 10px 14px 12px; }
@@ -680,6 +660,7 @@ body { font-variant-numeric: tabular-nums; }
 .sh-sample.title { display: flex; align-items: center; justify-content: center; padding: 0 6px; font-size: 15px; font-weight: 900; color: var(--c-currency);
   background: var(--c-surface);  }
 .sh-name { font-size: 13px; }
+.sh-character { display:block; font-size: 11px; color: var(--text-sub, #9fb0d0); font-weight: 600; }
 .sh-grid .sh-sample.title { height: auto; min-height: 32px; }
 .sh-price { margin-top: auto; font-size: 12px; color: #c8d2f5; }
 .sh-price.short { color: #ff9a7a; }
@@ -886,3 +867,266 @@ button[aria-busy=true]::after {
   background-color:var(--c-surface-2) !important;
 }
 #btn-home-battle:active { filter:brightness(.9); }
+
+/* ホームと共通の余白。縦持ちでは短辺が画面の高さになる。 */
+#app > .screen:not(#home,#battle) {
+  --inset: var(--gap-l);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+#app > :is(#gacha,#upgrade,#arena,#practice,#tower,#roster,#teams,#stones,#deep,#shop,#profile,#news,#friends):not([hidden]) {
+  gap:var(--gap);
+  padding:var(--gap) var(--inset);
+  box-sizing:border-box;
+}
+#app .screen:not(#battle,#home) button { min-width:var(--tap); }
+#app :is(.sh-card,.sh-ex,.tower-side,.cs-num,.fr-me,.rb-body,.ev-panel,.m-panel,.ac-body) {
+  background:var(--c-surface);
+  border:1px solid var(--c-line);
+  border-radius:var(--radius);
+}
+#app :is(.cs-card,.team-slot,.pool-item,.sh-card,.st-card,.pf-icbtn,.fr-row) {
+  padding:var(--gap);
+  gap:var(--gap);
+  height:auto;
+  line-height:1.3;
+  white-space:normal;
+}
+#app :is(.teams-tabs,.sh-tabs,.teams-pool,.cs-grid,.sh-grid,.st-grid,.pf-icons,.fr-list,.rb-tabs,.nw-cats) {
+  gap:var(--gap);
+}
+#app :is(.sh-card.using,.pool-item.in,.st-card:has(:checked),.gb-item.on) {
+  border-color:var(--c-accent) !important;
+  background-color:var(--c-surface-2) !important;
+}
+#app :is(.sh-tabs,.teams-tabs,.nw-cats) button.on {
+  box-shadow:inset 0 -3px var(--c-accent);
+}
+#app :is(.sh-tabs,.teams-tabs) button { flex:1 0 auto; padding:4px 8px; font-size:var(--fs-body); }
+#app :is(.sh-name,.pi-name,.st-name,.fr-row,.rb-body,.ac-lead,.ev-desc) { font-size:var(--fs-body); }
+#app :is(.fr-side,.fr-list,.pf-edit,.ac-body,.p-right,.tower-side,.cs-kit,.cs-stats,.ev-panel) > * { flex-shrink:0; }
+
+/* 入口の絵だけを背景に置き、見出しと補足はカードの高さに含める。 */
+#arena,#upgrade,.u-right { overflow-y:auto; }
+#app .a-card:not([hidden]) {
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  min-height:min-content !important;
+  padding-top:44px;
+  background:var(--c-surface);
+}
+#app .a-card .a-text {
+  position:relative;
+  padding:var(--gap);
+  background:var(--c-surface);
+  gap:4px;
+  align-self:stretch;
+  text-align:left;
+}
+#app .a-text b { font-size:var(--fs-h); letter-spacing:normal; word-break:normal; }
+#app .a-text small,.pool-item .pi-name .pw { white-space:normal; overflow:visible; color:var(--c-text-sub); }
+#app .a-text .n-tag { align-self:flex-start; padding:2px 6px; background:var(--c-surface-2); color:var(--c-text-sub); }
+#app .u-right { flex:1.6; gap:var(--gap); grid-template-columns:1.2fr 1fr; grid-template-rows:minmax(min-content,1fr) auto; }
+#app .u-small { justify-self:stretch; }
+#app .u-bubble { max-height:90%; overflow:auto; box-sizing:border-box; }
+
+/* ガチャの操作列は幅を等分し、長い開催名も最後まで読めるようにする。 */
+#app.tabbed #gacha .gs-panel {
+  inset:4px 4px 4px auto;
+  width:min(100% - 8px, max(56%, 244px));
+  overflow-y:auto;
+  gap:4px;
+}
+#gacha :is(.gs-pull,.gs-info) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gap); }
+#app #gacha .gs-btn { min-width:0; width:100%; padding:4px; font-size:var(--fs-btn); min-height:var(--btn-h-primary) !important; }
+#app #gacha .gs-info button { padding:4px; font-size:var(--fs-body); }
+#app #gacha .gs-banner { font-size:var(--fs-h); padding:2px 8px; letter-spacing:normal; }
+#app #gacha .gs-char { font-size:var(--fs-h); flex-wrap:wrap; }
+#gacha .gacha-results { overflow-y:auto; align-content:start; grid-auto-rows:minmax(88px,auto); }
+#gacha .gacha-results.one { grid-auto-rows:minmax(100%,auto); }
+#gacha .gacha-card:not(.candy) { display:flex; flex-direction:column; justify-content:flex-end; padding:44px 0 0; }
+#gacha .gacha-card:not(.candy) .gc-info { position:relative; padding:4px; }
+
+/* 強化・編成 */
+#roster .cs-grid { grid-template-columns:repeat(auto-fill,minmax(172px,1fr)); }
+#roster .cs-card { display:grid; grid-template-columns:52px minmax(0,1fr); }
+#roster .cs-card .cs-pic { grid-column:1; grid-row:1; }
+#roster .cs-card .cs-role { position:static; grid-column:1; grid-row:2; padding:1px; text-align:center; }
+#roster .cs-info { grid-column:2; grid-row:1/3; }
+#roster .cs-left { width:31%; }
+#roster .cs-stats,#roster .cs-kit { overflow-y:auto; justify-content:flex-start; gap:4px; padding:4px 6px; }
+#roster .cs-icons { flex-wrap:wrap; }
+#roster .cs-icons .cs-ic,#roster .cs-icons.tr .cs-ic { height:auto; padding:4px; }
+#roster .cs-icons .cs-ic small { white-space:normal; overflow:visible; }
+#roster .cs-top .cs-num { padding:2px 4px; flex-wrap:wrap; }
+#roster .cs-act { white-space:normal; padding:4px; }
+#roster .cs-foot { display:grid; grid-template-columns:auto 1fr 1fr 1.45fr; grid-auto-flow:column; grid-auto-columns:1.3fr; }
+#teams .teams-pool { flex:1; align-content:start; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); }
+#teams .teams-top,#teams .teams-slots { flex:none; }
+#teams .teams-tabs { min-width:0; }
+#teams #teams-use.using:disabled { opacity:1 !important; background:var(--c-surface-2) !important; color:var(--c-text-sub) !important; }
+#teams-msg { line-height:1.3; }
+#stones .st-grid { flex:1; grid-template-columns:repeat(auto-fill,minmax(152px,1fr)); }
+#stones .st-foot { gap:var(--gap); flex-wrap:wrap; }
+#stones .st-opt,.dp-check { min-height:var(--tap); }
+#stones .st-go { min-width:0; background:var(--c-danger) !important; color:white !important; }
+
+/* 10マスを2段に並べて、選択中も隣のタップ領域と重ねない。 */
+#deep .dp-body { gap:var(--gap); }
+#deep .dp-grid {
+  display:grid;
+  grid-template-columns:repeat(5,minmax(var(--tap),1fr));
+  align-content:safe center;
+  gap:var(--gap);
+  width:50%;
+  margin:0;
+  overflow:auto;
+  background:var(--c-surface);
+  border-radius:var(--radius);
+}
+
+#deep .dp-tile { padding:0; font-size:var(--fs-body); font-weight:900; }
+#deep .dp-tile span { font-size:var(--fs-sub); }
+#deep .dp-tile.sel { outline:2px solid var(--c-accent); outline-offset:-3px; }
+#deep .dp-head { gap:var(--gap); }
+#deep .dp-head .dp-info { margin-left:auto; }
+#deep > .dp-note { margin:0; color:var(--c-text-sub); }
+
+/* 対戦準備・イベント */
+#practice .p-left,#tower .tower-side { overflow-y:auto; padding:var(--gap); gap:var(--gap); }
+#practice .p-left { order:1; }
+#practice .p-foot,#practice .p-lv { gap:var(--gap); }
+#practice .p-lv b { font-size:var(--fs-title); }
+#practice .practice-team,#tower .tower-faces { min-height:52px; }
+#tower .tower-detail { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:minmax(0,1fr); gap:var(--gap); }
+#tower .tower-list button { margin-bottom:var(--gap); }
+#event .ev-panel { width:min(52%,440px); padding:var(--gap-l); gap:var(--gap); }
+#event .ev-btns .n-btn { white-space:normal; padding:4px 8px; }
+
+/* プロフィール・フレンド・アカウント・お知らせ */
+#app :is(#profile,#friends,#account) input:is([type=text],:not([type])) { min-height:var(--tap); min-width:0; box-sizing:border-box; }
+#profile .pf-card { overflow-y:auto; }
+#profile .pf-side,#news .rb-side { gap:var(--gap); }
+#profile .pf-edit,#friends .fr-side { gap:var(--gap); }
+#friends .fr-side { width:39%; }
+#friends :is(.fr-btns,.fr-head,.fr-code,.fr-name) { flex-wrap:wrap; gap:var(--gap); }
+#account .ac-row { grid-template-columns:auto minmax(0,1fr) auto; }
+#account .ac-body { padding:var(--gap-l); gap:var(--gap); }
+#news .rb-side { width:34%; min-width:206px; }
+#news .nw-title { display:block; overflow:visible; white-space:normal; }
+#news .rb-tabs button { padding:var(--gap); }
+#news .nw-cats button.new::after,.nw-new { background:var(--c-notice); color:var(--c-on-accent); }
+#app :is(#profile,#news,#account) h2 { margin:0; font-size:var(--fs-title); color:var(--c-text); }
+
+/* メニューと対戦結果 */
+#menu .m-panel { margin:auto; box-sizing:border-box; padding:var(--gap-l); gap:var(--gap); }
+#menu .m-title { position:static; transform:none; letter-spacing:normal; font-size:var(--fs-title); padding:0; }
+#menu .m-cards,#menu .m-row { gap:var(--gap); }
+#menu .m-card { height:auto; padding-top:clamp(48px,calc(15 * var(--vh)),96px); background:var(--c-bg); }
+#menu .m-card b { display:block; position:relative; bottom:auto; padding:4px; font-size:var(--fs-btn); letter-spacing:0; }
+#menu .m-row button { flex:1; padding:4px; }
+#battle .result {
+  box-sizing:border-box;
+  background:rgb(11 18 38 / 94%);
+  gap:var(--gap-l);
+  padding:var(--gap-l);
+  justify-content:safe center;
+  overflow-y:auto;
+  font-size:clamp(32px,6cqw,56px);
+  color:var(--c-text);
+  text-shadow:none;
+  text-align:center;
+}
+#battle .result.win { color:var(--c-currency); }
+#battle .result-note { font-size:var(--fs-h); color:var(--c-text); }
+#battle .result-btns { gap:var(--gap-l); flex-wrap:wrap; justify-content:center; }
+#battle .result button { min-height:var(--btn-h); font-size:var(--fs-btn); padding:var(--gap) var(--gap-l); }
+
+@media (orientation:landscape) and (max-height:380px),(orientation:portrait) and (max-width:380px) {
+  #app > .screen:not(#home,#battle) { --inset:8px; --tap:44px; --btn-h:44px; --btn-h-primary:48px; }
+  #app #teams:not([hidden]),#app #deep:not([hidden]) { padding-block:4px; gap:4px; }
+  #app #teams :is(.team-slot,.pool-item) { padding:4px; }
+  #app .a-text b { font-size:var(--fs-btn); }
+  #app .u-card { padding-top:32px; }
+  #app #menu .m-panel { padding:var(--gap); }
+  #menu .m-card b { font-size:var(--fs-body); }
+  #app #gacha .gs-panel { gap:2px; }
+  #app #gacha .gs-char,#app #gacha .gs-banner { font-size:var(--fs-btn); }
+  #tower .tower-side,#practice .p-left { gap:4px; padding:4px; }
+  #deep .dp-grid { gap:6px; }
+  #deep .dp-head { font-size:var(--fs-sub); }
+}
+
+.n-topbar .n-title { padding:0 var(--gap); background:none; color:var(--c-text); letter-spacing:normal; }
+#app :is(.dp-head,.tower-side,.p-head) .n-tag,#app .dp-drops {
+  background:var(--c-surface-2); color:var(--c-text); border:1px solid var(--c-line); border-radius:var(--radius);
+}
+#teams .pi-top { flex-wrap:wrap; white-space:normal; gap:2px 4px; }
+#teams .pi-top b { overflow:visible; }
+#teams .teams-pool { grid-template-columns:repeat(auto-fill,minmax(164px,1fr)); }
+#stones .st-n { right:0; }
+#stones .st-shards { padding:4px; font-size:var(--fs-body); }
+#stones .st-go { padding:4px 8px; }
+#stones .st-foot { display:grid; grid-template-columns:auto auto 1fr auto; }
+#stones .st-opt { gap:4px; }
+#stones .st-opt input { margin:0; flex:none; }
+#news .nw-cats { grid-template-columns:repeat(3,minmax(0,1fr)); }
+#news .nw-cats button { padding:2px; }
+#app #deep .dp-side,#app #event .ev-panel { padding:var(--gap); gap:var(--gap); }
+#app #deep .dp-details,#app #event .ev-details {
+  flex:1 1 auto; min-height:52px; overflow-y:auto;
+  display:grid; align-content:start; gap:4px;
+}
+#deep .dp-details { grid-template-columns:auto 1fr; align-items:baseline; }
+#deep .dp-sec { letter-spacing:normal; border:none; }
+#deep .dp-effect { min-height:0; gap:4px; font-size:var(--fs-body); }
+#deep .dp-warn { font-size:var(--fs-sub); }
+#event .ev-panel { height:96%; }
+#event .ev-btns { flex-wrap:nowrap; }
+#event .ev-btns .n-btn { flex:1 1 auto; font-size:var(--fs-body); padding:4px; }
+#event .ev-btns .ev-go { order:1; }
+#event .ev-desc { display:block; }
+#battle .top .chip { min-width:44px; min-height:44px; font-size:max(12px,1.7cqw); }
+@media (orientation:landscape) and (max-height:340px),(orientation:portrait) and (max-width:340px) {
+  #app #gacha .gs-panel { inset:0 4px 0 auto; gap:2px; }
+  #app #gacha .gs-char,#app #gacha .gs-banner,#app #gacha .gs-char .rk { font-size:15px; line-height:1.2; }
+  #app #stones .st-card { padding:4px; gap:2px; }
+  #app #stones .st-foot { gap:4px; }
+  #app #tower .tower-faces { min-height:44px; }
+  #app #deep .dp-side { padding:4px; gap:4px; }
+}
+
+#teams .team-slot.filled {
+  display:grid;
+  grid-template-columns:40px minmax(0,auto);
+  align-content:center;
+  gap:2px var(--gap);
+  text-align:left;
+}
+#teams .team-slot .portrait { grid-row:span 2; }
+#teams .team-slot .pw { font-size:var(--fs-sub); }
+#practice .pt-member {
+  display:flex;
+  flex-direction:column;
+  border:1px solid var(--c-line);
+  border-radius:var(--radius);
+}
+#practice .pt-member .portrait { position:relative; flex:1; min-height:32px; }
+#practice .pt-info { position:static; padding:4px; flex-flow:row wrap; align-items:baseline; gap:2px 4px; }
+#practice .pt-info .pw { width:100%; }
+#practice .practice-team { min-height:min-content; }
+#roster .cs-name { background:rgb(11 18 38 / 90%); inset:auto 0 0; padding:4px 8px; gap:2px 6px; }
+#roster .cs-name b { font-size:var(--fs-h); }
+#roster .cs-mark { top:-5px; right:0; background:var(--c-notice); color:var(--c-on-accent); }
+#roster .cs-deep-tg { flex-wrap:wrap; gap:4px; }
+#roster .cs-deep-tg button { flex:1 0 100%; }
+#roster .cs-nav { top:30%; }
+#battle .top .chips { align-self:flex-start; }
+@media (orientation:landscape) and (max-height:340px),(orientation:portrait) and (max-width:340px) {
+  #practice .pt-info .nm,#teams .ts-name { font-size:14px; }
+  #practice .pt-info { padding:2px; }
+  #roster .cs-left { width:28%; }
+  #roster .cs-name b { font-size:var(--fs-body); }
+  #roster .cs-nav { top:24%; }
+}

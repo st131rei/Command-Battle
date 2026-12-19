@@ -36,16 +36,17 @@ export function drawEvent({ getSave, setSave, audio, now = () => Date.now(), onC
   pic.append(hp);
 
   const panel = el('div', 'ev-panel n-frame');
-  panel.append(el('div', 'ev-title', ev.name), el('div', 'ev-until', phase === 'open' ? fmtLeft(ends - now()) : `イベントは終了しました。交換所は ${fmtLeft(ends - now())}`));
-  if (phase === 'open') panel.append(el('p', 'ev-desc', ev.desc));
-  panel.append(el('div', 'ev-medals', `${ev.medal.name} ${st.medals.toLocaleString('ja-JP')}`));
+  const details = el('div', 'ev-details');
+  details.append(el('div', 'ev-title', ev.name), el('div', 'ev-until', phase === 'open' ? fmtLeft(ends - now()) : `イベントは終了しました。交換所は ${fmtLeft(ends - now())}`));
+  if (phase === 'open') details.append(el('p', 'ev-desc', ev.desc));
+  details.append(el('div', 'ev-medals', `${ev.medal.name} ${st.medals.toLocaleString('ja-JP')}`));
   const boost = Object.entries(ev.boost).map(([id, b]) => `${displayName(CHARACTERS[id])} +${Math.round(b * 100)}%`).join('・');
-  if (phase === 'open') panel.append(el('small', 'ev-boost', `メダル特効: ${boost}`));
+  if (phase === 'open') details.append(el('small', 'ev-boost', `メダル特効: ${boost}`));
   const row = el('div', 'ev-btns');
   if (phase === 'open') {
     const go = el('button', 'n-btn primary ev-go', '強敵に挑む');
     const why = canChallenge();
-    if (why) { go.disabled = true; panel.append(el('small', 'ev-why', why)); }
+    if (why) { go.disabled = true; details.append(el('small', 'ev-why', why)); }
     go.onclick = () => { audio?.playSe('se-decide'); onChallenge(ev); };
     row.append(go);
   }
@@ -56,7 +57,8 @@ export function drawEvent({ getSave, setSave, audio, now = () => Date.now(), onC
   const ex = el('button', 'n-btn', '交換所');
   ex.onclick = () => { audio?.playSe('se-tap'); onExchange(); };
   row.append(ms, ex);
-  panel.append(row, el('small', 'ev-stat', `挑戦 ${st.attempts}回・累計ダメージ ${st.damage.toLocaleString('ja-JP')}`));
+  details.append(el('small', 'ev-stat', `挑戦 ${st.attempts}回・累計ダメージ ${st.damage.toLocaleString('ja-JP')}`));
+  panel.append(details, row);
   box.replaceChildren(pic, panel);
 
   function openMissions() {

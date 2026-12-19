@@ -177,7 +177,7 @@ function setBack(fn) { const b = $('topbar-back'); b.onclick = fn || null; b.hid
 $('topbar-back').append(icon('back'));
 function goDeep(charId) {
   const ctx = { show, getSave, setSave, audio };
-  openDeep({ ...ctx, charId, onBack: () => { view = openRoster({ ...ctx, onDeep: goDeep, start: charId, onBack: toUpgrade, setBack }); } });
+  openDeep({ ...ctx, charId, setBack, onBack: () => { view = openRoster({ ...ctx, onDeep: goDeep, start: charId, onBack: toUpgrade, setBack }); } });
 }
 let view = null;   // 開いている「キャラクター強化」「覚醒石変換」(別のタブで保存されたら描き直す)
 function openTab(id) {

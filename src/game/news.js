@@ -7,6 +7,7 @@ export const newsOf = (news, cat) => (cat === 'all' ? news : news.filter(n => n.
 export const NEWS = [
   { id: '2026-12-19-fix', date: '2026-12-19', cat: 'fix', title: 'ショップの表示とBGMを直しました', body: [
     'ショップで値段が隠れることがあったのを直しました。',
+    'コスチュームにキャラの名前を出しました。',
     'ホームの曲が流れないことがあったのを直しました。',
   ] },
   { id: '2026-12-19-fx', date: '2026-12-19', cat: 'change', title: 'バトルの演出を新しくしました', body: [
@@ -14,6 +15,7 @@ export const NEWS = [
   ] },
   { id: '2026-12-19-ui', date: '2026-12-19', cat: 'change', title: '画面の見た目を新しくしました', body: [
     'ホームの配置を変えました。',
+    'ほかの画面の配置も変えました。',
     'ガチャを引く前に消費する星片と残りを確認できます。',
   ] },
   { id: '2026-12-19-tempo', date: '2026-12-19', cat: 'change', title: 'バトルのテンポが上がりました', body: [

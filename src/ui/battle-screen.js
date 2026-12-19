@@ -447,7 +447,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     if (note) r.append(el('div', 'result-note', note));
     const row = el('div', 'result-btns');
     if (onRetry) { const again = el('button', 'primary', retryLabel); again.addEventListener('click', () => onRetry()); row.append(again); }
-    row.append(home);
+    row.prepend(home);
     r.append(row);
     root.append(r);
     audio?.playBgm(shown.winner === 'draw' || !win ? 'bgm-lose' : 'bgm-win', { loop: false });

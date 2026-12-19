@@ -25,11 +25,11 @@ export function openShop({ show, getSave, setSave, audio, setBack = () => {}, on
 
   function ask(id) {
     const save = getSave(), c = COSMETICS[id], have = owns(save, id), using = inUse(save, id);
-    const forWhom = c.kind === COSTUME_KIND ? `の${displayName(CHARACTERS[c.charId])}用イラスト` : '';
+    const title = c.kind === COSTUME_KIND ? `${displayName(CHARACTERS[c.charId])}　${c.name}` : COSMETIC_KIND_NAMES[c.kind];
     const preview = sample(c);
     if (c.kind === COSTUME_KIND) preview.classList.add('costume');
     const body = [preview, el('p', 'sh-ask', have
-      ? (c.kind === 'voice' ? `「${c.name}」を持っています` : using ? `「${c.name}」${forWhom}を使っています` : `「${c.name}」${forWhom}を使いますか？`)
+      ? (c.kind === 'voice' ? `「${c.name}」を持っています` : using ? `「${c.name}」を使っています` : `「${c.name}」を使いますか？`)
       : save.candy >= c.price ? `「${c.name}」を 飴 ${c.price} で買いますか？ 飴 ${save.candy} → ${save.candy - c.price}` : `飴があと ${(c.price - save.candy).toLocaleString('ja-JP')} 足りません`)];
     const act = (label, fn, primary = false) => ({ label, primary, onClick: () => { const next = fn(getSave()); if (next !== getSave()) setSave(next); render(); } });
     const actions = have
@@ -38,7 +38,7 @@ export function openShop({ show, getSave, setSave, audio, setBack = () => {}, on
         ? [act('買う', s => { const n = buyCosmetic(s, id); if (n !== s) audio?.playSe('se-buff'); return n; }, true),
           ...(c.kind === 'voice' ? [] : [act('買って使う', s => { const n = buyCosmetic(s, id); if (n === s) return s; audio?.playSe('se-buff'); return use(n, id, true); })]), { label: 'キャンセル' }]
         : [{ label: 'もどる' }];
-    openModal({ title: COSMETIC_KIND_NAMES[c.kind], body, actions });
+    openModal({ title, body, actions });
   }
 
   function render() {
@@ -59,7 +59,13 @@ export function openShop({ show, getSave, setSave, audio, setBack = () => {}, on
       for (const id of shelfItems(save, cur)) {
         const c = COSMETICS[id], have = owns(save, id), using = inUse(save, id);
         const card = el('button', 'sh-card' + (have ? ' have' : '') + (using ? ' using' : ''));
-        card.append(sample(c), ...(c.kind === 'title' ? [] : [el('b', 'sh-name', c.name)]),   // 称号は見本が名前
+        card.append(sample(c));
+        if (c.kind !== 'title') {
+          const name = el('b', 'sh-name', c.name);
+          if (c.kind === COSTUME_KIND) name.prepend(el('small', 'sh-character', displayName(CHARACTERS[c.charId])), ' ');
+          card.append(name);
+        }
+        card.append(
           el('small', 'sh-price' + (!have && save.candy < c.price ? ' short' : ''), using ? '使用中' : have ? '持っている' : `飴 ${c.price}`));
         card.onclick = () => { audio?.playSe('se-tap'); ask(id); };
         box.append(card);
