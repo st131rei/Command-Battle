@@ -1,6 +1,6 @@
 import { mountBattle } from './battle-screen.js';
 import { inviteUrl, normalizeCode } from '../net/protocol.js';
-import { iceConfig, hostRoom, joinRoom } from '../net/peer.js';
+import { loadPeer, iceConfig, hostRoom, joinRoom } from '../net/peer.js';
 import { createHost, onGuest, onHostCommands, onHostReady, onTick, hostRemaining } from '../net/host.js';
 import { createGuest, guestHello, onHost, guestCommands, guestDraft, guestReady, guestRemaining } from '../net/guest.js';
 import { $ } from './dom.js';
@@ -169,7 +169,7 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
         screen.showTurn(r.result, () => apply(onHostReady(match, Date.now(), turn)));
       }
     };
-    iceConfig(turn()).then(ice => {
+    Promise.all([iceConfig(turn()), loadPeer()]).then(([ice]) => {
       if (ended) return;
       link = hostRoom({
         ice,
@@ -187,7 +187,7 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
         onData: msg => { if (msg?.t === 'hello' && !screen) lastHello = msg; if (!ended && !onSurrendered(msg)) apply(onGuest(match, msg, Date.now())); },
         onClose,
       });
-    });
+    }).catch(() => { if (!ended) status('接続できませんでした'); });
   } else {
     let view = createGuest(team);
     $('join-code').value = initialCode;
@@ -196,7 +196,7 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
       if (!code) { status('部屋コードは4文字です'); return; }
       $('join-go').disabled = true;
       status('接続しています…');
-      iceConfig(turn()).then(ice => {
+      Promise.all([iceConfig(turn()), loadPeer()]).then(([ice]) => {
         if (ended) return;
         link = joinRoom(code, {
           ice,
@@ -226,6 +226,10 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
           },
           onClose: why => { $('join-go').disabled = false; onClose(why); },
         });
+      }).catch(() => {
+        if (ended) return;
+        $('join-go').disabled = false;
+        status('接続できませんでした');
       });
     };
     $('join-go').disabled = false;

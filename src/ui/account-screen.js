@@ -68,7 +68,7 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
   };
   const input = (type, placeholder, value = '', max = 64) => { const i = el('input', 'ac-in'); i.type = type; i.placeholder = placeholder; i.value = value; i.maxLength = max; i.autocomplete = type === 'password' ? 'current-password' : 'username'; i.autocapitalize = 'off'; i.spellcheck = false; return i; };
 
-  function connecting(text = 'サーバーにつないでいます…') { screen('Command-Battle', el('p', 'ac-lead', text)); }
+  function connecting(text = 'サーバーにつないでいます…') { screen('Ursula Fight', el('p', 'ac-lead', text)); }
   function offline() {
     screen('通信できません', el('p', 'ac-lead', '電波を確かめてください。つながったら自動で進みます。'), button('もう一度ためす', 'primary', () => start()));
     clearTimeout(retry); retry = setTimeout(() => start(), RETRY_MS);
@@ -162,9 +162,9 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
   }
 
   // ---- 同期 ----
-  async function afterLogin() {
+  async function afterLogin(preview = false) {
     if (!info.any) { gate(); return; }
-    connecting('データを読み込んでいます…');
+    if (!preview) connecting('データを読み込んでいます…');
     let ok;
     try { ok = await openSync(); } catch (e) {
       // サーバーのデータを読めなかった。前にこの端末でこのアカウントと同期していれば、端末のセーブで遊ぶ(つながったら送る)
@@ -259,9 +259,9 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
   }
 
   // 起動: つなぐ → ログイン方法が無ければ連携画面 → 同期 → ゲームへ
-  async function start() {
+  async function start(preview = false) {
     clearTimeout(retry);
-    connecting();
+    if (!preview) connecting();
     try {
       info = await withTimeout(fb.account(), CONNECT_TIMEOUT_MS);
     } catch {
@@ -270,7 +270,7 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
       return;
     }
     if (!info.any) { gate(); return; }
-    await afterLogin();
+    await afterLogin(preview);
   }
   // 通信できないまま遊んでいた端末が、つながったとき。違うアカウントや、ほかの端末で開かれた後なら開き直す
   async function background() {

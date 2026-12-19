@@ -6,6 +6,7 @@ import { mountBattle } from './ui/battle-screen.js';
 import { createAudio, loadSettings, saveSettings } from './ui/audio.js';
 import { startOnline } from './ui/lobby.js';
 import { parseInvite } from './net/protocol.js';
+import { loadSync, canPreviewHome, canChangeSave } from './game/sync.js';
 import { loadSave, writeSave, exportSave, importSave, ownedIds, SAVE_KEY, newerSaved } from './game/save.js';
 import { openTower } from './ui/tower-screen.js';
 import { buildTowerTeam, finishTowerMatch, towerProblem } from './game/tower.js';
@@ -68,13 +69,17 @@ function updateSettings(next) {
 
 // ---- セーブデータ ----
 // 初めて開いた(まだセーブが無い)か。初めての人には更新履歴(お知らせ)を自動で開かない(2026-12-16 レビュー)
-const firstRun = (() => { try { return !storage?.getItem(SAVE_KEY); } catch { return false; } })();
+const firstRun = (() => { try { return !storage?.getItem(SAVE_KEY); } catch { return true; } })();
 let save = loadSave(storage);
 const getSave = () => save;
 // コスチューム(2026-12-16): メニューの画面の絵は、使っているコスチュームの絵にする(バトルの札は元の絵)
 setCostumeSource(id => costumeOf(save, id));
 let warnedNewer = false;
+const preview = canPreviewHome(!firstRun, loadSync(storage));
+let syncing = true;
+const canEdit = () => canChangeSave(syncing, blockedNow);
 function setSave(next) {
+  if (!canEdit()) return false;
   const prev = save;
   save = next;
   drawWallet();
@@ -86,7 +91,9 @@ function setSave(next) {
   location.reload();
 }
 // クラウドから読み込んだセーブに置き換える(送り返さない)。2026-12-16 セーブのクラウド化
+let cloudDiffers = false;
 function replaceSave(next) {
+  if (syncing) cloudDiffers = JSON.stringify(save) !== JSON.stringify(next);
   save = next;
   writeSave(storage, save);
   drawWallet();
@@ -176,13 +183,13 @@ const toUpgrade = () => openTab('upgrade');
 function setBack(fn) { const b = $('topbar-back'); b.onclick = fn || null; b.hidden = !fn; }
 $('topbar-back').append(icon('back'));
 function goDeep(charId) {
-  const ctx = { show, getSave, setSave, audio };
+  const ctx = { canEdit, show, getSave, setSave, audio };
   openDeep({ ...ctx, charId, setBack, onBack: () => { view = openRoster({ ...ctx, onDeep: goDeep, start: charId, onBack: toUpgrade, setBack }); } });
 }
 let view = null;   // 開いている「キャラクター強化」「覚醒石変換」(別のタブで保存されたら描き直す)
 function openTab(id) {
   // goGacha / goTeams: 空のときやガチャの後に、次の画面へ進むボタン用
-  const ctx = { show, getSave, setSave, audio, goGacha: () => openTab('gacha'), goTeams: () => { teamsFrom = 'upgrade'; openTab('teams'); }, needTeam: () => !activeTeam(save) };
+  const ctx = { canEdit, show, getSave, setSave, audio, goGacha: () => openTab('gacha'), goTeams: () => { teamsFrom = 'upgrade'; openTab('teams'); }, needTeam: () => !activeTeam(save) };
   view = null;
   if (id === 'gacha') openGacha(ctx);
   else if (id === 'roster') view = openRoster({ ...ctx, onDeep: DEEP_READY ? goDeep : null, onBack: toUpgrade, setBack });
@@ -394,6 +401,7 @@ function settleFriend(state, mySide, mode, surrendered = false) {
 }
 
 function startTower(n) {
+  if (!canEdit()) return;
   if (!DEEP_READY) return;
   if (busyElsewhere()) return;
   const ids = activeTeam(save);
@@ -417,6 +425,7 @@ function startTower(n) {
 }
 
 function startPractice() {
+  if (!canEdit()) return;
   // 相手は本物のキャラからランダムに3人。編成が無ければ自分もランダム(初期値)
   const isHard = hardOn();
   if (isHard && hardProblem()) return;   // 縛りに合っていない
@@ -542,6 +551,7 @@ function drawEventBadge() {
 drawEventBadge();
 // 強敵戦: 自分の編成で、強敵の残り HP から最大 maxTurns ターン。途中で閉じたら何も入らない(対戦中の印は付けない)
 function startRaid(ev) {
+  if (!canEdit()) return;
   const e = eventState(Date.now());
   if (!e || e.phase !== 'open' || e.ev.id !== ev.id) { show('event'); return; }
   const mine = myFighters();
@@ -598,7 +608,7 @@ function drawArena() {
 $('arena-tower').hidden = !DEEP_READY;
 tapGo('arena-tower', () => { if (DEEP_READY) show('tower'); });
 tapGo('arena-cpu', () => { show('practice'); });
-tapGo('arena-friends', () => { friendsFrom = 'arena'; friends.open(); });
+tapGo('arena-friends', () => { friendsFrom = 'arena'; if (canEdit()) friends.open(); });
 $('arena-online').addEventListener('click', () => {
   if (justShown()) return;
   audio.playSe('se-tap');
@@ -619,6 +629,7 @@ function loadTurn() {
 function saveTurn(t) { writeText(storage, TURN_KEY, JSON.stringify(t)); }
 // extra: フレンド対戦のときの追加(startOnline の title・onCode・onCleanup・back と、friend: { uid, me })
 function online(mode, initialCode = '', extra = {}) {
+  if (!canEdit()) return;
   const team = myOnlineFighters();
   if (busyElsewhere()) return;
   if (!team && !initialCode) {
@@ -722,9 +733,9 @@ const openFriendsTab = () => friends.reopen();
 const FRIENDS_READY = true;
 $('btn-friends').hidden = !FRIENDS_READY;
 $('btn-friends-menu').hidden = !FRIENDS_READY;
-tapGo('btn-friends-menu', () => { friendsFrom = 'menu'; friends.open(); });
+tapGo('btn-friends-menu', () => { friendsFrom = 'menu'; if (canEdit()) friends.open(); });
 $('arena-friends').hidden = !FRIENDS_READY;
-tapGo('btn-friends', () => { friendsFrom = 'home'; friends.open(); });
+tapGo('btn-friends', () => { friendsFrom = 'home'; if (canEdit()) friends.open(); });
 
 // ---- データの書き出し・読み込み ----
 $('btn-data').addEventListener('click', () => { $('data-text').value = ''; $('data-status').textContent = ''; show('data'); });
@@ -739,6 +750,7 @@ const summary = s => `星片 ${s.stones}・手持ち ${ownedIds(s).length} 体�
 // 置き換えは取り返しがつかないので、今と読み込む後の中身を並べたポップアップで確かめる(2026-12-16 レビュー)
 // 名前は今のまま(名前とパスワードのログイン名と食い違わないように。2026-12-18 レビュー)
 $('data-import').addEventListener('click', () => {
+  if (!canEdit()) return;
   const r = importSave($('data-text').value);
   if (!r.ok) { $('data-status').textContent = '読み込めませんでした: ' + r.error; return; }
   const p = document.createElement('p');
@@ -776,7 +788,7 @@ for (const k of VOLS) {
 }
 $('opt-muted').addEventListener('change', e => updateSettings({ ...settings, muted: e.target.checked }));
 $('btn-settings').addEventListener('click', openSettings);
-$('btn-account').addEventListener('click', () => { audio.playSe('se-tap'); cloud.openAccount(); });
+$('btn-account').addEventListener('click', () => { audio.playSe('se-tap'); if (canEdit()) cloud.openAccount(); });
 for (const id of ['turn-app', 'turn-key']) {
   $(id).addEventListener('change', () => saveTurn({ app: $('turn-app').value.trim(), key: $('turn-key').value.trim() }));
 }
@@ -901,11 +913,15 @@ for (const b of document.querySelectorAll('.panel .back, #rules .back, #items .b
 
 // ゲームに入る: アカウントの連携とセーブの同期が済んでから(2026-12-16 セーブのクラウド化)
 function enterGame() {
-  show('home');
-  // アプリを開いたとき、まだ読んでいないお知らせがあれば先に出す(2026-12-15)。「もどる」でホームへ
+  if (blockedNow) return;
+  $('sync-spinner').hidden = true;
+  // 同じデータなら閲覧中の画面を維持。プロフィールは認証後の名前ロックを反映する。
+  if (!preview || cloudDiffers || !$('account').hidden || !$('profile').hidden) show('home');
+  syncing = false;
+  // タップ後のホームを隠さず、未読はバッジで知らせる。
   // 初めての人には開かず、今までの分を読んだことにする(前からの変更の話は、初めての人には分からないので)
   if (firstRun) { writeText(storage, NEWS_KEY, NEWS[0].id); drawNewsBadge(); }
-  else if (unreadCount(NEWS, newsSeen()) > 0) openNews('home');
+  else drawNewsBadge();
   // 前回の対戦が途中で終わっていたら負けにする(途中切断は負け)
   {
     const p = settleStale(save);
@@ -916,6 +932,16 @@ function enterGame() {
   openInvite();
   window.addEventListener('hashchange', openInvite);
 }
-cloud.start();
+$('boot-title').onclick = () => {
+  if (!unlocked) { audio.unlock(); unlocked = true; }
+  audio.playBgm('bgm-home');
+  $('boot-title').remove();
+  $('app').inert = false;
+};
+if (preview) {
+  $('sync-spinner').hidden = false;
+  show('home');
+}
+cloud.start(preview);
 // 圏外でも絵や画面を出すため(2026-12-18)。
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

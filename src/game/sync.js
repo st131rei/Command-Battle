@@ -2,6 +2,9 @@ import { normalize, SAVE_VERSION } from './save.js';
 
 // セーブの同期(2026-12-16 セーブのクラウド化。設計: docs/superpowers/specs/2026-12-16-cloud-save-design.md)
 // クラウド(users/{uid}/private/save)が正本、端末の cb-save2 はその写し。動かせるのは最後に開いた1台だけ
+export const canPreviewHome = (hasSave, record) => hasSave && !!record;
+export const canChangeSave = (syncing, blocked) => !syncing && !blocked;
+
 export const SYNC_KEY = 'cb-sync';       // { uid, at, dirty }: 最後にクラウドと一致した時刻と、まだ送っていない変更があるか
 export const DEVICE_KEY = 'cb-device';   // 端末の印(初めて開いたときに作る)
 export const SEND_DELAY_MS = 5000;       // 最後の変更からこれだけたったら、まとめて送る

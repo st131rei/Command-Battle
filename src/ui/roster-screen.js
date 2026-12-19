@@ -20,7 +20,7 @@ const unitOf = id => ({ ...CHARACTERS[id], charId: id });
 export function openRoster({ show, getSave, setSave, audio, onDeep = null, start = null, onBack = null, setBack = () => {}, goGacha = null }) {
   let current = start && getSave().roster[start] ? start : null;   // null = 一覧
   let deepOn = true;   // ステータス欄: 深層解放の効果を入れて見るか(ON/OFF で見比べる。2026-12-17)
-  const change = next => { if (next !== getSave()) { setSave(next); audio?.playSe('se-tap'); } render(); };
+  const change = next => { if (next !== getSave()) { if (setSave(next) === false) return false; audio?.playSe('se-tap'); } render(); };
 
   // ---- 一覧 ----
   function renderList(save) {

@@ -55,7 +55,7 @@ export function openStones({ show, getSave, setSave, audio, onBack, setBack = ()
       openModal({ title: 'まとめて変換', body: p, actions: [
         { label: '砕く', primary: true, onClick: () => {
           const next = crushMany(getSave(), [...checked], keep);
-          if (next !== getSave()) { setSave(next); audio?.playSe('se-buff'); }
+          if (next !== getSave()) { if (setSave(next) === false) return false; audio?.playSe('se-buff'); }
           render();
         } },
         { label: 'キャンセル' },

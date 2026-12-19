@@ -1,6 +1,18 @@
 import { makeRoomCode, peerIdOf, validMessage } from './protocol.js';
 
-// PeerJS と TURN のアダプタ。index.html で読んだ PeerJS(window.Peer)を使う
+let loading;
+export function loadPeer() {
+  if (window.Peer) return Promise.resolve();
+  return loading ??= new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js';
+    script.integrity = 'sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR';
+    script.crossOrigin = 'anonymous';
+    script.onload = () => window.Peer ? resolve() : reject();
+    script.onerror = reject;
+    document.head.append(script);
+  }).catch(error => { loading = null; throw error; });
+}
 const STUN = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
 const PING_MS = 1000;
 const TIMEOUT_MS = 6000;

@@ -136,7 +136,7 @@ export function exportSave(save) {
 
 export function importSave(text) {
   const t = typeof text === 'string' ? text.trim() : '';
-  if (!t.startsWith(PREFIX) || t.length === PREFIX.length) return { ok: false, error: 'Command-Battle のデータではありません' };
+  if (!t.startsWith(PREFIX) || t.length === PREFIX.length) return { ok: false, error: 'Ursula Fight のデータではありません' };
   try {
     const bin = atob(t.slice(PREFIX.length));
     const json = new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(bin, c => c.charCodeAt(0)));

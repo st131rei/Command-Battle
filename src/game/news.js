@@ -5,6 +5,11 @@ export const NEWS_CATS = { feature: '新機能', event: '開催情報', fix: '�
 export const newsOf = (news, cat) => (cat === 'all' ? news : news.filter(n => n.cat === cat));
 
 export const NEWS = [
+  { id: '2026-12-19-boot', date: '2026-12-19', cat: 'change', title: '起動を速くしました', body: [
+    'ゲームの名前を「Ursula Fight」にしました。',
+    'タイトル画面を足しました。',
+    'ホームが早く出るようにしました。',
+  ] },
   { id: '2026-12-19-fix', date: '2026-12-19', cat: 'fix', title: 'ショップの表示とBGMを直しました', body: [
     'ショップで値段が隠れることがあったのを直しました。',
     'コスチュームにキャラの名前を出しました。',

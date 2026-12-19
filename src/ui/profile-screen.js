@@ -57,7 +57,7 @@ export function openProfile({ show, getSave, setSave, audio, code = () => '', na
     const saveBtn = el('button', 'n-btn primary', '保存');
     saveBtn.onclick = () => {
       const s2 = getSave();
-      setSave({ ...s2, profile: { ...s2.profile, name: locked ? s2.profile.name : clean(nameIn.value, PROFILE_NAME_MAX), comment: clean(comIn.value, COMMENT_MAX) } });
+      if (setSave({ ...s2, profile: { ...s2.profile, name: locked ? s2.profile.name : clean(nameIn.value, PROFILE_NAME_MAX), comment: clean(comIn.value, COMMENT_MAX) } }) === false) return false;
       audio?.playSe('se-tap'); msg = '保存しました'; render();
     };
     const form = el('div', 'pf-form');
@@ -68,7 +68,7 @@ export function openProfile({ show, getSave, setSave, audio, code = () => '', na
     icons.append(...(ids.length ? ids.map(x => {
       const b = el('button', 'pf-icbtn' + (x === p.icon ? ' on' : ''));
       b.append(portrait({ ...CHARACTERS[x], charId: x }, 'face'), el('span', null, `${CHARACTERS[x].rank} ${CHARACTERS[x].name}`));
-      b.onclick = () => { const s2 = getSave(); setSave({ ...s2, profile: { ...s2.profile, icon: x } }); audio?.playSe('se-tap'); msg = ''; render(); };
+      b.onclick = () => { const s2 = getSave(); if (setSave({ ...s2, profile: { ...s2.profile, icon: x } }) === false) return false; audio?.playSe('se-tap'); msg = ''; render(); };
       return b;
     }) : [el('p', 'empty', 'キャラがいません')]));
     const sec = (t, ...b) => { const d = el('section', 'rd-sec'); d.append(el('div', 'rd-sec-title', t), ...b); return d; };

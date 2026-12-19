@@ -92,7 +92,7 @@ function showRates(b) {
   document.getElementById('app').append(ov);
 }
 
-export function openGacha({ show, getSave, setSave, audio, goTeams = null, needTeam = () => false }) {
+export function openGacha({ show, getSave, setSave, audio, canEdit = () => true, goTeams = null, needTeam = () => false }) {
   cardSave = getSave;
   let list = banners(), cur = list[0];
   const drawBanner = () => {
@@ -136,6 +136,7 @@ export function openGacha({ show, getSave, setSave, audio, goTeams = null, needT
     cost(1, $('gacha-1')); cost(10, $('gacha-10'));
   };
   const go = times => {
+    if (!canEdit()) return;
     // 画面を開いたまま期間が変わっていたら、今のピックアップで引く(期間が終わったものは引かない)
     const before = cur.pickup;
     drawBanner();
@@ -144,7 +145,7 @@ export function openGacha({ show, getSave, setSave, audio, goTeams = null, needT
     if (!r.results) return;
     // 限定ガチャはイベントのミッション(限定ガチャを引く)に数える
     const ev = cur.ev ? eventOf(cur.ev) : null;
-    setSave(ev ? countGachaPulls(r.save, ev, times) : r.save);
+    if (setSave(ev ? countGachaPulls(r.save, ev, times) : r.save) === false) return false;
     $('gacha-results').replaceChildren(...r.results.map(card));
     $('gacha-results').classList.toggle('one', times === 1);
     $('gacha-result-ov').hidden = false;

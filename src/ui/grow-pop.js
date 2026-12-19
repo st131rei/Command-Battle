@@ -87,13 +87,13 @@ export function openPoints(id, { getSave, setSave, audio, onChange = () => {} })
   const step = (k, d) => {
     const sv = getSave(), next = assign(sv, id, k, d);
     if (next === sv) return false;
-    setSave(next);
+    if (setSave(next) === false) return false;
     audio?.playSe('se-tap');
     refresh();
     return assign(next, id, k, d) !== next;
   };
-  auto.onclick = () => { const sv = getSave(), next = autoAssign(sv, id); if (next !== sv) { setSave(next); audio?.playSe('se-tap'); } refresh(); };
-  reset.onclick = () => { const sv = getSave(), next = resetPoints(sv, id); if (next !== sv) { setSave(next); audio?.playSe('se-tap'); } refresh(); };
+  auto.onclick = () => { const sv = getSave(), next = autoAssign(sv, id); if (next !== sv) { if (setSave(next) === false) return false; audio?.playSe('se-tap'); } refresh(); };
+  reset.onclick = () => { const sv = getSave(), next = resetPoints(sv, id); if (next !== sv) { if (setSave(next) === false) return false; audio?.playSe('se-tap'); } refresh(); };
   box.append(head, grid);
   refresh();
   openModal({ title: 'ステータス', body: box, actions: [], onClose: () => { stopHold(); onChange(); } });
@@ -135,7 +135,7 @@ export function openLevel(id, { getSave, setSave, audio, onChange = () => {} }) 
       const before = levelOf(getSave().roster[id].exp).level;
       const next = feedCandy(getSave(), id, qty);
       if (next === getSave()) return true;
-      setSave(next); audio?.playSe('se-buff'); onChange();
+      if (setSave(next) === false) return false; audio?.playSe('se-buff'); onChange();
       const after = levelOf(next.roster[id].exp).level;
       toast(after > before ? `${CHARACTERS[id].name} が Lv ${after} になりました` : `${CHARACTERS[id].name} の経験値 +${qty * GROWTH.expPerCandy}`);
       return true;
@@ -173,7 +173,7 @@ export function openAwaken(id, { getSave, setSave, audio, onChange = () => {} })
     const ex = el('button', 'n-btn cs-ex', `聖晶 ${SHARD_PRICE[c.rank]} で覚醒石1個と交換(手持ち ${sv.shards || 0})`);
     // 覚醒に使い切れない分は交換できない(交換しても砕くと損になるので)
     ex.disabled = c.hidden || (sv.shards || 0) < SHARD_PRICE[c.rank] || have >= stonesNeeded(own);
-    ex.onclick = () => { const next = exchange(getSave(), id); if (next !== getSave()) { setSave(next); audio?.playSe('se-tap'); onChange(); draw(); } };
+    ex.onclick = () => { const next = exchange(getSave(), id); if (next !== getSave()) { if (setSave(next) === false) return false; audio?.playSe('se-tap'); onChange(); draw(); } };
     const note = el('p', 'cs-note', own.awaken >= MAX_AWAKEN ? '覚醒は最大です' : have < need ? `覚醒石があと ${need - have}個 必要です` : '');
     note.classList.toggle('ng', own.awaken < MAX_AWAKEN && have < need);
     box.replaceChildren(cmp, mat, row, ex, note);
@@ -187,7 +187,7 @@ export function openAwaken(id, { getSave, setSave, audio, onChange = () => {} })
       if (goBtn.max || goBtn.have < goBtn.need) return false;
       const next = awakenTo(getSave(), id, target);
       if (next === getSave()) return false;
-      setSave(next); audio?.playSe('se-buff'); onChange();
+      if (setSave(next) === false) return false; audio?.playSe('se-buff'); onChange();
       toast(`${c.name} が覚醒 ${target} になりました`);
       return true;
     } },

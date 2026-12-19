@@ -9,7 +9,7 @@ import { $, el } from './dom.js';
 const unitOf = id => ({ ...CHARACTERS[id], charId: id });
 
 // 編成画面。3つの枠のうち1つを編集し、3人そろって正しければその場で保存する
-export function openTeams({ show, getSave, setSave, audio, goGacha = null }) {
+export function openTeams({ show, getSave, setSave, audio, canEdit = () => true, goGacha = null }) {
   let slot = activeSlot(getSave());
   let draft = teamsOf(getSave())[slot] ? [...teamsOf(getSave())[slot]] : [];
   let msg = '';
@@ -19,6 +19,7 @@ export function openTeams({ show, getSave, setSave, audio, goGacha = null }) {
   const load = s => { slot = s; draft = teamsOf(getSave())[s] ? [...teamsOf(getSave())[s]] : []; msg = ''; };
 
   function toggle(id) {
+    if (!canEdit()) return;
     if (draft.includes(id)) draft = draft.filter(x => x !== id);
     else if (draft.length < 3) draft = [...draft, id];
     else { msg = '3人まで。外してから入れてください'; render(); return; }
@@ -27,7 +28,7 @@ export function openTeams({ show, getSave, setSave, audio, goGacha = null }) {
       const err = teamError(getSave(), draft);
       if (err) msg = err;
       else {
-        setSave(setTeam(getSave(), slot, draft));
+        if (setSave(setTeam(getSave(), slot, draft)) === false) return false;
         msg = '保存しました';
       }
     } else msg = '';
@@ -85,7 +86,7 @@ export function openTeams({ show, getSave, setSave, audio, goGacha = null }) {
     return e;
   }
 
-  $('teams-use').onclick = () => { setSave(setActive(getSave(), slot)); msg = ''; render(); };
+  $('teams-use').onclick = () => { if (setSave(setActive(getSave(), slot)) === false) return false; msg = ''; render(); };
   render();
   show('teams');
 }

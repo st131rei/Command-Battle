@@ -13,6 +13,8 @@ if '<script type="importmap">' in html:
     html = re.sub(r'<script type="importmap">[\s\S]*?</script>', lambda _: tag, html)
 else:
     html = html.replace('  <script type="module" src="src/main.js', f'  {tag}\n  <script type="module" src="src/main.js', 1)
+# CSS の版の印も main.js にそろえる(2026-12-19: そろっていなくて、古い CSS が出ることがあった)
+html = re.sub(r'(href="(?:style|ui)\.css)\?v=[0-9a-z]+', lambda m: f'{m.group(1)}?v={v}', html)
 open('index.html', 'w', encoding='utf-8', newline='\n').write(html)
 urls = ['./', 'index.html', 'manifest.webmanifest', f'style.css?v={v}', f'ui.css?v={v}', *imports.values()]
 for folder in ('assets/chars', 'assets/ui', 'assets/icons'):
