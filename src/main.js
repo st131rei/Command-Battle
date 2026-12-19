@@ -1,53 +1,65 @@
 import { createSaveGateway } from './ui/save-gateway.js';
 import { createNav } from './ui/nav.js';
-import { refreshHomeTeam, setTeamWarning } from './ui/home-team.js';
+import { setTeamWarning } from './ui/home-team.js';
 import { createBattle } from './battle/state.js';
 import { CHARACTERS } from './data/characters.js';
 import { createSession, submit, tick, remainingMs, restartTimer } from './battle/session.js';
 import { mountBattle } from './ui/battle-screen.js';
-import { mountAmbient } from './ui/ambient.js';
 import { createAudio, loadSettings, saveSettings } from './ui/audio.js';
-import { startOnline } from './ui/lobby.js';
 import { parseInvite } from './net/protocol.js';
 import { loadSync, canPreviewHome, canChangeSave } from './game/sync.js';
-import { loadSave, exportSave, importSave, ownedIds, SAVE_KEY } from './game/save.js';
+import { loadSave, SAVE_KEY } from './game/save.js';
 import { TOWER } from './data/tower.js';
-import { openTower } from './ui/tower-screen.js';
 import { buildTowerTeam, finishTowerMatch, towerProblem } from './game/tower.js';
 import { settleBattle, startMatch, settlePending, clearMatch, matchLive } from './game/outcome.js';
 import { cpuCommands } from './battle/ai.js';
 import { CPU_MAX, cpuLevel, buildCpuTeam } from './game/cpu.js';
 import { cpuWord, practiceLevel, practiceStoneMult, unlocksHard } from './game/practice.js';
-import { byPower, powerOfStats } from './game/power.js';
-import { rulebook } from './ui/rulebook.js';
-import { NEWS as ALL_NEWS, NEWS_CATS, newsOf, unreadCount } from './game/news.js';
+import { powerOfStats } from './game/power.js';
 import { recordBattle, resultOf, rankText, rankOf } from './game/profile.js';
-import { openProfile, profileBadge } from './ui/profile-screen.js';
+import { profileBadge } from './ui/profile-screen.js';
 import { createFriends } from './ui/friends-screen.js';
 import { createCloud } from './ui/account-screen.js';
 import { addResult, sendInvite, watchInvite, dropInvite } from './net/firebase.js';
 import { pairId, winnerUid, INVITE_MS } from './game/friends.js';
 import { HARD_RULES, hardRule } from './game/hard.js';
 import { aliveUnits } from './battle/state.js';
-import { openGacha } from './ui/gacha-screen.js';
-import { openRoster } from './ui/roster-screen.js';
-import { openDeep } from './ui/deep-screen.js';
-import { openStones } from './ui/stones-screen.js';
-import { openShop } from './ui/shop-screen.js';
 import { EVENTS } from './data/events.js';
-import { fmtLeft, drawEvent as drawEventScreen, exchangeTab } from './ui/event-screen.js';
+import { fmtLeft } from './ui/event-screen.js';
 import { missionStatus, eventState, evSave, bossFighter, bossHpLeft, settleAttempt } from './game/event.js';
-import { cosmeticStyle, cosmeticsOf, titleText, hasVoice, costumeOf } from './game/shop.js';
-import { COSMETICS } from './data/cosmetics.js';
-import { openTeams } from './ui/team-screen.js';
+import { titleText, hasVoice, costumeOf } from './game/shop.js';
 import { portrait, setCostumeSource } from './ui/portrait.js';
-import { icon, awakenStone } from './ui/icons.js';
+import { icon } from './ui/icons.js';
 import { openModal, closeModals } from './ui/modal.js';
 import { onLongPress, showCharDetail } from './ui/char-detail.js';
 import { homeLinesOf, homeCharId, pickLine, homeVoiceCue } from './game/home.js';
 import { activeTeam, activeSlot, fightersOf, onlineFightersOf, randomTeam } from './game/teams.js';
-import { $, el, amounts, coin } from './ui/dom.js';
+import { $, el, amounts } from './ui/dom.js';
 import { readText, writeText } from './game/prefs.js';
+import homeScreen from './ui/screens/home.js';
+import upgradeScreen from './ui/screens/upgrade.js';
+import gachaScreen from './ui/screens/gacha.js';
+import arenaScreen from './ui/screens/arena.js';
+import shopScreen from './ui/screens/shop.js';
+import rosterScreen from './ui/screens/roster.js';
+import deepScreen from './ui/screens/deep.js';
+import teamsScreen from './ui/screens/teams.js';
+import stonesScreen from './ui/screens/stones.js';
+import practiceScreen from './ui/screens/practice.js';
+import towerScreen from './ui/screens/tower.js';
+import eventScreen from './ui/screens/event.js';
+import menuScreen from './ui/screens/menu.js';
+import profileScreen from './ui/screens/profile.js';
+import newsScreen, { drawNewsBadge } from './ui/screens/news.js';
+import friendsScreen from './ui/screens/friends.js';
+import itemsScreen from './ui/screens/items.js';
+import rulesScreen from './ui/screens/rules.js';
+import settingsScreen, { bindSettings } from './ui/screens/settings.js';
+import creditsScreen from './ui/screens/credits.js';
+import dataScreen, { bindData } from './ui/screens/data.js';
+import accountScreen from './ui/screens/account.js';
+import lobbyScreen from './ui/screens/lobby.js';
+import battleScreen from './ui/screens/battle.js';
 
 // 公開の直後は、ブラウザが古い index.html と新しいプログラムを混ぜて読むことがある。画面の部品が足りなければ1回だけ読み込み直す
 if (!$('topbar') || !$('arena') || !$('btn-friends-menu') || !$('deep') || !$('upgrade') || !$('event') || !$('account') || !$('tower') || !$('arena-tower') || !$('arena-event')) {
@@ -118,84 +130,41 @@ window.addEventListener('storage', onStorage);
 // ---- 画面とタブ ----
 const ctx = {
   canEdit, getSave, setSave, audio,
+  storage, cloud, get nav() { return nav; }, get friends() { return friends; },
+  get deepReady() { return DEEP_READY; },
+  get settings() { return settings; }, updateSettings, loadTurn, saveTurn,
+  renderHomeChar, renderHomeProfile, renderHomeTeam, renderPracticeTeam,
+  drawArena, showTeam, startTower, startRaid, openCpuBattle,
+  get liveTimer() { return liveTimer; }, get blocked() { return blockedNow; },
   goGacha: () => nav.tab('gacha'), goTeams: () => nav.go('teams'),
   needTeam: () => !activeTeam(save),
 };
-function screen(id, title, root, open) {
-  return { id, title, root, tabbar: true, open };
-}
 const screens = {
-  home: screen('home', '', true, () => {
-    renderHomeProfile();
-    friends.countRequests();
-    renderHomeTeam();
-    $('home').style.background = cosmeticStyle(save, 'bg');
-    return { refresh() { renderHomeProfile(); refreshHomeTeam($('home-team'), renderHomeTeam); } };
-  }),
-  upgrade: screen('upgrade', '強化・編成', true, drawUpgrade),
-  gacha: screen('gacha', 'ガチャ', true, (_, ctx) => openGacha(ctx)),
-  arena: screen('arena', 'バトル', true, () => {
-    drawArena();
-    return { refresh() {} }; // 外部保存で入口の表示を初期化しない
-  }),
-  shop: screen('shop', 'ショップ', true, ({ tab }, ctx) => {
-    const ex = exchangeTab({ deepReady: DEEP_READY, getSave, setSave, audio });
-    return openShop({ ...ctx, tab, extraTabs: ex ? [ex] : [] });
-  }),
-  roster: screen('roster', 'キャラクター強化', false, (params, ctx) => openRoster({
-    ...ctx, start: params.start,
-    onDeep: DEEP_READY ? charId => {
-      params.start = charId;
-      nav.go('deep', { charId });
-    } : null,
-  })),
-  deep: screen('deep', '深層解放', false, ({ charId }, ctx) => {
-    const draw = () => openDeep({ ...ctx, charId, onBack: nav.back });
-    draw();
-    return { refresh(next) {
-      if (next.roster[charId]) draw();
-      else nav.back(); // roster は未所持の start を一覧に戻す
-    } };
-  }),
-  teams: screen('teams', 'チーム編成', false, (_, ctx) => openTeams(ctx)),
-  stones: screen('stones', '覚醒石変換', false, (_, ctx) => openStones(ctx)),
-  practice: screen('practice', '通常戦', false, renderPracticeTeam),
-  tower: screen('tower', '深層の塔', false, (_, ctx) => openTower({
-    ...ctx, onChallenge: startTower, onTeams: ctx.goTeams,
-  })),
-  event: screen('event', 'イベント', false, drawEvent),
-  menu: panel('menu', drawMenu),
-  profile: panel('profile', openMyProfile),
-  news: panel('news', openNews),
-  friends: panel('friends', () => { friends.open(); }),
-  items: panel('items', openItems),
-  rules: panel('rules', openRules),
-  settings: panel('settings', openSettings),
-  credits: panel('credits', () => { openCredits(); }),
-  data: panel('data', () => {
-    $('data-text').value = '';
-    $('data-status').textContent = '';
-    return { refresh() {} };
-  }),
-  account: panel('account', () => ({ refresh() {} })),
-  lobby: panel('lobby', openLobby),
-  battle: panel('battle', ({ online, cpu }) => {
-    const match = online || openCpuBattle(cpu);
-    const timer = liveTimer;
-    return {
-      refresh() {}, // 外部保存で対戦を初期化しない
-      close() {
-        clearInterval(timer);
-        match.close();
-        if (blockedNow) audio.stopBgm();
-        else audio.playBgm('bgm-home');
-      },
-    };
-  }),
+  home: homeScreen,
+  upgrade: upgradeScreen,
+  gacha: gachaScreen,
+  arena: arenaScreen,
+  shop: shopScreen,
+  roster: rosterScreen,
+  deep: deepScreen,
+  teams: teamsScreen,
+  stones: stonesScreen,
+  practice: practiceScreen,
+  tower: towerScreen,
+  event: eventScreen,
+  menu: menuScreen,
+  profile: profileScreen,
+  news: newsScreen,
+  friends: friendsScreen,
+  items: itemsScreen,
+  rules: rulesScreen,
+  settings: settingsScreen,
+  credits: creditsScreen,
+  data: dataScreen,
+  account: accountScreen,
+  lobby: lobbyScreen,
+  battle: battleScreen,
 };
-function panel(id, open) {
-  return { id, title: '', root: false, tabbar: false, open };
-}
 const nav = createNav({ screens, render, ctx, canNavigate: id => !blockedNow || id === 'account' });
 const onTabScreen = () => screens[nav.current()?.id]?.tabbar;
 // 上の帯の数(星片・飴)。お金が動く所の後でも呼ぶ
@@ -206,49 +175,36 @@ function drawWallet() {
 // 画面を出した時刻。出した直後の押し(2回押しの2回目)を、新しい画面のボタンが拾わないように
 let shownAt = 0;
 const justShown = () => Date.now() - shownAt < 350;
-let arenaAmbient;
-function render({ id, title, tabbar: tabbed }, state) {
+let hideScreen;
+function render({ id, title, tabbar: tabbed, show, homeBar, neon = true, invites = tabbed }, state) {
   closeModals();
   for (const o of document.querySelectorAll('.cd-overlay')) o.remove();   // ガチャ詳細・キャラ詳細の重ね表示も閉じる
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
 
   shownAt = Date.now();
   $('app').classList.toggle('tabbed', tabbed);
-  $('app').classList.toggle('neon', id !== 'battle');
+  $('app').classList.toggle('neon', neon);
   $('tabbar').hidden = !tabbed;
   $('topbar').hidden = !tabbed;
   $('topbar-title').textContent = title;
   setBack(state.canBack ? () => { audio.playSe('se-tap'); nav.back(); } : null);
-  $('menu-btn').hidden = !tabbed || id === 'home';
-  $('btn-news').hidden = $('btn-home-menu').hidden = id !== 'home';
-  $('home-profile').hidden = id !== 'home';          // ホームだけ、上の帯の左にプロフィール
+  $('menu-btn').hidden = !tabbed || !!homeBar;
+  $('btn-news').hidden = $('btn-home-menu').hidden = !homeBar;
+  $('home-profile').hidden = !homeBar;          // ホームだけ、上の帯の左にプロフィール
   drawWallet();
   const tab = tabbed ? state.tab : null;
   for (const b of $('tabbar').querySelectorAll('button')) b.classList.toggle('on', b.dataset.tab === tab);
 
-
   // 対戦の申し込みは、タブの画面とフレンドの画面でだけ出す(対戦中などに残らないように)
-  if (!tabbed && id !== 'friends') { try { friends.hideInvite(); } catch { /* 起動直後はまだ無い */ } }
+  if (!invites) { try { friends.hideInvite(); } catch { /* 起動直後はまだ無い */ } }
 
-  if (id === 'arena') {
+  // メニューから戻るときも、保持した画面の表示だけは再開する。
+  hideScreen?.();
+  hideScreen = show?.(ctx);
 
-    arenaAmbient ??= mountAmbient($('app'), {
-      image: 'assets/ui/bg-arena.jpg', ratio: 1600 / 900,
-      lights: [[7.5, 22, 4.2], [14.6, 30, 5.4], [24, 38, 3.7]],
-      fog: true, motes: 20,
-    });
-  } else {
-    arenaAmbient?.stop();
-    arenaAmbient = null;
-  }
-
-  if (id === 'home') renderHomeChar();
-  if (id === 'battle') $('battle').style.background = cosmeticStyle(save, 'mat');
 }
 // 深層解放(2026-12-15): 高難度コンテンツ(深層の雫が手に入る)と一緒に公開するまで隠す
 const DEEP_READY = true;   // dev だけ true(開発用サイトで見るため。main にマージするときは false に戻す)
-// 深層解放・深層の塔のお知らせ(deep: true)は DEEP_READY のときだけ出す(本番で隠している機能を案内しないように)
-const NEWS = ALL_NEWS.filter(n => DEEP_READY || !n.deep);
 
 // 上の帯のタイトルの左の戻る矢印(2026-12-15)。fn が null なら隠す
 function setBack(fn) { const b = $('topbar-back'); b.onclick = fn || null; b.hidden = !fn; }
@@ -556,16 +512,6 @@ document.addEventListener('pointerdown', () => {
 $('btn-practice').addEventListener('click', startPractice);
 $('practice-teams').addEventListener('click', () => { audio.playSe('se-tap'); nav.go('teams'); });
 
-// メニューの札の絵: プロフィールは自分のアイコンのキャラ
-function drawMenu() {
-  const pic = (id, c) => $(id).querySelector('.m-pic').replaceChildren(...(c ? [portrait({ ...CHARACTERS[c], charId: c }, 'bust')] : []));
-  const shown = Object.keys(CHARACTERS).filter(id => !CHARACTERS[id].hidden);
-  const owned = ownedIds(save).filter(id => !CHARACTERS[id].hidden);
-  pic('btn-profile', save.profile.icon || owned[0] || shown[0]);
-  // フレンドの札は、プロフィールの絵と見分けられるようにアイコン(2026-12-16 レビュー)
-}
-// 強化・編成の入口: 左にキャラ(手持ちからランダム)、右に「キャラクター強化」「チーム編成」の札と「覚醒石変換」
-let upgradeSpeaker;
 function setBadge(id, count) {
   const badge = $(id);
   badge.hidden = !count;
@@ -581,11 +527,6 @@ function showTeam(card) {
   const box = card.id === 'up-teams' ? card.querySelector('.a-pic') : status;
   if (box !== status) box.replaceChildren();
   if (ids) box.prepend(...faces(ids));
-}
-// イベント(2026-12-16): 強敵戦・ミッション・交換所。開催していなければ一言だけ
-function drawEvent() {
-  drawEventScreen({ getSave, setSave, audio, onChallenge: startRaid, onExchange: () => nav.go('shop', { tab: 'exchange' }),
-    canChallenge: () => (activeTeam(save) ? '' : '編成がありません。「強化・編成」でチームを組んでください') });
 }
 // ホームとバトルのイベントの札: 開催中・交換所だけ・開催予定
 function drawEventBadge() {
@@ -640,19 +581,6 @@ function startRaid(ev) {
     surrenderText: '挑戦をやめますか？ ここまでのダメージは強敵に残ります',
     onEnd: settleRaid, onSurrender: settleRaid,
   });
-}
-function drawUpgrade() {
-  const shown = Object.keys(CHARACTERS).filter(id => !CHARACTERS[id].hidden);
-  const owned = ownedIds(save).filter(id => !CHARACTERS[id].hidden);
-  const pool = owned.length ? owned : shown;
-  upgradeSpeaker ??= pool[Math.floor(Math.random() * pool.length)];
-  const put = (box, c) => box.replaceChildren(...(c ? [portrait({ ...CHARACTERS[c], charId: c }, 'bust')] : []));
-  put($('upgrade-pic'), upgradeSpeaker);
-  $('upgrade-speaker').textContent = CHARACTERS[upgradeSpeaker].name;
-  const strongest = byPower(save).find(id => !CHARACTERS[id].hidden);
-  put($('up-roster').querySelector('.a-pic'), strongest);
-  $('up-roster').querySelector('small').textContent = `手持ち ${owned.length}人`;
-  showTeam($('up-teams'));
 }
 tapGo('up-roster', () => { nav.go('roster'); });
 tapGo('up-teams', () => { nav.go('teams'); });
@@ -711,20 +639,6 @@ function online(mode, initialCode = '', extra = {}) {
   } };
   nav.go('lobby', params);
   return params.session;
-}
-
-function openLobby(params) {
-  // 対戦開始時だけ通信を引き継ぐ。取消・強制退出時はここで閉じる。
-  let transferred = false;
-  const session = startOnline(params.mode, {
-    ...params.options, back: nav.back,
-    onBattle() {
-      transferred = true;
-      nav.replace('battle', { online: session });
-    },
-  });
-  params.session = session;
-  return { refresh() {}, close() { if (!transferred) session.close(); } };
 }
 
 // ---- フレンド(2026-12-14) ----
@@ -811,33 +725,7 @@ tapGo('btn-friends-menu', () => { if (canEdit()) nav.go('friends'); });
 $('arena-friends').hidden = !FRIENDS_READY;
 tapGo('btn-friends', () => { if (canEdit()) nav.go('friends'); });
 
-// ---- データの書き出し・読み込み ----
-$('btn-data').addEventListener('click', () => nav.go('data'));
-$('data-export').addEventListener('click', async () => {
-  const box = $('data-text');
-  box.value = exportSave(save);
-  box.select();
-  try { await navigator.clipboard.writeText(box.value); $('data-status').textContent = 'コピーしました'; }
-  catch { $('data-status').textContent = '表示された文字をすべてコピーして保存してください'; }
-});
-const summary = s => `星片 ${s.stones}・手持ち ${ownedIds(s).length} 体・飴 ${s.candy} 個`;
-// 置き換えは取り返しがつかないので、今と読み込む後の中身を並べたポップアップで確かめる(2026-12-16 レビュー)
-// 名前は今のまま(名前とパスワードのログイン名と食い違わないように。2026-12-18 レビュー)
-$('data-import').addEventListener('click', () => {
-  if (!canEdit()) return;
-  const r = importSave($('data-text').value);
-  if (!r.ok) { $('data-status').textContent = '読み込めませんでした: ' + r.error; return; }
-  const p = document.createElement('p');
-  p.replaceChildren(...amounts(`今のデータ(${summary(save)})を、読み込むデータ(${summary(r.save)})に置き換えます。今のデータは消えます。`));
-  openModal({ title: 'データを置き換える', body: p, actions: [
-    { label: '置き換える', primary: true, onClick: () => {
-      if (!setSave({ ...r.save, profile: { ...r.save.profile, name: save.profile.name || r.save.profile.name } }, true).ok) return;
-      $('data-status').replaceChildren(...amounts(`読み込みました(${summary(r.save)})`));
-    } },
-    { label: 'キャンセル' },
-  ] });
-});
-
+bindData(ctx);
 
 // 招待リンクで開かれたとき: 通信設定を保存し、アドレス欄から鍵を消してから参加画面へ
 function openInvite() {
@@ -849,135 +737,19 @@ function openInvite() {
   if (inv.room && onTabScreen()) online('join', inv.room);
 }
 
-// ---- 設定 ----
-const VOLS = ['bgm', 'se', 'voice'];
-function openSettings() {
-  for (const k of VOLS) $(`vol-${k}`).value = Math.round(settings[k] * 100);
-  $('opt-muted').checked = settings.muted;
-  const t = loadTurn();
-  $('turn-app').value = t.app;
-  $('turn-key').value = t.key;
-}
-for (const k of VOLS) {
-  $(`vol-${k}`).addEventListener('input', e => updateSettings({ ...settings, [k]: Number(e.target.value) / 100 }));
-  $(`vol-${k}`).addEventListener('change', () => { if (k === 'se') audio.playSe('se-tap'); });
-}
-$('opt-muted').addEventListener('change', e => updateSettings({ ...settings, muted: e.target.checked }));
-$('btn-settings').addEventListener('click', () => nav.go('settings'));
-$('btn-account').addEventListener('click', () => { audio.playSe('se-tap'); if (canEdit()) cloud.openAccount(); });
-for (const id of ['turn-app', 'turn-key']) {
-  $(id).addEventListener('change', () => saveTurn({ app: $('turn-app').value.trim(), key: $('turn-key').value.trim() }));
-}
+bindSettings(ctx);
 
-function openMyProfile() {
-  openProfile({ getSave, setSave, audio, code: () => friends.myCode(), nameLocked: () => cloud.nameLocked() });
-}
 $('btn-profile').addEventListener('click', () => nav.go('profile'));
 tapGo('home-profile', () => nav.go('profile'));
 function renderHomeProfile() { $('home-profile').replaceChildren(profileBadge(save.profile, rankOf(save.playerExp).rank, titleText(save))); }
 
 // 持ち物(2026-12-14): 石・飴・聖晶と、キャラごとの覚醒石
 $('btn-items').addEventListener('click', () => nav.go('items'));
-function openItems() {
-  const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-  const item = (cls, name, n, note) => { const d = mk('div', 'it-item ' + cls); d.append(mk('span', 'it-name', name), ['stone', 'candy'].includes(cls) ? coin(name, n) : mk('b', null, n.toLocaleString('ja-JP')), mk('small', null, note)); return d; };
-  const stones = save.awakenStones || {};
-  $('it-main').replaceChildren(
-    item('stone', '星片', save.stones, 'ガチャ'),
-    item('candy', '飴', save.candy, 'Lv強化'),
-    item('shard', '聖晶', save.shards || 0, '覚醒石と交換'),
-    item('awk', '覚醒石(合計)', Object.values(stones).reduce((a, n) => a + n, 0), '覚醒・聖晶への変換'),
-    item('look', '見た目', cosmeticsOf(save).owned.filter(id => Object.hasOwn(COSMETICS, id)).length, '称号・背景・プレイマット'));
-  const ids = Object.keys(CHARACTERS).filter(id => !CHARACTERS[id].hidden && (stones[id] || save.roster[id]))
-    .sort((a, b) => (stones[b] || 0) - (stones[a] || 0) || CHARACTERS[a].name.localeCompare(CHARACTERS[b].name, 'ja'));
-  $('it-list').replaceChildren(...(ids.length ? ids.map(id => {
-    const c = CHARACTERS[id], row = mk('div', 'it-row' + (stones[id] ? '' : ' none'));
-    row.append(awakenStone(id), mk('span', 'rk ' + c.rank.toLowerCase(), c.rank), mk('span', 'it-nm', c.name), mk('b', null, `${stones[id] || 0}個`));
-    return row;
-  }) : [mk('p', 'empty', '覚醒石がありません')]));
-}
 $('btn-rules').addEventListener('click', () => nav.go('rules'));
-function openRules() {
-  const book = rulebook(), tabs = $('rb-tabs'), body = $('rb-body');
-  const open = ch => {
-    for (const b of tabs.children) b.classList.toggle('on', b.dataset.id === ch.id);
-    body.replaceChildren(...ch.blocks.flatMap(b => {
-      const h = document.createElement('div'); h.className = 'gd-h'; h.textContent = b.h;
-      return [h, ...b.p.map(t => { const p = document.createElement('p'); p.textContent = '・' + t; return p; })];
-    }));
-    body.scrollTop = 0;
-  };
-  tabs.replaceChildren(...book.map(ch => {
-    const b = document.createElement('button'); b.textContent = ch.title; b.dataset.id = ch.id; b.onclick = () => open(ch); return b;
-  }));
-  open(book[0]);
-  fadeTabs(tabs);
-}
-// タブの列に続きがあるときだけ、下の端をぼかす(一番下まで来たら外す)
-function fadeTabs(box) {
-  const f = () => box.classList.toggle('more', box.scrollHeight - box.scrollTop - box.clientHeight > 2);
-  box.onscroll = f; f();
-}
-// ---- お知らせ(更新履歴)。最後に開いたときの先頭の id を覚えて、新しいものに印を付ける ----
-const NEWS_KEY = 'cb-news-seen';
-const newsSeen = () => readText(storage, NEWS_KEY);
-function drawNewsBadge() {
-  const n = unreadCount(NEWS, newsSeen());
-  for (const b of [$('news-badge'), $('menu-news-badge')]) { b.hidden = !n; b.textContent = String(n); }
-}
-function openNews() {
-  const unread = unreadCount(NEWS, newsSeen());
-  writeText(storage, NEWS_KEY, NEWS[0].id);   // 覚えられなくても読める
-  drawNewsBadge();
-  const tabs = $('news-tabs'), body = $('news-body'), cats = $('news-cats');
-  const fresh = new Set(NEWS.slice(0, unread).map(n => n.id));
-  const newMark = () => { const t = document.createElement('span'); t.className = 'nw-new'; t.textContent = 'new!!'; return t; };
-  const tag = cat => { const t = document.createElement('span'); t.className = `nw-tag c-${cat}`; t.textContent = NEWS_CATS[cat]; return t; };
-  const open = n => {
-    for (const b of tabs.children) b.classList.toggle('on', b.dataset.id === n.id);
-    const h = document.createElement('div'); h.className = 'gd-h'; if (fresh.has(n.id)) h.append(newMark()); h.append(tag(n.cat), ` ${n.date.replace(/-/g, '/')}  ${n.title}`);
-    body.replaceChildren(h, ...n.body.map(t => { const p = document.createElement('p'); p.textContent = '・' + t; return p; }));
-    body.scrollTop = 0;
-  };
-  // 種類で絞る(すべて・新機能・開催情報・バグ修正・仕様変更)
-  const pick = cat => {
-    for (const b of cats.children) b.classList.toggle('on', b.dataset.cat === cat);
-    const list = newsOf(NEWS, cat);
-    tabs.replaceChildren(...list.map(n => {
-      const b = document.createElement('button'); b.dataset.id = n.id; b.onclick = () => { audio.playSe('se-tap'); open(n); };
-      // 1行目: new!!・種類・日付、2行目: 題(長ければ2行まで)
-      const top = document.createElement('span'); top.className = 'nw-top';
-      if (fresh.has(n.id)) { b.classList.add('new'); top.append(newMark()); }
-      const date = document.createElement('small'); date.textContent = n.date.slice(5).replace('-', '/');
-      top.append(tag(n.cat), date);
-      const title = document.createElement('span'); title.className = 'nw-title'; title.textContent = n.title;
-      b.append(top, title);
-      return b;
-    }));
-    if (list.length) open(list[0]);
-    else { const p = document.createElement('p'); p.className = 'nw-empty'; p.textContent = cat === 'event' ? '今、開催中のものはありません。' : 'この種類のお知らせはありません'; body.replaceChildren(p); }
-  };
-  cats.replaceChildren(...['all', ...Object.keys(NEWS_CATS)].map(cat => {
-    const b = document.createElement('button'); b.dataset.cat = cat; b.textContent = cat === 'all' ? 'すべて' : NEWS_CATS[cat];
-    if (newsOf(NEWS, cat).some(n => fresh.has(n.id))) b.classList.add('new');
-    b.onclick = () => { audio.playSe('se-tap'); pick(cat); };
-    return b;
-  }));
-  pick('all');
-  fadeTabs(tabs);
-}
 tapGo('btn-news', () => { nav.go('news'); });
 $('btn-news-menu').addEventListener('click', () => nav.go('news'));
-drawNewsBadge();
+drawNewsBadge(ctx);
 $('btn-credits').addEventListener('click', () => nav.go('credits'));
-async function openCredits() {
-  const box = $('credits-text');
-  box.textContent = '読み込み中…';
-  try {
-    const r = await fetch('assets/credits.txt', { cache: 'no-cache' });
-    box.textContent = r.ok ? await r.text() : 'なし';
-  } catch { box.textContent = 'なし'; }
-}
 
 for (const b of document.querySelectorAll('.screen .back')) b.addEventListener('click', nav.back);
 
@@ -990,8 +762,7 @@ function enterGame() {
   syncing = false;
   // タップ後のホームを隠さず、未読はバッジで知らせる。
   // 初めての人には開かず、今までの分を読んだことにする(前からの変更の話は、初めての人には分からないので)
-  if (firstRun) { writeText(storage, NEWS_KEY, NEWS[0].id); drawNewsBadge(); }
-  else drawNewsBadge();
+  drawNewsBadge(ctx, firstRun);
   // 前回の対戦が途中で終わっていたら負けにする(途中切断は負け)
   {
     const p = settleStale(save);
