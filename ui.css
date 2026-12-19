@@ -103,11 +103,24 @@ body { font-variant-numeric: tabular-nums; }
 .h-bubble.pop { animation: n-pop .2s ease-out; }
 /* ===== バトルの入口(arena) ===== */
 /* 2026-12-19 ユーザーの指示: 左に縦長の通常戦、右上に深層の塔とイベント、右下に横長のフレンド戦 */
-#arena:not([hidden]) { display:grid; grid-template-rows:minmax(0,1fr); }
-.arena-grid { display:grid; grid-template-columns:42% repeat(2,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); grid-template-areas:'cpu tower event' 'cpu friends friends'; gap:var(--gap-l); }
+#app.tabbed:has(> #arena:not([hidden])) {
+  background:linear-gradient(#03071899, transparent 26% 74%, #030718aa),
+    var(--c-bg) url(assets/ui/bg-arena.jpg) center / cover no-repeat;
+}
+#arena:not([hidden]) { display:grid; grid-template-rows:minmax(0,1fr); place-items:center end; }
+.arena-grid {
+  display:grid;
+  width:min(72%,640px);
+  height:min(78%,calc(100% - 32px));
+  grid-template-columns:40% repeat(2,minmax(0,1fr));
+  grid-template-rows:repeat(2,minmax(0,1fr));
+  grid-template-areas:'cpu tower event' 'cpu friends friends';
+  gap:16px;
+}
 .arena-grid:has(#arena-tower[hidden]) { grid-template-areas:'cpu event event' 'cpu friends friends'; }
 #arena-cpu { grid-area:cpu; } #arena-tower { grid-area:tower; } #arena-event { grid-area:event; } #arena-friends { grid-area:friends; }
-#arena .a-pic { background:center / cover no-repeat; }
+#arena .a-pic { background:center / cover no-repeat; filter:brightness(.8) saturate(.85); }
+#arena .a-card:is(:active,:focus-visible) .a-pic { filter:none; }
 #arena-cpu .a-pic { background-image:url(assets/ui/arena-cpu.jpg); }
 #arena-tower .a-pic { background-image:url(assets/ui/arena-tower.jpg); background-position:50% 25%; }
 #arena-friends .a-pic { background-image:url(assets/ui/arena-friends.jpg); background-position:50% 45%; }
@@ -118,7 +131,7 @@ body { font-variant-numeric: tabular-nums; }
 #arena small .portrait { width:clamp(24px,4vw,36px); aspect-ratio:1; border:1px solid #ffffff80; border-radius:50%; overflow:hidden; }
 #up-teams .a-pic { display:flex; align-items:center; gap:3px; bottom:36%; padding:4px; }
 #up-teams .portrait { flex:1; min-width:0; height:auto; aspect-ratio:1; border-radius:50%; overflow:hidden; border:1px solid var(--c-line); }
-#app #arena .a-card { padding:0; min-height:0 !important; }
+#app #arena .a-card { padding:0; min-height:0 !important; background:transparent; border:1px solid #afcbff33; }
 #app #arena .a-text { width:100%; box-sizing:border-box; flex-direction:row; align-items:center; justify-content:space-between; flex-wrap:wrap; padding:var(--gap) var(--gap-l); }
 #app #arena-event small { color:var(--c-notice); font-size:var(--fs-sub); min-height:0; }
 #app #arena-event:disabled { opacity:.65; filter:grayscale(1); cursor:default; }
