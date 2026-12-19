@@ -3,6 +3,9 @@
   --c-bg: #0b1226; --c-surface: #16203f; --c-surface-2: #1f2b55; --c-line: #2c3a6b;
   --c-text: #eef2ff; --c-text-sub: #a9b4d6; --c-accent: #3ff0ff; --c-on-accent: #06102a;
   --c-notice: #ff7ad9; --c-currency: #ffc83d; --c-danger: #c8324f;
+  --page-x: max(var(--sa-l), var(--sa-r), calc(5 * var(--vw)));
+  --page-top: 8px;
+  --page-bottom: calc(10px + var(--sa-b));
   --tap: 36px; --btn-h: 36px; --btn-h-primary: 44px; --gap: 6px; --gap-l: 10px;
   --radius: 6px; --icon: 20px; --top-h: 40px; --nav-h: 44px; --tab-h: var(--nav-h);
   --fs-title: 18px; --fs-h: 16px; --fs-num: 16px; --fs-btn: 14px; --fs-body: 14px; --fs-sub: 13px;
@@ -13,14 +16,14 @@
 #app.neon { background: var(--c-bg); color: var(--c-text); }
 body { font-variant-numeric: tabular-nums; }
 
-/* 上の帯・下のタブがある画面: 間の高さを使う(≡ は上の帯に移したので右の余白は要らない) */
-#app.tabbed { padding-top: calc(var(--sa-t) + var(--top-h)); }
+/* 上部・下のタブがある画面: 間の高さを使う(≡ は上部に移したので右の余白は要らない) */
+#app.tabbed { padding: calc(var(--sa-t) + var(--page-top) + var(--top-h)) var(--page-x) var(--page-bottom); }
 #app.tabbed > .screen { height: calc(100% - var(--tab-h)); }
 
-/* ---- 上の帯 ---- */
-.n-topbar { position: absolute; top: var(--sa-t); left: var(--sa-l); right: var(--sa-r); height: var(--top-h);
-  display: flex; align-items: center; gap: 10px; padding: 0 10px; z-index: 21;
-  background: var(--c-surface); border-bottom: 1px solid rgba(63,240,255,.18); }
+/* ---- 上部 ---- */
+.n-topbar { position: absolute; top: calc(var(--sa-t) + var(--page-top)); left: var(--page-x); right: var(--page-x); height: var(--top-h);
+  display: flex; align-items: center; gap: var(--gap); z-index: 21;
+ }
 .n-topbar[hidden] { display: none; }
 .n-topbar .n-spacer { flex: 1; }
 .n-title { display: inline-flex; align-items: center; height: 32px; padding: 0 26px 0 16px; font-size: var(--fs-h); font-weight: 900; letter-spacing: .12em; color: #fff;
@@ -39,7 +42,7 @@ body { font-variant-numeric: tabular-nums; }
 .n-topbar .menu-btn .n-ic { width:var(--icon); height:var(--icon); }
 
 /* ---- 下のタブ ---- */
-.tabbar.n-tabbar { height: var(--tab-h); background: var(--c-surface); border-top: 0; box-shadow: inset 0 1px rgba(63,240,255,.25); }
+.tabbar.n-tabbar { height: var(--tab-h); background: transparent; border-top: 0; }
 .tabbar.n-tabbar button { display: flex; white-space: nowrap; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 800; letter-spacing: .08em;
   color: var(--c-text-sub); border-top: 0; position: relative; background: none; }
 .tabbar.n-tabbar button .n-ic { width:var(--icon); height:var(--icon); }
@@ -75,7 +78,7 @@ body { font-variant-numeric: tabular-nums; }
 @keyframes n-pop { from { transform: scale(.94); opacity: 0; } }
 
 /* ===== ホーム ===== */
-/* 上の帯のプロフィール(ホームだけ) */
+/* 上部のプロフィール(ホームだけ) */
 .n-topbar .home-profile { position: static; padding: 0; background: none; border: 0; }
 .n-topbar .home-profile[hidden] { display: none; }
 .n-topbar .pf-badge { background: rgba(8,12,36,.85); border: 1px solid var(--c-line); border-radius: var(--radius); padding: 2px 14px 2px 2px;
@@ -184,7 +187,7 @@ body { font-variant-numeric: tabular-nums; }
 /* 覚醒石の絵 */
 .n-awk { display: inline-block; object-fit: contain;  }
 
-/* ガチャ(段階③で作り直すまでのつなぎ): 星片・飴は上の帯に出るので財布の欄と題名を隠し、引くボタンが切れないよう詰める */
+/* ガチャ(段階③で作り直すまでのつなぎ): 星片・飴は上部に出るので財布の欄と題名を隠し、引くボタンが切れないよう詰める */
 #app.tabbed #gacha .gs-wallet, #app.tabbed #gacha .gacha-list > h2 { display: none; }
 #app.tabbed #gacha .gs-panel { top: 10px; gap: 4px; }
 @media (orientation: landscape) and (max-height: 380px), (orientation: portrait) and (max-width: 380px) {
@@ -810,7 +813,7 @@ button[aria-busy=true]::after {
 .confirmation .n-modal-foot { align-items:center; }
 .confirmation .n-modal-foot button { flex:1; }
 .n-frame,.n-modal-box,.n-topbar .pf-badge { background:var(--c-surface); border:1px solid var(--c-line); border-radius:var(--radius); }
-.n-topbar,.tabbar.n-tabbar { background:var(--c-bg); gap:var(--gap); padding:0 8px; }
+
 .n-topbar button { position:relative; flex-shrink:0; }
 .n-topbar .home-profile { flex-shrink:1; min-width:0; overflow:hidden; }
 .n-topbar .pf-badge { height:var(--tap); }
@@ -819,8 +822,12 @@ button[aria-busy=true]::after {
   top:-2px; right:-3px; background:var(--c-notice); color:var(--c-on-accent); font-size:12px;
   min-width:20px; line-height:20px; border-radius:10px;
 }
-.tabbar.n-tabbar { grid-template-columns:repeat(4,1fr) 1.35fr; align-items:center; }
-#tabbar button { height:var(--nav-h); font-size:13px; line-height:1.2; padding:0; letter-spacing:0; border:none; background:transparent !important; color:var(--c-text-sub) !important; }
+.tabbar.n-tabbar {
+  left:0; right:0; margin-inline:auto; bottom:var(--page-bottom); gap:var(--gap);
+  width:max(70%, 540px); max-width:calc(100% - 2 * var(--page-x));
+  grid-template-columns:1fr minmax(100px,1fr) 1fr 1fr 1.35fr;
+  align-items:center; }
+#tabbar button { height:var(--nav-h); font-size:13px; line-height:1.2; padding:0; letter-spacing:0; border:none; border-radius:var(--radius); background:var(--c-surface); color:var(--c-text-sub) !important; }
 #tabbar button.on { color:var(--c-accent) !important; }
 #tabbar button.on::after { bottom:0; }
 #tabbar button .n-ic { filter:none; }
@@ -1129,6 +1136,8 @@ button[aria-busy=true]::after {
 #roster .cs-name { background:rgb(11 18 38 / 90%); inset:auto 0 0; padding:4px 8px; gap:2px 6px; }
 #roster .cs-name b { font-size:var(--fs-h); }
 #roster .cs-mark { top:-5px; right:0; background:var(--c-notice); color:var(--c-on-accent); }
+#roster .cs-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:var(--gap-l); }
+#roster .cs-st.pw { grid-column:1 / -1; }
 #roster .cs-deep-tg { flex-wrap:wrap; gap:4px; }
 #roster .cs-deep-tg button { flex:1 0 100%; }
 #roster .cs-nav { top:30%; }
