@@ -19,10 +19,11 @@ service cloud.firestore {
         && (!('friendRt' in rs) || validRecord(rs.friendRt)) && (!('friendTeam' in rs) || validRecord(rs.friendTeam));
     }
     function validProfile(d) {
-      return d.keys().hasOnly(['name', 'code', 'seen', 'defense', 'pub'])
+      return d.keys().hasOnly(['name', 'code', 'seen', 'last', 'defense', 'pub'])
         && str(d.name, 12) && d.name.size() > 0
         && d.code is string && d.code.size() == 8
         && (!('seen' in d) || (d.seen is int && d.seen < request.time.toMillis() + 600000))
+        && (!('last' in d) || (d.last is int && d.last < request.time.toMillis() + 600000))
         && (!('defense' in d) || d.defense == null || (d.defense is map && d.defense.keys().hasOnly(['fighters', 'power'])
             && d.defense.fighters is list && d.defense.fighters.size() == 3 && d.defense.power is number
             && validFighter(d.defense.fighters[0]) && validFighter(d.defense.fighters[1]) && validFighter(d.defense.fighters[2])))

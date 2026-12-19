@@ -21,6 +21,15 @@ export const formatCode = c => `${c.slice(0, 4)}-${c.slice(4)}`;
 export const cleanName = s => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX);
 export const pairId = (a, b) => [a, b].sort().join('_');
 export const isOnline = (seen, now) => typeof seen === 'number' && now - seen < ONLINE_MS;
+// 最終ログイン(2026-12-20 ユーザーの指示)。last = 最後に開いていた時刻。seen は閉じると 0 にするので別に持つ。無ければ ''
+export function lastSeenText(last, now) {
+  if (!Number.isInteger(last) || last <= 0) return '';
+  const min = Math.max(0, Math.floor((now - last) / 60000));
+  if (min < 1) return 'たった今';
+  if (min < 60) return `${min}分前`;
+  if (min < 24 * 60) return `${Math.floor(min / 60)}時間前`;
+  return `${Math.floor(min / (24 * 60))}日前`;
+}
 
 // 防衛編成 = 「使う編成」(育成込みのステータス。深層解放は入れない)。編成が無ければ null
 export function defenseOf(save) {

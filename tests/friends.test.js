@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { makeFriendCode, normalizeFriendCode, formatCode, cleanName, pairId, isOnline, defenseOf, validDefense, tally, recordText, inviteFresh, winnerUid, CODE_CHARS, ONLINE_MS, INVITE_MS } from '../src/game/friends.js';
+import { makeFriendCode, normalizeFriendCode, formatCode, cleanName, pairId, isOnline, lastSeenText, defenseOf, validDefense, tally, recordText, inviteFresh, winnerUid, CODE_CHARS, ONLINE_MS, INVITE_MS } from '../src/game/friends.js';
 import { newSave, newOwned } from '../src/game/save.js';
 import { setTeam } from '../src/game/teams.js';
 import { makeRng } from '../src/battle/rng.js';
@@ -74,4 +74,17 @@ test('見直し: リアルタイム対戦でも、理論値を超えるステー
   const ok = { charId: 'nakata-ssr', stats: { hp: m.hp, mp: 50, atk: m.atk, def: m.def, spd: m.spd, foc: m.foc } };
   assert.ok(knownFighter(ok));
   assert.ok(!knownFighter({ ...ok, stats: { ...ok.stats, hp: 1e9 } }));
+});
+
+test('最終ログインの表示(2026-12-20)', () => {
+  const now = 10 * 24 * 3600 * 1000, m = 60000;
+  assert.equal(lastSeenText(undefined, now), '');
+  assert.equal(lastSeenText(0, now), '');
+  assert.equal(lastSeenText(now - 30 * 1000, now), 'たった今');
+  assert.equal(lastSeenText(now - 5 * m, now), '5分前');
+  assert.equal(lastSeenText(now - 59 * m, now), '59分前');
+  assert.equal(lastSeenText(now - 60 * m, now), '1時間前');
+  assert.equal(lastSeenText(now - 23 * 60 * m, now), '23時間前');
+  assert.equal(lastSeenText(now - 24 * 60 * m, now), '1日前');
+  assert.equal(lastSeenText(now - 3 * 24 * 60 * m, now), '3日前');
 });

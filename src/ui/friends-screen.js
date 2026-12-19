@@ -3,7 +3,7 @@ import { CHARACTERS } from '../data/characters.js';
 import { rankOf, MODES } from '../game/profile.js';
 import { profileBadge } from './profile-screen.js';
 import { titleText } from '../game/shop.js';
-import { makeFriendCode, normalizeFriendCode, formatCode, cleanName, isOnline, defenseOf, validDefense, inviteFresh, HEARTBEAT_MS, LIST_REFRESH_MS, NAME_MAX } from '../game/friends.js';
+import { makeFriendCode, normalizeFriendCode, formatCode, cleanName, isOnline, lastSeenText, defenseOf, validDefense, inviteFresh, HEARTBEAT_MS, LIST_REFRESH_MS, NAME_MAX } from '../game/friends.js';
 import { $, el } from './dom.js';
 
 // フレンド画面と、裏で動く部分(最後に開いた時刻・防衛編成の送信、申し込みの受け取り)。2026-12-14
@@ -37,7 +37,8 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
     // プロフィール(アイコン・一言・ランク・勝敗)もフレンドに見せる
     // 称号(2026-12-17)。Firestore のルールに title を足して公開済み
     const pub = { icon: s.profile.icon, comment: s.profile.comment, rank: rankOf(s.playerExp).rank, records: Object.fromEntries(MODES.map(m => [m, s.records[m]])), title: titleText(s) };
-    const data = { seen: Date.now(), pub };
+    const now = Date.now();
+    const data = { seen: now, last: now, pub };   // last は閉じても残す(最終ログイン)
     if (s.profile.name && s.profile.name !== profile.name) { data.name = s.profile.name; profile = { ...profile, name: s.profile.name }; }
     if (key !== lastDefense) data.defense = d;
     try { await fb.saveProfile(data); if (data.defense !== undefined) lastDefense = key; } catch { /* 次の回にやり直す */ }
@@ -240,9 +241,9 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
       if (!(await fb.isMutual(fid).catch(() => false))) return { uid: fid, pending: true, code };   // 相手がまだ承認していない
       const p = await fb.getProfile(fid).catch(() => null);
       if (p?.name) names.set(fid, p.name);
-      return { uid: fid, name: p?.name || '(名前なし)', seen: p?.seen, pub: p?.pub || {}, defense: validDefense(p?.defense) ? p.defense : null };
+      return { uid: fid, name: p?.name || '(名前なし)', seen: p?.seen, last: p?.last, pub: p?.pub || {}, defense: validDefense(p?.defense) ? p.defense : null };
     }));
-    list.sort((a, b) => (!!a.pending - !!b.pending) || (b.seen || 0) - (a.seen || 0));
+    list.sort((a, b) => (!!a.pending - !!b.pending) || (b.seen || 0) - (a.seen || 0) || (b.last || 0) - (a.last || 0));
     loaded = true;
     updateArena();
     if (!$('friends').hidden) renderList();
@@ -280,7 +281,7 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
       const pub = f.pub;
       const badge = profileBadge({ name: f.name, icon: typeof pub.icon === 'string' && Object.hasOwn(CHARACTERS, pub.icon) && !CHARACTERS[pub.icon].hidden ? pub.icon : '' }, Number.isInteger(pub.rank) ? pub.rank : 1,
         typeof pub.title === 'string' ? pub.title.slice(0, 12) : '');
-      head.append(el('span', 'fr-dot' + (on ? ' on' : ''), ''), badge, el('span', 'fr-on', on ? 'オンライン' : 'オフライン'));
+      head.append(el('span', 'fr-dot' + (on ? ' on' : ''), ''), badge, el('span', 'fr-on', on ? 'オンライン' : lastSeenText(f.last, now) || 'オフライン'));
       if (typeof pub.comment === 'string' && pub.comment) head.append(el('span', 'fr-cm', `「${pub.comment.slice(0, 20)}」`));
       const team = el('div', 'fr-team', f.defense
         ? `編成: ${f.defense.fighters.map(x => CHARACTERS[x.charId].name + (CHARACTERS[x.charId].rank === 'SSR' ? '(SSR)' : '')).join('・')}  戦闘力 ${f.defense.power}`
