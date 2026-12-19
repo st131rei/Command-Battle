@@ -25,9 +25,12 @@ button.primary { background: var(--c-accent); color: var(--c-on-accent); font-si
 .note { font-size: 12px; color: #999; margin: 0; }
 
 /* ===== バトル(844×390 基準の割合。cqw/cqh はバトル画面の幅・高さの 1%) ===== */
+/* 背景はセーフエリアの端まで描き、盤面は内側に保つ */
+#app:has(> #battle:not([hidden])) {
+  background: radial-gradient(ellipse at 28% 35%, #2b3c6b 0%, #151b33 55%, #0b0e1a 100%);
+}
 #battle:not([hidden]) {
   position: relative; display: block; height: 100%; overflow: hidden; container-type: size;
-  background: radial-gradient(ellipse at 28% 35%, #2b3c6b 0%, #151b33 55%, #0b0e1a 100%);
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 #battle button { touch-action: manipulation; }
@@ -97,7 +100,7 @@ button.primary { background: var(--c-accent); color: var(--c-on-accent); font-si
 .hero-name em { font-style: normal; font-size: 1.4cqw; background: #b3261e; padding: 0 .6cqw; border-radius: .5cqw; margin-right: .6cqw; vertical-align: middle; }
 
 /* 技カード(右端) */
-.skills { position: absolute; right: 1.5cqw; top: 11cqh; width: 41cqw; height: 45cqh; display: grid; grid-template-rows: repeat(4, minmax(0, 1fr)); grid-template-columns: minmax(0, 1fr); gap: 1.2cqh; z-index: 4; }
+.skills { position: absolute; right: 1.5cqw; top: max(11cqh, 44px); width: 41cqw; bottom: 44cqh; display: grid; grid-template-rows: repeat(4, minmax(0, 1fr)); grid-template-columns: minmax(0, 1fr); gap: 1.2cqh; z-index: 4; }
 .skill { display: flex; align-items: center; gap: 1cqw; padding: 0 1.4cqw; text-align: left; border-radius: 1.2cqw; font-weight: 800; font-size: 1.9cqw;
   background: var(--c-surface); border: .25cqw solid #5b6fa8; min-height: 0; }
 .skill .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
