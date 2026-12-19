@@ -46,7 +46,7 @@ import { $, el, amounts, coin } from './ui/dom.js';
 import { readText, writeText } from './game/prefs.js';
 
 // 公開の直後は、ブラウザが古い index.html と新しいプログラムを混ぜて読むことがある。画面の部品が足りなければ1回だけ読み込み直す
-if (!$('topbar') || !$('arena') || !$('btn-friends-menu') || !$('deep') || !$('upgrade') || !$('event') || !$('account') || !$('tower') || !$('arena-tower') || !$('arena-event') || !$('arena-art')) {
+if (!$('topbar') || !$('arena') || !$('btn-friends-menu') || !$('deep') || !$('upgrade') || !$('event') || !$('account') || !$('tower') || !$('arena-tower') || !$('arena-event')) {
   let again = false;
   try { again = !sessionStorage.getItem('cb-reloaded'); if (again) sessionStorage.setItem('cb-reloaded', '1'); } catch { /* 読み込み直さない */ }
   if (again) location.reload();
@@ -514,7 +514,7 @@ document.addEventListener('pointerdown', () => {
 $('btn-practice').addEventListener('click', startPractice);
 $('practice-teams').addEventListener('click', () => { audio.playSe('se-tap'); teamsFrom = 'practice'; openTab('teams'); });
 
-// 左のイラストと4枚のカードは起動中同じ組み合わせにする
+// バトルの入口の4枚のカードの絵は起動中同じ組み合わせにする
 let arenaPics = null;
 // メニューの札の絵: プロフィールは自分のアイコンのキャラ
 function drawMenu() {
@@ -604,8 +604,8 @@ function drawArena() {
     const shown = Object.keys(CHARACTERS).filter(id => !CHARACTERS[id].hidden);
     const ssr = shuffle(ownedIds(save).filter(id => !CHARACTERS[id].hidden && CHARACTERS[id].rank === 'SSR'));
     const rest = shuffle(shown.filter(id => CHARACTERS[id].rank === 'SSR' && !ssr.includes(id)));
-    arenaPics = [...ssr, ...rest].slice(0, 5);
-    const targets = [$('arena-art'), ...$('arena').querySelectorAll('.a-pic')];
+    arenaPics = [...ssr, ...rest].slice(0, 4);
+    const targets = $('arena').querySelectorAll('.a-pic');
     arenaPics.forEach((charId, i) => {
       targets[i].replaceChildren(portrait({ ...CHARACTERS[charId], charId }, 'bust'));
     });

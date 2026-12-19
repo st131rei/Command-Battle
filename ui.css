@@ -99,12 +99,12 @@ body { font-variant-numeric: tabular-nums; }
 .h-bubble p { margin: 0; font-size: var(--fs-body); line-height: 1.5; font-weight: 700; }
 .h-bubble.pop { animation: n-pop .2s ease-out; }
 /* ===== バトルの入口(arena) ===== */
-#arena:not([hidden]) { display:grid; grid-template-columns:42% minmax(0,1fr); grid-template-rows:minmax(0,1fr); }
-#arena-art { pointer-events:none; mask-image:linear-gradient(to right, black 60%, transparent); border-radius:var(--radius); overflow:hidden; }
-#arena-art .portrait { width:100%; height:100%; }
-#arena-art .pic { background-position:50% 12%; }
-.arena-grid { display:grid; grid-template:repeat(2,minmax(0,1fr)) / repeat(2,minmax(0,1fr)); gap:var(--gap-l); }
-.arena-grid:has(#arena-tower[hidden]) #arena-friends { grid-column:1 / -1; }
+/* 2026-12-19 ユーザーの指示: 左に縦長の通常戦、右上に深層の塔とイベント、右下に横長のフレンド戦 */
+#arena:not([hidden]) { display:grid; grid-template-rows:minmax(0,1fr); }
+.arena-grid { display:grid; grid-template-columns:42% repeat(2,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); grid-template-areas:'cpu tower event' 'cpu friends friends'; gap:var(--gap-l); }
+.arena-grid:has(#arena-tower[hidden]) { grid-template-areas:'cpu event event' 'cpu friends friends'; }
+#arena-cpu { grid-area:cpu; } #arena-tower { grid-area:tower; } #arena-event { grid-area:event; } #arena-friends { grid-area:friends; }
+#arena-cpu .pic,#arena-friends .pic { background-position:50% 15%; }
 #app #arena .a-card { padding:0; min-height:0 !important; }
 #app #arena .a-text { width:100%; box-sizing:border-box; flex-direction:row; align-items:center; justify-content:space-between; flex-wrap:wrap; padding:var(--gap) var(--gap-l); }
 #app #arena-event small { color:var(--c-notice); font-size:var(--fs-sub); min-height:0; }
