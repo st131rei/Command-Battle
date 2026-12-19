@@ -9,7 +9,7 @@ import { $, el } from './dom.js';
 const unitOf = id => ({ ...CHARACTERS[id], charId: id });
 
 // 編成画面。3つの枠のうち1つを編集し、3人そろって正しければその場で保存する
-export function openTeams({ show, getSave, setSave, audio, canEdit = () => true, goGacha = null }) {
+export function openTeams({ getSave, setSave, audio, canEdit = () => true, goGacha = null }) {
   let slot = activeSlot(getSave());
   let draft = teamsOf(getSave())[slot] ? [...teamsOf(getSave())[slot]] : [];
   let msg = '';
@@ -88,5 +88,4 @@ export function openTeams({ show, getSave, setSave, audio, canEdit = () => true,
 
   $('teams-use').onclick = () => { if (setSave(setActive(getSave(), slot)) === false) return false; msg = ''; render(); };
   render();
-  show('teams');
 }

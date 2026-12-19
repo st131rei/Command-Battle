@@ -1,3 +1,4 @@
+import { createNav } from './ui/nav.js';
 import { refreshHomeTeam, setTeamWarning } from './ui/home-team.js';
 import { createBattle } from './battle/state.js';
 import { CHARACTERS } from './data/characters.js';
@@ -112,25 +113,60 @@ const cloud = createCloud({
 window.addEventListener('storage', e => {
   if (e.key !== SAVE_KEY) return;
   save = loadSave(storage);
-  // 開いている画面を読み直した内容で描き直す
-  // ホームとバトルの入口は数と文字だけ直す(キャラを選び直したり、警告やポップアップを消したりしない)
-  const open = [...TABS, ...Object.keys(TAB_OF)].find(t => !$(t).hidden);
   drawWallet();
-  if (open === 'home') { renderHomeProfile(); refreshHomeTeam($('home-team'), renderHomeTeam); }
-  else if ((open === 'roster' || open === 'stones' || open === 'shop') && view) view.refresh();
-  else if (open && open !== 'arena' && open !== 'deep') openTab(open);
+  if (onTabScreen()) nav.saveChanged(save);
 });
 
 // ---- 画面とタブ ----
-// 下のタブで切り替える画面。右上の ≡ はメニュー(設定・データ・クレジット)
-// 2026-12-15 UI 大改善: 「対戦」「CPU戦」のタブを「バトル」(arena)にまとめた。CPU戦(practice)はバトルの中の画面で、タブと上の帯は出したまま
-const TABS = ['home', 'gacha', 'upgrade', 'arena', 'shop'];   // 2026-12-15 段階②: キャラ・編成を「強化・編成」にまとめた。2026-12-19 イベントのタブをショップに(ユーザーの指示。イベントはホームの札から)
-const TAB_OF = { tower: 'arena', practice: 'arena', roster: 'upgrade', teams: 'upgrade', stones: 'upgrade', deep: 'upgrade', event: 'home' };
-const TITLES = { tower: '深層の塔', upgrade: '強化・編成', roster: 'キャラクター強化', teams: 'チーム編成', stones: '覚醒石変換', home: '', gacha: 'ガチャ', arena: 'バトル', event: 'イベント', practice: '通常戦', deep: '深層解放', shop: 'ショップ' };
-const withTabs = id => TABS.includes(id) || Object.hasOwn(TAB_OF, id);
-let eventFrom = 'home';
-let lastTab = 'home';
-const onTabScreen = () => TABS.some(t => !$(t).hidden) || Object.keys(TAB_OF).some(t => !$(t).hidden);
+const ctx = {
+  canEdit, getSave, setSave, audio,
+  goGacha: () => nav.tab('gacha'), goTeams: () => nav.go('teams'),
+  needTeam: () => !activeTeam(save),
+};
+function screen(id, title, root, open) {
+  return { id, title, root, tabbar: true, open };
+}
+const screens = {
+  home: screen('home', '', true, () => {
+    renderHomeProfile();
+    renderHomeChar();
+    friends.countRequests();
+    renderHomeTeam();
+    $('home').style.background = cosmeticStyle(save, 'bg');
+    return { refresh() { renderHomeProfile(); refreshHomeTeam($('home-team'), renderHomeTeam); } };
+  }),
+  upgrade: screen('upgrade', '強化・編成', true, drawUpgrade),
+  gacha: screen('gacha', 'ガチャ', true, (_, ctx) => openGacha(ctx)),
+  arena: screen('arena', 'バトル', true, () => {
+    drawArena();
+    return { refresh() {} }; // 外部保存で入口の表示を初期化しない
+  }),
+  shop: screen('shop', 'ショップ', true, ({ tab }, ctx) => {
+    const ex = exchangeTab({ deepReady: DEEP_READY, getSave, setSave, audio });
+    return openShop({ ...ctx, tab, extraTabs: ex ? [ex] : [] });
+  }),
+  roster: screen('roster', 'キャラクター強化', false, (params, ctx) => openRoster({
+    ...ctx, start: params.start, setBack, onBack: nav.back,
+    onDeep: DEEP_READY ? charId => {
+      params.start = charId;
+      nav.go('deep', { charId });
+    } : null,
+  })),
+  deep: screen('deep', '深層解放', false, ({ charId }, ctx) => {
+    openDeep({ ...ctx, charId, onBack: nav.back });
+    return { refresh() {} }; // 深層の外部更新は次の段階で扱う
+  }),
+  teams: screen('teams', 'チーム編成', false, (_, ctx) => openTeams(ctx)),
+  stones: screen('stones', '覚醒石変換', false, (_, ctx) => openStones(ctx)),
+  practice: screen('practice', '通常戦', false, renderPracticeTeam),
+  tower: screen('tower', '深層の塔', false, (_, ctx) => openTower({
+    ...ctx, onChallenge: startTower, onTeams: ctx.goTeams,
+  })),
+  event: screen('event', 'イベント', false, drawEvent),
+};
+const nav = createNav({ screens, render, ctx });
+const onTabScreen = () => !!nav.current() && !$(nav.current().id).hidden;
+let lastState; // 旧メニューから画面を作り直さずに戻るために保持
 // 上の帯の数(星片・飴)。お金が動く所の後でも呼ぶ
 function drawWallet() {
   $('topbar-stars').textContent = save.stones.toLocaleString('ja-JP');
@@ -142,36 +178,41 @@ const justShown = () => Date.now() - shownAt < 350;
 let arenaAmbient;
 function show(id) {
   if (blockedNow && id !== 'account') return;   // 「別の端末で開かれています」の間は、ほかの画面に切り替えない(2026-12-16 レビュー)
+  // 未移行画面からの復帰。対戦の退出時は元の履歴を保つ。
+  if (!Object.hasOwn(screens, id)) return render({ id });
+  if (screens[id].root) nav.tab(id);
+  else if (nav.current()?.id === id) nav.replace(id, nav.current().params);
+  else nav.go(id);
+}
+
+function render({ id, title = '', tabbar: tabbed = false }, state = {}) {
+  if (blockedNow && id !== 'account') return;
+  if (tabbed) lastState = state;
   closeModals();
   for (const o of document.querySelectorAll('.cd-overlay')) o.remove();   // ガチャ詳細・キャラ詳細の重ね表示も閉じる
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
-  const tabbed = withTabs(id);
-  if (tabbed) lastTab = id;   // 通常戦の画面からメニューを開いて閉じたら 通常戦に戻る
+
   shownAt = Date.now();
   $('app').classList.toggle('tabbed', tabbed);
   $('app').classList.toggle('neon', id !== 'battle');
   $('tabbar').hidden = !tabbed;
   $('topbar').hidden = !tabbed;
-  $('topbar-title').textContent = TITLES[id] ?? '';
-  setBack(null);   // 上の帯の戻る矢印は、開いた画面が出すときだけ
-  if (id === 'event') setBack(() => { audio.playSe('se-tap'); openTab(eventFrom); });
-  if (id === 'practice' || id === 'tower') setBack(() => { audio.playSe('se-tap'); show('arena'); });   // 通常戦はバトルの入口へ(画面の中の「もどる」はやめた。2026-12-16 レビュー)
+  $('topbar-title').textContent = title;
+  setBack(state.canBack ? () => { audio.playSe('se-tap'); nav.back(); } : null);
   $('menu-btn').hidden = !tabbed || id === 'home';
   $('btn-news').hidden = $('btn-home-menu').hidden = id !== 'home';
   $('home-profile').hidden = id !== 'home';          // ホームだけ、上の帯の左にプロフィール
   drawWallet();
-  const tab = TABS.includes(id) ? id : TAB_OF[id] ?? null;
+  // 段1前半では編成・交換所の点灯を従来どおりに保つ。戻り先は履歴で決める。
+  const tab = id === 'teams' ? 'upgrade' : id === 'shop' ? 'shop' : state.tab;
   for (const b of $('tabbar').querySelectorAll('button')) b.classList.toggle('on', b.dataset.tab === tab);
   if (id === 'menu') drawMenu();
-  if (id === 'home') { renderHomeProfile(); renderHomeChar(); try { friends.countRequests(); } catch { /* 起動直後はまだ無い */ } }
+
   // 対戦の申し込みは、タブの画面とフレンドの画面でだけ出す(対戦中などに残らないように)
   if (!tabbed && id !== 'friends') { try { friends.hideInvite(); } catch { /* 起動直後はまだ無い */ } }
-  if (id === 'home') renderHomeTeam();
-  if (id === 'practice') renderPracticeTeam();
-  if (id === 'tower') openTower({ getSave, setSave, audio, onChallenge: startTower,
-    onTeams: () => { teamsFrom = 'tower'; openTab('teams'); } });
+
   if (id === 'arena') {
-    drawArena();
+
     arenaAmbient ??= mountAmbient($('app'), {
       image: 'assets/ui/bg-arena.jpg', ratio: 1600 / 900,
       lights: [[7.5, 22, 4.2], [14.6, 30, 5.4], [24, 38, 3.7]],
@@ -181,48 +222,25 @@ function show(id) {
     arenaAmbient?.stop();
     arenaAmbient = null;
   }
-  if (id === 'upgrade') drawUpgrade();
-  if (id === 'event') drawEvent();
-  // ショップの見た目(2026-12-16): ホームの背景・バトルのプレイマット。使っていなければ元の見た目
-  if (id === 'home') $('home').style.background = cosmeticStyle(save, 'bg');
+
   if (id === 'battle') $('battle').style.background = cosmeticStyle(save, 'mat');
 }
 // 深層解放(2026-12-15): 高難度コンテンツ(深層の雫が手に入る)と一緒に公開するまで隠す
 const DEEP_READY = true;   // dev だけ true(開発用サイトで見るため。main にマージするときは false に戻す)
 // 深層解放・深層の塔のお知らせ(deep: true)は DEEP_READY のときだけ出す(本番で隠している機能を案内しないように)
 const NEWS = ALL_NEWS.filter(n => DEEP_READY || !n.deep);
-const toUpgrade = () => openTab('upgrade');
+
 // 上の帯のタイトルの左の戻る矢印(2026-12-15)。fn が null なら隠す
 // (押したときの処理はボタンに持たせる。show() がこの行より先に呼ばれても困らないように)
 function setBack(fn) { const b = $('topbar-back'); b.onclick = fn || null; b.hidden = !fn; }
 $('topbar-back').append(icon('back'));
-function goDeep(charId) {
-  const ctx = { canEdit, show, getSave, setSave, audio };
-  openDeep({ ...ctx, charId, setBack, onBack: () => { view = openRoster({ ...ctx, onDeep: goDeep, start: charId, onBack: toUpgrade, setBack }); } });
-}
-let view = null;   // 開いている「キャラクター強化」「覚醒石変換」(別のタブで保存されたら描き直す)
-function openTab(id) {
-  // goGacha / goTeams: 空のときやガチャの後に、次の画面へ進むボタン用
-  const ctx = { canEdit, show, getSave, setSave, audio, goGacha: () => openTab('gacha'), goTeams: () => { teamsFrom = 'upgrade'; openTab('teams'); }, needTeam: () => !activeTeam(save) };
-  view = null;
-  if (id === 'gacha') openGacha(ctx);
-  else if (id === 'roster') view = openRoster({ ...ctx, onDeep: DEEP_READY ? goDeep : null, onBack: toUpgrade, setBack });
-  else if (id === 'teams') { openTeams(ctx); setBack(() => { audio.playSe('se-tap'); openTab(teamsFrom); }); }
-  else if (id === 'stones') view = openStones({ ...ctx, onBack: toUpgrade, setBack });
-  else if (id === 'shop') {
-    const ex = exchangeTab({ deepReady: DEEP_READY, getSave, setSave, audio });
-    // 下のタブから開いたとき(shopFrom が null)は戻る矢印を出さない
-    view = openShop({ ...ctx, setBack: shopFrom ? setBack : () => {}, onBack: () => openTab(shopFrom), tab: shopTab, extraTabs: ex ? [ex] : [] });
-    shopTab = null;
-  }
-  else show(id);
-}
+
 $('menu-btn').append(icon('menu'));
 document.querySelector('#menu .m-pic-news:not(.m-pic-friends)').append(icon('news'));
 document.querySelector('#menu .m-pic-friends').append(icon('friends'));
 for (const b of $('tabbar').querySelectorAll('button')) {
   b.prepend(icon(b.dataset.icon));
-  b.addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); if (b.dataset.tab === 'shop') shopFrom = null; openTab(b.dataset.tab); });
+  b.addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); nav.tab(b.dataset.tab); });
 }
 // メニューを開く前の上の帯の戻る矢印。閉じたら、作り直さずに元の画面と矢印を出す
 // (キャラの詳細・選びかけの編成・覚醒石のチェックが消えないように。2026-12-16 レビュー)
@@ -231,8 +249,14 @@ let menuBack = null, saveAtMenu = null;
 $('menu-btn').addEventListener('click', () => { audio.playSe('se-tap'); menuBack = $('topbar-back').onclick; saveAtMenu = save; show('menu'); });
 $('menu-close').addEventListener('click', () => {
   const back = menuBack; menuBack = null;
-  if (back && lastTab !== 'practice' && save === saveAtMenu) { show(lastTab); setBack(back); }
-  else openTab(lastTab);
+  const { id, params } = nav.current();
+  if (back && id !== 'practice' && id !== 'tower' && save === saveAtMenu) {
+    render(screens[id], lastState);
+    setBack(back);
+  } else if (id === 'deep') {
+    // データ置換後の深層の復帰はメニュー移行時に対応する。
+    render(screens[id], { ...lastState, canBack: false });
+  } else nav.replace(id, params);
 });
 
 // CPU戦タブ: 使う編成を顔で見せる・CPU の強さ(Lv1〜10)を選ぶ
@@ -336,12 +360,12 @@ $('home-stage').addEventListener('click', () => sayHome(true));
 $('home-stage').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sayHome(true); } });
 // 押したら効果音を鳴らして f(画面を出した直後の押し間違いは無視)
 const tapGo = (id, f) => $(id).addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); f(); });
-tapGo('home-event', () => { eventFrom = 'home'; openTab('event'); });
-tapGo('btn-home-teams', () => { teamsFrom = 'home'; openTab('teams'); });
+tapGo('home-event', () => { nav.go('event'); });
+tapGo('btn-home-teams', () => { nav.go('teams'); });
 // ショップ(2026-12-16): ホームとメニューから。もどるは、ホームか、メニューを開く前の画面へ
 // (メニューへ戻すと、メニューの「閉じる」がまたショップを開いて行き来から抜けられない。2026-12-16 レビュー)
-let shopFrom = 'home', shopTab = null;   // shopTab: 開くときに選んでおくタブ(イベントの交換所)
-tapGo('btn-shop', () => { shopFrom = null; openTab('shop'); });
+
+tapGo('btn-shop', () => nav.tab('shop'));
 tapGo('btn-home-menu', () => { menuBack = null; show('menu'); });
 for (const b of document.querySelectorAll('#home [data-icon], #btn-news, #btn-home-menu')) b.prepend(icon(b.dataset.icon));
 
@@ -524,7 +548,7 @@ document.addEventListener('pointerdown', () => {
 }, { capture: true });
 
 $('btn-practice').addEventListener('click', startPractice);
-$('practice-teams').addEventListener('click', () => { audio.playSe('se-tap'); teamsFrom = 'practice'; openTab('teams'); });
+$('practice-teams').addEventListener('click', () => { audio.playSe('se-tap'); nav.go('teams'); });
 
 // メニューの札の絵: プロフィールは自分のアイコンのキャラ
 function drawMenu() {
@@ -554,7 +578,7 @@ function showTeam(card) {
 }
 // イベント(2026-12-16): 強敵戦・ミッション・交換所。開催していなければ一言だけ
 function drawEvent() {
-  drawEventScreen({ getSave, setSave, audio, onChallenge: startRaid, onExchange: () => { shopFrom = 'event'; shopTab = 'exchange'; openTab('shop'); },
+  drawEventScreen({ getSave, setSave, audio, onChallenge: startRaid, onExchange: () => nav.go('shop', { tab: 'exchange' }),
     canChallenge: () => (activeTeam(save) ? '' : '編成がありません。「強化・編成」でチームを組んでください') });
 }
 // ホームとバトルのイベントの札: 開催中・交換所だけ・開催予定
@@ -624,10 +648,10 @@ function drawUpgrade() {
   $('up-roster').querySelector('small').textContent = `手持ち ${owned.length}人`;
   showTeam($('up-teams'));
 }
-tapGo('up-roster', () => { openTab('roster'); });
-tapGo('up-teams', () => { teamsFrom = 'upgrade'; openTab('teams'); });
-tapGo('up-stones', () => { openTab('stones'); });
-let teamsFrom = 'upgrade';   // 編成の「もどる」で戻る所(ホーム・強化・編成・バトル・通常戦・ガチャ)
+tapGo('up-roster', () => { nav.go('roster'); });
+tapGo('up-teams', () => { nav.go('teams'); });
+tapGo('up-stones', () => { nav.go('stones'); });
+
 function drawArena() {
   showTeam($('arena-cpu'));
   const best = save.tower?.best ?? 0;
@@ -636,10 +660,10 @@ function drawArena() {
   drawEventBadge();
 }
 $('arena-tower').hidden = !DEEP_READY;
-tapGo('arena-tower', () => { if (DEEP_READY) show('tower'); });
-tapGo('arena-cpu', () => { show('practice'); });
+tapGo('arena-tower', () => { if (DEEP_READY) nav.go('tower'); });
+tapGo('arena-cpu', () => nav.go('practice'));
 tapGo('arena-friends', () => { friendsFrom = 'arena'; if (canEdit()) friends.open(); });
-tapGo('arena-event', () => { eventFrom = 'arena'; openTab('event'); });
+tapGo('arena-event', () => { nav.go('event'); });
 
 // ---- オンライン対戦 ----
 // 通信(TURN)の設定。リポジトリには置かず、端末に保存する
@@ -658,7 +682,7 @@ function online(mode, initialCode = '', extra = {}) {
     // バトルの入口から: その場で知らせて、編成へ案内する
     const p = document.createElement('p');
     p.textContent = '対戦するには、先に「編成」で3人選んでください。';
-    openModal({ title: 'フレンド戦', body: p, actions: [{ label: '編成へ', primary: true, onClick: () => { teamsFrom = 'arena'; openTab('teams'); } }, { label: 'キャンセル' }] });
+    openModal({ title: 'フレンド戦', body: p, actions: [{ label: '編成へ', primary: true, onClick: () => { nav.go('teams'); } }, { label: 'キャンセル' }] });
     return;
   }
   if (!team) {

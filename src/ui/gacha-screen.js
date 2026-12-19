@@ -92,7 +92,7 @@ function showRates(b) {
   document.getElementById('app').append(ov);
 }
 
-export function openGacha({ show, getSave, setSave, audio, canEdit = () => true, goTeams = null, needTeam = () => false }) {
+export function openGacha({ getSave, setSave, audio, canEdit = () => true, goTeams = null, needTeam = () => false }) {
   cardSave = getSave;
   let list = banners(), cur = list[0];
   const drawBanner = () => {
@@ -174,7 +174,6 @@ export function openGacha({ show, getSave, setSave, audio, canEdit = () => true,
   $('gacha-results').replaceChildren();
   drawBanner();
   render();
-  show('gacha');
   fitPanel();
 }
 

@@ -17,7 +17,7 @@ import { $, el } from './dom.js';
 const LABEL = { hp: 'HP', mp: 'MP', atk: '攻撃', def: '防御', spd: '素早さ', foc: '集中' };
 const unitOf = id => ({ ...CHARACTERS[id], charId: id });
 
-export function openRoster({ show, getSave, setSave, audio, onDeep = null, start = null, onBack = null, setBack = () => {}, goGacha = null }) {
+export function openRoster({ getSave, setSave, audio, onDeep = null, start = null, onBack = null, setBack = () => {}, goGacha = null }) {
   let current = start && getSave().roster[start] ? start : null;   // null = 一覧
   let deepOn = true;   // ステータス欄: 深層解放の効果を入れて見るか(ON/OFF で見比べる。2026-12-17)
   const change = next => { if (next !== getSave()) { if (setSave(next) === false) return false; audio?.playSe('se-tap'); } render(); };
@@ -162,7 +162,6 @@ export function openRoster({ show, getSave, setSave, audio, onDeep = null, start
     if (current) renderDetail(save); else renderList(save);
   }
 
-  show('roster');
   render();
   return { refresh: render };
 }

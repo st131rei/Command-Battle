@@ -15,7 +15,7 @@ export function tileText(tile, slot) {
   return `${DEEP_KIND_NAMES[tile.kind]} ${tile.kind === 'dmgDown' ? '-' : '+'}${pct(v)}`;
 }
 
-export function openDeep({ show, getSave, setSave, audio, canEdit = () => true, charId, setBack, onBack }) {
+export function openDeep({ getSave, setSave, audio, canEdit = () => true, charId, onBack }) {
   let slot = 0;
   const rng = Math.random;
   // 押した直後(画面を描き直した直後)の 2 回目の押しは無視する(解放のすぐ後に引き直しを押してしまわないように)
@@ -168,7 +168,5 @@ export function openDeep({ show, getSave, setSave, audio, canEdit = () => true, 
     $('deep').replaceChildren(head, body, el('p', 'dp-note', 'フレンド戦では無効です'));
   }
 
-  show('deep');
-  setBack(() => { audio?.playSe('se-tap'); onBack(); });
   render();
 }

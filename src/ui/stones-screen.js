@@ -7,7 +7,7 @@ import { $, el } from './dom.js';
 // 覚醒石変換(2026-12-15 UI 段階②): キャラごとの覚醒石を札で並べ、チェックしたものをまとめて砕いて聖晶にする
 const ORDER = id => (CHARACTERS[id].rank === 'SSR' ? 0 : 1);
 
-export function openStones({ show, getSave, setSave, audio, onBack, setBack = () => {} }) {
+export function openStones({ getSave, setSave, audio }) {
   let keep = true;              // 覚醒に必要な分を含めない
   const checked = new Set();    // チェックしたキャラ
   let first = true;
@@ -66,8 +66,6 @@ export function openStones({ show, getSave, setSave, audio, onBack, setBack = ()
     grid.scrollTop = scroll;
   }
 
-  show('stones');
-  setBack(() => { audio?.playSe('se-tap'); onBack(); });
   render();
   // 別のタブで変わったら、古い数で出した確認は閉じる
   return { refresh: () => { closeModals(); render(); } };

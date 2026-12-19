@@ -6,7 +6,7 @@ import { $, el, amountEl } from './dom.js';
 
 // ショップ(2026-12-16): 飴で見た目(称号・背景・プレイマット…)を買う・使う。勝敗に影響しない
 // extraTabs: [{ id, name, render(box) }] 飴の売り場のほかに足すタブ(イベントの交換所など)
-export function openShop({ show, getSave, setSave, audio, setBack = () => {}, onBack, tab = null, extraTabs = [] }) {
+export function openShop({ getSave, setSave, audio, tab = null, extraTabs = [] }) {
   const kinds = COSMETIC_KINDS.filter(k => shelfItems(getSave(), k).length);
   const tabs = [...kinds.map(k => ({ id: k, name: COSMETIC_KIND_NAMES[k] })), ...extraTabs];
   let cur = tabs.some(t => t.id === tab) ? tab : tabs[0].id;
@@ -74,8 +74,6 @@ export function openShop({ show, getSave, setSave, audio, setBack = () => {}, on
     $('shop').replaceChildren(side, box);
   }
 
-  show('shop');
-  setBack(() => { audio?.playSe('se-tap'); onBack(); });
   render();
   return { refresh: () => { closeModals(); render(); } };
 }
