@@ -185,8 +185,8 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
       if (!name) { msg('名前を入れてください'); return; }
       try {
         await fb.saveProfile({ name }); profile = { ...profile, name };
-        if (!setSave({ ...getSave(), profile: { ...getSave().profile, name } }).ok) return;   // プロフィールの名前と同じにする
-        msg('名前を変えました');
+        // プロフィールの名前と同じにする。サーバーの名前は変わっているので、セーブに書けなくても下で表示を描き直す
+        if (setSave({ ...getSave(), profile: { ...getSave().profile, name } }).ok) msg('名前を変えました');
       } catch (e) { msg(ERR(e)); }
       renderMe();
     };
