@@ -104,8 +104,37 @@ body { font-variant-numeric: tabular-nums; }
 /* ===== バトルの入口(arena) ===== */
 /* 2026-12-19 ユーザーの指示: 左に縦長の通常戦、右上に深層の塔とイベント、右下に横長のフレンド戦 */
 #app.tabbed:has(> #arena:not([hidden])) {
-  background:linear-gradient(#03071899, transparent 26% 74%, #030718aa),
-    var(--c-bg) url(assets/ui/bg-arena.jpg) center / cover no-repeat;
+  isolation:isolate;
+}
+#app:has(> #arena:not([hidden])) > .ambient::after {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(#03071899, transparent 26% 74%, #030718aa);
+}
+.ambient { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:-1; container-type:size; }
+.ambient-scene {
+  position:absolute; left:50%; top:50%; translate:-50% -50%;
+  width:max(100%, calc(100cqh * var(--ratio))); aspect-ratio:var(--ratio);
+  background-size:cover; animation:ambient-pan 13s ease-in-out infinite alternate;
+}
+.ambient-light {
+  position:absolute; width:16%; height:26%; translate:-50% -50%;
+  background:radial-gradient(ellipse,#c3f4ffcc,#4faaff66 32%,transparent 70%);
+  animation:ambient-glow ease-in-out infinite alternate;
+}
+.ambient-fog {
+  position:absolute; inset:69% 42% 6% -16%;
+  background:radial-gradient(ellipse at 42% 45%,#93dfff42,transparent 53%),
+    radial-gradient(ellipse at 22% 68%,#72bcff33,transparent 36%);
+  animation:ambient-drift 10s ease-in-out infinite alternate;
+}
+.ambient canvas { position:absolute; width:40%; height:100%; left:0; top:0; }
+.ambient.paused * { animation-play-state:paused; }
+@keyframes ambient-pan { to { transform:translateX(1.6%) scale(1.06); } }
+@keyframes ambient-glow { from { opacity:.05; } to { opacity:.72; } }
+@keyframes ambient-drift { from { transform:translateX(-12%); opacity:.35; } to { transform:translateX(24%); } }
+@media (prefers-reduced-motion:reduce) {
+  .ambient .ambient-scene { animation:none; }
+  .ambient .ambient-scene > *, .ambient canvas { display:none; animation:none; }
 }
 #arena:not([hidden]) { display:grid; grid-template-rows:minmax(0,1fr); place-items:center end; }
 .arena-grid {

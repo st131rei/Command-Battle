@@ -3,6 +3,7 @@ import { createBattle } from './battle/state.js';
 import { CHARACTERS } from './data/characters.js';
 import { createSession, submit, tick, remainingMs, restartTimer } from './battle/session.js';
 import { mountBattle } from './ui/battle-screen.js';
+import { mountAmbient } from './ui/ambient.js';
 import { createAudio, loadSettings, saveSettings } from './ui/audio.js';
 import { startOnline } from './ui/lobby.js';
 import { parseInvite } from './net/protocol.js';
@@ -138,6 +139,7 @@ function drawWallet() {
 // 画面を出した時刻。出した直後の押し(2回押しの2回目)を、新しい画面のボタンが拾わないように
 let shownAt = 0;
 const justShown = () => Date.now() - shownAt < 350;
+let arenaAmbient;
 function show(id) {
   if (blockedNow && id !== 'account') return;   // 「別の端末で開かれています」の間は、ほかの画面に切り替えない(2026-12-16 レビュー)
   closeModals();
@@ -168,7 +170,17 @@ function show(id) {
   if (id === 'practice') renderPracticeTeam();
   if (id === 'tower') openTower({ getSave, setSave, audio, onChallenge: startTower,
     onTeams: () => { teamsFrom = 'tower'; openTab('teams'); } });
-  if (id === 'arena') drawArena();
+  if (id === 'arena') {
+    drawArena();
+    arenaAmbient ??= mountAmbient($('app'), {
+      image: 'assets/ui/bg-arena.jpg', ratio: 1600 / 900,
+      lights: [[7.5, 22, 4.2], [14.6, 30, 5.4], [24, 38, 3.7]],
+      fog: true, motes: 20,
+    });
+  } else {
+    arenaAmbient?.stop();
+    arenaAmbient = null;
+  }
   if (id === 'upgrade') drawUpgrade();
   if (id === 'event') drawEvent();
   // ショップの見た目(2026-12-16): ホームの背景・バトルのプレイマット。使っていなければ元の見た目
