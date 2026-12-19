@@ -99,7 +99,16 @@ body { font-variant-numeric: tabular-nums; }
 .h-bubble p { margin: 0; font-size: var(--fs-body); line-height: 1.5; font-weight: 700; }
 .h-bubble.pop { animation: n-pop .2s ease-out; }
 /* ===== バトルの入口(arena) ===== */
-#arena:not([hidden]) { display: flex; gap: 14px; padding: 12px 14px; }
+#arena:not([hidden]) { display:grid; grid-template-columns:42% minmax(0,1fr); grid-template-rows:minmax(0,1fr); }
+#arena-art { pointer-events:none; mask-image:linear-gradient(to right, black 60%, transparent); border-radius:var(--radius); overflow:hidden; }
+#arena-art .portrait { width:100%; height:100%; }
+#arena-art .pic { background-position:50% 12%; }
+.arena-grid { display:grid; grid-template:repeat(2,minmax(0,1fr)) / repeat(2,minmax(0,1fr)); gap:var(--gap-l); }
+.arena-grid:has(#arena-tower[hidden]) #arena-friends { grid-column:1 / -1; }
+#app #arena .a-card { padding:0; min-height:0 !important; }
+#app #arena .a-text { width:100%; box-sizing:border-box; flex-direction:row; align-items:center; justify-content:space-between; flex-wrap:wrap; padding:var(--gap) var(--gap-l); }
+#app #arena-event small { color:var(--c-notice); font-size:var(--fs-sub); min-height:0; }
+#app #arena-event:disabled { opacity:.65; filter:grayscale(1); cursor:default; }
 .a-card { position: relative; flex: 1; min-width: 0; padding: 0; overflow: hidden; border: 1px solid var(--c-line); border-radius: var(--radius); color: #fff; text-align: left;
   background: var(--c-surface);  }
 .a-card[hidden] { display: none; }

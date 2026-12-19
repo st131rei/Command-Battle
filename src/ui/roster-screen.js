@@ -90,7 +90,7 @@ export function openRoster({ show, getSave, setSave, audio, onDeep = null, start
       const b = el('button', `n-btn cs-tg${deepOn ? ' on' : ''}`, `深層解放 ${deepOn ? 'ON' : 'OFF'}`);
       b.setAttribute('aria-pressed', String(deepOn));
       b.onclick = () => { audio?.playSe('se-tap'); deepOn = !deepOn; render(); };
-      tg.append(b, el('small', null, deepOn ? '深層解放の効果込み' : 'オンライン対戦での強さ'));
+      tg.append(b, el('small', null, deepOn ? '深層解放の効果込み' : 'フレンド戦での強さ'));
       table.append(tg);
     }
     table.append(row('戦闘力', powerOf(current, view), 'pw'), ...STAT_KEYS.map(k => row(LABEL[k], st[k])));

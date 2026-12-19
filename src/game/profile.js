@@ -11,7 +11,7 @@ export const RANK = {
 export const COMMENT_MAX = 20;
 export const PROFILE_NAME_MAX = 12;
 export const MODES = ['cpu', 'online', 'friendRt', 'friendTeam'];
-export const MODE_LABEL = { cpu: 'CPU戦', online: 'オンライン対戦', friendRt: 'フレンド(リアルタイム)', friendTeam: 'フレンド(編成戦)' };
+export const MODE_LABEL = { cpu: '通常戦', online: 'オンライン対戦', friendRt: 'フレンド(リアルタイム)', friendTeam: 'フレンド(編成戦)' };
 
 export function rankOf(exp) {
   let rank = 1, rest = Math.max(0, exp | 0);

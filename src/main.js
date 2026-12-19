@@ -46,7 +46,7 @@ import { $, el, amounts, coin } from './ui/dom.js';
 import { readText, writeText } from './game/prefs.js';
 
 // 公開の直後は、ブラウザが古い index.html と新しいプログラムを混ぜて読むことがある。画面の部品が足りなければ1回だけ読み込み直す
-if (!$('topbar') || !$('arena') || !$('btn-friends-menu') || !$('deep') || !$('upgrade') || !$('event') || !$('account') || !$('tower') || !$('arena-tower')) {
+if (!$('topbar') || !$('arena') || !$('btn-friends-menu') || !$('deep') || !$('upgrade') || !$('event') || !$('account') || !$('tower') || !$('arena-tower') || !$('arena-event') || !$('arena-art')) {
   let again = false;
   try { again = !sessionStorage.getItem('cb-reloaded'); if (again) sessionStorage.setItem('cb-reloaded', '1'); } catch { /* 読み込み直さない */ }
   if (again) location.reload();
@@ -125,8 +125,9 @@ window.addEventListener('storage', e => {
 // 2026-12-15 UI 大改善: 「対戦」「CPU戦」のタブを「バトル」(arena)にまとめた。CPU戦(practice)はバトルの中の画面で、タブと上の帯は出したまま
 const TABS = ['home', 'gacha', 'upgrade', 'arena', 'shop'];   // 2026-12-15 段階②: キャラ・編成を「強化・編成」にまとめた。2026-12-19 イベントのタブをショップに(ユーザーの指示。イベントはホームの札から)
 const TAB_OF = { tower: 'arena', practice: 'arena', roster: 'upgrade', teams: 'upgrade', stones: 'upgrade', deep: 'upgrade', event: 'home' };
-const TITLES = { tower: '深層の塔', upgrade: '強化・編成', roster: 'キャラクター強化', teams: 'チーム編成', stones: '覚醒石変換', home: '', gacha: 'ガチャ', arena: 'バトル', event: 'イベント', practice: 'CPU戦', deep: '深層解放', shop: 'ショップ' };
+const TITLES = { tower: '深層の塔', upgrade: '強化・編成', roster: 'キャラクター強化', teams: 'チーム編成', stones: '覚醒石変換', home: '', gacha: 'ガチャ', arena: 'バトル', event: 'イベント', practice: '通常戦', deep: '深層解放', shop: 'ショップ' };
 const withTabs = id => TABS.includes(id) || Object.hasOwn(TAB_OF, id);
+let eventFrom = 'home';
 let lastTab = 'home';
 const onTabScreen = () => TABS.some(t => !$(t).hidden) || Object.keys(TAB_OF).some(t => !$(t).hidden);
 // 上の帯の数(星片・飴)。お金が動く所の後でも呼ぶ
@@ -143,7 +144,7 @@ function show(id) {
   for (const o of document.querySelectorAll('.cd-overlay')) o.remove();   // ガチャ詳細・キャラ詳細の重ね表示も閉じる
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
   const tabbed = withTabs(id);
-  if (tabbed) lastTab = id;   // CPU戦の画面からメニューを開いて閉じたら CPU戦に戻る
+  if (tabbed) lastTab = id;   // 通常戦の画面からメニューを開いて閉じたら 通常戦に戻る
   shownAt = Date.now();
   $('app').classList.toggle('tabbed', tabbed);
   $('app').classList.toggle('neon', id !== 'battle');
@@ -151,8 +152,8 @@ function show(id) {
   $('topbar').hidden = !tabbed;
   $('topbar-title').textContent = TITLES[id] ?? '';
   setBack(null);   // 上の帯の戻る矢印は、開いた画面が出すときだけ
-  if (id === 'event') setBack(() => { audio.playSe('se-tap'); openTab('home'); });   // イベントはタブではなくホームの札から開く(2026-12-19)
-  if (id === 'practice' || id === 'tower') setBack(() => { audio.playSe('se-tap'); show('arena'); });   // CPU戦はバトルの入口へ(画面の中の「もどる」はやめた。2026-12-16 レビュー)
+  if (id === 'event') setBack(() => { audio.playSe('se-tap'); openTab(eventFrom); });
+  if (id === 'practice' || id === 'tower') setBack(() => { audio.playSe('se-tap'); show('arena'); });   // 通常戦はバトルの入口へ(画面の中の「もどる」はやめた。2026-12-16 レビュー)
   $('menu-btn').hidden = !tabbed || id === 'home';
   $('btn-news').hidden = $('btn-home-menu').hidden = id !== 'home';
   $('home-profile').hidden = id !== 'home';          // ホームだけ、上の帯の左にプロフィール
@@ -323,7 +324,7 @@ $('home-stage').addEventListener('click', () => sayHome(true));
 $('home-stage').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sayHome(true); } });
 // 押したら効果音を鳴らして f(画面を出した直後の押し間違いは無視)
 const tapGo = (id, f) => $(id).addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); f(); });
-tapGo('home-event', () => openTab('event'));
+tapGo('home-event', () => { eventFrom = 'home'; openTab('event'); });
 tapGo('btn-home-teams', () => { teamsFrom = 'home'; openTab('teams'); });
 // ショップ(2026-12-16): ホームとメニューから。もどるは、ホームか、メニューを開く前の画面へ
 // (メニューへ戻すと、メニューの「閉じる」がまたショップを開いて行き来から抜けられない。2026-12-16 レビュー)
@@ -439,14 +440,14 @@ function startPractice() {
   const owned = !!myFighters();   // 編成なし(手持ちでないランダムな3人)の練習は、勝っても負けても何も変わらない
   if (owned) beginMatch(mine.map(f => f.charId), 'cpu');   // 途中で閉じたら次に開いたとき負け
   runCpuBattle({
-    state, smart: lvl.smart, back: 'practice', leaveLabel: 'CPU戦にもどる', retry: startPractice,
+    state, smart: lvl.smart, back: 'practice', leaveLabel: '通常戦にもどる', retry: startPractice,
     onEnd: st => {
       if (!owned) return '';
       let note = settle(mine.map(f => f.charId), st, 'A', practiceStoneMult(level, isHard, total));
       // CPU Lv7 以上に勝つと裏モードが出てくる
       if (unlocksHard(save, st.winner, level)) {
         setSave({ ...save, hardUnlocked: true });
-        note += '。CPU戦に「裏モード」が出現しました！';
+        note += '。通常戦に「裏モード」が出現しました！';
       }
       return note;
     },
@@ -513,8 +514,7 @@ document.addEventListener('pointerdown', () => {
 $('btn-practice').addEventListener('click', startPractice);
 $('practice-teams').addEventListener('click', () => { audio.playSe('se-tap'); teamsFrom = 'practice'; openTab('teams'); });
 
-// ---- バトルの入口(2026-12-15 UI 大改善): CPU戦・オンライン対戦・フレンド ----
-// カードの絵: 手持ちの SSR から(足りなければ全キャラから)重ならない3人。起動中は同じ3人
+// 左のイラストと4枚のカードは起動中同じ組み合わせにする
 let arenaPics = null;
 // メニューの札の絵: プロフィールは自分のアイコンのキャラ
 function drawMenu() {
@@ -531,7 +531,7 @@ function drawEvent() {
   drawEventScreen({ getSave, setSave, audio, onChallenge: startRaid, onExchange: () => { shopFrom = 'event'; shopTab = 'exchange'; openTab('shop'); },
     canChallenge: () => (activeTeam(save) ? '' : '編成がありません。「強化・編成」でチームを組んでください') });
 }
-// ホームのイベントの札: 開催中・交換所だけ・開催予定
+// ホームとバトルのイベントの札: 開催中・交換所だけ・開催予定
 function drawEventBadge() {
   const e = eventState(Date.now());
   const banner = $('home-event');
@@ -539,11 +539,18 @@ function drawEventBadge() {
     .sort((a, b) => a.start - b.start)[0];
   const ev = e?.ev ?? next;
   banner.hidden = !ev;
-  if (!ev) return;
+  const card = $('arena-event');
+  const status = card.querySelector('small');
+  card.disabled = !ev;
+  if (!ev) {
+    status.textContent = '開催なし';
+    return;
+  }
   const label = !e ? '開催予定' : e.phase === 'open' ? '開催中' : '交換所';
   const time = e ? fmtLeft(e.ends - Date.now()) : new Date(ev.start).toLocaleString('ja-JP', {
     month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tokyo',
   });
+  status.textContent = e?.phase === 'open' ? time : label + ' ' + time;
   banner.replaceChildren(el('span', 'event-tag', label), ev.name, el('small', null, time));
   banner.style.setProperty('--art', `url("assets/chars/${ev.limited?.ssr ?? ev.boss}.jpg")`);
 }
@@ -591,32 +598,25 @@ function drawUpgrade() {
 tapGo('up-roster', () => { openTab('roster'); });
 tapGo('up-teams', () => { teamsFrom = 'upgrade'; openTab('teams'); });
 tapGo('up-stones', () => { openTab('stones'); });
-let teamsFrom = 'upgrade';   // 編成の「もどる」で戻る所(ホーム・強化・編成・バトル・CPU戦・ガチャ)
+let teamsFrom = 'upgrade';   // 編成の「もどる」で戻る所(ホーム・強化・編成・バトル・通常戦・ガチャ)
 function drawArena() {
   if (!arenaPics) {
     const shown = Object.keys(CHARACTERS).filter(id => !CHARACTERS[id].hidden);
     const ssr = shuffle(ownedIds(save).filter(id => !CHARACTERS[id].hidden && CHARACTERS[id].rank === 'SSR'));
     const rest = shuffle(shown.filter(id => CHARACTERS[id].rank === 'SSR' && !ssr.includes(id)));
-    arenaPics = [...ssr, ...rest].slice(0, 4);
+    arenaPics = [...ssr, ...rest].slice(0, 5);
+    const targets = [$('arena-art'), ...$('arena').querySelectorAll('.a-pic')];
+    arenaPics.forEach((charId, i) => {
+      targets[i].replaceChildren(portrait({ ...CHARACTERS[charId], charId }, 'bust'));
+    });
   }
-  ['arena-cpu', 'arena-online', 'arena-friends', 'arena-tower'].forEach((id, i) => {
-    const c = arenaPics[i];
-    $(id).querySelector('.a-pic').replaceChildren(...(c ? [portrait({ ...CHARACTERS[c], charId: c }, 'bust')] : []));
-  });
+  drawEventBadge();
 }
 $('arena-tower').hidden = !DEEP_READY;
 tapGo('arena-tower', () => { if (DEEP_READY) show('tower'); });
 tapGo('arena-cpu', () => { show('practice'); });
 tapGo('arena-friends', () => { friendsFrom = 'arena'; if (canEdit()) friends.open(); });
-$('arena-online').addEventListener('click', () => {
-  if (justShown()) return;
-  audio.playSe('se-tap');
-  openModal({ title: 'オンライン対戦', actions: [
-    { label: '部屋を作る', primary: true, onClick: () => { online('host', '', { back: 'arena' }); } },
-    { label: 'コードで入る', onClick: () => { online('join', '', { back: 'arena' }); } },
-    { label: 'キャンセル' },
-  ] });
-});
+tapGo('arena-event', () => { eventFrom = 'arena'; openTab('event'); });
 
 // ---- オンライン対戦 ----
 // 通信(TURN)の設定。リポジトリには置かず、端末に保存する
@@ -635,7 +635,7 @@ function online(mode, initialCode = '', extra = {}) {
     // バトルの入口から: その場で知らせて、編成へ案内する
     const p = document.createElement('p');
     p.textContent = '対戦するには、先に「編成」で3人選んでください。';
-    openModal({ title: 'オンライン対戦', body: p, actions: [{ label: '編成へ', primary: true, onClick: () => { teamsFrom = 'arena'; openTab('teams'); } }, { label: 'キャンセル' }] });
+    openModal({ title: 'フレンド戦', body: p, actions: [{ label: '編成へ', primary: true, onClick: () => { teamsFrom = 'arena'; openTab('teams'); } }, { label: 'キャンセル' }] });
     return;
   }
   if (!team) {
