@@ -387,13 +387,14 @@ button.primary { background: var(--c-accent); color: var(--c-on-accent); font-si
 /* キャラ詳細(ガチャ・キャラ・編成で長押し) */
 .cd-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.65); z-index: 40; display: flex; align-items: center; justify-content: center; padding: 10px; box-sizing: border-box; }
 .cd-box { position: relative; width: min(820px, 100%); height: 100%; background: var(--c-bg); border: 2px solid var(--c-line); border-radius: var(--radius); display: flex; gap: 10px; padding: 10px; box-sizing: border-box; }
-.cd-pic { width: 22%; flex: none; border-radius: var(--radius); overflow: hidden; background: var(--c-surface); }
+.cd-pic { width: 43%; flex: none; border-radius: var(--radius); overflow: hidden; background: var(--c-surface); }
 .cd-pic .portrait { width: 100%; height: 100%; }
-.cd-main { flex: 1; min-width: 0; overflow-y: auto; font-size: var(--fs-sub); line-height: 1.45; padding-right: 64px; }
+.cd-main { flex: 1; min-width: 0; overflow-y: auto; font-size: var(--fs-sub); line-height: 1.4; padding-right: 4px; }
 .cd-main h3 { margin: 0 0 4px; font-size: var(--fs-h); }
 .cd-main h3 small { font-size: 12px; color: var(--c-currency); white-space: pre; }
-.cd-stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
-.cd-stats div { background: var(--c-surface); border-radius: var(--radius); padding: 2px 6px; display: flex; justify-content: space-between; gap: 4px; }
+.cd-stats { background: var(--c-surface); border-radius: var(--radius); font-variant-numeric: tabular-nums; }
+.cd-stats div + div { border-top: 1px solid var(--c-line); }
+.cd-stats div { padding: 1px 8px; display: flex; justify-content: space-between; gap: 4px; }
 .cd-stats span { color: var(--c-text); }
 .cd-sec { margin-top: 6px; border-top: 1px solid var(--c-line); padding-top: 4px; }
 .cd-title { font-weight: 900; color: #9fb2ff; }
