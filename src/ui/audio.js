@@ -132,8 +132,11 @@ export function createAudio({ settings, makeAudio = src => new Audio(src), ctx =
   // 勝利・敗北のジングルは自前で合成した wav(scripts/make-jingles.py)
   const bgmUrl = name => `assets/sound/${name}.${WAV_BGM.has(name) ? 'wav' : 'mp3'}`;
   function startBgm() {
-    bgm?.stop();
-    if (!bgmName) { bgm = null; return; }
+    // 先に外してから止める(勝敗のジングルを止めると onEnd で bgmName が消え、次の曲が始まらなかった。2026-12-20)
+    const old = bgm;
+    bgm = null;
+    old?.stop();
+    if (!bgmName) return;
     const h = out.play(bgmUrl(bgmName), s.bgm * MIX.bgm, bgmLoop);
     bgm = h;
     if (!bgmLoop) h.onEnd(() => { if (bgm === h) { bgm = null; bgmName = null; } });

@@ -241,3 +241,14 @@ test('stopVoice: 鳴っている声を止め、次の声は優先度に関係な
   assert.notEqual(a.playVoice('p2', 'select'), null);
   a.stopVoice(); a.stopVoice();   // 鳴っていなくても落ちない
 });
+
+test('勝敗のジングルの途中で次の曲を頼むと、ジングルを止めて次の曲が始まる(2026-12-20)', () => {
+  const { made, makeAudio } = fakeAudio();
+  const a = createAudio({ settings: DEFAULT_SETTINGS, makeAudio });
+  a.playBgm('bgm-lose', { loop: false });
+  a.playBgm('bgm-home');
+  assert.equal(made[0].paused, true);
+  assert.equal(made.length, 2);
+  assert.equal(made[1].src, 'assets/sound/bgm-home.mp3');
+  assert.equal(made[1].paused, false);
+});
