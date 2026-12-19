@@ -9,12 +9,12 @@ const act = (actor, skillIndex = 1, mp = 40) => ({ type: 'action', actor, skillI
 const dmg = (target, amount = 30, crit = false, hp = 390) => ({ type: 'damage', actor: 'A0', target, amount, crit, elem: 1, hp });
 
 test('BEAT_MS の値', () => {
-  assert.deepEqual(BEAT_MS, { lunge: 800, cutin: 1500, hit: 900, faint: 600, info: 700, end: 800, banner: 1800 });
+  assert.deepEqual(BEAT_MS, { lunge: 680, cutin: 1280, hit: 760, faint: 510, info: 600, end: 680, banner: 1800 });
 });
 
-test('通常の技: 踏み込み 800ms + 被弾 900ms、声は攻撃側の attack1 だけ(被弾の声は重ねない)', () => {
+test('通常の技: 踏み込み 680ms + 被弾 760ms、声は攻撃側の attack1 だけ(被弾の声は重ねない)', () => {
   const b = buildTimeline([act('A0'), dmg('B0')], s, 'A');
-  assert.deepEqual(b.map(x => x.ms), [800, 900]);
+  assert.deepEqual(b.map(x => x.ms), [680, 760]);
   assert.deepEqual(b[0].fx, [{ type: 'lunge', unit: 'A0' }]);
   assert.deepEqual(b[0].patch, [{ unit: 'A0', set: { mp: 40 } }]);
   assert.deepEqual(b[0].voice, { friend: 'p1', cue: 'attack1' });
@@ -32,7 +32,7 @@ test('同じキャラの2回目は attack2、3回目は attack1 に戻る', () =
 });
 
 test('×2 で ms が半分', () => {
-  assert.deepEqual(buildTimeline([act('A0'), dmg('B0')], s, 'A', 2).map(x => x.ms), [400, 450]);
+  assert.deepEqual(buildTimeline([act('A0'), dmg('B0')], s, 'A', 2).map(x => x.ms), [340, 380]);
 });
 
 test('会心は crit の数字と se-hit-strong', () => {
@@ -41,9 +41,9 @@ test('会心は crit の数字と se-hit-strong', () => {
   assert.equal(b.se, 'se-hit-strong');
 });
 
-test('必殺はカットイン 1500ms・special の声・se-cutin、必殺中の被弾は se-hit-strong', () => {
+test('必殺はカットイン 1280ms・special の声・se-cutin、必殺中の被弾は se-hit-strong', () => {
   const b = buildTimeline([{ type: 'action', actor: 'A0', skillIndex: 3, name: '真の必殺', mp: 50 }, dmg('B0'), act('A1'), dmg('B1')], s, 'A');
-  assert.equal(b[0].ms, 1500);
+  assert.equal(b[0].ms, 1280);
   assert.deepEqual(b[0].fx, [{ type: 'cutin', unit: 'A0', name: '真の必殺', variant: 'special' }]);
   assert.deepEqual(b[0].voice, { friend: 'p1', cue: 'special' });
   assert.equal(b[0].se, 'se-cutin');
@@ -64,7 +64,7 @@ test('連携の直後の必殺は combo・se-combo、連携ボーナスは1行�
 
 test('倒れる: down・alive=false・faint の声', () => {
   const [b] = buildTimeline([{ type: 'faint', unit: 'B1' }], s, 'A');
-  assert.equal(b.ms, 600);
+  assert.equal(b.ms, 510);
   assert.deepEqual(b.fx, [{ type: 'down', unit: 'B1' }]);
   assert.deepEqual(b.patch, [{ unit: 'B1', set: { alive: false } }]);
   assert.deepEqual(b.voice, { friend: 'p2', cue: 'faint' });
@@ -114,7 +114,7 @@ test('継続ダメージの付与: dots を設定、se-debuff。MP 回復は表�
 
 test('決着: 勝者側で生き残っているキャラの victory。先に倒れたキャラは選ばれない', () => {
   const b = buildTimeline([{ type: 'faint', unit: 'A0' }, { type: 'end', winner: 'A' }], s, 'A');
-  assert.equal(b[1].ms, 800);
+  assert.equal(b[1].ms, 680);
   assert.deepEqual(b[1].voice, { friend: 'p2', cue: 'victory' });
   assert.equal(b[1].line.kind, 'end');
 });
@@ -130,7 +130,7 @@ test('反撃は踏み込み、かばう・外れ・構えは情報だけ', () =>
     { type: 'miss', actor: 'A0', target: 'B0' },
     { type: 'stance', unit: 'B2', stance: 'guard' },
   ], s, 'A');
-  assert.deepEqual(b.map(x => x.ms), [700, 700, 700, 700]);
+  assert.deepEqual(b.map(x => x.ms), [600, 600, 600, 600]);
   assert.deepEqual(b[0].fx, [{ type: 'lunge', unit: 'B0' }]);
   assert.deepEqual(b[1].fx, []);
 });
@@ -218,10 +218,10 @@ test('全体回復・全体強化も1コマにまとめる。種類が違う・�
   assert.equal(b.length, 5);
 });
 
-test('×1 は声のあるコマをすべて待つ、×2 は必殺・倒れる・勝利だけ', () => {
+test('×1・×2 とも勝利の声だけ待つ', () => {
   const ev = [act('A0', 3), dmg('B0'), { type: 'faint', unit: 'B0' }, act('A1'), dmg('B1'), { type: 'end', winner: 'A' }];
-  assert.deepEqual(buildTimeline(ev, s, 'A').map(x => x.waitVoice), [true, false, true, true, false, true]);
-  assert.deepEqual(buildTimeline(ev, s, 'A', 2).map(x => x.waitVoice), [true, false, true, false, false, true]);
+  assert.deepEqual(buildTimeline(ev, s, 'A').map(x => x.waitVoice), [false, false, false, false, false, true]);
+  assert.deepEqual(buildTimeline(ev, s, 'A', 2).map(x => x.waitVoice), [false, false, false, false, false, true]);
   assert.equal(buildTimeline([{ type: 'end', winner: 'draw' }], s, 'A')[0].waitVoice, false);
 });
 

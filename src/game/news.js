@@ -5,6 +5,9 @@ export const NEWS_CATS = { feature: '新機能', event: '開催情報', fix: '�
 export const newsOf = (news, cat) => (cat === 'all' ? news : news.filter(n => n.cat === cat));
 
 export const NEWS = [
+  { id: '2026-12-19-tempo', date: '2026-12-19', cat: 'change', title: 'バトルのテンポが上がりました', body: [
+    '勝利のボイス以外は、再生が終わるのを待たずにバトルが進みます。',
+  ] },
   { id: '2026-12-18-text', date: '2026-12-18', cat: 'change', title: '画面の文言を整理しました', body: [
     '画面の説明文を短くしました。',
     'プロフィールとフレンドの画面から、戦績の表示をなくしました。',

@@ -220,6 +220,18 @@ test('鳴らせなかった声は終わったことにする(演出が声待ち�
   assert.equal(ended2, 1);
 });
 
+test('戦闘中は声を切らずに重ね、低優先度の声は省き、スキップで全て止める', () => {
+  const { made, makeAudio } = fakeAudio();
+  const a = createAudio({ settings: DEFAULT_SETTINGS, makeAudio });
+  const opts = { overlap: true };
+  a.playVoice('p1', 'attack1', opts);
+  a.playVoice('p2', 'special', opts);
+  assert.equal(a.playVoice('p3', 'attack2', opts), null);
+  assert.deepEqual(made.map(v => v.paused), [false, false]);
+  a.stopVoice();
+  assert.deepEqual(made.map(v => v.paused), [true, true]);
+});
+
 test('stopVoice: 鳴っている声を止め、次の声は優先度に関係なく鳴る', () => {
   const { made, makeAudio } = fakeAudio();
   const a = createAudio({ settings: DEFAULT_SETTINGS, makeAudio });

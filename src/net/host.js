@@ -71,7 +71,10 @@ export function onHostCommands(match, commands, now) {
   return r.result ? afterResult(match, r, now) : none({ ...match, session: r.session });
 }
 
-export function onHostReady(match, now) {
+// turn: 再生したターンの番号(再生を始めたときの match.session.turn)。今のターンと違えば、前のターンの再生の終わりなので無視する
+// (前の再生中に次の結果が届くと、古い再生の完了が後から届くことがある。2026-12-19)
+export function onHostReady(match, now, turn = match.session?.turn) {
+  if (match.session && turn !== match.session.turn) return none(match);
   return markReady(match, 'A', now);
 }
 

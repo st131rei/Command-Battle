@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ホーム改善案モック</title>
+<style>
+:root{
+  /* 色 */
+  --c-bg:#0b1226; --c-surface:#16203f; --c-surface-2:#1f2b55; --c-line:#2c3a6b;
+  --c-text:#eef2ff; --c-text-sub:#a9b4d6;
+  --c-accent:#3ff0ff; --c-on-accent:#06102a;     /* 決定・バトル・選択中 */
+  --c-notice:#ff7ad9; --c-on-notice:#06102a;     /* 新着・開催中 */
+  --c-currency:#ffc83d;                           /* 通貨・レア */
+  --c-danger:#c8324f; --c-on-danger:#fff;         /* 取り消せない操作 */
+  /* 大きさ */
+  --tap:48px; --btn-h:48px; --btn-h-primary:56px; --gap:8px; --gap-l:12px; --radius:6px; --icon:24px;
+  --fs-title:22px; --fs-h:18px; --fs-num:20px; --fs-btn:16px; --fs-body:15px; --fs-sub:12px;
+  --top-h:56px; --nav-h:64px;
+  --sa-t:env(safe-area-inset-top); --sa-r:env(safe-area-inset-right); --sa-b:env(safe-area-inset-bottom); --sa-l:env(safe-area-inset-left);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--c-bg);color:var(--c-text);font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+svg{width:var(--icon);height:var(--icon);stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#app{position:relative;height:100%;overflow:hidden;
+  background:radial-gradient(120% 90% at 30% 40%, #18244d 0%, var(--c-bg) 70%)}
+/* 上の帯 */
+.top{position:absolute;top:var(--sa-t);left:calc(var(--sa-l) + 8px);right:calc(var(--sa-r) + 8px);height:var(--top-h);display:flex;align-items:center;gap:var(--gap);z-index:3}
+.profile{height:var(--tap);display:flex;align-items:center;gap:8px;padding:0 12px 0 4px;background:rgba(22,32,63,.85);border:1px solid var(--c-line);border-radius:var(--radius)}
+.avatar{width:40px;height:40px;border-radius:4px;background:#2a3768 center/cover}
+.profile .nm{font-size:15px;font-weight:700;line-height:1.2;text-align:left}
+.profile .rk{font-size:var(--fs-sub);color:var(--c-text-sub);font-weight:600}
+.spacer{flex:1}
+.coin{height:40px;display:flex;align-items:center;gap:6px;padding:0 12px 0 8px;background:rgba(22,32,63,.85);border:1px solid var(--c-line);border-radius:var(--radius);min-width:104px}
+.coin .ic{width:22px;height:22px;border-radius:50%}
+.coin .ic.star{background:url(/assets/ui/star-shard-64.png) center/contain no-repeat}
+.coin .ic.candy{background:radial-gradient(circle at 35% 35%,#fff 0 12%,#ff9bd2 13% 60%,#d9468f 61%)}
+.coin b{margin-left:auto;font-size:var(--fs-num);font-weight:800;font-variant-numeric:tabular-nums}
+.iconbtn{position:relative;width:var(--tap);height:var(--tap);display:grid;place-items:center;background:rgba(22,32,63,.85);border:1px solid var(--c-line);border-radius:var(--radius)}
+.badge{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--c-notice);color:var(--c-on-notice);font-size:12px;font-weight:800;line-height:20px;text-align:center}
+/* 中央 */
+.stage{position:absolute;left:var(--sa-l);top:calc(var(--sa-t) + 24px);bottom:calc(var(--sa-b) + var(--nav-h));width:54%;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 82%,transparent)}
+.stage .pic{position:absolute;inset:0;background:url(/assets/chars/kazuma-ssr.jpg) 50% 10%/cover no-repeat}
+.bubble{position:absolute;left:calc(var(--sa-l) + 16px);bottom:calc(var(--sa-b) + var(--nav-h) + 12px);max-width:min(52%,400px);padding:8px 12px;z-index:2;
+  background:rgba(11,18,38,.78);border:1px solid var(--c-line);border-radius:var(--radius)}
+.bubble b{display:block;font-size:var(--fs-sub);color:var(--c-notice);font-weight:700}
+.bubble p{margin:0;font-size:14px;line-height:1.45;font-weight:600}
+.side{position:absolute;top:calc(var(--sa-t) + var(--top-h) + 8px);bottom:calc(var(--sa-b) + var(--nav-h) + 12px);right:calc(var(--sa-r) + 12px);width:clamp(272px,42%,400px);
+  display:flex;flex-direction:column;gap:var(--gap);justify-content:flex-end;z-index:2}
+.event{position:relative;height:76px;flex:none;border-radius:var(--radius);overflow:hidden;border:1px solid var(--c-line);text-align:left;
+  background:linear-gradient(90deg,rgba(11,18,38,.92) 0 46%,rgba(11,18,38,.25)),url(/assets/chars/sugai-ssr-w1.jpg) 100% 18%/62% auto no-repeat,var(--c-surface)}
+.event{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:0 12px}.event .row{display:flex;align-items:center;gap:8px}.event .tag{display:inline-block;padding:2px 8px;border-radius:4px;background:var(--c-notice);color:var(--c-on-notice);font-size:12px;font-weight:800}
+.event .t{font-size:var(--fs-h);font-weight:800}
+.event .d{font-size:var(--fs-sub);color:var(--c-text-sub);font-weight:600}
+.team{display:flex;align-items:center;gap:12px;padding:8px 12px;min-height:72px;flex:none;background:rgba(22,32,63,.9);border:1px solid var(--c-line);border-radius:var(--radius);text-align:left}
+.faces{display:flex;gap:6px}
+.face{width:52px;height:52px;border-radius:4px;border:1px solid var(--c-line);background:#2a3768 50% 12%/cover no-repeat}
+.team .lb{font-size:var(--fs-sub);color:var(--c-text-sub);font-weight:600}
+.team .pw{font-size:var(--fs-num);font-weight:800;font-variant-numeric:tabular-nums}
+.team .chev{margin-left:auto;color:var(--c-text-sub)}
+.subrow{display:flex;gap:var(--gap);flex:none}
+.sub{flex:1;height:var(--btn-h);display:flex;align-items:center;justify-content:center;gap:8px;font-size:var(--fs-btn);font-weight:700;background:rgba(22,32,63,.9);border:1px solid var(--c-line);border-radius:var(--radius);position:relative}
+.sub svg{color:var(--c-accent)}
+/* 下のナビ */
+.nav{position:absolute;left:0;right:0;bottom:0;height:calc(var(--nav-h) + var(--sa-b));padding:0 calc(var(--sa-r) + 8px) var(--sa-b) calc(var(--sa-l) + 8px);
+  display:flex;align-items:stretch;gap:4px;background:#0e1631;border-top:1px solid var(--c-line);z-index:3}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:15px;font-weight:700;color:var(--c-text-sub);position:relative}
+.tab.on{color:var(--c-accent)}
+.tab.on::after{content:'';position:absolute;left:24%;right:24%;bottom:4px;height:3px;border-radius:2px;background:var(--c-accent)}
+.tab .badge{top:4px;right:calc(50% - 30px)}
+.tab.battle{flex:1.5;margin:4px 0;flex-direction:row;gap:8px;font-size:var(--fs-h);font-weight:800;color:var(--c-on-accent);background:var(--c-accent);border-radius:var(--radius)}
+.tab.battle svg{width:26px;height:26px}
+@media (max-height:380px){ :root{ --top-h:52px } .event{height:68px} .face{width:46px;height:46px} .team{min-height:64px} }
+</style></head>
+<body><div id="app">
+  <div class="stage"><div class="pic"></div></div>
+  <div class="bubble"><b>かずま</b><p>人間の骨は206本。今日はそういう気分なんだ</p></div>
+
+  <header class="top">
+    <button class="profile" aria-label="プロフィール"><span class="avatar" style="background-image:url(/assets/chars/kazuma-ssr.jpg);background-position:50% 10%;background-size:180%"></span><span><span class="nm">名前なし</span><br><span class="rk">ランク 1</span></span></button>
+    <span class="spacer"></span>
+    <span class="coin"><i class="ic star"></i><b>1,234</b></span>
+    <span class="coin"><i class="ic candy"></i><b>56</b></span>
+    <button class="iconbtn" aria-label="お知らせ"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="badge">3</span></button>
+    <button class="iconbtn" aria-label="メニュー"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="badge">1</span></button>
+  </header>
+
+  <div class="side">
+    <button class="event"><span class="row"><span class="tag">開催中</span><span class="t">ウィンターカップ</span></span><span class="d">あと 4日 23時間</span></button>
+    <button class="team">
+      <span class="faces">
+        <span class="face" style="background-image:url(/assets/chars/nakata-ssr.jpg)"></span>
+        <span class="face" style="background-image:url(/assets/chars/ogata-ssr.jpg)"></span>
+        <span class="face" style="background-image:url(/assets/chars/kazuma-ssr.jpg)"></span>
+      </span>
+      <span><span class="lb">編成 1</span><br><span class="pw">12,480</span></span>
+      <svg class="chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+    <div class="subrow">
+      <button class="sub"><svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>ショップ</button>
+      <button class="sub"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>フレンド<span class="badge" style="top:-6px;right:-6px">1</span></button>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <button class="tab on"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/></svg>ホーム</button>
+    <button class="tab"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>強化・編成</button>
+    <button class="tab"><svg viewBox="0 0 24 24"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>ガチャ</button>
+    <button class="tab"><svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg>イベント<span class="badge">!</span></button>
+    <button class="tab battle"><svg viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M9.5 17.5 21 6V3h-3L6.5 14.5"/><path d="M11 19l-6-6"/><path d="M8 16l-4 4"/></svg>バトル</button>
+  </nav>
+</div></body></html>

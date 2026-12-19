@@ -122,7 +122,11 @@ function elementBackend(makeAudio) {
 export function createAudio({ settings, makeAudio = src => new Audio(src), ctx = null, load = defaultLoad }) {
   const out = ctx ? webBackend(ctx, load) : elementBackend(makeAudio);
   let s = { ...settings };
-  let voice = null, voiceCue = null;
+  const voices = new Map();
+  function stopVoice() {
+    for (const h of voices.keys()) h.stop();
+    voices.clear();
+  }
   let bgm = null, bgmName = null, bgmLoop = true;
 
   // 勝利・敗北のジングルは自前で合成した wav(scripts/make-jingles.py)
@@ -143,13 +147,13 @@ export function createAudio({ settings, makeAudio = src => new Audio(src), ctx =
       out.play(`assets/sound/${name}.mp3`, s.se * MIX.se, false);
     },
     // 鳴らした声の取っ手(onEnd で終わりを待てる)を返す。鳴らさなかったら null
-    playVoice(friend, cue) {
+    playVoice(friend, cue, { overlap = false } = {}) {
       if (s.muted) return null;
-      if (voice && !voiceWins(voiceCue, cue)) return null;
-      voice?.stop();
+      for (const current of voices.values()) if (!voiceWins(current, cue)) return null;
+      if (!overlap) stopVoice();
       const h = out.play(`assets/voice/${friend}/${cue}.mp3`, Math.min(1.05, s.voice * MIX.voice), false);   // 声の一番大きい所(0.94)が割れない所まで
-      voice = h; voiceCue = cue;
-      h.onEnd(() => { if (voice === h) { voice = null; voiceCue = null; } });
+      voices.set(h, cue);
+      h.onEnd(() => voices.delete(h));
       return { onEnd: f => h.onEnd(f) };
     },
     playBgm(name, { loop = true } = {}) {
@@ -159,12 +163,12 @@ export function createAudio({ settings, makeAudio = src => new Audio(src), ctx =
       startBgm();
     },
     // 声を止める(再生を一時停止したときなど)
-    stopVoice() { voice?.stop(); voice = null; voiceCue = null; },
+    stopVoice,
     stopBgm() { bgm?.stop(); bgm = null; bgmName = null; },
     setSettings(next) {
       const wasMuted = s.muted;
       s = { ...next };
-      if (s.muted) { bgm?.stop(); bgm = null; voice?.stop(); voice = null; voiceCue = null; return; }
+      if (s.muted) { bgm?.stop(); bgm = null; stopVoice(); return; }
       if (wasMuted && bgmName) startBgm();
       else bgm?.setVolume(s.bgm * MIX.bgm);
     },

@@ -63,25 +63,28 @@ function commandsFor(state, rng, smartA, smartB) {
 }
 
 // 1試合: ターンごとの events・state、演出の拍(表示の文と順)、ログの文をまとめてハッシュにする
-export function playBattle(seed) {
+export function playBattle(seed, onTurn) {
   const rng = makeRng(seed);
   const smartA = pick(rng, [0, 0.5, 1]), smartB = pick(rng, [0, 0.5, 1]);
   let state = createBattle(team(rng), team(rng));
   const start = hash(state);
-  const turns = [];
+  const logic = [], shows = [];
   for (let i = 0; i < 60 && !state.winner; i++) {
     const cmds = commandsFor(state, rng, smartA, smartB);
     const r = resolveTurn(state, cmds, rng);
     const mySide = i % 2 ? 'B' : 'A';
+    onTurn?.(r.events, state, mySide);
     const beats = buildTimeline(r.events, state, mySide, 1).map(b => {
       const { apply, ...rest } = b;   // apply は関数なので外す(中身は再生後の state で見る)
       return rest;
     });
     const log = r.events.map(e => formatEvent(e, r.state, mySide));
-    turns.push(hash({ cmds, events: r.events, state: r.state, beats, log }));
+    logic.push(hash({ cmds, events: r.events, state: r.state, log }));
+    shows.push(hash(beats));
     state = r.state;
   }
-  return { seed, start, turns: turns.length, winner: state.winner, hash: hash(turns) };
+  // logic: 戦闘の結果(コマンド・イベント・状態・ログ)、beats: 演出の手順。演出だけ変えたときに、戦闘の結果が変わっていないことを別に確かめる(2026-12-19)
+  return { seed, start, turns: logic.length, winner: state.winner, logic: hash(logic), beats: hash(shows) };
 }
 
 export function battles(n = 300) {

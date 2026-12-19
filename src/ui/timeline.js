@@ -4,11 +4,11 @@ import { formatEvent, formatGroup, lateTitle } from './log.js';
 import { BALANCE } from '../data/balance.js';
 
 // イベント列 → 時間つきの手順(beat)の列。画面はこれを順に再生するだけ
-export const BEAT_MS = { lunge: 800, cutin: 1500, hit: 900, faint: 600, info: 700, end: 800, banner: 1800 };
+export const BEAT_MS = { lunge: 680, cutin: 1280, hit: 760, faint: 510, info: 600, end: 680, banner: 1800 };
 // waitVoice の beat で声を待つ上限(beat の始まりから)。声が終わらない・届かないときの保険
 export const VOICE_WAIT_MAX_MS = 6000;
-// ×1 は声のある beat をすべて、×2 は必殺・倒れる・勝利だけ、声が鳴り終わるまで次へ進まない
-const WAIT_CUES = new Set(['special', 'faint', 'victory']);
+// 再生速度にかかわらず勝利の声だけ最後まで待つ
+const WAIT_CUES = new Set(['victory']);
 
 // beat の後、次へ進む時刻を決める: ms 経過と(voice があれば)声の終わりの遅いほう。上限は VOICE_WAIT_MAX_MS
 // 返り値の関数で取り消す(スキップ・画面破棄)
@@ -83,7 +83,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
       fx: [], patch: [], voice: null, se: null, ...rest,
     };
     if (pendingHead) { b.head = true; pendingHead = false; }
-    b.waitVoice = !!b.voice && (speed === 1 || WAIT_CUES.has(b.voice.cue));
+    b.waitVoice = !!b.voice && WAIT_CUES.has(b.voice.cue);
     beats.push(b);
   };
 

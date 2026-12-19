@@ -429,7 +429,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     drawUnits();
     if (!withFx) return;
     for (const f of b.fx) runFx(f, b.ms);
-    const v = b.voice ? audio?.playVoice(b.voice.friend, b.voice.cue) : null;
+    const v = b.voice ? audio?.playVoice(b.voice.friend, b.voice.cue, { overlap: true }) : null;
     if (b.se) audio?.playSe(b.se);
     return v || null;
   }

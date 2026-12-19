@@ -165,7 +165,8 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
       if (r.result) {
         lastState = r.result.state;
         if (r.result.state.winner) matchOver(r.result.state, 'A');
-        screen.showTurn(r.result, () => apply(onHostReady(match, Date.now())));
+        const turn = match.session.turn;   // この再生のターン(完了が遅れて届いても、次のターンの ready にしない)
+        screen.showTurn(r.result, () => apply(onHostReady(match, Date.now(), turn)));
       }
     };
     iceConfig(turn()).then(ice => {
@@ -217,7 +218,8 @@ export function startOnline(mode, { show, team, turn, audio, getSettings, onSett
             } else if (r.show.type === 'result' && screen) {
               lastState = r.show.result.state;
               if (r.show.result.state.winner) matchOver(r.show.result.state, 'B');
-              screen.showTurn(r.show.result, () => link.send(guestReady(view)));
+              const played = view;   // この再生のターン番号で ready を送る(次の結果が届いた後に古い再生が終わっても、次のターンの分にしない)
+              screen.showTurn(r.show.result, () => link.send(guestReady(played)));
             } else if (r.show.type === 'error') {
               notice(REASONS[r.show.reason] || '接続できませんでした');
             }

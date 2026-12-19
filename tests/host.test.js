@@ -110,6 +110,21 @@ test('結果から 30 秒経てば ready がそろわなくても timer を送�
   assert.equal(READY_CAP_MS, 30000);
 });
 
+test('前のターンの再生が終わった通知(ホスト)は、次のターンの ready にしない', () => {
+  // ターン1の結果 → 30秒で timer → ターン2の結果、と進んだ後に、ターン1の再生の完了が遅れて届く
+  const { match } = afterTurn1(1000);
+  const staleTurn = match.session.turn;
+  let m = onTick(match, 1000 + READY_CAP_MS, {}).match;
+  m = onHostCommands(m, {}, 40000).match;
+  m = onGuest(m, { t: 'cmd', turn: m.session.turn, commands: {} }, 40000).match;
+  assert.notEqual(m.session.turn, staleTurn);
+  const r = onHostReady(m, 41000, staleTurn);
+  assert.equal(r.match.ready.A, false);
+  assert.deepEqual(r.out, []);
+  // 今のターンの番号なら ready になる
+  assert.equal(onHostReady(m, 41000, m.session.turn).match.ready.A, true);
+});
+
 test('時間切れ: ゲストの下書きとホストの選びかけが使われる', () => {
   let m = started(0);
   m = onGuest(m, { t: 'draft', turn: 1, commands: { B0: { skill: 1, target: null } } }, 100).match;

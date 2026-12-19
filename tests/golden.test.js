@@ -8,10 +8,19 @@ import { ALL } from './golden/compute.js';
 const golden = name => JSON.parse(readFileSync(`tests/golden/${name}.json`, 'utf8'));
 const plain = v => JSON.parse(JSON.stringify(v));
 
-test('ゴールデン: 300 試合の events・state・演出・ログが今と同じ', () => {
+// 戦闘の結果(logic)と演出の手順(beats)を分けて確かめる(2026-12-19)。演出だけ変えたときは beats だけが変わるはず
+test('ゴールデン: 300 試合の戦闘の結果(コマンド・events・state・ログ)が今と同じ', () => {
   const want = golden('battles');
   const got = ALL.battles(want.length);
-  for (let i = 0; i < want.length; i++) assert.deepEqual(got[i], want[i], `seed ${want[i].seed}`);
+  for (let i = 0; i < want.length; i++) {
+    const { beats: _g, ...g } = got[i], { beats: _w, ...w } = want[i];
+    assert.deepEqual(g, w, `seed ${want[i].seed}`);
+  }
+});
+test('ゴールデン: 300 試合の演出の手順(beat)が今と同じ', () => {
+  const want = golden('battles');
+  const got = ALL.battles(want.length);
+  for (let i = 0; i < want.length; i++) assert.equal(got[i].beats, want[i].beats, `seed ${want[i].seed}`);
 });
 for (const name of ['stats', 'texts', 'gacha', 'saves']) {
   test(`ゴールデン: ${name} が今と同じ`, () => {
