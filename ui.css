@@ -104,7 +104,17 @@ body { font-variant-numeric: tabular-nums; }
 .arena-grid { display:grid; grid-template-columns:42% repeat(2,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); grid-template-areas:'cpu tower event' 'cpu friends friends'; gap:var(--gap-l); }
 .arena-grid:has(#arena-tower[hidden]) { grid-template-areas:'cpu event event' 'cpu friends friends'; }
 #arena-cpu { grid-area:cpu; } #arena-tower { grid-area:tower; } #arena-event { grid-area:event; } #arena-friends { grid-area:friends; }
-#arena-cpu .pic,#arena-friends .pic { background-position:50% 15%; }
+#arena .a-pic { background:center / cover no-repeat; }
+#arena-cpu .a-pic { background-image:url(assets/ui/arena-cpu.jpg); }
+#arena-tower .a-pic { background-image:url(assets/ui/arena-tower.jpg); background-position:50% 25%; }
+#arena-friends .a-pic { background-image:url(assets/ui/arena-friends.jpg); background-position:50% 45%; }
+#arena-event .a-pic { background-position:50% 10%; }
+#arena .n-badge { top:5px; right:5px; z-index:2; font-size:var(--fs-sub); }
+#app #arena .a-card .a-text { background:linear-gradient(transparent,#060d20db 42%,#060d20fa); padding-top:24px; }
+#app .a-card .a-text small { display:flex; align-items:center; gap:4px; font-size:var(--fs-sub); color:white; }
+#arena small .portrait { width:clamp(24px,4vw,36px); aspect-ratio:1; border:1px solid #ffffff80; border-radius:50%; overflow:hidden; }
+#up-teams .a-pic { display:flex; align-items:center; gap:3px; bottom:36%; padding:4px; }
+#up-teams .portrait { flex:1; min-width:0; height:auto; aspect-ratio:1; border-radius:50%; overflow:hidden; border:1px solid var(--c-line); }
 #app #arena .a-card { padding:0; min-height:0 !important; }
 #app #arena .a-text { width:100%; box-sizing:border-box; flex-direction:row; align-items:center; justify-content:space-between; flex-wrap:wrap; padding:var(--gap) var(--gap-l); }
 #app #arena-event small { color:var(--c-notice); font-size:var(--fs-sub); min-height:0; }
@@ -760,7 +770,7 @@ small.ltd { display: inline-block; margin-left: 4px; padding: 0 4px; font-size: 
 /* バトルの入口が4枚(深層の塔)になっても、狭い横画面で題が折り返さないように(2026-12-18) */
 #arena .a-text b { font-size: var(--fs-h); }
 #arena .a-text { padding: 0 10px 10px; }
-#arena .a-text small { font-size: 12px; }
+
 
 /* 長押しの詳細から育てる(編成・CPU戦・塔。2026-12-18) */
 .cd-grow { display: flex; gap: 6px; margin-top: 6px; }

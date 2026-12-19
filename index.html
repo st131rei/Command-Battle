@@ -12,8 +12,8 @@
 <meta name="apple-mobile-web-app-title" content="Ursula Fight">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <!-- ?v= は公開のたびに変える(古い画面と新しいプログラムが混ざらないように) -->
-<link rel="stylesheet" href="style.css?v=20261219m">
-<link rel="stylesheet" href="ui.css?v=20261219m">
+<link rel="stylesheet" href="style.css?v=20261219n">
+<link rel="stylesheet" href="ui.css?v=20261219n">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
@@ -154,8 +154,8 @@
     <section id="upgrade" class="screen" hidden>
       <div class="u-left"><div id="upgrade-pic" class="u-pic"></div><div class="h-bubble u-bubble"><b id="upgrade-speaker"></b><p>育てたいキャラを選んでね。チームの組み合わせも大事だよ</p></div></div>
       <div class="u-right">
-        <button id="up-roster" class="a-card u-card"><span class="a-pic"></span><span class="a-text"><span class="n-tag">育てる</span><b>キャラクター強化</b><small>Lv・覚醒・ステータス</small></span></button>
-        <button id="up-teams" class="a-card u-card"><span class="a-pic"></span><span class="a-text"><span class="n-tag cyan">組む</span><b>チーム編成</b></span></button>
+        <button id="up-roster" class="a-card u-card"><span class="a-pic"></span><span class="a-text"><span class="n-tag">育てる</span><b>キャラクター強化</b><small></small></span></button>
+        <button id="up-teams" class="a-card u-card"><span class="a-pic"></span><span class="a-text"><span class="n-tag cyan">組む</span><b>チーム編成</b><small></small></span></button>
         <button id="up-stones" class="n-btn u-small">覚醒石変換</button>
       </div>
     </section>
@@ -201,10 +201,10 @@
     <section id="battle" class="screen" hidden></section>
     <section id="arena" class="screen" hidden>
       <div class="arena-grid">
-        <button id="arena-cpu" class="a-card"><span class="a-pic"></span><span class="a-text"><b>通常戦</b></span></button>
-        <button id="arena-event" class="a-card"><span class="a-pic"></span><span class="a-text"><b>イベント</b><small></small></span></button>
-        <button id="arena-friends" class="a-card"><span class="a-pic"></span><span class="a-text"><b>フレンド戦</b></span></button>
-        <button id="arena-tower" class="a-card" hidden><span class="a-pic"></span><span class="a-text"><b>深層の塔</b></span></button>
+        <button id="arena-cpu" class="a-card"><span class="a-pic"></span><span class="a-text"><b>通常戦</b><small></small></span></button>
+        <button id="arena-event" class="a-card"><span class="a-pic"></span><span class="a-text"><b>イベント</b><small></small></span><span id="arena-event-badge" class="n-badge" hidden></span></button>
+        <button id="arena-friends" class="a-card"><span class="a-pic"></span><span class="a-text"><b>フレンド戦</b><small></small></span><span id="arena-friends-badge" class="n-badge" hidden></span></button>
+        <button id="arena-tower" class="a-card" hidden><span class="a-pic"></span><span class="a-text"><b>深層の塔</b><small></small></span></button>
       </div>
     </section>
     <header id="topbar" class="n-topbar" hidden>
@@ -232,90 +232,90 @@
   <script type="importmap">
 {
  "imports": {
-  "./src/battle/ai.js": "./src/battle/ai.js?v=20261219m",
-  "./src/battle/commands.js": "./src/battle/commands.js?v=20261219m",
-  "./src/battle/damage.js": "./src/battle/damage.js?v=20261219m",
-  "./src/battle/effects.js": "./src/battle/effects.js?v=20261219m",
-  "./src/battle/rng.js": "./src/battle/rng.js?v=20261219m",
-  "./src/battle/session.js": "./src/battle/session.js?v=20261219m",
-  "./src/battle/state.js": "./src/battle/state.js?v=20261219m",
-  "./src/battle/traits.js": "./src/battle/traits.js?v=20261219m",
-  "./src/battle/turn.js": "./src/battle/turn.js?v=20261219m",
-  "./src/data/balance.js": "./src/data/balance.js?v=20261219m",
-  "./src/data/characters.js": "./src/data/characters.js?v=20261219m",
-  "./src/data/cosmetics.js": "./src/data/cosmetics.js?v=20261219m",
-  "./src/data/deep.js": "./src/data/deep.js?v=20261219m",
-  "./src/data/events.js": "./src/data/events.js?v=20261219m",
-  "./src/data/meta-teams.js": "./src/data/meta-teams.js?v=20261219m",
-  "./src/data/power.js": "./src/data/power.js?v=20261219m",
-  "./src/data/tower.js": "./src/data/tower.js?v=20261219m",
-  "./src/data/validate.js": "./src/data/validate.js?v=20261219m",
-  "./src/game/awaken.js": "./src/game/awaken.js?v=20261219m",
-  "./src/game/cpu.js": "./src/game/cpu.js?v=20261219m",
-  "./src/game/deep.js": "./src/game/deep.js?v=20261219m",
-  "./src/game/event.js": "./src/game/event.js?v=20261219m",
-  "./src/game/fighter-check.js": "./src/game/fighter-check.js?v=20261219m",
-  "./src/game/friends.js": "./src/game/friends.js?v=20261219m",
-  "./src/game/gacha.js": "./src/game/gacha.js?v=20261219m",
-  "./src/game/growth.js": "./src/game/growth.js?v=20261219m",
-  "./src/game/hard.js": "./src/game/hard.js?v=20261219m",
-  "./src/game/home.js": "./src/game/home.js?v=20261219m",
-  "./src/game/news.js": "./src/game/news.js?v=20261219m",
-  "./src/game/outcome.js": "./src/game/outcome.js?v=20261219m",
-  "./src/game/power.js": "./src/game/power.js?v=20261219m",
-  "./src/game/practice.js": "./src/game/practice.js?v=20261219m",
-  "./src/game/prefs.js": "./src/game/prefs.js?v=20261219m",
-  "./src/game/profile.js": "./src/game/profile.js?v=20261219m",
-  "./src/game/save.js": "./src/game/save.js?v=20261219m",
-  "./src/game/shop.js": "./src/game/shop.js?v=20261219m",
-  "./src/game/sync.js": "./src/game/sync.js?v=20261219m",
-  "./src/game/teams.js": "./src/game/teams.js?v=20261219m",
-  "./src/game/tower.js": "./src/game/tower.js?v=20261219m",
-  "./src/main.js": "./src/main.js?v=20261219m",
-  "./src/net/account.js": "./src/net/account.js?v=20261219m",
-  "./src/net/firebase-config.js": "./src/net/firebase-config.js?v=20261219m",
-  "./src/net/firebase.js": "./src/net/firebase.js?v=20261219m",
-  "./src/net/guest.js": "./src/net/guest.js?v=20261219m",
-  "./src/net/host.js": "./src/net/host.js?v=20261219m",
-  "./src/net/peer.js": "./src/net/peer.js?v=20261219m",
-  "./src/net/protocol.js": "./src/net/protocol.js?v=20261219m",
-  "./src/ui/account-screen.js": "./src/ui/account-screen.js?v=20261219m",
-  "./src/ui/audio.js": "./src/ui/audio.js?v=20261219m",
-  "./src/ui/battle-screen.js": "./src/ui/battle-screen.js?v=20261219m",
-  "./src/ui/char-detail.js": "./src/ui/char-detail.js?v=20261219m",
-  "./src/ui/deep-screen.js": "./src/ui/deep-screen.js?v=20261219m",
-  "./src/ui/describe.js": "./src/ui/describe.js?v=20261219m",
-  "./src/ui/dom.js": "./src/ui/dom.js?v=20261219m",
-  "./src/ui/event-screen.js": "./src/ui/event-screen.js?v=20261219m",
-  "./src/ui/friends-screen.js": "./src/ui/friends-screen.js?v=20261219m",
-  "./src/ui/fx/beat.js": "./src/ui/fx/beat.js?v=20261219m",
-  "./src/ui/fx/canvas.js": "./src/ui/fx/canvas.js?v=20261219m",
-  "./src/ui/fx/core.js": "./src/ui/fx/core.js?v=20261219m",
-  "./src/ui/fx/cues.js": "./src/ui/fx/cues.js?v=20261219m",
-  "./src/ui/fx/cutin.js": "./src/ui/fx/cutin.js?v=20261219m",
-  "./src/ui/fx/dom.js": "./src/ui/fx/dom.js?v=20261219m",
-  "./src/ui/fx/moves.js": "./src/ui/fx/moves.js?v=20261219m",
-  "./src/ui/fx/presets.js": "./src/ui/fx/presets.js?v=20261219m",
-  "./src/ui/gacha-screen.js": "./src/ui/gacha-screen.js?v=20261219m",
-  "./src/ui/grow-pop.js": "./src/ui/grow-pop.js?v=20261219m",
-  "./src/ui/home-team.js": "./src/ui/home-team.js?v=20261219m",
-  "./src/ui/icons.js": "./src/ui/icons.js?v=20261219m",
-  "./src/ui/lobby.js": "./src/ui/lobby.js?v=20261219m",
-  "./src/ui/log.js": "./src/ui/log.js?v=20261219m",
-  "./src/ui/modal.js": "./src/ui/modal.js?v=20261219m",
-  "./src/ui/picker.js": "./src/ui/picker.js?v=20261219m",
-  "./src/ui/portrait.js": "./src/ui/portrait.js?v=20261219m",
-  "./src/ui/profile-screen.js": "./src/ui/profile-screen.js?v=20261219m",
-  "./src/ui/roster-screen.js": "./src/ui/roster-screen.js?v=20261219m",
-  "./src/ui/rulebook.js": "./src/ui/rulebook.js?v=20261219m",
-  "./src/ui/shop-screen.js": "./src/ui/shop-screen.js?v=20261219m",
-  "./src/ui/stones-screen.js": "./src/ui/stones-screen.js?v=20261219m",
-  "./src/ui/team-screen.js": "./src/ui/team-screen.js?v=20261219m",
-  "./src/ui/timeline.js": "./src/ui/timeline.js?v=20261219m",
-  "./src/ui/tower-screen.js": "./src/ui/tower-screen.js?v=20261219m"
+  "./src/battle/ai.js": "./src/battle/ai.js?v=20261219n",
+  "./src/battle/commands.js": "./src/battle/commands.js?v=20261219n",
+  "./src/battle/damage.js": "./src/battle/damage.js?v=20261219n",
+  "./src/battle/effects.js": "./src/battle/effects.js?v=20261219n",
+  "./src/battle/rng.js": "./src/battle/rng.js?v=20261219n",
+  "./src/battle/session.js": "./src/battle/session.js?v=20261219n",
+  "./src/battle/state.js": "./src/battle/state.js?v=20261219n",
+  "./src/battle/traits.js": "./src/battle/traits.js?v=20261219n",
+  "./src/battle/turn.js": "./src/battle/turn.js?v=20261219n",
+  "./src/data/balance.js": "./src/data/balance.js?v=20261219n",
+  "./src/data/characters.js": "./src/data/characters.js?v=20261219n",
+  "./src/data/cosmetics.js": "./src/data/cosmetics.js?v=20261219n",
+  "./src/data/deep.js": "./src/data/deep.js?v=20261219n",
+  "./src/data/events.js": "./src/data/events.js?v=20261219n",
+  "./src/data/meta-teams.js": "./src/data/meta-teams.js?v=20261219n",
+  "./src/data/power.js": "./src/data/power.js?v=20261219n",
+  "./src/data/tower.js": "./src/data/tower.js?v=20261219n",
+  "./src/data/validate.js": "./src/data/validate.js?v=20261219n",
+  "./src/game/awaken.js": "./src/game/awaken.js?v=20261219n",
+  "./src/game/cpu.js": "./src/game/cpu.js?v=20261219n",
+  "./src/game/deep.js": "./src/game/deep.js?v=20261219n",
+  "./src/game/event.js": "./src/game/event.js?v=20261219n",
+  "./src/game/fighter-check.js": "./src/game/fighter-check.js?v=20261219n",
+  "./src/game/friends.js": "./src/game/friends.js?v=20261219n",
+  "./src/game/gacha.js": "./src/game/gacha.js?v=20261219n",
+  "./src/game/growth.js": "./src/game/growth.js?v=20261219n",
+  "./src/game/hard.js": "./src/game/hard.js?v=20261219n",
+  "./src/game/home.js": "./src/game/home.js?v=20261219n",
+  "./src/game/news.js": "./src/game/news.js?v=20261219n",
+  "./src/game/outcome.js": "./src/game/outcome.js?v=20261219n",
+  "./src/game/power.js": "./src/game/power.js?v=20261219n",
+  "./src/game/practice.js": "./src/game/practice.js?v=20261219n",
+  "./src/game/prefs.js": "./src/game/prefs.js?v=20261219n",
+  "./src/game/profile.js": "./src/game/profile.js?v=20261219n",
+  "./src/game/save.js": "./src/game/save.js?v=20261219n",
+  "./src/game/shop.js": "./src/game/shop.js?v=20261219n",
+  "./src/game/sync.js": "./src/game/sync.js?v=20261219n",
+  "./src/game/teams.js": "./src/game/teams.js?v=20261219n",
+  "./src/game/tower.js": "./src/game/tower.js?v=20261219n",
+  "./src/main.js": "./src/main.js?v=20261219n",
+  "./src/net/account.js": "./src/net/account.js?v=20261219n",
+  "./src/net/firebase-config.js": "./src/net/firebase-config.js?v=20261219n",
+  "./src/net/firebase.js": "./src/net/firebase.js?v=20261219n",
+  "./src/net/guest.js": "./src/net/guest.js?v=20261219n",
+  "./src/net/host.js": "./src/net/host.js?v=20261219n",
+  "./src/net/peer.js": "./src/net/peer.js?v=20261219n",
+  "./src/net/protocol.js": "./src/net/protocol.js?v=20261219n",
+  "./src/ui/account-screen.js": "./src/ui/account-screen.js?v=20261219n",
+  "./src/ui/audio.js": "./src/ui/audio.js?v=20261219n",
+  "./src/ui/battle-screen.js": "./src/ui/battle-screen.js?v=20261219n",
+  "./src/ui/char-detail.js": "./src/ui/char-detail.js?v=20261219n",
+  "./src/ui/deep-screen.js": "./src/ui/deep-screen.js?v=20261219n",
+  "./src/ui/describe.js": "./src/ui/describe.js?v=20261219n",
+  "./src/ui/dom.js": "./src/ui/dom.js?v=20261219n",
+  "./src/ui/event-screen.js": "./src/ui/event-screen.js?v=20261219n",
+  "./src/ui/friends-screen.js": "./src/ui/friends-screen.js?v=20261219n",
+  "./src/ui/fx/beat.js": "./src/ui/fx/beat.js?v=20261219n",
+  "./src/ui/fx/canvas.js": "./src/ui/fx/canvas.js?v=20261219n",
+  "./src/ui/fx/core.js": "./src/ui/fx/core.js?v=20261219n",
+  "./src/ui/fx/cues.js": "./src/ui/fx/cues.js?v=20261219n",
+  "./src/ui/fx/cutin.js": "./src/ui/fx/cutin.js?v=20261219n",
+  "./src/ui/fx/dom.js": "./src/ui/fx/dom.js?v=20261219n",
+  "./src/ui/fx/moves.js": "./src/ui/fx/moves.js?v=20261219n",
+  "./src/ui/fx/presets.js": "./src/ui/fx/presets.js?v=20261219n",
+  "./src/ui/gacha-screen.js": "./src/ui/gacha-screen.js?v=20261219n",
+  "./src/ui/grow-pop.js": "./src/ui/grow-pop.js?v=20261219n",
+  "./src/ui/home-team.js": "./src/ui/home-team.js?v=20261219n",
+  "./src/ui/icons.js": "./src/ui/icons.js?v=20261219n",
+  "./src/ui/lobby.js": "./src/ui/lobby.js?v=20261219n",
+  "./src/ui/log.js": "./src/ui/log.js?v=20261219n",
+  "./src/ui/modal.js": "./src/ui/modal.js?v=20261219n",
+  "./src/ui/picker.js": "./src/ui/picker.js?v=20261219n",
+  "./src/ui/portrait.js": "./src/ui/portrait.js?v=20261219n",
+  "./src/ui/profile-screen.js": "./src/ui/profile-screen.js?v=20261219n",
+  "./src/ui/roster-screen.js": "./src/ui/roster-screen.js?v=20261219n",
+  "./src/ui/rulebook.js": "./src/ui/rulebook.js?v=20261219n",
+  "./src/ui/shop-screen.js": "./src/ui/shop-screen.js?v=20261219n",
+  "./src/ui/stones-screen.js": "./src/ui/stones-screen.js?v=20261219n",
+  "./src/ui/team-screen.js": "./src/ui/team-screen.js?v=20261219n",
+  "./src/ui/timeline.js": "./src/ui/timeline.js?v=20261219n",
+  "./src/ui/tower-screen.js": "./src/ui/tower-screen.js?v=20261219n"
  }
 }
   </script>
-  <script type="module" src="src/main.js?v=20261219m"></script>
+  <script type="module" src="src/main.js?v=20261219n"></script>
 </body>
 </html>

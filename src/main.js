@@ -8,13 +8,14 @@ import { startOnline } from './ui/lobby.js';
 import { parseInvite } from './net/protocol.js';
 import { loadSync, canPreviewHome, canChangeSave } from './game/sync.js';
 import { loadSave, writeSave, exportSave, importSave, ownedIds, SAVE_KEY, newerSaved } from './game/save.js';
+import { TOWER } from './data/tower.js';
 import { openTower } from './ui/tower-screen.js';
 import { buildTowerTeam, finishTowerMatch, towerProblem } from './game/tower.js';
 import { settleBattle, startMatch, settlePending, clearMatch, matchLive } from './game/outcome.js';
 import { cpuCommands } from './battle/ai.js';
 import { CPU_MAX, cpuLevel, buildCpuTeam } from './game/cpu.js';
 import { cpuWord, practiceLevel, practiceStoneMult, unlocksHard } from './game/practice.js';
-import { powerOfStats } from './game/power.js';
+import { byPower, powerOfStats } from './game/power.js';
 import { rulebook } from './ui/rulebook.js';
 import { NEWS as ALL_NEWS, NEWS_CATS, newsOf, unreadCount } from './game/news.js';
 import { recordBattle, resultOf, rankText, rankOf } from './game/profile.js';
@@ -32,7 +33,7 @@ import { openStones } from './ui/stones-screen.js';
 import { openShop } from './ui/shop-screen.js';
 import { EVENTS } from './data/events.js';
 import { fmtLeft, drawEvent as drawEventScreen, exchangeTab } from './ui/event-screen.js';
-import { eventState, evSave, bossFighter, bossHpLeft, settleAttempt } from './game/event.js';
+import { missionStatus, eventState, evSave, bossFighter, bossHpLeft, settleAttempt } from './game/event.js';
 import { cosmeticStyle, cosmeticsOf, titleText, hasVoice, costumeOf } from './game/shop.js';
 import { COSMETICS } from './data/cosmetics.js';
 import { openTeams } from './ui/team-screen.js';
@@ -55,7 +56,6 @@ if (!$('topbar') || !$('arena') || !$('btn-friends-menu') || !$('deep') || !$('u
 try { sessionStorage.removeItem('cb-reloaded'); } catch { /* 無視 */ }
 const fighter = id => ({ charId: id, stats: { ...CHARACTERS[id].base } });
 // 並べ替え(表示用。Math.random)
-const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 const storage = (() => { try { return window.localStorage; } catch { return null; } })();
 
 let settings = loadSettings(storage);
@@ -514,8 +514,6 @@ document.addEventListener('pointerdown', () => {
 $('btn-practice').addEventListener('click', startPractice);
 $('practice-teams').addEventListener('click', () => { audio.playSe('se-tap'); teamsFrom = 'practice'; openTab('teams'); });
 
-// バトルの入口の4枚のカードの絵は起動中同じ組み合わせにする
-let arenaPics = null;
 // メニューの札の絵: プロフィールは自分のアイコンのキャラ
 function drawMenu() {
   const pic = (id, c) => $(id).querySelector('.m-pic').replaceChildren(...(c ? [portrait({ ...CHARACTERS[c], charId: c }, 'bust')] : []));
@@ -525,7 +523,23 @@ function drawMenu() {
   // フレンドの札は、プロフィールの絵と見分けられるようにアイコン(2026-12-16 レビュー)
 }
 // 強化・編成の入口: 左にキャラ(手持ちからランダム)、右に「キャラクター強化」「チーム編成」の札と「覚醒石変換」
-let upgradePics = null;
+let upgradeSpeaker;
+function setBadge(id, count) {
+  const badge = $(id);
+  badge.hidden = !count;
+  badge.textContent = String(count);
+}
+function faces(ids) {
+  return ids.map(charId => portrait({ ...CHARACTERS[charId], charId }, 'face'));
+}
+function showTeam(card) {
+  const ids = activeTeam(save);
+  const status = card.querySelector('small');
+  status.textContent = ids ? `合計戦闘力 ${myTotal()}` : '編成なし';
+  const box = card.id === 'up-teams' ? card.querySelector('.a-pic') : status;
+  if (box !== status) box.replaceChildren();
+  if (ids) box.prepend(...faces(ids));
+}
 // イベント(2026-12-16): 強敵戦・ミッション・交換所。開催していなければ一言だけ
 function drawEvent() {
   drawEventScreen({ getSave, setSave, audio, onChallenge: startRaid, onExchange: () => { shopFrom = 'event'; shopTab = 'exchange'; openTab('shop'); },
@@ -542,6 +556,9 @@ function drawEventBadge() {
   const card = $('arena-event');
   const status = card.querySelector('small');
   card.disabled = !ev;
+  const art = ev ? `url("assets/chars/${ev.limited?.ssr ?? ev.boss}.jpg")` : '';
+  card.querySelector('.a-pic').style.backgroundImage = art;
+  setBadge('arena-event-badge', e ? missionStatus(save, ev).filter(m => m.done && !m.claimed).length : 0);
   if (!ev) {
     status.textContent = '開催なし';
     return;
@@ -552,7 +569,7 @@ function drawEventBadge() {
   });
   status.textContent = e?.phase === 'open' ? time : label + ' ' + time;
   banner.replaceChildren(el('span', 'event-tag', label), ev.name, el('small', null, time));
-  banner.style.setProperty('--art', `url("assets/chars/${ev.limited?.ssr ?? ev.boss}.jpg")`);
+  banner.style.setProperty('--art', art);
 }
 drawEventBadge();
 // 強敵戦: 自分の編成で、強敵の残り HP から最大 maxTurns ターン。途中で閉じたら何も入らない(対戦中の印は付けない)
@@ -586,30 +603,24 @@ function drawUpgrade() {
   const shown = Object.keys(CHARACTERS).filter(id => !CHARACTERS[id].hidden);
   const owned = ownedIds(save).filter(id => !CHARACTERS[id].hidden);
   const pool = owned.length ? owned : shown;
-  if (!upgradePics) {   // 3枚は違うキャラ(足りなければ全キャラから足す)
-    upgradePics = [...shuffle(pool), ...shuffle(shown.filter(id => !pool.includes(id)))].slice(0, 3);
-  }
-  const put = (box, c) => box.replaceChildren(portrait({ ...CHARACTERS[c], charId: c }, 'bust'));
-  put($('upgrade-pic'), upgradePics[0]);
-  $('upgrade-speaker').textContent = CHARACTERS[upgradePics[0]].name;
-  put($('up-roster').querySelector('.a-pic'), upgradePics[1]);
-  put($('up-teams').querySelector('.a-pic'), upgradePics[2]);
+  upgradeSpeaker ??= pool[Math.floor(Math.random() * pool.length)];
+  const put = (box, c) => box.replaceChildren(...(c ? [portrait({ ...CHARACTERS[c], charId: c }, 'bust')] : []));
+  put($('upgrade-pic'), upgradeSpeaker);
+  $('upgrade-speaker').textContent = CHARACTERS[upgradeSpeaker].name;
+  const strongest = byPower(save).find(id => !CHARACTERS[id].hidden);
+  put($('up-roster').querySelector('.a-pic'), strongest);
+  $('up-roster').querySelector('small').textContent = `手持ち ${owned.length}人`;
+  showTeam($('up-teams'));
 }
 tapGo('up-roster', () => { openTab('roster'); });
 tapGo('up-teams', () => { teamsFrom = 'upgrade'; openTab('teams'); });
 tapGo('up-stones', () => { openTab('stones'); });
 let teamsFrom = 'upgrade';   // 編成の「もどる」で戻る所(ホーム・強化・編成・バトル・通常戦・ガチャ)
 function drawArena() {
-  if (!arenaPics) {
-    const shown = Object.keys(CHARACTERS).filter(id => !CHARACTERS[id].hidden);
-    const ssr = shuffle(ownedIds(save).filter(id => !CHARACTERS[id].hidden && CHARACTERS[id].rank === 'SSR'));
-    const rest = shuffle(shown.filter(id => CHARACTERS[id].rank === 'SSR' && !ssr.includes(id)));
-    arenaPics = [...ssr, ...rest].slice(0, 4);
-    const targets = $('arena').querySelectorAll('.a-pic');
-    arenaPics.forEach((charId, i) => {
-      targets[i].replaceChildren(portrait({ ...CHARACTERS[charId], charId }, 'bust'));
-    });
-  }
+  showTeam($('arena-cpu'));
+  const best = save.tower?.best ?? 0;
+  $('arena-tower').querySelector('small').textContent = best >= TOWER.floors ? '踏破' : `${best + 1}階`;
+  if (FRIENDS_READY) friends.refreshShown();
   drawEventBadge();
 }
 $('arena-tower').hidden = !DEEP_READY;
@@ -680,6 +691,14 @@ const teamFirst = () => { friends.reopen(); $('fr-msg').textContent = '先に「
 let friendsFrom = 'home';
 const friends = createFriends({
   onBack: () => show(friendsFrom),
+  onArena: (online, count) => {
+    setBadge('arena-friends-badge', count);
+    const status = $('arena-friends').querySelector('small');
+    status.replaceChildren();
+    if (!online) return;
+    const icons = online.map(f => f.pub.icon).filter(id => typeof id === 'string' && Object.hasOwn(CHARACTERS, id) && !CHARACTERS[id].hidden);
+    status.append(...faces(icons.slice(0, 3)), `オンライン ${online.length}人`);
+  },
   onRequests: n => { for (const b of [$('friends-badge'), $('menu-friends-badge')]) { b.hidden = !n; b.textContent = String(n); } },
   show, getSave, setSave, audio, storage,
   nameLocked: () => cloud.nameLocked(),

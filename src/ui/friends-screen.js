@@ -19,7 +19,7 @@ const ERR = e => {
   return 'フレンド機能につながりませんでした。電波を確かめて「更新」を押してください' + (c ? `(${c})` : '');
 };
 
-export function createFriends({ show, getSave, setSave, audio, storage, canPopup, nameLocked = () => false, onBeforeSwitch = async () => {}, onSwitchFailed = () => {}, onSwitched = () => {}, onTeamBattle, onRealtime, onAccept, onBack = () => show('home'), onRequests = () => {} }) {
+export function createFriends({ show, getSave, setSave, audio, storage, canPopup, nameLocked = () => false, onBeforeSwitch = async () => {}, onSwitchFailed = () => {}, onSwitched = () => {}, onTeamBattle, onRealtime, onAccept, onBack = () => show('home'), onArena = () => {}, onRequests = () => {} }) {
   let uid = null, google = false, profile = null, booted = null;
   let beat = null, unwatch = null, lastDefense = '';
   let list = [];   // [{ uid, name, seen, defense, pub }] / 承認待ち: { uid, pending: true, code }
@@ -52,7 +52,21 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
   // 古い申し込み(返事をした・期限切れ)は受けた側でも消す(通信の設定を残さないように)
   const dropped = new Set();
   const dropLater = id => setTimeout(() => { if (!dropped.has(id)) { dropped.add(id); fb.dropInvite(id).catch(() => {}); } }, 10000);
+  let invites = [], requestCount = 0;
+  function updateArena() {
+    const now = Date.now();
+    const online = profile && loaded ? list.filter(f => !f.pending && isOnline(f.seen, now)) : null;
+    const waiting = invites.filter(i => inviteFresh(i, now) && list.some(f => !f.pending && f.uid === i.from));
+    onArena(online, requestCount + waiting.length);
+  }
+  function reportRequests(count) {
+    requestCount = count;
+    onRequests(count);
+    updateArena();
+  }
   async function onInvites(all) {
+    invites = all;
+    updateArena();
     const now = Date.now();
     for (const i of all) if (!dropped.has(i.id) && (typeof i.at !== 'number' || now - i.at > 60000)) { dropped.add(i.id); fb.dropInvite(i.id).catch(() => {}); }
     const inv = all.find(i => inviteFresh(i, now));
@@ -90,7 +104,8 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
     clearInterval(beat);
     beat = setInterval(heartbeat, HEARTBEAT_MS);
     heartbeat();
-    countRequests();
+    if ($('arena').hidden) countRequests();
+    else refreshShown();
     unwatch?.();
     unwatch = await fb.watchInvites(onInvites);
   }
@@ -102,7 +117,7 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
     countedAt = Date.now();
     try {
       const [mine, rq] = await Promise.all([fb.friendIds(), fb.requests()]);
-      onRequests(pendingOf(mine, rq).length);
+      reportRequests(pendingOf(mine, rq).length);
     } catch { /* 数が出ないだけ */ }
   }
   // 画面を裏に回したら、すぐオフラインにする(最後の知らせから90秒オンラインのまま残らないように)
@@ -112,7 +127,7 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
   });
   window.addEventListener('pagehide', goAway);
   // フレンド画面を開いている間は一覧を読み直す(開いたときのオンライン表示のまま古くならないように)
-  const refreshShown = () => { if (profile && !document.hidden && !$('friends').hidden) loadList().catch(() => {}); };
+  const refreshShown = () => { if (profile && !document.hidden && (!$('friends').hidden || !$('arena').hidden)) loadList().catch(() => {}); };
   setInterval(refreshShown, LIST_REFRESH_MS);
 
   // ---- 画面 ----
@@ -218,7 +233,7 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
   async function loadList() {
     const [mine, rq] = await Promise.all([fb.friendIds(), fb.requests().catch(() => [])]);
     // 申請は新しい順に 20 件まで(大量に来ても画面が埋まらないように)
-    onRequests(pendingOf(mine, rq).length);
+    reportRequests(pendingOf(mine, rq).length);
     reqs = pendingOf(mine, rq).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 20)
       .map(q => ({ uid: q.uid, name: cleanName(q.name) || '(名前なし)' }));
     list = await Promise.all(mine.map(async ({ uid: fid, code }) => {
@@ -229,7 +244,8 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
     }));
     list.sort((a, b) => (!!a.pending - !!b.pending) || (b.seen || 0) - (a.seen || 0));
     loaded = true;
-    renderList();
+    updateArena();
+    if (!$('friends').hidden) renderList();
   }
 
   function renderList() {
@@ -306,6 +322,7 @@ export function createFriends({ show, getSave, setSave, audio, storage, canPopup
   return {
     // 前にプロフィールを作った端末なら、開いたときに自動でつなぐ
     init() { boot().catch(() => {}); },   // アカウントの連携が済んでから呼ぶ(起動時に必ずつなぐ)
+    refreshShown,
     countRequests() { if (Date.now() - countedAt > 60 * 1000) countRequests(); },
     async open() {
       show('friends');
