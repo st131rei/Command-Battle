@@ -38,7 +38,7 @@ export function impactOn(ctx, from, to, hp, { amount, kind = 'dmg', hpFrom, hpTo
   const dir = from ? Math.atan2(c.y - centerIn(stage.layer, stage.card(from)).y, c.x - centerIn(stage.layer, stage.card(from)).x) : -Math.PI / 2;
   stage.fxc?.sparks(c.x, c.y, { ...hp.sparks, dir, spread: Math.PI * 1.3 });
   stage.fxc?.ring(c.x, c.y, hp.ring);
-  if (amount != null) popNumber(scope, stage.layer, { x: c.x, y: c.y + row * 38, maxWidth: grouped ? el.offsetWidth : Infinity, text: commas(amount), kind, scale: hp.number.scale, ms: Math.min(hp.number.ms, hp.ms + 110) });
+  if (amount != null) popNumber(scope, stage.layer, { x: c.x, y: c.y + row * 38, maxWidth: grouped ? el.offsetWidth : Infinity, text: commas(amount), kind, scale: hp.number.scale, ms: hp.number.ms });
   if (hpFrom != null && stage.bars) { const b = stage.bars(to); gauge(scope, b.bar, b.trail, { from: hpFrom, to: hpTo, ...P(ctx, 'gauge') }); }
   ctx.onSe?.(hp.hitstop > 0 ? 'se-hit-strong' : 'se-hit');
 }

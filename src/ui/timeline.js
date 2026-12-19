@@ -4,7 +4,7 @@ import { formatEvent, formatGroup, lateTitle } from './log.js';
 import { BALANCE } from '../data/balance.js';
 
 // イベント列 → 時間つきの手順(beat)の列。画面はこれを順に再生するだけ
-export const BEAT_MS = { lunge: 816, cutin: 1536, hit: 912, faint: 612, info: 720, end: 816, banner: 2160 };   // 2026-12-20 ダメージが読めないので 1.2 倍に(ユーザーの指示)
+export const BEAT_MS = { lunge: 952, cutin: 1792, hit: 1064, faint: 714, info: 840, end: 952, banner: 2520 };   // 2026-12-20 ダメージが読めないので 2026-12-19 の 1.4 倍に(ユーザーの指示。1.2 倍ではまだ速かった)
 // waitVoice の beat で声を待つ上限(beat の始まりから)。声が終わらない・届かないときの保険
 export const VOICE_WAIT_MAX_MS = 6000;
 // 再生速度にかかわらず勝利の声だけ最後まで待つ

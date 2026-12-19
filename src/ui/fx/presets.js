@@ -29,7 +29,7 @@ export const PRESETS = {
     sparks: { count: 16, speed: 480, size: 3, life: 380, gravity: 600, color: 'attack' },
     ring: { radius: 56, ms: 260, width: 3, color: 'attack' },
     hitstop: 0,
-    number: { scale: 1, ms: 900 },
+    number: { scale: 1, ms: 1300 },   // 2026-12-20 数字が読めるように長く(前は札の揺れに合わせて 0.56 秒で消えていた)
   },
   crit: {
     extends: 'hit',
@@ -49,7 +49,7 @@ export const PRESETS = {
   counter: { extends: 'hit', sparks: { color: '#ffffff' }, ring: { color: '#ffffff' } },
   // かばう: かばう札が対象の前へ滑り込み、盾の輪が出る
   cover: { ms: 420, dash: { ms: 240 }, shield: { radius: 46, ms: 380, width: 4, color: 'cover' } },
-  heal: { ms: 600, rise: { count: 18, speed: 90, size: 3, life: 700, color: 'heal' }, glow: { ms: 500, alpha: 0.5, color: 'heal' }, number: { scale: 1, ms: 900 } },
+  heal: { ms: 600, rise: { count: 18, speed: 90, size: 3, life: 700, color: 'heal' }, glow: { ms: 500, alpha: 0.5, color: 'heal' }, number: { scale: 1, ms: 1300 } },
   buff: { ms: 600, aura: { dir: 'up', count: 22, speed: 160, size: 3, life: 600, color: 'buff' }, glow: { ms: 450, alpha: 0.35, color: 'buff' } },
   debuff: { extends: 'buff', aura: { dir: 'down', color: 'debuff' }, glow: { color: 'debuff' } },
   faint: { ms: 520, sink: 14, gray: 0.9 },
