@@ -95,7 +95,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 INIT = """
-let seed = 42, now = Date.parse('2026-12-19T12:00:00+09:00');
+let seed = 42, now = Date.parse('2026-12-21T12:00:00+09:00');   // イベント w1 の開催中(12/20〜24)
 document.addEventListener('DOMContentLoaded', () => {
     const style = document.createElement('style');
     style.textContent = '*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}';

@@ -5,6 +5,10 @@ export const NEWS_CATS = { feature: '新機能', event: '開催情報', fix: '�
 export const newsOf = (news, cat) => (cat === 'all' ? news : news.filter(n => n.cat === cat));
 
 export const NEWS = [
+  { id: '2026-12-20-tempo', date: '2026-12-20', cat: 'change', title: 'バトルを少しゆっくりにしました', body: [
+    'ダメージや回復の数字が見えるよう、バトルの動きの間を少し長くしました。',
+    'バトルの後、ホームの曲が流れないことがあったのを直しました。',
+  ] },
   { id: '2026-12-20-event-w1', date: '2026-12-20', cat: 'event', title: 'イベント「ウィンターカップ」開催！', body: [
     '12月20日から5日間、イベント「ウィンターカップ」を開催します。',
     '【強敵に挑む】冬の選手権の決勝に、鉄壁の守護神「ゴーレムキーパー」が立ちはだかります。1回の挑戦は10ターン。強敵の残りHPは次の挑戦に引き継がれます。',
