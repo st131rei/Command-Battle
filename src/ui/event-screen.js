@@ -7,7 +7,7 @@ import { $, el } from './dom.js';
 
 // イベント画面(2026-12-16): 強敵の残り HP・挑む・ミッション・交換所
 // now: 時刻を返す関数。onChallenge(ev): 強敵戦を始める。onExchange(): ショップの交換所タブを開く
-const fmtLeft = ms => { const h = Math.max(0, Math.floor(ms / 3600000)); return h >= 24 ? `残り ${Math.floor(h / 24)}日 ${h % 24}時間` : `残り ${h}時間 ${Math.max(0, Math.floor(ms / 60000) % 60)}分`; };
+export const fmtLeft = ms => { const h = Math.max(0, Math.floor(ms / 3600000)); return h >= 24 ? `残り ${Math.floor(h / 24)}日 ${h % 24}時間` : `残り ${h}時間 ${Math.max(0, Math.floor(ms / 60000) % 60)}分`; };
 const rewardText = r => [r.medals ? `メダル ${r.medals}` : '', r.stones ? `星片 ${r.stones}` : '', r.cosmetic ? `称号「${COSMETICS[r.cosmetic]?.name}」` : ''].filter(Boolean).join('・');
 
 export function drawEvent({ getSave, setSave, audio, now = () => Date.now(), onChallenge, onExchange, canChallenge = () => '' }) {

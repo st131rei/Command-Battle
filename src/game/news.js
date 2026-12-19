@@ -5,6 +5,10 @@ export const NEWS_CATS = { feature: '新機能', event: '開催情報', fix: '�
 export const newsOf = (news, cat) => (cat === 'all' ? news : news.filter(n => n.cat === cat));
 
 export const NEWS = [
+  { id: '2026-12-19-ui', date: '2026-12-19', cat: 'change', title: '画面の見た目を新しくしました', body: [
+    'ホームの配置を変えました。',
+    'ガチャを引く前に消費する星片と残りを確認できます。',
+  ] },
   { id: '2026-12-19-tempo', date: '2026-12-19', cat: 'change', title: 'バトルのテンポが上がりました', body: [
     '勝利のボイス以外は、再生が終わるのを待たずにバトルが進みます。',
     'バトルのセリフを短くしました。',

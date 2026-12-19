@@ -6,7 +6,7 @@ import { PULL_COST, ownedIds } from '../game/save.js';
 import { traitInfo } from './describe.js';
 import { portrait } from './portrait.js';
 import { onLongPress, showCharDetail } from './char-detail.js';
-import { toast } from './modal.js';
+import { toast, openModal } from './modal.js';
 import { icon } from './icons.js';
 import { $, el } from './dom.js';
 
@@ -151,8 +151,12 @@ export function openGacha({ show, getSave, setSave, audio, goTeams = null, needT
     audio?.playSe(best);
     render();
   };
-  $('gacha-1').onclick = () => go(1);
-  $('gacha-10').onclick = () => go(10);
+  function ask(times) {
+    audio?.playSe('se-tap');
+    openModal(pullConfirmation(times, getSave().stones, go));
+  }
+  $('gacha-1').onclick = () => ask(1);
+  $('gacha-10').onclick = () => ask(10);
   $('gacha-result-close').onclick = () => { $('gacha-result-ov').hidden = true; };
   $('gacha-result-teams').onclick = () => { $('gacha-result-ov').hidden = true; audio?.playSe('se-tap'); goTeams?.(); };
   $('gs-get').onclick = () => showCharDetail(cur.main, null, { max: true, title: '獲得詳細', choices: [cur.main, cur.pickup, cur.srPickup].filter((id, i, a) => id && a.indexOf(id) === i) });
@@ -178,4 +182,15 @@ if (typeof ResizeObserver === 'function' && typeof document !== 'undefined') {
   fitWatch = new ResizeObserver(() => { if (!document.getElementById('gacha')?.hidden) fitPanel(); });
   const p = document.querySelector('#gacha .gs-panel');
   if (p) fitWatch.observe(p);
+}
+
+export function pullConfirmation(times, stones, execute) {
+  const title = times + '回引く';
+  const cost = times * PULL_COST;
+  const fmt = n => n.toLocaleString('ja-JP');
+  return {
+    title, confirmation: true,
+    body: `消費 星片 ${fmt(cost)}\n今 ${fmt(stones)} → 後 ${fmt(stones - cost)}`,
+    actions: [{ label: 'キャンセル' }, { label: title, primary: true, onClick: () => execute(times) }],
+  };
 }

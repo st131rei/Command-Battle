@@ -19,11 +19,16 @@ export function toast(text) {
   toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
-export function openModal({ title, body, actions = [], onClose = null }) {
+export function focusableButtons(buttons) {
+  return [...buttons].filter(b => !b.disabled && !b.hidden && b.tabIndex >= 0 &&
+    b.getClientRects().length && b.ownerDocument.defaultView.getComputedStyle(b).visibility === 'visible');
+}
+
+export function openModal({ title, body, actions = [], onClose = null, confirmation = false }) {
   const root = document.createElement('div');
   root.className = 'n-modal';
   const box = document.createElement('div');
-  box.className = 'n-modal-box';
+  box.className = confirmation ? 'n-modal-box confirmation' : 'n-modal-box';
   box.setAttribute('role', 'dialog');
   box.setAttribute('aria-modal', 'true');
   const titleId = `n-modal-t${++seq}`;
@@ -63,14 +68,14 @@ export function openModal({ title, body, actions = [], onClose = null }) {
     if (e.key === 'Escape') cancel();
     // Tab の移動はポップアップの中だけで回す
     if (e.key === 'Tab') {
-      const items = [...box.querySelectorAll('button')];
+      const items = focusableButtons(box.querySelectorAll('button'));
       const i = items.indexOf(document.activeElement);
       if (i < 0 || (e.shiftKey ? i === 0 : i === items.length - 1)) { e.preventDefault(); items[e.shiftKey ? items.length - 1 : 0]?.focus(); }
     }
   };
   for (const a of actions) {
     const b = document.createElement('button');
-    b.className = 'n-btn' + (a.primary ? ' primary' : '');
+    b.className = 'n-btn' + (a.danger ? ' danger' : a.primary ? ' primary' : '');
     b.textContent = a.label;
     b.addEventListener('click', () => {
       if (closed) return;

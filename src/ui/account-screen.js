@@ -54,7 +54,18 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
     show('account');
   }
   const button = (text, cls, fn) => { const b = el('button', 'n-btn ' + (cls || ''), text); b.onclick = () => { audio?.playSe('se-tap'); fn(b); }; return b; };
-  const busy = async (btns, fn) => { for (const b of btns) b.disabled = true; try { await fn(); } finally { for (const b of btns) b.disabled = false; } };
+  const busy = async (btns, fn) => {
+    for (const b of btns) {
+      b.disabled = true;
+      b.setAttribute('aria-busy', 'true');
+    }
+    try { await fn(); } finally {
+      for (const b of btns) {
+        b.disabled = false;
+        b.removeAttribute('aria-busy');
+      }
+    }
+  };
   const input = (type, placeholder, value = '', max = 64) => { const i = el('input', 'ac-in'); i.type = type; i.placeholder = placeholder; i.value = value; i.maxLength = max; i.autocomplete = type === 'password' ? 'current-password' : 'username'; i.autocapitalize = 'off'; i.spellcheck = false; return i; };
 
   function connecting(text = 'サーバーにつないでいます…') { screen('Command-Battle', el('p', 'ac-lead', text)); }
@@ -234,7 +245,7 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
         button('サーバーのデータで遊ぶ', 'primary', () => { connecting('データを読み込んでいます…'); res({ action: 'adopt', save: d.cloud }); }),
         button('この端末のデータで遊ぶ(サーバーを上書き)', '', () => {
           openModal({ title: 'サーバーのデータを上書きします', body: el('p', null, 'サーバーにあったデータは使えなくなります(元に戻せません)。この端末のデータで遊びますか？'), actions: [
-            { label: '上書きする', primary: true, onClick: () => { connecting('データを送っています…'); res({ action: 'upload', save: d.save }); } },
+            { label: '上書きする', danger: true, onClick: () => { connecting('データを送っています…'); res({ action: 'upload', save: d.save }); } },
             { label: 'やめる' },
           ] });
         }));
@@ -294,7 +305,7 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
         line('Google', info.google ? '連携済み' : 'まだ', ...(info.google ? [] : [small('連携する', b => google([b]))])),
         line('名前とパスワード', info.password ? `設定済み(名前: ${getSave().profile.name})` : 'まだ',
           info.password ? small('パスワードを変える', () => change()) : small('設定する', () => form('link'))),
-        small('別のアカウントにログイン(名前とパスワード)', () => form('login')),
+        small('別のアカウントにログイン', () => form('login')),
         m);
     }
     async function google(btns) {

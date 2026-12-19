@@ -1,3 +1,4 @@
+import { refreshHomeTeam, setTeamWarning } from './ui/home-team.js';
 import { createBattle } from './battle/state.js';
 import { CHARACTERS } from './data/characters.js';
 import { createSession, submit, tick, remainingMs, restartTimer } from './battle/session.js';
@@ -28,7 +29,8 @@ import { openRoster } from './ui/roster-screen.js';
 import { openDeep } from './ui/deep-screen.js';
 import { openStones } from './ui/stones-screen.js';
 import { openShop } from './ui/shop-screen.js';
-import { drawEvent as drawEventScreen, exchangeTab } from './ui/event-screen.js';
+import { EVENTS } from './data/events.js';
+import { fmtLeft, drawEvent as drawEventScreen, exchangeTab } from './ui/event-screen.js';
 import { eventState, evSave, bossFighter, bossHpLeft, settleAttempt } from './game/event.js';
 import { cosmeticStyle, cosmeticsOf, titleText, hasVoice, costumeOf } from './game/shop.js';
 import { COSMETICS } from './data/cosmetics.js';
@@ -39,7 +41,7 @@ import { openModal, closeModals } from './ui/modal.js';
 import { onLongPress, showCharDetail } from './ui/char-detail.js';
 import { homeLinesOf, homeCharId, pickLine, homeVoiceCue } from './game/home.js';
 import { activeTeam, activeSlot, fightersOf, onlineFightersOf, randomTeam } from './game/teams.js';
-import { $ } from './ui/dom.js';
+import { $, el } from './ui/dom.js';
 import { readText, writeText } from './game/prefs.js';
 
 // 公開の直後は、ブラウザが古い index.html と新しいプログラムを混ぜて読むことがある。画面の部品が足りなければ1回だけ読み込み直す
@@ -106,7 +108,7 @@ window.addEventListener('storage', e => {
   // ホームとバトルの入口は数と文字だけ直す(キャラを選び直したり、警告やポップアップを消したりしない)
   const open = [...TABS, ...Object.keys(TAB_OF)].find(t => !$(t).hidden);
   drawWallet();
-  if (open === 'home') { renderHomeProfile(); if (!$('home-team').classList.contains('warn')) renderHomeTeam(); }
+  if (open === 'home') { renderHomeProfile(); refreshHomeTeam($('home-team'), renderHomeTeam); }
   else if ((open === 'roster' || open === 'stones' || open === 'shop') && view) view.refresh();
   else if (open && open !== 'arena' && open !== 'deep') openTab(open);
 });
@@ -122,8 +124,8 @@ let lastTab = 'home';
 const onTabScreen = () => TABS.some(t => !$(t).hidden) || Object.keys(TAB_OF).some(t => !$(t).hidden);
 // 上の帯の数(星片・飴)。お金が動く所の後でも呼ぶ
 function drawWallet() {
-  $('topbar-stars').textContent = String(save.stones);
-  $('topbar-candy').textContent = String(save.candy);
+  $('topbar-stars').textContent = save.stones.toLocaleString('ja-JP');
+  $('topbar-candy').textContent = save.candy.toLocaleString('ja-JP');
 }
 // 画面を出した時刻。出した直後の押し(2回押しの2回目)を、新しい画面のボタンが拾わないように
 let shownAt = 0;
@@ -143,7 +145,8 @@ function show(id) {
   $('topbar-title').textContent = TITLES[id] ?? '';
   setBack(null);   // 上の帯の戻る矢印は、開いた画面が出すときだけ
   if (id === 'practice' || id === 'tower') setBack(() => { audio.playSe('se-tap'); show('arena'); });   // CPU戦はバトルの入口へ(画面の中の「もどる」はやめた。2026-12-16 レビュー)
-  $('menu-btn').hidden = !tabbed || id === 'home';   // ホームは右の列にメニューがある
+  $('menu-btn').hidden = !tabbed || id === 'home';
+  $('btn-news').hidden = $('btn-home-menu').hidden = id !== 'home';
   $('home-profile').hidden = id !== 'home';          // ホームだけ、上の帯の左にプロフィール
   drawWallet();
   const tab = TAB_OF[id] || id;
@@ -197,7 +200,7 @@ document.querySelector('#menu .m-pic-news:not(.m-pic-friends)').append(icon('new
 document.querySelector('#menu .m-pic-friends').append(icon('friends'));
 for (const b of $('tabbar').querySelectorAll('button')) {
   b.prepend(icon(b.dataset.icon));
-  b.addEventListener('click', () => { audio.playSe('se-tap'); openTab(b.dataset.tab); });
+  b.addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); openTab(b.dataset.tab); });
 }
 // メニューを開く前の上の帯の戻る矢印。閉じたら、作り直さずに元の画面と矢印を出す
 // (キャラの詳細・選びかけの編成・覚醒石のチェックが消えないように。2026-12-16 レビュー)
@@ -217,7 +220,6 @@ const myTotal = () => (myFighters() || []).reduce((a, f) => a + powerOfStats(f.c
 function renderPracticeTeam() {
   const ids = activeTeam(save);
   const box = $('practice-team');
-  const el = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; if (text != null) e.textContent = text; return e; };
   const team = myFighters();
   if (!ids) box.replaceChildren(el('p', 'p-empty', '編成なし。ランダムな3人で戦い、星片と Lv は変わりません'));
   else {
@@ -312,8 +314,7 @@ $('home-stage').addEventListener('click', () => sayHome(true));
 $('home-stage').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sayHome(true); } });
 // 押したら効果音を鳴らして f(画面を出した直後の押し間違いは無視)
 const tapGo = (id, f) => $(id).addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); f(); });
-tapGo('btn-home-battle', () => openTab('arena'));
-tapGo('btn-home-gacha', () => openTab('gacha'));
+tapGo('home-event', () => openTab('event'));
 tapGo('btn-home-teams', () => { teamsFrom = 'home'; openTab('teams'); });
 // ショップ(2026-12-16): ホームとメニューから。もどるは、ホームか、メニューを開く前の画面へ
 // (メニューへ戻すと、メニューの「閉じる」がまたショップを開いて行き来から抜けられない。2026-12-16 レビュー)
@@ -321,21 +322,23 @@ let shopFrom = 'home', shopTab = null;   // shopTab: 開くときに選んでお
 tapGo('btn-home-shop', () => { shopFrom = 'home'; openTab('shop'); });
 tapGo('btn-shop', () => { shopFrom = lastTab === 'shop' ? 'home' : lastTab; openTab('shop'); });
 tapGo('btn-home-menu', () => { menuBack = null; show('menu'); });
-for (const b of document.querySelectorAll('#home .h-sidebtn')) b.prepend(icon(b.dataset.icon));
+for (const b of document.querySelectorAll('#home [data-icon], #btn-news, #btn-home-menu')) b.prepend(icon(b.dataset.icon));
 
 // ホームに「使う編成」を出す
 function renderHomeTeam(warn = '') {
   const ids = activeTeam(save);
   const box = $('home-team');
-  box.classList.toggle('warn', !!warn);
-  box.textContent = warn || (ids
-    ? `使う編成 ${activeSlot(save) + 1}: ${ids.map(id => CHARACTERS[id].name + (CHARACTERS[id].rank === 'SSR' ? '(SSR)' : '')).join('・')}`
-    : ownedIds(save).length < 3 ? 'まずは「ガチャ」で仲間を集めよう' : '次は「編成」で3人選ぼう(選んだらバトルへ)');
-  // 編成が無い間は、次に押すボタンを光らせる(初めての人が迷わないように。2026-12-16 レビュー)
-  const guide = !warn && !ids;
-  box.classList.toggle('guide', guide);
-  $('btn-home-gacha').classList.toggle('n-glow', guide && ownedIds(save).length < 3);
-  $('btn-home-teams').classList.toggle('n-glow', guide && ownedIds(save).length >= 3);
+  setTeamWarning(box, warn);
+  if (!warn && !ids) {
+    for (let i = 0; i < 3; i++) box.append(el('span', 'portrait empty-slot'));
+    box.append('未編成');
+  } else if (!warn) {
+    box.replaceChildren(...ids.map(id => portrait({ ...CHARACTERS[id], charId: id }, 'bust')));
+    const total = el('span', 'home-total', '編成 ' + (activeSlot(save) + 1));
+    total.append(el('b', null, myTotal().toLocaleString('ja-JP')));
+    box.append(total);
+  }
+  drawEventBadge();
 }
 // 練習・対戦に使うチーム。編成が無ければ null
 const myFighters = () => { const ids = activeTeam(save); return ids ? fightersOf(save, ids) : null; };
@@ -521,7 +524,20 @@ function drawEvent() {
 // 下のタブのイベントの印: 開催中・交換所だけ・近日
 function drawEventBadge() {
   const e = eventState(Date.now()), b = $('tabbar').querySelector('[data-tab="event"] .n-soon');
-  if (b) b.textContent = e ? (e.phase === 'open' ? '開催中' : '交換所') : '近日';
+  b.hidden = !e;
+  b.textContent = '!';
+  const banner = $('home-event');
+  const next = EVENTS.filter(ev => Number.isFinite(ev.start) && ev.start > Date.now())
+    .sort((a, b) => a.start - b.start)[0];
+  const ev = e?.ev ?? next;
+  banner.hidden = !ev;
+  if (!ev) return;
+  const label = !e ? '開催予定' : e.phase === 'open' ? '開催中' : '交換所';
+  const time = e ? fmtLeft(e.ends - Date.now()) : new Date(ev.start).toLocaleString('ja-JP', {
+    month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tokyo',
+  });
+  banner.replaceChildren(el('span', 'event-tag', label), ev.name, el('small', null, time));
+  banner.style.setProperty('--art', `url("assets/chars/${ev.limited?.ssr ?? ev.boss}.jpg")`);
 }
 drawEventBadge();
 // 強敵戦: 自分の編成で、強敵の残り HP から最大 maxTurns ターン。途中で閉じたら何も入らない(対戦中の印は付けない)
@@ -708,7 +724,7 @@ $('btn-friends').hidden = !FRIENDS_READY;
 $('btn-friends-menu').hidden = !FRIENDS_READY;
 tapGo('btn-friends-menu', () => { friendsFrom = 'menu'; friends.open(); });
 $('arena-friends').hidden = !FRIENDS_READY;
-$('btn-friends').addEventListener('click', () => { audio.playSe('se-tap'); friendsFrom = 'home'; friends.open(); });
+tapGo('btn-friends', () => { friendsFrom = 'home'; friends.open(); });
 
 // ---- データの書き出し・読み込み ----
 $('btn-data').addEventListener('click', () => { $('data-text').value = ''; $('data-status').textContent = ''; show('data'); });
@@ -770,7 +786,7 @@ for (const id of ['turn-app', 'turn-key']) {
 let profileFrom = 'menu';   // プロフィールの「もどる」で戻る所(ホームの上の帯から開いたらホーム)
 const openMyProfile = from => { profileFrom = from; openProfile({ show, getSave, setSave, audio, code: () => friends.myCode(), nameLocked: () => cloud.nameLocked() }); };
 $('btn-profile').addEventListener('click', () => openMyProfile('menu'));
-$('home-profile').addEventListener('click', () => { audio.playSe('se-tap'); openMyProfile('home'); });
+tapGo('home-profile', () => { openMyProfile('home'); });
 $('profile').querySelector('.back').addEventListener('click', () => show(profileFrom));
 function renderHomeProfile() { $('home-profile').replaceChildren(profileBadge(save.profile, rankOf(save.playerExp).rank, titleText(save))); }
 
@@ -867,7 +883,7 @@ function openNews(from) {
   show('news');
   fadeTabs(tabs);
 }
-$('btn-news').addEventListener('click', () => { audio.playSe('se-tap'); openNews('home'); });
+tapGo('btn-news', () => { openNews('home'); });
 $('btn-news-menu').addEventListener('click', () => openNews('menu'));
 $('news').querySelector('.back').addEventListener('click', () => show(newsFrom));
 drawNewsBadge();
@@ -883,9 +899,6 @@ $('btn-credits').addEventListener('click', async () => {
 
 for (const b of document.querySelectorAll('.panel .back, #rules .back, #items .back')) b.addEventListener('click', () => show('menu'));
 
-// ---- ホーム画面に追加の案内(ブラウザで開いているときだけ) ----
-const installed = ['fullscreen', 'standalone'].some(m => window.matchMedia?.(`(display-mode: ${m})`).matches) || navigator.standalone === true;
-$('install-hint').hidden = installed;
 // ゲームに入る: アカウントの連携とセーブの同期が済んでから(2026-12-16 セーブのクラウド化)
 function enterGame() {
   show('home');
