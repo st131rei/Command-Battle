@@ -9,12 +9,12 @@ const act = (actor, skillIndex = 1, mp = 40) => ({ type: 'action', actor, skillI
 const dmg = (target, amount = 30, crit = false, hp = 390) => ({ type: 'damage', actor: 'A0', target, amount, crit, elem: 1, hp });
 
 test('BEAT_MS の値', () => {
-  assert.deepEqual(BEAT_MS, { lunge: 952, cutin: 1792, hit: 1064, faint: 714, info: 840, end: 952, banner: 2520 });
+  assert.deepEqual(BEAT_MS, { lunge: 850, cutin: 1600, hit: 950, faint: 638, info: 750, end: 850, banner: 2250 });
 });
 
-test('通常の技: 踏み込み 952ms + 被弾 1064ms、声は攻撃側の attack1 だけ(被弾の声は重ねない)', () => {
+test('通常の技: 踏み込み 850ms + 被弾 950ms、声は攻撃側の attack1 だけ(被弾の声は重ねない)', () => {
   const b = buildTimeline([act('A0'), dmg('B0')], s, 'A');
-  assert.deepEqual(b.map(x => x.ms), [952, 1064]);
+  assert.deepEqual(b.map(x => x.ms), [850, 950]);
   assert.deepEqual(b[0].fx, [{ type: 'lunge', unit: 'A0' }]);
   assert.deepEqual(b[0].patch, [{ unit: 'A0', set: { mp: 40 } }]);
   assert.deepEqual(b[0].voice, { friend: 'p1', cue: 'attack1' });
@@ -32,7 +32,7 @@ test('同じキャラの2回目は attack2、3回目は attack1 に戻る', () =
 });
 
 test('×2 で ms が半分', () => {
-  assert.deepEqual(buildTimeline([act('A0'), dmg('B0')], s, 'A', 2).map(x => x.ms), [476, 532]);
+  assert.deepEqual(buildTimeline([act('A0'), dmg('B0')], s, 'A', 2).map(x => x.ms), [425, 475]);
 });
 
 test('会心は crit の数字と se-hit-strong', () => {
@@ -41,9 +41,9 @@ test('会心は crit の数字と se-hit-strong', () => {
   assert.equal(b.se, 'se-hit-strong');
 });
 
-test('必殺はカットイン 1792ms・special の声・se-cutin、必殺中の被弾は se-hit-strong', () => {
+test('必殺はカットイン 1600ms・special の声・se-cutin、必殺中の被弾は se-hit-strong', () => {
   const b = buildTimeline([{ type: 'action', actor: 'A0', skillIndex: 3, name: '真の必殺', mp: 50 }, dmg('B0'), act('A1'), dmg('B1')], s, 'A');
-  assert.equal(b[0].ms, 1792);
+  assert.equal(b[0].ms, 1600);
   assert.deepEqual(b[0].fx, [{ type: 'cutin', unit: 'A0', name: '真の必殺', variant: 'special' }]);
   assert.deepEqual(b[0].voice, { friend: 'p1', cue: 'special' });
   assert.equal(b[0].se, 'se-cutin');
@@ -64,7 +64,7 @@ test('連携の直後の必殺は combo・se-combo、連携ボーナスは1行�
 
 test('倒れる: down・alive=false・faint の声', () => {
   const [b] = buildTimeline([{ type: 'faint', unit: 'B1' }], s, 'A');
-  assert.equal(b.ms, 714);
+  assert.equal(b.ms, 638);
   assert.deepEqual(b.fx, [{ type: 'down', unit: 'B1' }]);
   assert.deepEqual(b.patch, [{ unit: 'B1', set: { alive: false } }]);
   assert.deepEqual(b.voice, { friend: 'p2', cue: 'faint' });
@@ -114,7 +114,7 @@ test('継続ダメージの付与: dots を設定、se-debuff。MP 回復は表�
 
 test('決着: 勝者側で生き残っているキャラの victory。先に倒れたキャラは選ばれない', () => {
   const b = buildTimeline([{ type: 'faint', unit: 'A0' }, { type: 'end', winner: 'A' }], s, 'A');
-  assert.equal(b[1].ms, 952);
+  assert.equal(b[1].ms, 850);
   assert.deepEqual(b[1].voice, { friend: 'p2', cue: 'victory' });
   assert.equal(b[1].line.kind, 'end');
 });
@@ -130,7 +130,7 @@ test('反撃は踏み込み、かばう・外れ・構えは情報だけ', () =>
     { type: 'miss', actor: 'A0', target: 'B0' },
     { type: 'stance', unit: 'B2', stance: 'guard' },
   ], s, 'A');
-  assert.deepEqual(b.map(x => x.ms), [840, 840, 840, 840]);
+  assert.deepEqual(b.map(x => x.ms), [750, 750, 750, 750]);
   assert.deepEqual(b[0].fx, [{ type: 'lunge', unit: 'B0' }]);
   assert.deepEqual(b[1].fx, []);
 });
