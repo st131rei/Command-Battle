@@ -1024,7 +1024,7 @@ button[aria-busy=true]::after {
   padding:var(--gap-l);
   justify-content:safe center;
   overflow-y:auto;
-  font-size:var(--fs-title);
+  font-size:clamp(32px,6cqw,56px);
   color:var(--c-text);
   text-shadow:none;
   text-align:center;
