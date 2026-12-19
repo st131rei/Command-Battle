@@ -199,7 +199,7 @@ button[aria-busy=true]::after {
 .n-topbar .n-coin { flex-shrink:0; }
 .n-topbar button:not(.home-profile),.n-iconbtn,.p-step { min-width:var(--tap) !important; }
 #home-event:active,.home-actions button:enabled:active,#tabbar button:not(#btn-home-battle):active {
-  background-color:var(--c-surface-2) !important;
+  background-color:var(--c-surface-2);
 }
 #btn-home-battle:active { filter:brightness(.9); }
 #stones .st-opt { min-height:var(--tap); }
