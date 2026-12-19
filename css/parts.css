@@ -19,7 +19,7 @@
 
 /* キャラ詳細(ガチャ・キャラ・編成で長押し) */
 .cd-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.65); z-index: 40; display: flex; align-items: center; justify-content: center; padding: 10px; box-sizing: border-box; }
-.cd-box { position: relative; width: min(820px, 100%); height: 100%; background: var(--c-bg); border: 2px solid var(--c-line); border-radius: var(--radius); display: flex; gap: 10px; padding: 10px; box-sizing: border-box; }
+.cd-box { position: relative; width: min(820px, 100%); height: 100%; background: var(--c-bg); border: 2px solid var(--c-line); border-radius: var(--radius); display: flex; gap: var(--gap-l); padding: 10px; box-sizing: border-box; }
 .cd-pic { width: 43%; flex: none; border-radius: var(--radius); overflow: hidden; background: var(--c-surface); }
 .cd-pic .portrait { width: 100%; height: 100%; }
 .cd-main { flex: 1; min-width: 0; overflow-y: auto; font-size: var(--fs-sub); line-height: 1.4; padding-right: 4px; }
@@ -53,7 +53,7 @@
   background: var(--c-surface);
    }
 .n-title:empty { display: none; }
-.n-coin { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 6px; font-size: var(--fs-body); font-weight: 800;
+.n-coin { display: inline-flex; align-items: center; gap: var(--gap); height: 28px; padding: 0 6px; font-size: var(--fs-body); font-weight: 800;
   background: var(--c-surface); border-radius: var(--radius); }
 .n-coin b { margin-left: auto; color: var(--c-accent); font-variant-numeric: tabular-nums; }
 .n-iconbtn { width: var(--tap); height: var(--tap); padding: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--c-text);
@@ -66,7 +66,7 @@
 
 /* ---- 下のタブ ---- */
 .tabbar.n-tabbar { height: var(--tab-h); background: transparent; border-top: 0; }
-.tabbar.n-tabbar button { display: flex; white-space: nowrap; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 800; letter-spacing: .08em;
+.tabbar.n-tabbar button { display: flex; white-space: nowrap; align-items: center; justify-content: center; gap: var(--gap); font-size: 13px; font-weight: 800; letter-spacing: .08em;
   color: var(--c-text-sub); border-top: 0; position: relative; background: none; }
 .tabbar.n-tabbar button .n-ic { width:var(--icon); height:var(--icon); }
 .tabbar.n-tabbar button.on { color: var(--c-accent); background: var(--c-surface);  }
@@ -105,3 +105,162 @@
 
 /* 限定キャラの印(2026-12-16) */
 small.ltd { display: inline-block; margin-left: 4px; padding: 0 4px; font-size: 12px; font-weight: 900; color: #10142e; background: var(--c-currency); vertical-align: middle; }
+
+.n-modal .n-iconbtn { width: var(--tap); height: var(--tap); }
+/* 短い知らせ(Lv が上がった など) */
+.n-toast { position: fixed; left: 50%; top: calc(var(--sa-t) + var(--top-h)); z-index: 95; transform: translate(-50%, -12px); opacity: 0; pointer-events: none;
+  padding: 8px 22px; font-size: var(--fs-body); font-weight: 900; color: #fff; background: var(--c-surface);
+    transition: opacity .2s, transform .2s; white-space: nowrap; }
+.n-toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* 空のとき(キャラがいない): グリッドの1マスに押し込まず、横いっぱいの真ん中に文とボタン */
+.cs-grid > .empty, .teams-pool > .empty { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: var(--gap-l); padding: 18px 0; }
+.cs-grid > .empty p, .teams-pool > .empty p { margin: 0; }
+/* ガチャ詳細・キャラ詳細の閉じるは × */
+.cd-x { position: absolute; left: 10px; top: 10px; z-index: 2; }
+/* お知らせ・ルールブック: 選んでいる項目は暗い地のまま金の枠と左の帯(色付きの札が沈まないように) */
+.rb-tabs button.on { background: #1a1f45; border-color: var(--c-currency);  color: #fff6d0; }
+/* 下に続きがあることが分かるように、タブの列の下をぼかす */
+/* 続きがあるときだけ、最後の 18px をぼかす(一番下まで来たら外す。main.js の fadeTabs) */
+.rb-tabs.more { -webkit-mask-image: linear-gradient(#000 calc(100% - 18px), transparent); mask-image: linear-gradient(#000 calc(100% - 18px), transparent); }
+
+/* 古い見た目のまま残っていた画面(設定・データ・クレジット・部屋など)をネオンにそろえる */
+#app.neon input[type=range], #app.neon input[type=checkbox], .st-card input, .st-foot input { accent-color: var(--c-accent); }
+#app.neon .panel input[type=text], #app.neon #data-text, #app.neon #credits-text, #app.neon #join-code, #app.neon #fr-code-in { background: rgba(8,12,36,.85); border: 1px solid var(--c-line); border-radius: var(--radius); }
+#app.neon .panel h2, #profile h2, #items h2, #rules h2, #news h2, #friends h2 { color: #fff;  }
+#app.neon .home-row .n-btn { min-width: 130px; }
+.st-more { min-width: 300px; font-size: var(--fs-body); color: var(--c-text-sub); }
+.st-more summary { cursor: pointer; padding: 6px 0; }
+.st-more[open] { display: flex; flex-direction: column; gap: var(--gap); }
+.st-more label { font-size: var(--fs-body); }
+.notice-box .n-btn, .fr-invite .n-btn { min-width: 140px; }
+/* 長押しの詳細から育てる(編成・CPU戦・塔。2026-12-18) */
+.cd-grow { display: flex; gap: var(--gap); margin-top: 6px; }
+.cd-grow .cs-act { position: relative; flex: 1 1 0; min-width: 0; min-height: var(--btn-h); padding: 4px 6px; font-size: var(--fs-btn); white-space: nowrap; }
+/* 操作部品 */
+/* 戦闘中は固定比率のグリッドに収める */
+body button:where(:not(#battle *)) { min-height:var(--btn-h) !important; min-width:var(--tap); }
+body button {
+  border:1px solid var(--c-line); border-radius:var(--radius) !important;
+  transition:background-color 90ms, transform 90ms;
+}
+body button:where(:not(:has(.portrait),.portrait,[style*="background"],#home-event)) {
+  background-color:var(--c-surface) !important; background-image:none !important;
+  color:var(--c-text) !important; border-color:var(--c-line) !important;
+}
+body button:is(.on,.sel,[aria-pressed=true],[aria-selected=true]):enabled {
+  color:var(--c-accent) !important; border-color:var(--c-accent) !important;
+}
+body button:enabled:active { background-color:var(--c-surface-2) !important; transform:translateY(1px); }
+body button:is(.primary,#gacha-10,#btn-home-battle) {
+  min-height:var(--btn-h-primary) !important; background:var(--c-accent) !important;
+  color:var(--c-on-accent) !important; border-color:transparent !important;
+}
+body button.danger { background:var(--c-danger) !important; color:white !important; }
+body button:is(.primary,.danger,#gacha-10,#btn-home-battle):enabled:active { filter:brightness(.9); }
+body button:disabled { opacity:.4 !important; }
+button[aria-busy=true] { pointer-events:none; position:relative; }
+button[aria-busy=true]::after {
+  content:''; position:absolute; right:4px; top:calc(50% - 10px); width:16px; height:16px;
+  border:2px solid currentColor; border-right-color:transparent; border-radius:50%; animation:busy .8s linear infinite;
+}
+@keyframes busy { to { transform:rotate(360deg); } }
+.n-modal-box.confirmation { width:min(480px,calc(100% - 32px)); }
+.confirmation .n-iconbtn { display:none; }
+.confirmation .n-modal-body { white-space:pre-line; padding:var(--gap-l); }
+.confirmation .n-modal-foot { align-items:center; }
+.confirmation .n-modal-foot button { flex:1; }
+/* 上部のプロフィール(ホームだけ) */
+.n-topbar .home-profile { position: static; padding: 0; background: none; border: 0; }
+.n-topbar .home-profile[hidden] { display: none; }
+.n-topbar .pf-badge { background: rgba(8,12,36,.85); border: 1px solid var(--c-line); border-radius: var(--radius); padding: 2px 14px 2px 2px;
+   }
+.n-topbar .pf-ic { border-radius: var(--radius);  width: 32px; height: 32px; }
+.n-topbar .pf-bt span { color: var(--c-accent); font-size: 12px; font-weight: 800; }
+
+#home:not([hidden]) { position: relative; display: block; overflow: hidden; }
+.n-frame,.n-modal-box,.n-topbar .pf-badge { background:var(--c-surface); border:1px solid var(--c-line); border-radius:var(--radius); }
+
+.n-topbar button { position:relative; flex-shrink:0; }
+.n-topbar .home-profile { flex-shrink:1; min-width:0; overflow:hidden; }
+.n-topbar .pf-badge { height:var(--tap); }
+.n-topbar .pf-ic { width:30px; height:30px; }
+.n-topbar .n-badge,.home-links .n-badge {
+  top:-2px; right:-3px; background:var(--c-notice); color:var(--c-on-accent); font-size:12px;
+  min-width:20px; line-height:20px; border-radius:10px;
+}
+.tabbar.n-tabbar {
+  left:0; right:0; margin-inline:auto; bottom:var(--page-bottom); gap:var(--gap);
+  width:max(62%, 470px); max-width:calc(100% - 2 * var(--page-x));
+  grid-template-columns:1.2fr 1fr 1fr 1fr 1.3fr;   /* 強化・編成 / ガチャ / ホーム(中央) / ショップ / バトル(右端) */
+  align-items:center; }
+#tabbar button { height:var(--nav-h); gap:4px; font-size:12px; line-height:1.2; padding:0; letter-spacing:0; border:none; border-radius:var(--radius); background:var(--c-surface); color:var(--c-text-sub) !important; }
+#tabbar button.on { color:var(--c-accent) !important; }
+#tabbar button.on::after { bottom:0; }
+#tabbar button .n-ic { filter:none; width:16px; height:16px; }
+#tabbar #btn-home-battle { min-height:0 !important; background:var(--c-accent) !important; color:var(--c-on-accent) !important; }
+.n-coin b { color:var(--c-text); }
+.n-tag { color:var(--c-on-accent); }
+.n-topbar .pf-bt { min-width:0; }
+.n-topbar .pf-bt > * { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.n-topbar .pf-badge { max-width:100%; }
+.n-topbar .n-coin { flex-shrink:0; }
+.n-title { font-size:var(--fs-title); }
+.n-modal-head .n-title { font-size:var(--fs-h); }
+.n-btn { font-size:var(--fs-btn); }
+.n-topbar button:not(.home-profile),.n-iconbtn,.p-step { min-width:var(--tap) !important; }
+#home-event:active,.home-actions button:enabled:active,#tabbar button:not(#btn-home-battle):active {
+  background-color:var(--c-surface-2) !important;
+}
+#btn-home-battle:active { filter:brightness(.9); }
+#stones .st-opt { min-height:var(--tap); }
+#practice .p-left,#tower .tower-side { overflow-y:auto; padding:var(--gap); gap:var(--gap); }
+#practice .practice-team,#tower .tower-faces { min-height:52px; }
+#app :is(#profile,#friends,#account) input:is([type=text],:not([type])) { min-height:var(--tap); min-width:0; box-sizing:border-box; }
+#profile .pf-side,#news .rb-side { gap:var(--gap); }
+#profile .pf-edit,#friends .fr-side { gap:var(--gap); }
+#app :is(#profile,#news,#account) h2 { margin:0; font-size:var(--fs-title); color:var(--c-text); }
+.n-topbar .n-title { padding:0 var(--gap); background:none; color:var(--c-text); letter-spacing:normal; }
+#app :is(.dp-head,.tower-side,.p-head) .n-tag,#app .dp-drops {
+  background:var(--c-surface-2); color:var(--c-text); border:1px solid var(--c-line); border-radius:var(--radius);
+}
+#app #deep .dp-side,#app #event .ev-panel { padding:var(--gap); gap:var(--gap); }
+#app #deep .dp-details,#app #event .ev-details {
+  flex:1 1 auto; min-height:52px; overflow-y:auto;
+  display:grid; align-content:start; gap:4px;
+}
+.n-coin img { width:var(--icon); height:var(--icon); flex:none; }
+.coin-amount { display:inline-flex; align-items:center; gap:.25em; vertical-align:middle; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.coin-amount img { width:1.35em; height:1.35em; flex:none; }
+/* 起動画面も body の横向き回転に合わせる */
+#boot-title {
+  position:absolute; inset:0; z-index:10000; width:100%; height:100%;
+  display:flex; align-items:center; justify-content:center; flex-direction:column;
+  gap:calc(2 * var(--gap-l)); border:0; border-radius:0; color:var(--c-text);
+  background:repeating-linear-gradient(120deg,transparent 0 35px,#65dfff08 36px 37px),
+    radial-gradient(ellipse at 50% 42%,#204582,transparent 68%),var(--c-bg);
+}
+#boot-title strong {
+  font:italic 1000 min(calc(9 * var(--vw)),calc(19 * var(--vh))) Arial,sans-serif;
+  letter-spacing:-.06em; text-shadow:0 .07em #080e28,0 0 .5em #3ff0ff44;
+  transform:skewX(-5deg); border-bottom:.055em solid var(--c-accent);
+}
+#boot-title em { color:var(--c-accent); }
+#boot-title span {
+  font-weight:800; font-size:var(--fs-btn); letter-spacing:.14em;
+  border:1px solid var(--c-accent); border-radius:2em; display:flex; align-items:center; box-sizing:border-box; min-height:var(--btn-h-primary); padding:var(--gap) calc(2 * var(--gap-l)); background:#0b122688;
+}
+#sync-spinner {
+  flex:none; width:16px; height:16px; border:2px solid var(--c-line);
+  border-top-color:var(--c-accent); border-radius:50%; animation:sync-spin .8s linear infinite;
+}
+@keyframes sync-spin { to { transform:rotate(1turn); } }
+@media (orientation: landscape) and (max-height: 380px), (orientation: portrait) and (max-width: 380px) {
+  .n-modal-box { max-height: calc(94 * var(--vh)); }
+  .n-modal-head { padding-top: 4px; }
+  .n-modal-body { padding: var(--gap) var(--gap-l); }
+  .n-modal-foot { padding: 2px var(--gap-l) var(--gap); }
+}
+@media (max-height:350px),(max-width:350px) {
+  .n-topbar { gap:4px; }
+  .n-coin { padding:0 4px; }
+}
