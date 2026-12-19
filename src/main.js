@@ -123,8 +123,8 @@ window.addEventListener('storage', e => {
 // ---- 画面とタブ ----
 // 下のタブで切り替える画面。右上の ≡ はメニュー(設定・データ・クレジット)
 // 2026-12-15 UI 大改善: 「対戦」「CPU戦」のタブを「バトル」(arena)にまとめた。CPU戦(practice)はバトルの中の画面で、タブと上の帯は出したまま
-const TABS = ['home', 'gacha', 'upgrade', 'arena', 'event'];   // 2026-12-15 段階②: キャラ・編成を「強化・編成」にまとめた
-const TAB_OF = { tower: 'arena', practice: 'arena', roster: 'upgrade', teams: 'upgrade', stones: 'upgrade', deep: 'upgrade', shop: null };
+const TABS = ['home', 'gacha', 'upgrade', 'arena', 'shop'];   // 2026-12-15 段階②: キャラ・編成を「強化・編成」にまとめた。2026-12-19 イベントのタブをショップに(ユーザーの指示。イベントはホームの札から)
+const TAB_OF = { tower: 'arena', practice: 'arena', roster: 'upgrade', teams: 'upgrade', stones: 'upgrade', deep: 'upgrade', event: 'home' };
 const TITLES = { tower: '深層の塔', upgrade: '強化・編成', roster: 'キャラクター強化', teams: 'チーム編成', stones: '覚醒石変換', home: '', gacha: 'ガチャ', arena: 'バトル', event: 'イベント', practice: 'CPU戦', deep: '深層解放', shop: 'ショップ' };
 const withTabs = id => TABS.includes(id) || Object.hasOwn(TAB_OF, id);
 let lastTab = 'home';
@@ -151,6 +151,7 @@ function show(id) {
   $('topbar').hidden = !tabbed;
   $('topbar-title').textContent = TITLES[id] ?? '';
   setBack(null);   // 上の帯の戻る矢印は、開いた画面が出すときだけ
+  if (id === 'event') setBack(() => { audio.playSe('se-tap'); openTab('home'); });   // イベントはタブではなくホームの札から開く(2026-12-19)
   if (id === 'practice' || id === 'tower') setBack(() => { audio.playSe('se-tap'); show('arena'); });   // CPU戦はバトルの入口へ(画面の中の「もどる」はやめた。2026-12-16 レビュー)
   $('menu-btn').hidden = !tabbed || id === 'home';
   $('btn-news').hidden = $('btn-home-menu').hidden = id !== 'home';
@@ -197,7 +198,8 @@ function openTab(id) {
   else if (id === 'stones') view = openStones({ ...ctx, onBack: toUpgrade, setBack });
   else if (id === 'shop') {
     const ex = exchangeTab({ deepReady: DEEP_READY, getSave, setSave, audio });
-    view = openShop({ ...ctx, setBack, onBack: () => openTab(shopFrom), tab: shopTab, extraTabs: ex ? [ex] : [] });
+    // 下のタブから開いたとき(shopFrom が null)は戻る矢印を出さない
+    view = openShop({ ...ctx, setBack: shopFrom ? setBack : () => {}, onBack: () => openTab(shopFrom), tab: shopTab, extraTabs: ex ? [ex] : [] });
     shopTab = null;
   }
   else show(id);
@@ -207,7 +209,7 @@ document.querySelector('#menu .m-pic-news:not(.m-pic-friends)').append(icon('new
 document.querySelector('#menu .m-pic-friends').append(icon('friends'));
 for (const b of $('tabbar').querySelectorAll('button')) {
   b.prepend(icon(b.dataset.icon));
-  b.addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); openTab(b.dataset.tab); });
+  b.addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); if (b.dataset.tab === 'shop') shopFrom = null; openTab(b.dataset.tab); });
 }
 // メニューを開く前の上の帯の戻る矢印。閉じたら、作り直さずに元の画面と矢印を出す
 // (キャラの詳細・選びかけの編成・覚醒石のチェックが消えないように。2026-12-16 レビュー)
@@ -326,8 +328,7 @@ tapGo('btn-home-teams', () => { teamsFrom = 'home'; openTab('teams'); });
 // ショップ(2026-12-16): ホームとメニューから。もどるは、ホームか、メニューを開く前の画面へ
 // (メニューへ戻すと、メニューの「閉じる」がまたショップを開いて行き来から抜けられない。2026-12-16 レビュー)
 let shopFrom = 'home', shopTab = null;   // shopTab: 開くときに選んでおくタブ(イベントの交換所)
-tapGo('btn-home-shop', () => { shopFrom = 'home'; openTab('shop'); });
-tapGo('btn-shop', () => { shopFrom = lastTab === 'shop' ? 'home' : lastTab; openTab('shop'); });
+tapGo('btn-shop', () => { shopFrom = null; openTab('shop'); });
 tapGo('btn-home-menu', () => { menuBack = null; show('menu'); });
 for (const b of document.querySelectorAll('#home [data-icon], #btn-news, #btn-home-menu')) b.prepend(icon(b.dataset.icon));
 
@@ -530,11 +531,9 @@ function drawEvent() {
   drawEventScreen({ getSave, setSave, audio, onChallenge: startRaid, onExchange: () => { shopFrom = 'event'; shopTab = 'exchange'; openTab('shop'); },
     canChallenge: () => (activeTeam(save) ? '' : '編成がありません。「強化・編成」でチームを組んでください') });
 }
-// 下のタブのイベントの印: 開催中・交換所だけ・近日
+// ホームのイベントの札: 開催中・交換所だけ・開催予定
 function drawEventBadge() {
-  const e = eventState(Date.now()), b = $('tabbar').querySelector('[data-tab="event"] .n-soon');
-  b.hidden = !e;
-  b.textContent = '!';
+  const e = eventState(Date.now());
   const banner = $('home-event');
   const next = EVENTS.filter(ev => Number.isFinite(ev.start) && ev.start > Date.now())
     .sort((a, b) => a.start - b.start)[0];
