@@ -18,7 +18,7 @@ test('sw.js と index.html の版が同じ', () => {
 });
 
 test('先に置く一覧に今の版の全 JS と絵が入り、声と音は入らない', () => {
-  const expected = ['./', 'index.html', 'manifest.webmanifest', `style.css?v=${version}`, `ui.css?v=${version}`];
+  const expected = ['./', 'index.html', 'manifest.webmanifest', ...[...files('css'), 'ui.css'].filter(path => path.endsWith('.css')).map(path => `${path}?v=${version}`)];
   for (const path of files('src')) {
     if (path.endsWith('.js')) expected.push(`./${path}?v=${version}`);
   }

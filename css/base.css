@@ -1,0 +1,51 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: var(--c-bg); color: var(--c-text); font-size: var(--fs-body); font-family: system-ui, "Hiragino Sans", sans-serif; overflow: hidden; -webkit-text-size-adjust: 100%; }
+html, .unit { touch-action: manipulation; }
+button { font: inherit; font-size: var(--fs-btn); color: inherit; border: 0; border-radius: var(--radius); background: var(--c-surface); padding: 6px 10px; touch-action: manipulation; }
+button:disabled { opacity: .35; }
+button.primary { background: var(--c-accent); color: var(--c-on-accent); font-size: var(--fs-btn); padding: var(--gap) 24px; }
+/* 常に横画面(2026-12-18): 縦持ち(画面の回転をロックしていても)のときは、ページ全体を右に90度回して横長に出す(ページの上が画面の右端)
+   (iPhone の横持ちゲームと同じく、ホームボタン側を右にして持つ)。
+   回している間は、幅と高さ・切り欠きの余白を入れ替えて使う: --vw/--vh(1vw/1vh の代わり)・--sa-t/r/b/l(env(safe-area-inset-*) の代わり)。
+   CSS の @media の幅・高さも、縦持ちでは入れ替えて書いてある */
+:root { --vw: 1vw; --vh: 1vh; --sa-t: env(safe-area-inset-top); --sa-r: env(safe-area-inset-right); --sa-b: env(safe-area-inset-bottom); --sa-l: env(safe-area-inset-left); }
+#app { height: 100vh; height: 100dvh; width: 100vw; padding: var(--sa-t) var(--sa-r) var(--sa-b) var(--sa-l); }
+@media (orientation: portrait) {
+  :root { --vw: 1vh; --vh: 1vw; --sa-t: env(safe-area-inset-right); --sa-r: env(safe-area-inset-bottom); --sa-b: env(safe-area-inset-left); --sa-l: env(safe-area-inset-top); }
+  body { position: fixed; top: 0; left: 0; width: 100vh; width: 100dvh; height: 100vw; transform-origin: 0 0; transform: rotate(90deg) translateY(-100%); }
+  #app { width: 100%; height: 100%; }
+}
+/* ブラウザのバーが出ている間も、画面の大きさ(#app は dvh)と合わせる */
+@supports (height: 1dvh) {
+  :root { --vh: 1dvh; }
+  @media (orientation: portrait) { :root { --vw: 1dvh; --vh: 1vw; } }
+}
+.screen { height: 100%; }
+.note { font-size: 12px; color: #999; margin: 0; }
+
+/* 長押しで文字の選択・コピーのメニュー(スマホ)が出ないように。入力欄だけは選べる */
+body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; }
+
+/* 共通テーマ */
+:root {
+  --c-bg: #0b1226; --c-surface: #16203f; --c-surface-2: #1f2b55; --c-line: #2c3a6b;
+  --c-text: #eef2ff; --c-text-sub: #a9b4d6; --c-accent: #3ff0ff; --c-on-accent: #06102a;
+  --c-notice: #ff7ad9; --c-currency: #ffc83d; --c-danger: #c8324f;
+  --page-x: max(var(--sa-l), var(--sa-r), calc(5 * var(--vw)));
+  --page-top: 8px;
+  --page-bottom: calc(10px + var(--sa-b));
+  --tap: 36px; --btn-h: 36px; --btn-h-primary: 44px; --gap: 6px; --gap-l: 10px;
+  --radius: 6px; --icon: 20px; --top-h: 40px; --nav-h: 34px; --tab-h: var(--nav-h);
+  --fs-title: 18px; --fs-h: 16px; --fs-num: 16px; --fs-btn: 14px; --fs-body: 14px; --fs-sub: 13px;
+}
+@media (max-height:380px), (max-width:380px) {
+  :root { --fs-sub:12px; }
+}
+#app.neon { background: var(--c-bg); color: var(--c-text); }
+body { font-variant-numeric: tabular-nums; }
+
+/* 上部・下のタブがある画面: 間の高さを使う(≡ は上部に移したので右の余白は要らない) */
+#app.tabbed { padding: calc(var(--sa-t) + var(--page-top) + var(--top-h)) var(--page-x) var(--page-bottom); }
+#app.tabbed > .screen { height: calc(100% - var(--tab-h)); }

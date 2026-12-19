@@ -6,6 +6,6 @@ import { readFileSync } from 'node:fs';
 test('index.html の CSS と main.js の版の印がそろっている', () => {
   const html = readFileSync('index.html', 'utf8');
   const v = html.match(/src\/main\.js\?v=([0-9a-z]+)/)[1];
-  for (const css of ['style.css', 'ui.css']) assert.ok(html.includes(`${css}?v=${v}`), css);
+  for (const css of ['css/base.css', 'css/parts.css', 'css/screens.css', 'ui.css']) assert.ok(html.includes(`${css}?v=${v}`), css);
   assert.ok(readFileSync('sw.js', 'utf8').includes(`const VERSION = '${v}'`));
 });

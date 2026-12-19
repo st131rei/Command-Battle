@@ -1,0 +1,107 @@
+.panel:not([hidden]) { display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: var(--gap-l); padding: 12px; }
+.panel h2 { margin: 0; font-size: var(--fs-title); }
+.panel label { display: flex; align-items: center; gap: var(--gap-l); font-size: var(--fs-body); min-width: 300px; justify-content: space-between; }
+.panel input[type=range] { width: 220px; }
+.panel label.check { justify-content: flex-start; }
+.panel input[type=checkbox] { width: 22px; height: 22px; }
+.panel button.back { min-height: var(--btn-h); min-width: 140px; }
+
+/* レア度・経験値・空欄 */
+.rk.ssr { color: var(--c-currency); } .rk.sr { color: #c9a4ff; }
+.rd-bar { flex: 1; height: 8px; background: #0c1020; border: 1px solid var(--c-line); border-radius: var(--radius); overflow: hidden; }
+.rd-bar i { display: block; height: 100%; background: #7dffa8; }
+.empty { color: var(--c-text); font-size: var(--fs-body); margin: auto; text-align: center; }
+
+/* ---- タブ・メニュー(2026-12-13) ---- */
+#app { box-sizing: border-box; position: relative; }
+.tabbar { position: absolute; left: var(--sa-l); right: var(--sa-r); bottom: var(--sa-b); height: var(--tab-h); display: grid; grid-template-columns: repeat(5, 1fr); background: var(--c-bg); border-top: 1px solid var(--c-line); z-index: 20; }
+.tabbar[hidden] { display: none; }
+
+/* キャラ詳細(ガチャ・キャラ・編成で長押し) */
+.cd-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.65); z-index: 40; display: flex; align-items: center; justify-content: center; padding: 10px; box-sizing: border-box; }
+.cd-box { position: relative; width: min(820px, 100%); height: 100%; background: var(--c-bg); border: 2px solid var(--c-line); border-radius: var(--radius); display: flex; gap: 10px; padding: 10px; box-sizing: border-box; }
+.cd-pic { width: 43%; flex: none; border-radius: var(--radius); overflow: hidden; background: var(--c-surface); }
+.cd-pic .portrait { width: 100%; height: 100%; }
+.cd-main { flex: 1; min-width: 0; overflow-y: auto; font-size: var(--fs-sub); line-height: 1.4; padding-right: 4px; }
+.cd-main h3 { margin: 0 0 4px; font-size: var(--fs-h); }
+.cd-main h3 small { font-size: 12px; color: var(--c-currency); white-space: pre; }
+.cd-stats { background: var(--c-surface); border-radius: var(--radius); font-variant-numeric: tabular-nums; }
+.cd-stats div + div { border-top: 1px solid var(--c-line); }
+.cd-stats div { padding: 1px 8px; display: flex; justify-content: space-between; gap: 4px; }
+.cd-stats span { color: var(--c-text); }
+.cd-sec { margin-top: 6px; border-top: 1px solid var(--c-line); padding-top: 4px; }
+.cd-title { font-weight: 900; color: #9fb2ff; }
+.cd-skill { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius); padding: 3px 8px; margin-top: 4px; }
+.cd-skill.sp { border-color: #b35a1a; }
+.cd-sk-top { display: flex; justify-content: space-between; gap: var(--gap); }
+.cd-sk-top span { color: #8fd0ff; font-weight: 800; white-space: nowrap; }
+
+/* 戦闘力 */
+.pw { color: var(--c-currency); font-weight: 900; }
+.pool-item .pw { font-size: .85em; }
+.team-slot .pw { display: block; font-size: .8em; }
+.cd-power { display: flex; gap: .8em; align-items: baseline; color: var(--c-currency); font-weight: 900; }
+.cd-power b { font-size: 1.4em; }
+
+/* ---- 上部 ---- */
+.n-topbar { position: absolute; top: calc(var(--sa-t) + var(--page-top)); left: var(--page-x); right: var(--page-x); height: var(--top-h);
+  display: flex; align-items: center; gap: var(--gap); z-index: 21;
+ }
+.n-topbar[hidden] { display: none; }
+.n-topbar .n-spacer { flex: 1; }
+.n-title { display: inline-flex; align-items: center; height: 32px; padding: 0 26px 0 16px; font-size: var(--fs-h); font-weight: 900; letter-spacing: .12em; color: #fff;
+  background: var(--c-surface);
+   }
+.n-title:empty { display: none; }
+.n-coin { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 6px; font-size: var(--fs-body); font-weight: 800;
+  background: var(--c-surface); border-radius: var(--radius); }
+.n-coin b { margin-left: auto; color: var(--c-accent); font-variant-numeric: tabular-nums; }
+.n-iconbtn { width: var(--tap); height: var(--tap); padding: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--c-text);
+  background: rgba(8,12,36,.85); border: 1px solid var(--c-line); border-radius: var(--radius);  }
+.n-iconbtn .n-ic { width:var(--icon); height:var(--icon); }
+.n-topbar .menu-btn { position: static; width: var(--tap); height: var(--tap); padding: 0; background: rgba(8,12,36,.85); border: 1px solid var(--c-line); border-radius: var(--radius);
+   display: inline-flex; align-items: center; justify-content: center; }
+.n-topbar .menu-btn[hidden] { display: none; }
+.n-topbar .menu-btn .n-ic { width:var(--icon); height:var(--icon); }
+
+/* ---- 下のタブ ---- */
+.tabbar.n-tabbar { height: var(--tab-h); background: transparent; border-top: 0; }
+.tabbar.n-tabbar button { display: flex; white-space: nowrap; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 800; letter-spacing: .08em;
+  color: var(--c-text-sub); border-top: 0; position: relative; background: none; }
+.tabbar.n-tabbar button .n-ic { width:var(--icon); height:var(--icon); }
+.tabbar.n-tabbar button.on { color: var(--c-accent); background: var(--c-surface);  }
+.tabbar.n-tabbar button.on::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: 4px; height: 3px; background: var(--c-accent);  }
+
+/* ---- 枠・ボタン・札・数 ---- */
+.n-frame { position: relative; background: var(--c-surface); border: 1px solid var(--c-line);
+   }
+.n-btn { position: relative; min-height: var(--btn-h); padding: var(--gap) 20px; font-size: var(--fs-btn); font-weight: 900; letter-spacing: .06em; color: var(--c-text);
+  background: rgba(20,28,70,.9); border: 1px solid var(--c-line); border-radius: var(--radius);  }
+.n-btn.primary { color: var(--c-on-accent); background: var(--c-accent); border: 0;   }
+.n-btn small { display: block; font-size: 12px; font-weight: 700; opacity: .85; letter-spacing: 0; }
+.n-tag { display: inline-block; padding: 2px 12px 2px 8px; font-size: 12px; font-weight: 900; letter-spacing: .08em; color: #fff; background: var(--c-notice);
+   }
+.n-tag.cyan { background: var(--c-accent); color: var(--c-on-accent); }
+.n-badge { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: var(--radius); font-size: 12px; font-weight: 900; line-height: 20px;
+  text-align: center; color: #fff; background: #ff3a6a;  }
+.n-badge[hidden] { display: none; }
+
+/* ---- ポップアップ ---- */
+.n-modal { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; background: rgba(2,4,16,.72); animation: n-fade .15s ease-out; }
+.n-modal-box { width: min(560px, calc(86 * var(--vw))); max-height: calc(88 * var(--vh)); display: flex; flex-direction: column; background: var(--c-surface);
+  border: 1px solid var(--c-line);
+   animation: n-pop .18s ease-out; }
+.n-modal-head { display: flex; align-items: center; padding: 10px 10px 0 0; }
+.n-modal-head .n-title { font-size: var(--fs-h); }
+.n-modal-head .n-iconbtn { margin-left: auto; }
+.n-modal-body { padding: var(--gap-l); overflow-y: auto; font-size: var(--fs-body); line-height: 1.6; }
+.n-modal-foot { display: flex; justify-content: center; gap: var(--gap-l); padding: var(--gap) var(--gap-l) var(--gap-l); flex-wrap: wrap; }
+.n-modal-foot .n-btn { min-width: 150px; }
+@keyframes n-fade { from { opacity: 0; } }
+@keyframes n-pop { from { transform: scale(.94); opacity: 0; } }
+
+/* 覚醒石の絵 */
+.n-awk { display: inline-block; object-fit: contain;  }
+
+/* 限定キャラの印(2026-12-16) */
+small.ltd { display: inline-block; margin-left: 4px; padding: 0 4px; font-size: 12px; font-weight: 900; color: #10142e; background: var(--c-currency); vertical-align: middle; }

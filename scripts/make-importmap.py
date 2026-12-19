@@ -14,9 +14,11 @@ if '<script type="importmap">' in html:
 else:
     html = html.replace('  <script type="module" src="src/main.js', f'  {tag}\n  <script type="module" src="src/main.js', 1)
 # CSS の版の印も main.js にそろえる(2026-12-19: そろっていなくて、古い CSS が出ることがあった)
-html = re.sub(r'(href="(?:style|ui)\.css)\?v=[0-9a-z]+', lambda m: f'{m.group(1)}?v={v}', html)
+stylesheet = re.compile(r'(<link rel="stylesheet" href=")((?:css/)?[\w./-]+\.css)(?:\?v=[\w.-]+)?(")')
+css_urls = [f'{m[2]}?v={v}' for m in stylesheet.finditer(html)]
+html = stylesheet.sub(lambda m: f'{m[1]}{m[2]}?v={v}{m[3]}', html)
 open('index.html', 'w', encoding='utf-8', newline='\n').write(html)
-urls = ['./', 'index.html', 'manifest.webmanifest', f'style.css?v={v}', f'ui.css?v={v}', *imports.values()]
+urls = ['./', 'index.html', 'manifest.webmanifest', *css_urls, *imports.values()]
 for folder in ('assets/chars', 'assets/ui', 'assets/icons'):
     urls.extend(p.as_posix() for p in Path(folder).rglob('*') if p.is_file() and p.name != 'credits.txt')
 with open('precache.json', 'w', encoding='utf-8', newline='\n') as out:
