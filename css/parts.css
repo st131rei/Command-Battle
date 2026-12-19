@@ -49,13 +49,13 @@
  }
 .n-topbar[hidden] { display: none; }
 .n-topbar .n-spacer { flex: 1; }
-.n-title { display: inline-flex; align-items: center; height: 32px; padding: 0 26px 0 16px; font-size: var(--fs-h); font-weight: 900; letter-spacing: .12em; color: #fff;
+.n-title { display: inline-flex; align-items: center; height: 32px; padding: 0 26px 0 16px; font-size: var(--fs-title); font-weight: 900; letter-spacing: .12em; color: #fff;
   background: var(--c-surface);
    }
 .n-title:empty { display: none; }
 .n-coin { display: inline-flex; align-items: center; gap: var(--gap); height: 28px; padding: 0 6px; font-size: var(--fs-body); font-weight: 800;
   background: var(--c-surface); border-radius: var(--radius); }
-.n-coin b { margin-left: auto; color: var(--c-accent); font-variant-numeric: tabular-nums; }
+.n-coin b { margin-left: auto; color: var(--c-text); font-variant-numeric: tabular-nums; }
 .n-iconbtn { width: var(--tap); height: var(--tap); padding: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--c-text);
   background: rgba(8,12,36,.85); border: 1px solid var(--c-line); border-radius: var(--radius);  }
 .n-iconbtn .n-ic { width:var(--icon); height:var(--icon); }
@@ -65,7 +65,6 @@
 .n-topbar .menu-btn .n-ic { width:var(--icon); height:var(--icon); }
 
 /* ---- 下のタブ ---- */
-.tabbar.n-tabbar { height: var(--tab-h); background: transparent; border-top: 0; }
 .tabbar.n-tabbar button { display: flex; white-space: nowrap; align-items: center; justify-content: center; gap: var(--gap); font-size: 13px; font-weight: 800; letter-spacing: .08em;
   color: var(--c-text-sub); border-top: 0; position: relative; background: none; }
 .tabbar.n-tabbar button .n-ic { width:var(--icon); height:var(--icon); }
@@ -79,7 +78,7 @@
   background: rgba(20,28,70,.9); border: 1px solid var(--c-line); border-radius: var(--radius);  }
 .n-btn.primary { color: var(--c-on-accent); background: var(--c-accent); border: 0;   }
 .n-btn small { display: block; font-size: 12px; font-weight: 700; opacity: .85; letter-spacing: 0; }
-.n-tag { display: inline-block; padding: 2px 12px 2px 8px; font-size: 12px; font-weight: 900; letter-spacing: .08em; color: #fff; background: var(--c-notice);
+.n-tag { display: inline-block; padding: 2px 12px 2px 8px; font-size: 12px; font-weight: 900; letter-spacing: .08em; color: var(--c-on-accent); background: var(--c-notice);
    }
 .n-tag.cyan { background: var(--c-accent); color: var(--c-on-accent); }
 .n-badge { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: var(--radius); font-size: 12px; font-weight: 900; line-height: 20px;
@@ -170,25 +169,22 @@ button[aria-busy=true]::after {
 .confirmation .n-modal-foot { align-items:center; }
 .confirmation .n-modal-foot button { flex:1; }
 /* 上部のプロフィール(ホームだけ) */
-.n-topbar .home-profile { position: static; padding: 0; background: none; border: 0; }
+.n-topbar .home-profile { position: static; padding: 0; background: none; border: 0; flex-shrink:1; min-width:0; overflow:hidden; }
 .n-topbar .home-profile[hidden] { display: none; }
-.n-topbar .pf-badge { background: rgba(8,12,36,.85); border: 1px solid var(--c-line); border-radius: var(--radius); padding: 2px 14px 2px 2px;
-   }
-.n-topbar .pf-ic { border-radius: var(--radius);  width: 32px; height: 32px; }
+.n-topbar .pf-badge { background: rgba(8,12,36,.85); border: 1px solid var(--c-line); border-radius: var(--radius); padding: 2px 14px 2px 2px; height:var(--tap); max-width:100%; }
+.n-topbar .pf-ic { border-radius: var(--radius);  width: 30px; height: 30px; }
 .n-topbar .pf-bt span { color: var(--c-accent); font-size: 12px; font-weight: 800; }
 
 #home:not([hidden]) { position: relative; display: block; overflow: hidden; }
 .n-frame,.n-modal-box,.n-topbar .pf-badge { background:var(--c-surface); border:1px solid var(--c-line); border-radius:var(--radius); }
 
 .n-topbar button { position:relative; flex-shrink:0; }
-.n-topbar .home-profile { flex-shrink:1; min-width:0; overflow:hidden; }
-.n-topbar .pf-badge { height:var(--tap); }
-.n-topbar .pf-ic { width:30px; height:30px; }
 .n-topbar .n-badge,.home-links .n-badge {
   top:-2px; right:-3px; background:var(--c-notice); color:var(--c-on-accent); font-size:12px;
   min-width:20px; line-height:20px; border-radius:10px;
 }
 .tabbar.n-tabbar {
+  height: var(--tab-h); background: transparent; border-top: 0;
   left:0; right:0; margin-inline:auto; bottom:var(--page-bottom); gap:var(--gap);
   width:max(62%, 470px); max-width:calc(100% - 2 * var(--page-x));
   grid-template-columns:1.2fr 1fr 1fr 1fr 1.3fr;   /* 強化・編成 / ガチャ / ホーム(中央) / ショップ / バトル(右端) */
@@ -197,16 +193,10 @@ button[aria-busy=true]::after {
 #tabbar button.on { color:var(--c-accent) !important; }
 #tabbar button.on::after { bottom:0; }
 #tabbar button .n-ic { filter:none; width:16px; height:16px; }
-#tabbar #btn-home-battle { min-height:0 !important; background:var(--c-accent) !important; color:var(--c-on-accent) !important; }
-.n-coin b { color:var(--c-text); }
-.n-tag { color:var(--c-on-accent); }
+#tabbar #btn-home-battle { min-height:0 !important; color:var(--c-on-accent) !important; }
 .n-topbar .pf-bt { min-width:0; }
 .n-topbar .pf-bt > * { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.n-topbar .pf-badge { max-width:100%; }
 .n-topbar .n-coin { flex-shrink:0; }
-.n-title { font-size:var(--fs-title); }
-.n-modal-head .n-title { font-size:var(--fs-h); }
-.n-btn { font-size:var(--fs-btn); }
 .n-topbar button:not(.home-profile),.n-iconbtn,.p-step { min-width:var(--tap) !important; }
 #home-event:active,.home-actions button:enabled:active,#tabbar button:not(#btn-home-battle):active {
   background-color:var(--c-surface-2) !important;
