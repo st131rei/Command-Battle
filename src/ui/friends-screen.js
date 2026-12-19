@@ -243,7 +243,7 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
       if (p?.name) names.set(fid, p.name);
       return { uid: fid, name: p?.name || '(名前なし)', seen: p?.seen, last: p?.last, pub: p?.pub || {}, defense: validDefense(p?.defense) ? p.defense : null };
     }));
-    list.sort((a, b) => (!!a.pending - !!b.pending) || (b.seen || 0) - (a.seen || 0) || (b.last || 0) - (a.last || 0));
+    list.sort((a, b) => (!!a.pending - !!b.pending) || (b.seen || 0) - (a.seen || 0) || Math.max(b.last || 0, b.seen || 0) - Math.max(a.last || 0, a.seen || 0));
     loaded = true;
     updateArena();
     if (!$('friends').hidden) renderList();
@@ -281,7 +281,7 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
       const pub = f.pub;
       const badge = profileBadge({ name: f.name, icon: typeof pub.icon === 'string' && Object.hasOwn(CHARACTERS, pub.icon) && !CHARACTERS[pub.icon].hidden ? pub.icon : '' }, Number.isInteger(pub.rank) ? pub.rank : 1,
         typeof pub.title === 'string' ? pub.title.slice(0, 12) : '');
-      head.append(el('span', 'fr-dot' + (on ? ' on' : ''), ''), badge, el('span', 'fr-on', on ? 'オンライン' : lastSeenText(f.last, now) || 'オフライン'));
+      head.append(el('span', 'fr-dot' + (on ? ' on' : ''), ''), badge, el('span', 'fr-on', on ? 'オンライン' : lastSeenText(Math.max(f.last || 0, f.seen || 0), now) || 'オフライン'));
       if (typeof pub.comment === 'string' && pub.comment) head.append(el('span', 'fr-cm', `「${pub.comment.slice(0, 20)}」`));
       const team = el('div', 'fr-team', f.defense
         ? `編成: ${f.defense.fighters.map(x => CHARACTERS[x.charId].name + (CHARACTERS[x.charId].rank === 'SSR' ? '(SSR)' : '')).join('・')}  戦闘力 ${f.defense.power}`
