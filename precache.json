@@ -46,6 +46,7 @@
   "./src/game/teams.js?v=20261221a",
   "./src/game/tower.js?v=20261221a",
   "./src/main.js?v=20261221a",
+  "./src/moved.js?v=20261221a",
   "./src/net/account.js?v=20261221a",
   "./src/net/firebase-config.js?v=20261221a",
   "./src/net/firebase.js?v=20261221a",
