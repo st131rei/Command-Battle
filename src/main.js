@@ -1,3 +1,4 @@
+import './moved.js';   // 前の URL(GitHub Pages)なら引っ越しの案内だけ出して止める。必ず最初に読み込む
 import { createSaveGateway } from './ui/save-gateway.js';
 import { createNav } from './ui/nav.js';
 import { createAudio, loadSettings, saveSettings } from './ui/audio.js';
