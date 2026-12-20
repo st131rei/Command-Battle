@@ -332,6 +332,7 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
       $('fr-requests').replaceChildren();
       try { await boot(); msg(''); render(); } catch (e) { msg(ERR(e)); }
     },
+    myUid: () => uid || '',
     myName: () => profile?.name || '',
     myCode: () => profile?.code || '',
     hideInvite,

@@ -22,12 +22,12 @@ SAVE = dict(v=1, stones=1000, roster={i: {} for i in IDS}, teams=[IDS[:3]],
 
 # Each row continues from the previous one. Plain words are button IDs.
 ROUTES = [
-    ("home", "boot home-profile back btn-news back btn-friends fr-back"),
+    ("home", "boot home-profile back btn-news back btn-home-feedback back btn-friends fr-back"),
     ("friendpop", "btn-friends frhead unfriend no fr-back"),
     ("team", "btn-home-teams hold close-detail arrow"),
     ("exchange", "home-event exchange arrow arrow"),
     ("menu", "btn-home-menu btn-profile back btn-news-menu back btn-friends-menu fr-back"),
-    ("panels", "btn-items back btn-rules back btn-settings back btn-credits back btn-data back menu-close"),
+    ("panels", "btn-items back btn-rules back btn-settings back btn-credits back btn-feedback back btn-data back menu-close"),
     ("shop", "btn-home-menu btn-shop home shop upgrade"),
     ("upgrade", "up-teams arrow up-stones arrow"),
     ("roster", "up-roster card deep menu-btn menu-close arrow arrow arrow"),
@@ -54,6 +54,7 @@ BUTTONS = {
 
 # Only the in-memory HTTP responses are patched. Fail loudly if startup changes.
 FIREBASE_STUBS = {
+    "sendFeedback(data)": "return;",
     "connect()": "return { uid: 'me', google: false };",
     "getProfile(uid)": """
         return ({

@@ -54,6 +54,11 @@ export async function switchTo(cred) {
   return { uid: auth.currentUser.uid };
 }
 
+export async function sendFeedback(data) {
+  const { F, db } = await load();
+  await F.addDoc(F.collection(db, 'feedback'), data);
+}
+
 // ---- プロフィール ----
 export async function getProfile(uid) {
   const { F, db } = await load();

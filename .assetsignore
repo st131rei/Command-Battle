@@ -4,6 +4,7 @@
 node_modules
 .wrangler
 wrangler.jsonc
+worker.js
 .assetsignore
 .gitignore
 .devflow-verify.json

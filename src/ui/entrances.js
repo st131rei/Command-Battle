@@ -138,6 +138,8 @@ export function bindEntrances(ctx) {
   $('btn-rules').addEventListener('click', () => nav.go('rules'));
   tapGo('btn-news', () => { nav.go('news'); });
   $('btn-news-menu').addEventListener('click', () => nav.go('news'));
+  $('btn-feedback').addEventListener('click', () => nav.go('feedback'));
+  tapGo('btn-home-feedback', () => nav.go('feedback'));
   $('btn-credits').addEventListener('click', () => nav.go('credits'));
 
   function onArena(online, count) {

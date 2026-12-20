@@ -7,6 +7,18 @@ service cloud.firestore {
     function mutual(a, b) { return lists(a, b) && lists(b, a); }
     function nowish(t) { return t is int && t > request.time.toMillis() - 600000 && t < request.time.toMillis() + 600000; }
     function str(v, max) { return v is string && v.size() <= max; }
+    match /feedback/{id} {
+      allow create: if signedIn() && validFeedback(request.resource.data);
+      allow read, update, delete: if false;
+    }
+    function validFeedback(d) {
+      return d.keys().hasOnly(['kind', 'text', 'name', 'code', 'uid', 'version', 'screen', 'ua', 'errors', 'at'])
+        && d.uid == me() && d.kind in ['bug', 'idea', 'other']
+        && str(d.text, 1000) && d.text.size() > 0
+        && str(d.name, 40) && str(d.code, 20) && str(d.version, 20)
+        && str(d.screen, 40) && str(d.ua, 400)
+        && d.errors is list && d.errors.size() <= 5 && nowish(d.at);
+    }
     function validFighter(f) {
       return f is map && f.keys().hasOnly(['charId', 'stats', 'deep', 'costume']) && str(f.charId, 32)
         && (!('costume' in f) || str(f.costume, 40)) && (!('deep' in f) || f.deep is map)

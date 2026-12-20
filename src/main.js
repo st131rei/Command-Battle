@@ -33,14 +33,20 @@ import friendsScreen from './ui/screens/friends.js';
 import itemsScreen from './ui/screens/items.js';
 import rulesScreen from './ui/screens/rules.js';
 import settingsScreen, { bindSettings } from './ui/screens/settings.js';
+import { createErrorLog } from './game/feedback.js';
+import feedbackScreen from './ui/screens/feedback.js';
 import creditsScreen from './ui/screens/credits.js';
 import dataScreen, { bindData } from './ui/screens/data.js';
 import accountScreen from './ui/screens/account.js';
 import lobbyScreen from './ui/screens/lobby.js';
 import battleScreen from './ui/screens/battle.js';
 
+const errorLog = createErrorLog();
+window.addEventListener('error', e => { if (e.message) errorLog.push(e.message); });
+window.addEventListener('unhandledrejection', e => errorLog.push(String(e.reason?.message ?? e.reason)));
+
 // 公開の直後は、ブラウザが古い index.html と新しいプログラムを混ぜて読むことがある。画面の部品が足りなければ1回だけ読み込み直す
-if (!$('topbar') || !$('arena') || !$('btn-friends-menu') || !$('deep') || !$('upgrade') || !$('event') || !$('account') || !$('tower') || !$('arena-tower') || !$('arena-event')) {
+if (!$('btn-feedback') || !$('topbar') || !$('arena') || !$('btn-friends-menu') || !$('deep') || !$('upgrade') || !$('event') || !$('account') || !$('tower') || !$('arena-tower') || !$('arena-event')) {
   let again = false;
   try { again = !sessionStorage.getItem('cb-reloaded'); if (again) sessionStorage.setItem('cb-reloaded', '1'); } catch { /* 読み込み直さない */ }
   if (again) location.reload();
@@ -105,6 +111,7 @@ window.addEventListener('storage', onStorage);
 
 // ---- 画面とタブ ----
 const ctx = {
+  errorLog,
   canEdit, getSave, setSave, audio,
   storage, cloud, get nav() { return nav; }, get friends() { return friends; },
   get deepReady() { return DEEP_READY; },
@@ -135,6 +142,7 @@ const screens = {
   rules: rulesScreen,
   settings: settingsScreen,
   credits: creditsScreen,
+  feedback: feedbackScreen,
   data: dataScreen,
   account: accountScreen,
   lobby: lobbyScreen,

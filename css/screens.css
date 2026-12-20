@@ -281,6 +281,16 @@
   .home-actions { bottom:6px; gap:5px; right:6px; }
 }
 
+/* ===== feedback ===== */
+#feedback .fb-row { display: flex; gap: var(--gap); }
+#app #feedback .fb-row button { padding-inline: var(--gap-l); min-width: 88px; }
+#app #feedback .fb-row:last-child button { min-width: 140px; }
+#fb-text { width: min(80vw, 580px); height: calc(32 * var(--vh)); resize: none; padding: var(--gap-l);
+  background: var(--c-bg); color: var(--c-text); border: 1px solid var(--c-line); border-radius: var(--radius);
+  font: inherit; font-size: max(16px, var(--fs-body)); }
+#fb-text:focus { outline: 2px solid var(--c-accent); }
+#fb-msg { min-height: 1.5em; margin: 0; }
+
 /* ===== credits ===== */
 #credits-text { max-width: calc(80 * var(--vw)); max-height: calc(60 * var(--vh)); overflow: auto; white-space: pre-wrap; font-family: inherit; font-size: var(--fs-body); background: #0e1220; padding: 12px 16px; border-radius: 8px; margin: 0; }
 

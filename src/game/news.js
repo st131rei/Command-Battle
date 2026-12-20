@@ -5,6 +5,9 @@ export const NEWS_CATS = { feature: '新機能', event: '開催情報', fix: '�
 export const newsOf = (news, cat) => (cat === 'all' ? news : news.filter(n => n.cat === cat));
 
 export const NEWS = [
+  { id: '2026-12-20-feedback', date: '2026-12-20', cat: 'feature', title: '不具合や要望を送れるようになりました', body: [
+    'ホームの「報告」か、メニューの「不具合・要望を送る」から、気づいたことや遊んでみたい機能を教えてください。',
+  ] },
   { id: '2026-12-20-friends', date: '2026-12-20', cat: 'change', title: 'フレンドの画面を見やすくしました', body: [
     'フレンドの一覧を1人1行にして、たくさん並ぶようにしました。',
     '「対戦を申し込む」は、相手がオンラインのときだけ押せます。',
