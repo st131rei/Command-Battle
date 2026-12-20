@@ -5,7 +5,6 @@ import { COSMETICS, costumeImg } from '../src/data/cosmetics.js';
 import { shopItems, equipCostume, grantCosmetic } from '../src/game/shop.js';
 import { fightersOf } from '../src/game/teams.js';
 import { knownFighter } from '../src/game/fighter-check.js';
-import { defenseOf, validDefense } from '../src/game/friends.js';
 import { createBattle, getUnit } from '../src/battle/state.js';
 import { newSave, newOwned } from '../src/game/save.js';
 import { CHARACTERS } from '../src/data/characters.js';
@@ -65,16 +64,6 @@ test('コスチューム: ほかのカードのコスチュームや知らない
   if (other) assert.ok(!knownFighter({ ...f, costume: other[0] }));
   // バトルは念のため、おかしなコスチュームを付けない
   assert.ok(!('costume' in getUnit(createBattle([{ ...f, costume: 'nope' }], [f]), 'A0')));
-});
-
-test('コスチューム: フレンドの防衛チームにも付き、読むときに確かめる', () => {
-  const [id, c] = costumes()[0];
-  const mates = ['nakata-sr', 'ogata-sr', 'yamaguchi-sr'].filter(x => CHARACTERS[x].friend !== CHARACTERS[c.charId].friend).slice(0, 2);
-  const s = withTeam([c.charId, ...mates], s => equipCostume(grantCosmetic(s, id), c.charId, id));
-  const d = defenseOf(s);
-  assert.equal(d.fighters.find(f => f.charId === c.charId).costume, id);
-  assert.ok(validDefense(d));
-  assert.ok(!validDefense({ ...d, fighters: d.fighters.map(f => ({ ...f, costume: 'nope' })) }));
 });
 
 test('コスチューム: バトルの札の絵は、そのユニットのコスチューム(無ければ元の絵)', () => {

@@ -54,7 +54,7 @@ export const fightersOf = (save, ids, { deep: useDeep = true } = {}) => ids.map(
   const costume = cosmeticsOf(save).equip.costume?.[id];   // 使っているコスチューム(相手にも見せる)
   return { ...f, ...(deep ? { deep } : {}), ...(costume ? { costume } : {}) };
 });
-// オンライン対戦(部屋・フレンドのリアルタイム・フレンドの防衛編成)では深層解放を使わない(2026-12-17 ユーザー指示)
+// オンライン対戦(部屋・フレンドのリアルタイム)では深層解放を使わない(2026-12-17 ユーザー指示)
 export const onlineFightersOf = (save, ids) => fightersOf(save, ids, { deep: false });
 
 // 練習の相手など: 遊べるキャラからランダムに3人(同じ友人は1人まで)

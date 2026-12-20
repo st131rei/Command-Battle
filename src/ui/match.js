@@ -23,7 +23,7 @@ export function createMatch(ctx) {
   const { getSave, setSave, storage, audio, updateSettings, nav, canEdit, myFighters } = ctx;
   const renderHomeTeam = message => ctx.renderHomeTeam(message);
   const fighter = id => ({ charId: id, stats: { ...CHARACTERS[id].base } });
-  // オンライン対戦(部屋・フレンドのリアルタイム・フレンドの防衛編成)に使うチーム。深層解放は使わない(2026-12-17)
+  // オンライン対戦(部屋・フレンドのリアルタイム)に使うチーム。深層解放は使わない(2026-12-17)
   const myOnlineFighters = () => { const ids = activeTeam(getSave()); return ids ? onlineFightersOf(getSave(), ids) : null; };
 
   // ---- 対戦中の印(2026-12-14) ----
@@ -65,8 +65,8 @@ export function createMatch(ctx) {
     return r.text;
   }
   // フレンド戦: 石は変わらず、勝敗とランク経験値だけ
-  function settleFriend(state, mySide, mode, surrendered = false) {
-    const k = recordBattle(getSave(), mode, resultOf(state.winner, mySide), { surrendered });
+  function settleFriend(state, mySide, surrendered = false) {
+    const k = recordBattle(getSave(), 'friendRt', resultOf(state.winner, mySide), { surrendered });
     if (!setSave(k.save).ok) return '';
     return rankText(k);
   }
@@ -125,7 +125,7 @@ export function createMatch(ctx) {
     });
   }
 
-  // CPU が B を動かすバトル(通常戦・塔・強敵戦・フレンドの編成との対戦)。onEnd(決着した state) と onSurrender(負けにした state) は結果画面の1行を返す
+  // CPU が B を動かすバトル(通常戦・塔・強敵戦)。onEnd(決着した state) と onSurrender(負けにした state) は結果画面の1行を返す
   function runCpuBattle(cpu) {
     if (nav.current().id === 'battle') nav.replace('battle', { cpu });
     else nav.go('battle', { cpu });
@@ -251,9 +251,9 @@ export function createMatch(ctx) {
       onMatchEnd: (state, side, { hello, surrendered } = {}) => {
         // ホスト: 部屋に入ってきたのが申し込んだフレンド本人のときだけ記録する(部屋コードを当てた別の人なら記録しない)
         if (side === 'A' && hello?.uid !== friend.uid) return '申し込んだ相手と違う人が入ったので、記録しませんでした';
-        const note = settleFriend(state, side, 'friendRt', surrendered);
+        const note = settleFriend(state, side, surrendered);
         if (side !== 'A') return note;
-        addResult(pairId(friend.me, friend.uid), { mode: 'rt', winner: winnerUid(state.winner, { A: friend.me, B: friend.uid }) })
+        addResult(pairId(friend.me, friend.uid), { winner: winnerUid(state.winner, { A: friend.me, B: friend.uid }) })
           .catch(() => {});
         return note;
       },
@@ -304,15 +304,6 @@ export function createMatch(ctx) {
         // 部屋を作った人の通信設定(TURN)でつなぐ。自分の uid を hello で送り、相手が本人確認に使う
         online('join', inv.room, { friend: inv, title: `${inv.name}さんと対戦`, helloExtra: { uid: inv.me },
           turn: () => (inv.turn?.app && inv.turn?.key ? inv.turn : loadTurn()) });
-      },
-      onTeamBattle: f => {
-        const mine = myOnlineFighters();
-        if (!mine) { teamFirst(); return; }
-        const record = surrendered => st => {
-          addResult(pairId(f.me, f.uid), { mode: 'team', winner: winnerUid(st.winner, { A: f.me, B: f.uid }) }).catch(() => {});
-          return settleFriend(st, 'A', 'friendTeam', surrendered);
-        };
-        runCpuBattle({ state: createBattle(mine, f.defense.fighters), smart: 1, leaveLabel: 'フレンドにもどる', onEnd: record(false), onSurrender: record(true) });
       },
     },
   };

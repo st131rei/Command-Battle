@@ -6,7 +6,6 @@ import { createBattle } from '../src/battle/state.js';
 import { BALANCE } from '../src/data/balance.js';
 import { CHARACTERS } from '../src/data/characters.js';
 import { fightersOf, onlineFightersOf } from '../src/game/teams.js';
-import { defenseOf, validDefense } from '../src/game/friends.js';
 import { powerOf, powerOfStats } from '../src/game/power.js';
 import { knownFighter } from '../src/net/host.js';
 import { maxStatsOf, statsOf } from '../src/game/growth.js';
@@ -17,10 +16,9 @@ const own = (o = {}) => ({ awaken: 0, exp: 0, points: { hp: 0, mp: 0, atk: 0, de
 const ID = 'nakata-sr';
 const SP = (kind, rank = 'SSR') => [null, null, null, null, null, null, null, null, { rank, kind }, null];
 
-test('深層なし: fighter・防衛編成に deep が付かず、戦闘力も今と同じ', () => {
+test('深層なし: fighterに deep が付かず、戦闘力も今と同じ', () => {
   const s = { ...newSave(), roster: { [ID]: own(), 'ogata-sr': own(), 'kazuma-sr': own() }, teams: [[ID, 'ogata-sr', 'kazuma-sr']], activeTeam: 0 };
   for (const f of fightersOf(s, [ID])) assert.equal('deep' in f, false);
-  for (const f of defenseOf(s).fighters) assert.equal('deep' in f, false);
   assert.equal(powerOf(ID, own()), powerOfStats(ID, fightersOf(s, [ID])[0].stats));
 });
 
@@ -31,7 +29,7 @@ test('深層あり: CPU戦などの fighter には 0 でない効果だけが載
   assert.ok(powerOf(ID, o) > powerOf(ID, own()));
 });
 
-// オンライン対戦(部屋・フレンドのリアルタイム・フレンドの防衛編成)では深層解放を使わない(2026-12-17 ユーザー指示)
+// オンライン対戦(部屋・フレンドのリアルタイム)では深層解放を使わない(2026-12-17 ユーザー指示)
 const ALL_SSR = [...Array(8)].map(() => ({ rank: 'SSR', stat: 'atk' })).concat([{ rank: 'SSR', kind: 'dmgUp' }, { rank: 'SSR', kind: 'crit' }]);
 test('オンライン: 深層解放のステータス%も特別な効果も乗らない', () => {
   const o = own({ deep: ALL_SSR, awaken: 2 });
@@ -41,10 +39,6 @@ test('オンライン: 深層解放のステータス%も特別な効果も乗�
   const [f] = onlineFightersOf(s, [ID]);
   assert.deepEqual(f.stats, plain);
   assert.equal('deep' in f, false);
-  const d = defenseOf(s);
-  assert.deepEqual(d.fighters[0].stats, plain);
-  assert.equal('deep' in d.fighters[0], false);
-  assert.equal(validDefense(d), true);
 });
 
 test('与ダメージアップ・被ダメージダウンは最後に掛かる', () => {

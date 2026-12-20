@@ -518,18 +518,18 @@
 /* ===== friends ===== */
 /* フレンド(2026-12-14) */
 #friends:not([hidden]) { display: flex; gap: var(--gap-l); padding: 8px 10px; height: 100%; box-sizing: border-box; }
-.fr-side { width: 34%; min-width: 220px; display: flex; flex-direction: column; gap: var(--gap); min-height: 0; overflow-y: auto; }
+.fr-side { width: 34%; min-width: 226px; display: flex; flex-direction: column; gap: var(--gap); min-height: 0; overflow-y: auto; }
 .fr-side h2 { margin: 0; font-size: var(--fs-title); }
-.fr-me { display: flex; flex-direction: column; gap: 5px; background: var(--c-bg); border: 1px solid var(--c-line); border-radius: var(--radius); padding: 6px 8px; }
+.fr-me { display: flex; flex-direction: column; gap: var(--gap); background: var(--c-bg); border: 1px solid var(--c-line); border-radius: var(--radius); padding: 6px 8px; }
 .fr-me:empty { display: none; }
 .fr-lead { font-size: var(--fs-sub); color: var(--c-text); }
 .fr-name { display: flex; align-items: center; gap: var(--gap); font-size: var(--fs-h); }
 .fr-code { display: flex; align-items: center; gap: var(--gap); font-size: 12px; color: var(--c-text); }
-.fr-code b { font-size: var(--fs-h); color: #9fd0ff; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
-.fr-small { font-size: 12px; padding: 3px 10px; min-height: 30px; background: var(--c-line); border: 1px solid #5a6a98; }
+.fr-code b { font-size: var(--fs-sub); color: var(--c-accent); font-variant-numeric: tabular-nums; }
+.fr-small { font-size: 12px; padding: 3px 10px; min-height: 30px; background: var(--c-line); border: 1px solid var(--c-line); }
 .fr-google.done { opacity: .7; }
 .fr-name-in, #fr-code-in { background: var(--c-bg); color: #fff; border: 1px solid var(--c-line); border-radius: var(--radius); padding: 6px 8px; font-size: var(--fs-body); min-width: 0; }
-.fr-add { display: flex; gap: var(--gap); }
+.fr-add { gap: var(--gap); }
 .fr-add:not([hidden]) { display: flex; }
 .fr-add input { flex: 1; }
 .fr-side .note { margin: 0; font-size: 12px; min-height: 1em; }
@@ -537,21 +537,32 @@
 .fr-foot button { flex: 1; min-height: var(--btn-h); }
 .fr-list { flex: 1; min-width: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--gap); }
 .fr-list .empty { color: var(--c-text-sub); margin: auto; text-align: center; }
-.fr-row { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius); padding: 6px 10px; display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
-.fr-head { display: flex; align-items: center; gap: var(--gap); font-size: var(--fs-body); }
-.fr-dot { width: 10px; height: 10px; border-radius: 50%; background: #555c70; }
-.fr-dot.on { background: #4adf7a; }
-.fr-on { font-size: 12px; color: var(--c-text-sub); }
-.fr-team { color: var(--c-text); }
-.fr-btns { display: flex; gap: var(--gap); justify-content: flex-end; }
-.fr-btns .primary { font-size: var(--fs-sub); min-height: var(--btn-h-primary); padding: 4px 12px; }
+.fr-code, .fr-name { flex-wrap: wrap; }
+.fr-name button, .fr-code button { margin-left: auto; }
+#friends { --btn-h-primary: var(--btn-h); }
+#friends button { padding-inline: var(--gap-l); white-space: nowrap; }
+#fr-msg:empty, #fr-requests:empty { display: none; }
+#fr-requests { display: grid; gap: var(--gap); font-size: var(--fs-sub); }
+.fr-req, .fr-row { display: flex; align-items: center; gap: var(--gap); }
+.fr-req span, .fr-pend span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fr-row { height: 56px; box-sizing: border-box; padding: 0 var(--gap); background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius); }
+#friends .fr-row button { font-size: var(--fs-sub); }
+#friends .fr-head { flex: 1; min-width: 0; height: 100%; padding: 0; border: none; display: flex; align-items: center; gap: var(--gap); text-align: left; }
+.fr-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.fr-dot, .fr-on, .fr-cm { color: var(--c-text-sub); font-size: 12px; }
+.online .fr-dot, .online .fr-on { color: #4adf7a; }
+.fr-head .pf-badge { flex: none; width: clamp(130px, 30%, 200px); background: transparent; border: none; padding: 0; }
+.fr-head .pf-bt { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--gap); min-width: 0; }
+.fr-head .pf-bt b { grid-column: 1 / -1; font-size: var(--fs-body); }
+.fr-head .pf-bt > *, .fr-cm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fr-on { flex: none; width: 5.5em; }
+.n-modal-box .pf-badge { align-self: flex-start; width: fit-content; }
+.fr-cm { flex: 1 0 0; min-width: 0; }
 .fr-invite[hidden] { display: none; }
 /* フレンドからの対戦の申し込みは、ポップアップより上に出す */
 .fr-invite { position: fixed; inset: 0; z-index: 85; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; }
 /* フレンド: 「更新」を主ボタンの色に、知らせの文を読みやすく */
 #fr-msg { font-size: var(--fs-body); color: var(--c-currency); }
-#friends .fr-side { width:39%; }
-#friends :is(.fr-btns,.fr-head,.fr-code,.fr-name) { flex-wrap:wrap; gap:var(--gap); }
 
 /* ===== profile ===== */
 /* プロフィールの入力欄とアイコン欄 */
@@ -592,8 +603,6 @@
 .pf-icbtn { display: flex; align-items: center; gap: 5px; padding: 3px; background: var(--c-surface); border: 2px solid var(--c-line); border-radius: var(--radius); font-size: 12px; text-align: left; }
 .pf-icbtn.on { border-color: var(--c-currency); }
 .pf-icbtn .portrait { width: 34px; height: 34px; border-radius: var(--radius); overflow: hidden; flex: none; }
-.fr-head .pf-badge { padding-right: 10px; }
-.fr-cm { font-size: 12px; color: #f0e6d0; }
 .pf-info .rd-bar { flex: none; height: 8px; }
 #profile .pf-card { overflow-y:auto; }
 
@@ -1338,7 +1347,7 @@
   border:1px solid var(--c-line);
   border-radius:var(--radius);
 }
-#app :is(.cs-card,.team-slot,.pool-item,.sh-card,.st-card,.pf-icbtn,.fr-row) {
+#app :is(.cs-card,.team-slot,.pool-item,.sh-card,.st-card,.pf-icbtn) {
   padding:var(--gap);
   gap:var(--gap);
   height:auto;

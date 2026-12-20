@@ -64,16 +64,19 @@ test('お知らせの先頭はイベント(本番の公開でいちばん上へ)
   // イベントのお知らせの日付は開始日に合わせて変える(docs/events/w1-release.md)ので、id は「<date>-event-w1」で、date は開始日(JST)
   // 2026-12-20 のテンポのお知らせはイベントの上(新しいものは一番上に足す)
   // 2026-12-20 の札の直しはその上
-  assert.equal(NEWS[0].id, '2026-12-20-badge');
-  assert.equal(NEWS[0].cat, 'fix');
-  assert.equal(NEWS[1].id, '2026-12-20-tempo');
-  const ev = NEWS[2];
+  // フレンド画面の作り直し(仕様変更)はさらにその上
+  assert.equal(NEWS[0].id, '2026-12-20-friends');
+  assert.equal(NEWS[0].cat, 'change');
+  assert.equal(NEWS[1].id, '2026-12-20-badge');
+  assert.equal(NEWS[1].cat, 'fix');
+  assert.equal(NEWS[2].id, '2026-12-20-tempo');
+  const ev = NEWS[3];
   assert.equal(ev.id, `${ev.date}-event-w1`);
   assert.equal(ev.cat, 'event');
   const w1 = EVENTS.find(e => e.id === 'w1');
   if (w1.start) assert.equal(ev.date, new Date(w1.start + 9 * 3600 * 1000).toISOString().slice(0, 10));
-  assert.deepEqual(NEWS.slice(3, 13).map(n => [n.id, n.cat, n.deep]), [['2026-12-19-boot', 'change', undefined], ['2026-12-19-fix', 'fix', undefined], ['2026-12-19-fx', 'change', undefined], ['2026-12-19-ui', 'change', undefined], ['2026-12-19-tempo', 'change', undefined], ['2026-12-18-text', 'change', undefined], ['2026-12-18-cpu-fixed', 'change', undefined], ['2026-12-18-quickgrow', 'feature', undefined], ['2026-12-18-tower', 'feature', true], ['2026-12-18-deepstat', 'change', true]]);
-  assert.deepEqual(NEWS.slice(13, 17).map(n => [n.id, n.cat]), [
+  assert.deepEqual(NEWS.slice(4, 14).map(n => [n.id, n.cat, n.deep]), [['2026-12-19-boot', 'change', undefined], ['2026-12-19-fix', 'fix', undefined], ['2026-12-19-fx', 'change', undefined], ['2026-12-19-ui', 'change', undefined], ['2026-12-19-tempo', 'change', undefined], ['2026-12-18-text', 'change', undefined], ['2026-12-18-cpu-fixed', 'change', undefined], ['2026-12-18-quickgrow', 'feature', undefined], ['2026-12-18-tower', 'feature', true], ['2026-12-18-deepstat', 'change', true]]);
+  assert.deepEqual(NEWS.slice(14, 18).map(n => [n.id, n.cat]), [
     ['2026-12-18-offline', 'feature'], ['2026-12-18-shoptabs', 'change'], ['2026-12-18-combodetail', 'feature'], ['2026-12-18-googlebtn', 'fix']]);
   const body = ev.body.join('');
   for (const w of ['ミッション', '交換所', '限定ガチャ', '特効', '3日間']) assert.ok(body.includes(w), w);

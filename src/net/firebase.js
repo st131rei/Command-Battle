@@ -128,14 +128,9 @@ export async function friendIds() {
 }
 
 // ---- 勝敗 ----
-export async function results(pair) {
-  const { F, db } = await load();
-  const s = await F.getDocs(F.collection(db, 'pairs', pair, 'results'));
-  return s.docs.map(d => d.data());
-}
-export async function addResult(pair, { mode, winner }) {
+export async function addResult(pair, { winner }) {
   const { F, db, uid } = await me();
-  await F.addDoc(F.collection(db, 'pairs', pair, 'results'), { mode, winner, by: uid, at: Date.now() });
+  await F.addDoc(F.collection(db, 'pairs', pair, 'results'), { mode: 'rt', winner, by: uid, at: Date.now() });
 }
 
 // ---- 対戦の申し込み ----

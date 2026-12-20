@@ -1,12 +1,13 @@
+import { openModal } from './modal.js';
 import * as fb from '../net/firebase.js';
 import { CHARACTERS } from '../data/characters.js';
 import { rankOf, MODES } from '../game/profile.js';
 import { profileBadge } from './profile-screen.js';
 import { titleText } from '../game/shop.js';
-import { makeFriendCode, normalizeFriendCode, formatCode, cleanName, isOnline, lastSeenText, defenseOf, validDefense, inviteFresh, HEARTBEAT_MS, LIST_REFRESH_MS, NAME_MAX } from '../game/friends.js';
+import { makeFriendCode, normalizeFriendCode, formatCode, cleanName, isOnline, lastSeenText, friendOrder, lastActive, inviteFresh, HEARTBEAT_MS, LIST_REFRESH_MS, NAME_MAX } from '../game/friends.js';
 import { $, el } from './dom.js';
 
-// フレンド画面と、裏で動く部分(最後に開いた時刻・防衛編成の送信、申し込みの受け取り)。2026-12-14
+// フレンド画面と、裏で動く部分(最後に開いた時刻の送信、申し込みの受け取り)。2026-12-14
 // 2026-12-16 セーブのクラウド化から、起動時に必ずつなぐ(前の「フレンド機能を使った端末か」の印 cb-friends は消す)
 const OLD_ON_KEY = 'cb-friends';
 const ERR = e => {
@@ -19,10 +20,10 @@ const ERR = e => {
   return 'フレンド機能につながりませんでした。電波を確かめて「更新」を押してください' + (c ? `(${c})` : '');
 };
 
-export function createFriends({ getSave, setSave, audio, storage, canPopup, nameLocked = () => false, onBeforeSwitch = async () => {}, onSwitchFailed = () => {}, onSwitched = () => {}, onTeamBattle, onRealtime, onAccept, onBack, onArena = () => {}, onRequests = () => {} }) {
+export function createFriends({ getSave, setSave, audio, storage, canPopup, nameLocked = () => false, onBeforeSwitch = async () => {}, onSwitchFailed = () => {}, onSwitched = () => {}, onRealtime, onAccept, onBack, onArena = () => {}, onRequests = () => {} }) {
   let uid = null, google = false, profile = null, booted = null;
-  let beat = null, unwatch = null, lastDefense = '';
-  let list = [];   // [{ uid, name, seen, defense, pub }] / 承認待ち: { uid, pending: true, code }
+  let beat = null, unwatch = null;
+  let list = [];   // [{ uid, name, seen, last, pub }] / 承認待ち: { uid, pending: true, code }
   let reqs = [];   // 自分あての申請 [{ uid, name }]
   let loaded = false;   // 一覧を一度でも読めたか(読む前に「まだフレンドがいません」と出して、消えたように見せない)
   const names = new Map();   // uid → 名前(申し込みの表示に使う。申し込みに書かれた名前は信用しない)
@@ -32,16 +33,14 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
   // ---- 裏で動く部分 ----
   async function heartbeat() {
     if (!profile || document.hidden) return;
-    const s = getSave(), d = defenseOf(s);
-    const key = JSON.stringify(d);
+    const s = getSave();
     // プロフィール(アイコン・一言・ランク・勝敗)もフレンドに見せる
     // 称号(2026-12-17)。Firestore のルールに title を足して公開済み
     const pub = { icon: s.profile.icon, comment: s.profile.comment, rank: rankOf(s.playerExp).rank, records: Object.fromEntries(MODES.map(m => [m, s.records[m]])), title: titleText(s) };
     const now = Date.now();
     const data = { seen: now, last: now, pub };   // last は閉じても残す(最終ログイン)
     if (s.profile.name && s.profile.name !== profile.name) { data.name = s.profile.name; profile = { ...profile, name: s.profile.name }; }
-    if (key !== lastDefense) data.defense = d;
-    try { await fb.saveProfile(data); if (data.defense !== undefined) lastDefense = key; } catch { /* 次の回にやり直す */ }
+    try { await fb.saveProfile(data); } catch { /* 次の回にやり直す */ }
   }
   let shown = null;   // 今出している申し込みの id
   async function nameOf(fid) {
@@ -166,10 +165,9 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
       let code = '';
       for (let i = 0; i < 5 && !code; i++) { const c = makeFriendCode(Math.random); if (await fb.claimCode(c)) code = c; }
       if (!code) { msg('コードを作れませんでした。もう一度押してください'); return; }
-      profile = { name, code, seen: Date.now(), defense: defenseOf(getSave()) };
+      profile = { name, code, seen: Date.now() };
       if (!getSave().profile.name) setSave({ ...getSave(), profile: { ...getSave().profile, name } });
       await fb.saveProfile(profile);
-      lastDefense = JSON.stringify(profile.defense);
       await startBackground();
       msg('');
       render();
@@ -241,74 +239,76 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
       if (!(await fb.isMutual(fid).catch(() => false))) return { uid: fid, pending: true, code };   // 相手がまだ承認していない
       const p = await fb.getProfile(fid).catch(() => null);
       if (p?.name) names.set(fid, p.name);
-      return { uid: fid, name: p?.name || '(名前なし)', seen: p?.seen, last: p?.last, pub: p?.pub || {}, defense: validDefense(p?.defense) ? p.defense : null };
+      return { uid: fid, name: p?.name || '(名前なし)', seen: p?.seen, last: p?.last, pub: p?.pub || {} };
     }));
-    list.sort((a, b) => (!!a.pending - !!b.pending) || (b.seen || 0) - (a.seen || 0) || Math.max(b.last || 0, b.seen || 0) - Math.max(a.last || 0, a.seen || 0));
+    list.sort(friendOrder);
     loaded = true;
     updateArena();
     if (!$('friends').hidden) renderList();
   }
 
+  function showFriend(f, badge, comment) {
+    const now = Date.now();
+    const status = isOnline(f.seen, now) ? 'オンライン' : '最終ログイン　' + (lastSeenText(lastActive(f), now) || '不明');
+    openModal({
+      title: f.name,
+      body: [badge.cloneNode(true), el('p', null, comment || '一言は未設定'), el('p', null, status)],
+      actions: [{ label: 'もどる' }, { label: '解除', onClick: () => {
+        openModal({
+          title: 'フレンド解除', confirmation: true,
+          body: f.name + 'さんをフレンドから外しますか？',
+          actions: [{ label: 'いいえ' }, { label: 'はい', danger: true, onClick: async () => {
+            try {
+              await fb.removeFriend(f.uid);
+              msg(f.name + 'さんをフレンドから外しました');
+              await loadList();
+            } catch (e) { msg(ERR(e)); }
+          } }],
+        });
+      } }],
+    });
+  }
+
   function renderList() {
     const box = $('fr-list');
+    $('fr-requests').replaceChildren();
     if (!profile) { box.replaceChildren(); return; }
     if (!loaded) { box.replaceChildren(el('p', 'empty', 'フレンドを読み込んでいます…')); return; }
     if (!list.length && !reqs.length) { box.replaceChildren(el('p', 'empty', 'フレンドがいません')); return; }
     const now = Date.now();
     // 自分あての申請(承認 / 断る)
     const reqRows = reqs.map(q => {
-      const row = el('div', 'fr-row fr-req');
+      const row = el('div', 'fr-req');
       const ok = el('button', 'primary', '承認'), no = el('button', 'fr-small', '断る');
       ok.onclick = async () => { try { await fb.acceptRequest(q.uid); msg(`${q.name}さんとフレンドになりました`); await loadList(); } catch (e) { msg(ERR(e)); } };
       no.onclick = async () => { try { await fb.declineRequest(q.uid); msg('申請を断りました'); await loadList(); } catch (e) { msg(ERR(e)); } };
-      const btns = el('div', 'fr-btns'); btns.append(ok, no);
-      row.append(el('div', 'fr-head', `${q.name}さんからフレンド申請`), btns);
+      row.append(el('span', null, q.name), no, ok);
       return row;
     });
+    if (reqRows.length) $('fr-requests').append(el('b', null, '届いた申請'), ...reqRows);
     // 承認待ち(自分が申請した)
     const pendRows = list.filter(f => f.pending).map(f => {
       const row = el('div', 'fr-row fr-pend');
       const cancel = el('button', 'fr-small', '取り消す');
       cancel.onclick = async () => { try { await fb.removeFriend(f.uid); msg('申請を取り消しました'); await loadList(); } catch (e) { msg(ERR(e)); } };
-      const btns = el('div', 'fr-btns'); btns.append(cancel);
-      row.append(el('div', 'fr-head', `承認待ち(コード ${f.code ? formatCode(f.code) : '—'})`), btns);
+      row.append(el('span', null, '承認待ち　' + (f.code ? formatCode(f.code) : '—')), cancel);
       return row;
     });
-    box.replaceChildren(...reqRows, ...list.filter(f => !f.pending).map(f => {
+    box.replaceChildren(...list.filter(f => !f.pending).map(f => {
       const on = isOnline(f.seen, now);
-      const row = el('div', 'fr-row');
-      const head = el('div', 'fr-head');
+      const row = el('div', on ? 'fr-row online' : 'fr-row');
+      const head = el('button', 'fr-head');
       const pub = f.pub;
       const badge = profileBadge({ name: f.name, icon: typeof pub.icon === 'string' && Object.hasOwn(CHARACTERS, pub.icon) && !CHARACTERS[pub.icon].hidden ? pub.icon : '' }, Number.isInteger(pub.rank) ? pub.rank : 1,
         typeof pub.title === 'string' ? pub.title.slice(0, 12) : '');
-      head.append(el('span', 'fr-dot' + (on ? ' on' : ''), ''), badge, el('span', 'fr-on', on ? 'オンライン' : lastSeenText(Math.max(f.last || 0, f.seen || 0), now) || 'オフライン'));
-      if (typeof pub.comment === 'string' && pub.comment) head.append(el('span', 'fr-cm', `「${pub.comment.slice(0, 20)}」`));
-      const team = el('div', 'fr-team', f.defense
-        ? `編成: ${f.defense.fighters.map(x => CHARACTERS[x.charId].name + (CHARACTERS[x.charId].rank === 'SSR' ? '(SSR)' : '')).join('・')}  戦闘力 ${f.defense.power}`
-        : '編成: まだありません');
-      const btns = el('div', 'fr-btns');
-      const rt = el('button', 'primary', '対戦を申し込む');
+      const comment = typeof pub.comment === 'string' && pub.comment ? '「' + pub.comment.slice(0, 20) + '」' : '';
+      const status = on ? 'オンライン' : lastSeenText(lastActive(f), now) || 'オフライン';
+      head.append(el('span', 'fr-dot'), badge, el('span', 'fr-on', status), el('span', 'fr-cm', comment));
+      head.onclick = () => showFriend(f, badge, comment);
+      const rt = el('button', on ? 'primary' : '', '対戦を申し込む');
       rt.disabled = !on;
       rt.onclick = () => onRealtime({ uid: f.uid, name: f.name, me: uid, myName: profile.name });
-      const tb = el('button', 'primary', '編成と戦う');
-      tb.disabled = !f.defense;
-      tb.onclick = async () => {
-        msg('相手の最新の編成を読んでいます…');
-        try {
-          const p = await fb.getProfile(f.uid);
-          if (!validDefense(p?.defense)) { msg('相手の編成がありません'); return; }
-          msg('');
-          onTeamBattle({ uid: f.uid, name: p.name || f.name, me: uid, defense: p.defense });
-        } catch (e) { msg(ERR(e)); }
-      };
-      let sure = false;
-      const rm = el('button', 'fr-small', '解除');
-      rm.onclick = async () => {
-        if (!sure) { sure = true; rm.textContent = '本当に解除'; return; }
-        try { await fb.removeFriend(f.uid); msg(`${f.name}さんをフレンドから外しました`); await loadList(); } catch (e) { msg(ERR(e)); }
-      };
-      btns.append(rt, tb, rm);
-      row.append(head, team, btns);
+      row.append(head, rt);
       return row;
     }), ...pendRows);
   }
@@ -329,6 +329,7 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
       msg('つないでいます…');
       $('fr-me').replaceChildren();
       $('fr-list').replaceChildren();
+      $('fr-requests').replaceChildren();
       try { await boot(); msg(''); render(); } catch (e) { msg(ERR(e)); }
     },
     myName: () => profile?.name || '',

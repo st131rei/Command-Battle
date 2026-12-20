@@ -23,6 +23,7 @@ SAVE = dict(v=1, stones=1000, roster={i: {} for i in IDS}, teams=[IDS[:3]],
 # Each row continues from the previous one. Plain words are button IDs.
 ROUTES = [
     ("home", "boot home-profile back btn-news back btn-friends fr-back"),
+    ("friendpop", "btn-friends frhead unfriend no fr-back"),
     ("team", "btn-home-teams hold close-detail arrow"),
     ("exchange", "home-event exchange arrow arrow"),
     ("menu", "btn-home-menu btn-profile back btn-news-menu back btn-friends-menu fr-back"),
@@ -46,12 +47,44 @@ BUTTONS = {
     "exchange": '#event button:text("交換所")', "card": ".cs-card",
     "deep": ".cs-act.primary", "hold": "#teams-slots button", "close-detail": ".cd-x",
     "edit": '#tower button:text("編成を変える")', "challenge": "#tower .p-start",
-    "raid": ".ev-go", "ok": ".n-modal-foot .primary",
+    "raid": ".ev-go", "frhead": ".fr-head", "unfriend": '.n-modal-foot button:text("解除")', "no": '.n-modal-foot button:text("いいえ")', "ok": ".n-modal-foot .primary",
     "surrender": ".give-up", "yes": "#battle .danger",
     "leave": '#battle button:has-text("もどる")',
 }
 
 # Only the in-memory HTTP responses are patched. Fail loudly if startup changes.
+FIREBASE_STUBS = {
+    "connect()": "return { uid: 'me', google: false };",
+    "getProfile(uid)": """
+        return ({
+            me: { name: 'にょもも', code: 'ABCDEFGH' },
+            a: { name: 'みずき', seen: Date.now(), last: Date.now(),
+                 pub: { icon: 'nakata-ssr', rank: 24, title: '挑戦者', comment: '対戦よろしく！' } },
+            b: { name: 'そら', seen: 0, last: Date.now() - 3 * 3600000,
+                 pub: { icon: 'ogata-sr', rank: 15, comment: 'お気に入りの編成で遊んでいます' } },
+            c: { name: 'かえで', seen: 0, pub: { icon: 'yamaguchi-sr', rank: 7 } },
+        })[uid] || null;
+    """,
+    "friendIds()": "return ['a', 'b', 'c'].map(uid => ({ uid }));",
+    "isMutual(fid)": "return true;",
+    "requests()": "return [];",
+    "watchInvites(cb)": "cb([]); return () => {};",
+    "watchInvite(id, cb)": "return () => {};",
+    "lookupCode(code)": "return null;",
+    "claimCode(code)": "return true;",
+    "linkGoogle()": "return {};",
+    "switchTo(cred)": "return;",
+    "saveProfile(data)": "return;",
+    "addFriend(fid, code, myName)": "return;",
+    "acceptRequest(fid)": "return;",
+    "declineRequest(fid)": "return;",
+    "removeFriend(fid)": "return;",
+    "setInvite(id, state)": "return;",
+    "dropInvite(id)": "return;",
+    "sendInvite({ to, room, turn = {} })": "return 'invite';",
+    "addResult(pair, { winner })": "return;",
+}
+
 PATCHES = {
     "/src/main.js": ("cloud.start(preview);", """
         $('boot-title').remove();
@@ -60,8 +93,11 @@ PATCHES = {
         window.showAccount = cloud.gate;
     """),
     "/src/ui/account-screen.js": ("    start,", "    gate, start,"),
-    "/src/net/firebase.js": ("export async function connect() {",
-                             "export async function connect() { throw Error('offline');"),
+    "/src/net/firebase.js": [
+        (head, head + " " + stub)
+        for signature, stub in FIREBASE_STUBS.items()
+        for head in ["export async function " + signature + " {"]
+    ],
     "/src/net/peer.js": ("export function loadPeer() {",
                          "export function loadPeer() { return new Promise(() => {});"),
 }
@@ -83,11 +119,13 @@ class Handler(SimpleHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path not in PATCHES:
             return super().do_GET()
-        old, new = PATCHES[path]
+        patches = PATCHES[path]
         source = (ROOT / path[1:]).read_text(encoding="utf8")
-        if source.count(old) != 1:
-            return self.send_error(500, "Check UI fixture patch")
-        body = source.replace(old, new).encode()
+        for old, new in patches if isinstance(patches, list) else [patches]:
+            if source.count(old) != 1:
+                return self.send_error(500, "Check UI fixture patch")
+            source = source.replace(old, new, 1)
+        body = source.encode()
         self.send_response(200)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Content-Type", "text/javascript")
@@ -173,17 +211,17 @@ def run(browser, folder, url):
     page.add_init_script(script=INIT.replace("SAVE_JSON", json.dumps(SAVE)))
     page.goto(url)
     page.wait_for_function("!!window.showAccount")
-    overlays = {"hold": "detail", "gacha-1": "confirm", "ok": "result"}
+    overlays = {"hold": "detail", "gacha-1": "confirm", "ok": "result", "frhead": "friend", "unfriend": "unfriend"}
     for route, steps in ROUTES:
         for step in steps.split():
             try:
                 act(page, step, url)
                 state = page.evaluate(STATE)
                 name, = state["screen"]
-                if step == "hold" or route == "gacha" and step in overlays:
+                if step == "hold" or route in ("gacha", "friendpop") and step in overlays:
                     name = overlays[step]
                     page.wait_for_selector(dict(detail=".cd-overlay", confirm=".confirmation",
-                                                result="#gacha-result-ov")[name])
+                                                result="#gacha-result-ov", friend=".n-modal-box", unfriend=".confirmation")[name])
                 if name not in seen:
                     capture(page, shots, name)
                     seen.add(name)
