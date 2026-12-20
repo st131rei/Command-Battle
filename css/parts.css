@@ -21,6 +21,37 @@
 .cd-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.65); z-index: 40; display: flex; align-items: center; justify-content: center; padding: 10px; box-sizing: border-box; }
 .cd-box { position: relative; width: min(820px, 100%); height: 100%; background: var(--c-bg); border: 2px solid var(--c-line); border-radius: var(--radius); display: flex; gap: var(--gap-l); padding: 10px; box-sizing: border-box; }
 .cd-pic { width: 43%; flex: none; border-radius: var(--radius); overflow: hidden; background: var(--c-surface); }
+#btn-gifts { position:absolute; bottom:calc(100% + var(--gap)); width:56px; height:64px; font-size:10px; line-height:1.1; white-space:normal; }
+.gift-row { display:grid; grid-template-columns:72px 1fr auto; gap:12px; align-items:center; padding:8px 0; }
+.gift-row .portrait { width:72px; aspect-ratio:1; border-radius:10px; overflow:hidden; }
+.celebration .n-modal-box {
+  position:relative; overflow:hidden; width:100%; height:100%; max-height:none; border:0; border-radius:0;
+  background:radial-gradient(ellipse at 50% 65%, #ffbc85, #bc397d 52%, #401864);
+}
+.celebration .n-modal-head { justify-content:center; padding:0; height:25%; }
+.celebration .n-modal-head .n-title {
+  position:relative; z-index:1; background:none; clip-path:none; padding:0; letter-spacing:0;
+  font-size:min(calc(5 * var(--vw)),calc(11 * var(--vh))); color:#fff8cd; text-shadow:0 3px 0 #87234d,0 0 18px #ffac56;
+}
+.celebration .n-modal-head .n-iconbtn { width:46px; height:46px; position:absolute; left:10px; top:10px; min-width:46px; min-height:46px; z-index:2; font-size:22px; }
+.celebration .n-modal-body { padding:0; overflow:visible; }
+.party { text-align:center; }
+.party img { position:relative; z-index:1; height:calc(68 * var(--vh)); border:5px solid #ffeb92; border-radius:20px; box-shadow:0 8px 36px #68225188; }
+.party i { position:absolute; left:var(--x); background:hsl(calc(var(--i) * 53) 96% 68%); pointer-events:none; }
+.balloon { width:calc(14 * var(--vh)); aspect-ratio: .8; border-radius:50%; box-shadow:inset -8px -6px 12px #55005430; animation:float-up 5s linear infinite; animation-delay:calc(5 * var(--delay)); }
+.balloon::after { content:''; position:absolute; left:50%; top:100%; height:42px; border-left:1px solid white; }
+.balloon::before { content:''; position:absolute; left:20%; top:16%; width:18%; height:24%; background:#fff9; border-radius:50%; transform:rotate(28deg); }
+.confetti { width:7px; height:14px; animation:burst 2s ease-out infinite; animation-delay:calc(2 * var(--delay)); }
+.confetti:nth-child(even) { --origin:100%; }
+@keyframes float-up { from { top:105%; } to { top:-35%; } }
+@keyframes burst {
+  from { left:var(--origin,0%); top:85%; }
+  45% { top:calc(var(--i) * 0.55% - 8%); }
+  to { top:110%; transform:rotate(620deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .party i { animation:none; top:calc(mod(var(--i) * 23, 100) * 1%); }
+}
 .cd-pic .portrait { width: 100%; height: 100%; }
 .cd-main { flex: 1; min-width: 0; overflow-y: auto; font-size: var(--fs-sub); line-height: 1.4; padding-right: 4px; }
 .cd-main h3 { margin: 0 0 4px; font-size: var(--fs-h); }

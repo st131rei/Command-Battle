@@ -18,7 +18,7 @@ const withTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeou
 // 失うと痛い操作(ガチャ・覚醒・深層解放など、石・雫・聖晶・覚醒石を使ったとき)は、待たずにすぐ送る
 const spent = (a, b) => b.stones < a.stones || b.drops !== a.drops || b.shards < a.shards || JSON.stringify(a.awakenStones) !== JSON.stringify(b.awakenStones);
 
-export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show, audio, onEnter, onNameChange = () => {}, onBlock = () => {} }) {
+export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show, audio, onEnter, onAdopt = () => {}, onNameChange = () => {}, onBlock = () => {} }) {
   const device = deviceId(storage);
   let info = { uid: '', google: false, password: false, any: false };
   let live = false;       // クラウドと同期している(この端末が今遊んでいる端末)
@@ -232,6 +232,7 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
     live = true;
     syncer.resume();
     if (changedSince) syncer.changed();
+    if (entered && r.action === 'adopt') onAdopt();
     unwatch?.();
     unwatch = await T(fb.watchSession(s => { if (live && s && s.device !== device) block(); }));
     return true;

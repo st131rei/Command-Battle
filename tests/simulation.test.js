@@ -66,6 +66,7 @@ test('倒れたユニットは action を出さない・damage を受けない',
           assert.ok(!down.has(e.actor), `seed ${seed}: ${e.actor} dealt damage while down`);
         }
         if (e.type === 'faint') down.add(e.unit);
+        if (e.type === 'revive') down.delete(e.unit);
       }
     });
   }

@@ -2,16 +2,18 @@ import { createSaveGateway } from './ui/save-gateway.js';
 import { createNav } from './ui/nav.js';
 import { createAudio, loadSettings, saveSettings } from './ui/audio.js';
 import { loadSync, canPreviewHome, canChangeSave } from './game/sync.js';
-import { loadSave, SAVE_KEY } from './game/save.js';
+import { CHARACTERS, displayName } from './data/characters.js';
+import { claimGifts, pendingGifts, nextCelebration, markGiftSeen } from './game/gifts.js';
+import { loadSave, SAVE_VERSION, SAVE_KEY } from './game/save.js';
 import { powerOfStats } from './game/power.js';
 import { createFriends } from './ui/friends-screen.js';
 import { createCloud } from './ui/account-screen.js';
 import { costumeOf } from './game/shop.js';
-import { setCostumeSource } from './ui/portrait.js';
+import { portrait, setCostumeSource } from './ui/portrait.js';
 import { icon } from './ui/icons.js';
-import { closeModals } from './ui/modal.js';
+import { toast, closeModals, openModal, hasModal, onModalsClosed } from './ui/modal.js';
 import { activeTeam, fightersOf } from './game/teams.js';
-import { $ } from './ui/dom.js';
+import { $, el } from './ui/dom.js';
 import { createMatch } from './ui/match.js';
 import { bindEntrances } from './ui/entrances.js';
 import homeScreen from './ui/screens/home.js';
@@ -103,11 +105,14 @@ const cloud = createCloud({
   storage, getSave, replaceSave, show: id => nav.tab(id), audio,
   hasLocalSave: () => !firstRun,
   onEnter: () => enterGame(),
+  onAdopt: refreshGifts,
   onNameChange: () => { if (!$('home').hidden) ctx.renderHomeProfile(); },
   onBlock: () => { blockedNow = true; },
 });
 // 別のタブ(や別に開いたアプリ)で保存されたら、こちらも読み直す。古い内容で上書きしないため
-window.addEventListener('storage', onStorage);
+window.addEventListener('storage', e => {
+  if (onStorage(e)) refreshGifts();
+});
 
 // ---- 画面とタブ ----
 const ctx = {
@@ -194,6 +199,7 @@ function render({ id, title, tabbar: tabbed, show, homeBar, neon = true, invites
   // メニューから戻るときも、保持した画面の表示だけは再開する。
   hideScreen?.();
   hideScreen = show?.(ctx);
+  if (id === 'home') queueMicrotask(checkHome);
 }
 
 // 上の帯のタイトルの左の戻る矢印(2026-12-15)。fn が null なら隠す
@@ -241,6 +247,78 @@ bindSettings(ctx);
 drawNewsBadge(ctx);
 for (const b of document.querySelectorAll('.screen .back')) b.addEventListener('click', nav.back);
 
+function drawGifts() {
+  const count = pendingGifts(save).length;
+  $('gift-badge').hidden = !count;
+  $('gift-badge').textContent = String(count);
+}
+
+function refreshGifts() {
+  drawGifts();
+  queueMicrotask(checkHome);
+}
+
+let invitePending = false;
+onModalsClosed(checkHome);
+function checkHome() {
+  if (syncing || $('boot-title') || hasModal()) return;
+  drawGifts();
+  const gift = nextCelebration(save);
+  if (gift && !$('home').hidden && canEdit() && save.v <= SAVE_VERSION) {
+    if (!setSave(markGiftSeen(save, gift.id), true).ok) return;
+    const { title, after } = gift.celebrate;
+    const body = el('div', 'party');
+    const img = el('img');
+    img.src = `assets/chars/${gift.char}.jpg`;
+    img.alt = displayName(CHARACTERS[gift.char]);
+    body.append(img);
+    for (let i = 0; i < 58; i++) {
+      const piece = el('i', i < 10 ? 'balloon' : 'confetti');
+      piece.style.cssText = `--i:${i};--x:${i * 37 % 100}%;--delay:-${i * 43 % 100 / 100}s`;
+      body.append(piece);
+    }
+    openModal({ title, body, celebration: true, onClose: () => {
+      openModal({ title: 'プレゼントが届きました', body: after, actions: [{ label: '閉じる', primary: true }] });
+    } });
+    return;
+  }
+  if (invitePending) {
+    invitePending = false;
+    openInvite();
+  }
+}
+
+$('btn-gifts').onclick = function openBox() {
+  const gifts = pendingGifts(save);
+  const body = el('div');
+  const disabled = !canEdit() || save.v > SAVE_VERSION;
+  function receive(items) {
+    if (!canEdit() || save.v > SAVE_VERSION) return false;
+    const result = claimGifts(save, items.map(g => g.id));
+    if (!result.received.length || !setSave(result.save, true).ok) return false;
+    box.close();
+    drawGifts();
+    if (pendingGifts(save).length) openBox();
+    toast(result.received.map(({ gift, stone }) => stone ? '覚醒石を1個受け取りました'
+      : displayName(CHARACTERS[gift.char]) + 'を受け取りました').join('　'));
+  }
+  if (!gifts.length) body.textContent = 'プレゼントはありません';
+  for (const gift of gifts) {
+    const ch = CHARACTERS[gift.char];
+    const row = el('div', 'gift-row');
+    const info = el('div');
+    info.append(el('strong', null, displayName(ch)), el('div', null, gift.text));
+    const button = el('button', 'n-btn primary', '受け取る');
+    button.disabled = disabled;
+    button.onclick = () => receive([gift]);
+    row.append(portrait({ ...ch, charId: ch.id }), info, button);
+    body.append(row);
+  }
+  const actions = [{ label: '閉じる' }];
+  if (gifts.length > 1) actions.push({ label: 'すべて受け取る', primary: true, disabled, onClick: () => receive(gifts) });
+  const box = openModal({ title: 'プレゼントBOX', body, actions });
+};
+
 // ゲームに入る: アカウントの連携とセーブの同期が済んでから(2026-12-16 セーブのクラウド化)
 function enterGame() {
   if (blockedNow) return;
@@ -258,14 +336,16 @@ function enterGame() {
   }
   if (FRIENDS_READY) friends.init();
   // 招待リンクは、ホーム画面を出して前回の対戦を片付けた後で開く(先に開くと、ホームが部屋の画面を隠してしまう)
-  openInvite();
-  window.addEventListener('hashchange', openInvite);
+  invitePending = true;
+  checkHome();
+  window.addEventListener('hashchange', () => { invitePending = true; checkHome(); });
 }
 $('boot-title').onclick = () => {
   if (!unlocked) { audio.unlock(); unlocked = true; }
   audio.playBgm('bgm-home');
   $('boot-title').remove();
   $('app').inert = false;
+  checkHome();
 };
 if (preview) {
   $('sync-spinner').hidden = false;

@@ -7,6 +7,9 @@ import { icon } from './icons.js';
 // 開いているポップアップ。画面が変わったら closeModals() で全部閉じる(部屋の画面などの上に残らないように)
 const open = new Set();
 let seq = 0;
+const idleListeners = new Set();
+export function onModalsClosed(fn) { idleListeners.add(fn); }
+export const hasModal = () => open.size > 0;
 export function closeModals() { for (const m of [...open]) m.close(); }
 
 // 短い知らせ(2026-12-16 レビュー): 画面の上の方に2秒ほど出して消える。「Lv 33 になりました」など
@@ -33,9 +36,9 @@ export const footOrder = actions => {
   return actions.map((a, i) => i).sort((i, j) => rank(actions[i]) - rank(actions[j]) || i - j);
 };
 
-export function openModal({ title, body, actions = [], onClose = null, confirmation = false }) {
+export function openModal({ title, body, actions = [], onClose = null, confirmation = false, celebration = false }) {
   const root = document.createElement('div');
-  root.className = 'n-modal';
+  root.className = celebration ? 'n-modal celebration' : 'n-modal';
   const box = document.createElement('div');
   box.className = confirmation ? 'n-modal-box confirmation' : 'n-modal-box';
   box.setAttribute('role', 'dialog');
@@ -53,7 +56,7 @@ export function openModal({ title, body, actions = [], onClose = null, confirmat
   const x = document.createElement('button');
   x.className = 'n-iconbtn';
   x.setAttribute('aria-label', '閉じる');
-  x.append(icon('close'));
+  x.append(celebration ? '✕' : icon('close'));
   const isNo = a => NO_LABELS.includes(a.label);
   const backIndex = actions.findIndex(a => !a.disabled && isNo(a));
   x.hidden = backIndex >= 0;
@@ -71,6 +74,9 @@ export function openModal({ title, body, actions = [], onClose = null, confirmat
     if (closed) return;
     closed = true;
     open.delete(handle);
+    if (!open.size) queueMicrotask(() => {
+      if (!open.size) for (const fn of idleListeners) fn();
+    });
     root.remove();
     try { before?.focus?.(); } catch { /* 無視 */ }
     document.removeEventListener('keydown', onKey);

@@ -42,7 +42,10 @@ export const aliveUnits = (state, side) => state.units.filter(u => u.side === si
 export const enemySide = side => (side === 'A' ? 'B' : 'A');
 export const skillsOf = unit => CHARACTERS[unit.charId].skills;
 
-export function canUseSkill(unit, i) {
+export const downAllies = (state, side) => state.units.filter(u => u.side === side && !u.alive);
+
+export function canUseSkill(unit, i, state) {
+  if (skillsOf(unit)[i]?.target === 'allyDown' && (!state || !downAllies(state, unit.side).length)) return false;
   if (i === 0) return true;
   if (i === 3) return unit.gauge >= unit.gaugeMax;
   if (i === 1 || i === 2) return unit.mp >= skillsOf(unit)[i].mp;

@@ -1,0 +1,60 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { CHARACTERS, voiceOf } from '../src/data/characters.js';
+import { GIFTS } from '../src/data/gifts.js';
+import { claimGifts, pendingGifts, nextCelebration, markGiftSeen } from '../src/game/gifts.js';
+import { newSave, newOwned, normalize } from '../src/game/save.js';
+import { decide } from '../src/game/sync.js';
+
+const gift = GIFTS.find(g => g.id === 'bd-naoto-2026');
+const claim = save => claimGifts(save, [gift.id]);
+const id = 'naoto-ssr-bd';
+
+test('誕生日プレゼントは新規セーブに一度だけ届く', () => {
+  assert.equal(gift.char, id);
+  assert.equal(CHARACTERS[id].limited, 'bd');
+  assert.equal(voiceOf({ charId: id }), 'naoto');
+  const before = newSave();
+  const { save, received } = claim(before);
+  assert.deepEqual(before, newSave());
+  assert.equal(received[0].gift, gift);
+  assert.equal(pendingGifts(before).length, pendingGifts(save).length + 1);
+  assert.deepEqual(save.roster[id], newOwned());
+  assert.deepEqual(save.awakenStones, {});
+  assert.deepEqual(claim(save), { save, received: [] });
+});
+
+test('所持済みなら育成を保ち、覚醒石を1個だけ加える', () => {
+  const own = { ...newOwned(), exp: 50 };
+  const before = { ...newSave(), roster: { [id]: own }, awakenStones: { [id]: 2 } };
+  const { save } = claim(before);
+  assert.equal(before.awakenStones[id], 2);
+  assert.deepEqual(save.roster[id], own);
+  assert.equal(claim(normalize(save)).save.awakenStones[id], 3);
+});
+
+test('受取印は文字列だけを重複なく残し、未知の印を保持する', () => {
+  assert.deepEqual(normalize({ gifts: 'bad' }).gifts, []);
+  const old = normalize({ gifts: ['future', 0, null, 'future', {}] });
+  assert.deepEqual(old.gifts, ['future']);
+  assert.ok(claim(old).save.gifts.includes('future'));
+});
+
+test('クラウドの自動採用と選択で受取印と演出の印を保ち、再配布しない', () => {
+  const seen = markGiftSeen(newSave(), gift.id);
+  assert.equal(nextCelebration(newSave()), gift);
+  assert.equal(nextCelebration(normalize(seen)), undefined);
+  assert.equal(markGiftSeen(seen, gift.id), seen);
+  assert.ok(pendingGifts(seen).includes(gift));
+  assert.deepEqual(normalize({ giftsSeen: ['future', 0, 'future'] }).giftsSeen, ['future']);
+  const { save } = claim(seen);
+  const cloud = { data: JSON.stringify(save) };
+  for (const action of ['adopt', 'choose']) {
+    const d = decide({ local: action === 'adopt' ? newSave() : save, cloud, uid: 'user' });
+    assert.equal(d.action, action);
+    const adopted = d.cloud ?? d.save;
+    assert.deepEqual(adopted.giftsSeen, save.giftsSeen);
+    assert.deepEqual(claim(adopted).received, []);
+    assert.equal(adopted.awakenStones[id], undefined);
+  }
+});

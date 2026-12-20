@@ -228,6 +228,13 @@ for (const c of REAL) CHARACTERS[c.id] = { ...c, trait2: PERK[c.friend], role: R
 // voice = バトルの声のフォルダ(assets/voice/<voice>/)。限定キャラは別の声(2026-12-17 ユーザー指示)
 const limited = (evId, variant, role, c) => ({ ...c, id: `${c.id}-${evId}`, variant, limited: evId, trait2: PERK[c.friend], role, voice: `${c.friend}-${evId}` });
 const LIMITED = [
+  // なおと SSR〈バースデーボーイ〉: 誕生日記念。全員に配る(2026-12-20)
+  { ...limited('bd', 'バースデーボーイ', 'support', char('naoto', 'なおと', 'SSR', b(520, 100, 70, 95, 85, 60), 200, 'blessing', [
+    atk('クラッカー', 80, 'enemy', 0, [{ name: '強化解除', kind: 'dispel', target: 'enemy', mp: 0 }]),
+    heal('ピクルスケーキ', 'allyAll', 0.05 / BALANCE.healScale, 30, { also: [mpGain('ピクルスケーキ', 'allyAll', 10)] }),
+    { name: 'プレゼント', kind: 'stealBuffs', target: 'enemy', mp: 30 },
+    { name: '祝い済みな音', kind: 'revive', target: 'allyDown', ratio: 0.3, mp: 0 },
+  ])), voice: 'naoto' },
   // すがい SSR〈冬の選手権〉: キャプテン。味方に繋ぐ攻撃型
   limited('w1', '冬の選手権', 'support', char('sugai', 'すがい', 'SSR', b(480, 50, 140, 80, 125, 75), 110, 'tough', [
     atk('キック', 100),

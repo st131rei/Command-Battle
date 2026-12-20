@@ -16,6 +16,8 @@ export function calcDamage(attacker, defender, power, rng, opts = {}) {
   const crit = rng() < critRate;
   const variance = BALANCE.varianceMin + (1 - BALANCE.varianceMin) * rng();
   const deep = (1 + (attacker.deep?.dmgUp || 0)) * (1 - (defender.deep?.dmgDown || 0));   // 深層解放の与ダメ・被ダメ(最後に掛ける)
-  const amount = Math.max(1, Math.round(raw * (opts.mult ?? 1) * (crit ? BALANCE.critMultiplier : 1) * variance * deep));
+  const amount = Math.max(1, Math.round(raw * (opts.mult ?? 1) * (crit ? BALANCE.critMultiplier : 1) * variance * deep * damageTaken(defender)));
   return { amount, crit };
 }
+
+export const damageTaken = unit => unit.trait === 'blessing' ? BALANCE.blessingTake : 1;

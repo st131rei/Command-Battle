@@ -2,11 +2,11 @@ import { BALANCE } from '../data/balance.js';
 import { effectiveStat } from '../battle/damage.js';
 
 // 技・特性・ステータスの説明文。データから作るので、数値を直しても説明はずれない
-export const TARGET_LABEL = { enemy: '敵1体', enemyAll: '敵全体', ally: '味方1体', allyAll: '味方全体', self: '自分' };
+export const TARGET_LABEL = { enemy: '敵1体', enemyAll: '敵全体', allyDown: '戦闘不能の味方1体', ally: '味方1体', allyAll: '味方全体', self: '自分' };
 const STAT_LABEL = { atk: '攻撃', def: '防御', spd: '速さ', foc: '集中' };
 // 強化・弱体の項目名(必殺ゲージの上昇量を含む)
 const MOD_LABEL = { ...STAT_LABEL, gauge: '必殺ゲージの上昇量' };
-const ALSO_LABEL = { attack: '攻撃', heal: '回復', buff: '強化', debuff: '弱体', poison: '毒', gauge: 'ゲージ', guard: 'かばう', counter: '反撃', mp: 'MP', healBlock: '回復無効', catalyst: '触媒', extendDots: '劇薬' };
+const ALSO_LABEL = { dispel: '強化解除', attack: '攻撃', heal: '回復', buff: '強化', debuff: '弱体', poison: '毒', gauge: 'ゲージ', guard: 'かばう', counter: '反撃', mp: 'MP', healBlock: '回復無効', catalyst: '触媒', extendDots: '劇薬' };
 // 継続ダメージの名前(毒・打撲・電気・食撃・やけど)
 export const dotName = kind => BALANCE.dots[kind || 'poison']?.name ?? '毒';
 const alsoLabel = a => (a.kind === 'poison' ? dotName(a.dot) : ALSO_LABEL[a.kind]);
@@ -21,6 +21,9 @@ export function skillSummary(sk) {
   let s;
   switch (sk.kind) {
     case 'attack': s = `${t}・威力${sk.power}${sk.pierce ? '・防御無視' : ''}`; break;
+    case 'dispel': s = '強化をランダムに1つ解除'; break;
+    case 'stealBuffs': s = t + '・強化をすべて奪う'; break;
+    case 'revive': s = t + '・HP' + pct(sk.ratio) + 'で蘇生'; break;
     case 'heal': s = `${t}・HP${pct(sk.ratio)}回復${sk.cure ? '・治療' : ''}${sk.soften ? '・毒やけど半減' : ''}`; break;
     case 'buff': s = `${t}・${sk.stat === 'gauge' ? 'ゲージ上昇' : STAT_LABEL[sk.stat]}×${sk.mult}`; break;
     case 'debuff': s = `${t}・${STAT_LABEL[sk.stat]}×${sk.mult}${sk.sure ? '' : `・${pct(clampChance(sk.chance))}`}`; break;
@@ -44,6 +47,9 @@ export function describeSkill(sk) {
   let s;
   switch (sk.kind) {
     case 'attack': s = `${t}に威力${sk.power}の攻撃${sk.pierce ? '(防御を無視)' : ''}`; break;
+    case 'dispel': s = t + 'の強化をランダムに1つ解除する'; break;
+    case 'stealBuffs': s = t + 'の強化をすべて、倍率と残りターンを保って自分に移す'; break;
+    case 'revive': s = t + 'を最大HPの' + pct(sk.ratio) + 'で蘇生する'; break;
     case 'heal': s = `${t}のHPを最大の${pct(sk.ratio)}回復${sk.cure ? 'し、継続ダメージを治す' : ''}${sk.soften ? 'し、毒・やけどの効果量を半減する(重ねがけ不可)' : ''}`; break;
     case 'buff': s = `${t}の${MOD_LABEL[sk.stat]}を${sk.mult}倍にする(${sk.turns}ターン)`; break;
     case 'debuff': s = `${t}の${MOD_LABEL[sk.stat]}を${sk.mult}倍にする(${sk.turns}ターン・${sk.sure ? '必ず効く' : chanceNote(sk.chance)})`; break;
@@ -76,6 +82,7 @@ export function traitInfo(trait) {
     case 'poisonImmune': return { name: '毒無効', text: '毒にならない' };
     case 'counterChance': return { name: '反撃', text: `単体攻撃を受けると${pct(BALANCE.counterTraitChance)}の確率で反撃する` };
     case 'regen': return { name: '再生', text: `ターンの終わりにHPを最大の${pct(BALANCE.regenRatio)}回復する` };
+    case 'blessing': return { name: '祝福', text: '受けるダメージが' + BALANCE.blessingTake + '倍' };
     case 'tough': return { name: 'タフネス', text: `受ける継続ダメージが${pct(BALANCE.toughRatio)}になる` };
     case 'cleanse': return { name: '浄化', text: '生きている間、味方の継続ダメージが1ターン早く切れる' };
     case 'anchor': return { name: 'アンカー', text: `技を選ぶとき「最後に動く」にすると、全員の後に動いてダメージが${BALANCE.anchorMult}倍` };

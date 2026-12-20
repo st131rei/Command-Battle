@@ -1,6 +1,7 @@
 import { BALANCE } from '../data/balance.js';
-import { aliveUnits, enemySide } from './state.js';
-import { calcDamage, effectiveStat } from './damage.js';
+import { pick } from './rng.js';
+import { downAllies, aliveUnits, enemySide } from './state.js';
+import { damageTaken, calcDamage, effectiveStat } from './damage.js';
 import { tryRevive, blocksPoison, rollCounterTrait } from './traits.js';
 
 export function addGauge(ctx, unit, amount) {
@@ -50,6 +51,7 @@ function targetsOf(ctx, actor, skill, targetId) {
   const { state } = ctx;
   switch (skill.target) {
     case 'enemyAll': return aliveUnits(state, enemySide(actor.side));
+    case 'allyDown': return downAllies(state, actor.side).filter(u => u.id === targetId);
     case 'allyAll': return aliveUnits(state, actor.side);
     case 'self': return [actor];
     default: return state.units.filter(u => u.id === targetId && u.alive);
@@ -125,6 +127,28 @@ const EFFECTS = {
     }
     if (skill.power) maybeCounter(ctx, actor, t, skill, opts);
   },
+  dispel(ctx, actor, t) {
+    const buffs = t.mods.filter(m => m.mult > 1);
+    if (!buffs.length) return;
+    const removed = pick(ctx.rng, buffs);
+    t.mods.splice(t.mods.indexOf(removed), 1);
+    ctx.events.push({ type: 'dispel', unit: t.id, mods: [...t.mods] });
+  },
+  stealBuffs(ctx, actor, t) {
+    const buffs = t.mods.filter(m => m.mult > 1);
+    if (!buffs.length) { ctx.events.push({ type: 'noEffect', actor: actor.id }); return; }
+    t.mods = t.mods.filter(m => m.mult <= 1);
+    ctx.events.push({ type: 'stealBuffs', unit: t.id, actor: actor.id, mods: [...t.mods] });
+    for (const buff of buffs) addMod(ctx, actor, buff);
+  },
+  revive(ctx, actor, t, skill) {
+    // 倒れる前の継続ダメージ・強化・弱体は消して蘇らせる(蘇った直後に前の毒で削られないように)
+    t.alive = true;
+    t.hp = Math.ceil(t.stats.hp * skill.ratio);
+    t.dots = [];
+    t.mods = [];
+    ctx.events.push({ type: 'revive', unit: t.id, hp: t.hp });
+  },
   buff(ctx, actor, t, skill) {
     addMod(ctx, t, skill);
   },
@@ -184,7 +208,7 @@ const EFFECTS = {
 export function applySkill(ctx, actor, skill, targetId, opts = {}) {
   let hitId = targetId;   // 単体技で実際に当たった相手(かばわれたらかばったキャラ)
   for (const t0 of targetsOf(ctx, actor, skill, targetId)) {
-    if (!t0.alive || !actor.alive) continue;
+    if ((!t0.alive && skill.target !== 'allyDown') || !actor.alive) continue;
     const t = skill.target === 'enemyAll' ? wideCover(ctx, skill, t0, !opts.isExtra) : opts.noCover ? t0 : coverTarget(ctx, actor, skill, t0);
     if (skill.target === 'enemy' || skill.target === 'ally') hitId = t.id;
     // かばった相手が受けるダメージの倍率(かばう SSR は 1.3、死ぬ気でかばうは 1.2)
@@ -204,7 +228,7 @@ export function applySkill(ctx, actor, skill, targetId, opts = {}) {
 // 継続ダメージ1つ分を与える(ターンの終わりと触媒で共用)。dotsAfter は表示用の、このあとの一覧
 function dotTick(ctx, u, d, dotsAfter) {
   const mult = u.trait === 'tough' ? BALANCE.toughRatio : 1;
-  const amount = Math.max(1, Math.round(d.dmg * mult));
+  const amount = Math.max(1, Math.round(d.dmg * mult * damageTaken(u)));
   ctx.events.push({ type: 'dot', unit: u.id, kind: d.kind, amount, hp: Math.max(0, u.hp - amount), dots: dotsAfter });
   const dealt = Math.min(u.hp, amount);
   applyHpLoss(ctx, u, amount);

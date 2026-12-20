@@ -1,10 +1,14 @@
-import { getUnit, aliveUnits, enemySide, skillsOf, canUseSkill } from './state.js';
+import { getUnit, downAllies, aliveUnits, enemySide, skillsOf, canUseSkill } from './state.js';
 import { effectiveStat } from './damage.js';
 import { pick } from './rng.js';
 import { BALANCE } from '../data/balance.js';
 
 // 技の target に合う対象を決める。不正ならその側のランダムな生存ユニット
 export function resolveTarget(state, unit, skill, wanted, rng) {
+  if (skill.target === 'allyDown') {
+    const pool = downAllies(state, unit.side);
+    return pool.find(t => t.id === wanted)?.id ?? (pool.length ? pick(rng, pool).id : null);
+  }
   if (skill.target === 'enemy' || skill.target === 'ally') {
     const side = skill.target === 'enemy' ? enemySide(unit.side) : unit.side;
     const t = getUnit(state, wanted);
@@ -21,7 +25,7 @@ export function normalizeCommands(state, commands, rng) {
   for (const u of state.units) {
     if (!u.alive) continue;
     const c = commands?.[u.id];
-    const ok = c && Number.isInteger(c.skill) && c.skill >= 0 && c.skill <= 3 && canUseSkill(u, c.skill);
+    const ok = c && Number.isInteger(c.skill) && c.skill >= 0 && c.skill <= 3 && canUseSkill(u, c.skill, state);
     const skill = ok ? c.skill : 0;
     const n = { skill, target: resolveTarget(state, u, skillsOf(u)[skill], ok ? c.target : null, rng) };
     if (c?.anchor === true && u.trait2 === 'anchor') n.anchor = true;
@@ -40,7 +44,7 @@ function smallSecond(state, u, first, c, rng) {
   const skills = skillsOf(u);
   const mpLeft = u.mp - (first === 1 || first === 2 ? skills[first].mp : 0);
   let k = Number.isInteger(c.skill) && c.skill >= 0 && c.skill <= 3 ? c.skill : 0;
-  if (k === 3 && (first === 3 || !canUseSkill(u, 3))) k = 0;
+  if (k === 3 && (first === 3 || !canUseSkill(u, 3, state))) k = 0;
   if ((k === 1 || k === 2) && mpLeft < skills[k].mp) k = 0;
   return { skill: k, target: resolveTarget(state, u, skills[k], k === c.skill ? c.target : null, rng) };
 }

@@ -1,8 +1,8 @@
-export const TRAITS = ['reviveOnce', 'poisonImmune', 'counterChance', 'regen', 'tough', 'cleanse', 'prepared', 'transfer'];
+export const TRAITS = ['reviveOnce', 'poisonImmune', 'counterChance', 'regen', 'tough', 'blessing', 'cleanse', 'prepared', 'transfer'];
 const TRAITS2 = ['anchor', 'holyLight', 'small', 'mpRegen'];
 const DOTS = ['poison', 'bruise', 'shock', 'devour', 'burn'];
-export const KINDS = ['attack', 'buff', 'debuff', 'poison', 'guard', 'counter', 'gauge', 'heal', 'mp', 'healBlock', 'catalyst', 'extendDots'];
-const TARGETS = ['enemy', 'enemyAll', 'ally', 'allyAll', 'self'];
+export const KINDS = ['attack', 'buff', 'debuff', 'poison', 'guard', 'counter', 'gauge', 'heal', 'mp', 'healBlock', 'catalyst', 'extendDots', 'dispel', 'stealBuffs', 'revive'];
+const TARGETS = ['enemy', 'enemyAll', 'ally', 'allyAll', 'allyDown', 'self'];
 const STATS = ['hp', 'mp', 'atk', 'def', 'spd', 'foc'];
 const MOD_STATS = ['atk', 'def', 'spd', 'foc'];
 const BUFF_STATS = [...MOD_STATS, 'gauge'];   // gauge: 必殺ゲージの上昇量(強化だけ)
@@ -29,7 +29,8 @@ function checkSkill(s, where, errs, nested = false) {
   if (s.kind === 'poison' && s.turns !== undefined && !(Number.isInteger(s.turns) && s.turns > 0)) errs.push(`${where}: turns が不正`);
   for (const f of ['sure', 'first', 'last']) if (s[f] !== undefined && typeof s[f] !== 'boolean') errs.push(`${where}: ${f} が不正`);
   if (s.takeMult !== undefined && !(isNum(s.takeMult) && s.takeMult > 0)) errs.push(`${where}: takeMult が不正`);
-  if (s.kind === 'heal' && !(isNum(s.ratio) && s.ratio > 0 && s.ratio <= 1)) errs.push(`${where}: ratio が不正`);
+  if ((s.kind === 'revive') !== (s.target === 'allyDown')) errs.push(`${where}: revive の対象が不正`);
+  if (['heal', 'revive'].includes(s.kind) && !(isNum(s.ratio) && s.ratio > 0 && s.ratio <= 1)) errs.push(`${where}: ratio が不正`);
   if (s.dot !== undefined && (s.kind !== 'poison' || !DOTS.includes(s.dot))) errs.push(`${where}: dot が不正`);
   if (s.cure !== undefined && typeof s.cure !== 'boolean') errs.push(`${where}: cure が不正`);
   if (s.combo !== undefined) {

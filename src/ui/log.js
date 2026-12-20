@@ -53,6 +53,9 @@ export function formatEvent(e, state, mySide) {
     case 'action': return line(`${n(e.actor)}の「${e.name}」!`, 'action');
     case 'damage':
       return line(`${e.crit ? '会心! ' : ''}${n(e.target)}に ${e.amount} ダメージ`, e.crit ? 'crit' : 'damage');
+    case 'dispel': return line(n(e.unit) + 'の強化を1つ解除');
+    case 'stealBuffs': return line(n(e.actor) + 'が' + n(e.unit) + 'の強化をすべて奪った');
+    case 'revive': return line(n(e.unit) + 'がHP' + e.hp + 'で復活!', 'good');
     case 'heal': return line(`${n(e.unit)}の HP が ${e.amount} 回復`, 'good');
     case 'cure': return line(`${n(e.unit)}の継続ダメージが治った`, 'good');
     case 'soften': return line(`${n(e.unit)}の毒・やけどの効果量が半減した`, 'good');

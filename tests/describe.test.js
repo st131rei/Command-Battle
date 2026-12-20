@@ -12,7 +12,7 @@ const debuff = (name, target, stat, mult, chance, mp = 0, turns = 2) => ({ name,
 const poison = (name, target, chance, mp = 0) => ({ name, kind: 'poison', target, chance, mp });
 
 test('TARGET_LABEL', () => {
-  assert.deepEqual(TARGET_LABEL, { enemy: '敵1体', enemyAll: '敵全体', ally: '味方1体', allyAll: '味方全体', self: '自分' });
+  assert.deepEqual(TARGET_LABEL, { enemy: '敵1体', enemyAll: '敵全体', ally: '味方1体', allyDown: '戦闘不能の味方1体', allyAll: '味方全体', self: '自分' });
 });
 
 test('skillSummary', () => {

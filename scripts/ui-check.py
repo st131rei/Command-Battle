@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "ui-check"
 SIZES = [(844, 390), (667, 375), (932, 430)]
 IDS = ["nakata-ssr", "ogata-sr", "yamaguchi-sr", "usukura-sr"]
-SAVE = dict(v=1, stones=1000, roster={i: {} for i in IDS}, teams=[IDS[:3]],
+SAVE = dict(v=1, stones=1000, roster={i: {} for i in IDS}, teams=[IDS[:3]], gifts=['bd-naoto-2026'],
             tower=dict(best=3, cleared=[1, 2, 3]), mpRefunded=True, awakenRefunded=True,
             cosmetics=dict(owned=['t-w1-breaker'], equip=dict(title='t-w1-breaker')))  # 称号: 上の帯の札が3行になる
 
@@ -73,7 +73,7 @@ FIREBASE_STUBS = {
     "watchInvite(id, cb)": "return () => {};",
     "lookupCode(code)": "return null;",
     "claimCode(code)": "return true;",
-    "linkGoogle()": "return {};",
+    "linkGoogle(intent, code)": "return {};",
     "switchTo(cred)": "return;",
     "saveProfile(data)": "return;",
     "addFriend(fid, code, myName)": "return;",

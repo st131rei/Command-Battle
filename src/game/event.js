@@ -1,6 +1,6 @@
 import { EVENTS, DAY } from '../data/events.js';
 import { CHARACTERS } from '../data/characters.js';
-import { newOwned } from './save.js';   // save.js もこのファイルを読む(循環)。呼ぶのは関数の中だけなので問題ない
+import { addStone, grantCharacter } from './save.js';
 import { grantCosmetic } from './shop.js';
 
 // イベント(2026-12-16): 期間・強敵・メダル・ミッション・交換所の計算(DOM に触れない。now はミリ秒を引数で受ける)
@@ -148,8 +148,7 @@ export function exchange(save, ev, id, now) {
   const st = evSave(save, ev);
   if (!x || x.left <= 0 || st.medals < x.price) return save;
   let s = putEv(save, ev, { ...st, medals: st.medals - x.price, bought: { ...st.bought, [id]: (st.bought[id] || 0) + 1 } });
-  const addStone = (sv, cid, n) => ({ ...sv, awakenStones: { ...(sv.awakenStones || {}), [cid]: (sv.awakenStones?.[cid] || 0) + n } });
-  if (x.kind === 'char') s = s.roster?.[x.target] ? addStone(s, x.target, 1) : { ...s, roster: { ...s.roster, [x.target]: newOwned() } };
+  if (x.kind === 'char') s = grantCharacter(s, x.target);
   else if (x.kind === 'stone') s = addStone(s, x.target, 1);
   else if (x.kind === 'stones') s = { ...s, stones: s.stones + x.amount };
   else if (x.kind === 'shards') s = { ...s, shards: (s.shards || 0) + x.amount };

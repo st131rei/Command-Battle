@@ -1,5 +1,5 @@
 import { BALANCE } from '../data/balance.js';
-import { aliveUnits, enemySide, skillsOf, canUseSkill } from './state.js';
+import { downAllies, aliveUnits, enemySide, skillsOf, canUseSkill } from './state.js';
 
 // CPU の技選び(CPU戦の相手・自動対戦)。
 // smart: 0〜1。キャラごとに、この確率で「考えて選ぶ」。外れたら今までどおり(必殺技が撃てれば撃ち、使える技と対象をランダム)
@@ -11,11 +11,30 @@ export function cpuCommands(state, side, rng, { smart = 0 } = {}) {
   return cmds;
 }
 
+function buffTargets(state, u, sk) {
+  if (sk.kind !== 'stealBuffs' && sk.kind !== 'dispel' && !sk.also?.some(a => a.kind === 'dispel')) return [];
+  return aliveUnits(state, enemySide(u.side)).filter(t => t.mods.some(m => m.mult > 1));
+}
+
+function usableSkills(state, u) {
+  return [0, 1, 2].filter(k => {
+    const sk = skillsOf(u)[k];
+    if (!canUseSkill(u, k, state)) return false;
+    if (sk.also?.some(a => a.kind === 'dispel') && !buffTargets(state, u, sk).length) return false;
+    if (sk.kind === 'stealBuffs' || sk.kind === 'dispel') return buffTargets(state, u, sk).length > 0;
+    if (sk.kind === 'heal' && sk.also?.some(a => a.kind === 'mp')) {
+      return aliveUnits(state, u.side).some(t => t.hp < t.stats.hp || t.mp < t.stats.mp);
+    }
+    return true;
+  });
+}
+
 function randomFor(state, u, rng) {
-  const usable = [0, 1, 2].filter(k => canUseSkill(u, k));
-  const i = canUseSkill(u, 3) ? 3 : usable[Math.floor(rng() * usable.length)] ?? 0;
+  const usable = usableSkills(state, u);
+  const i = canUseSkill(u, 3, state) ? 3 : usable[Math.floor(rng() * usable.length)] ?? 0;
   const sk = skillsOf(u)[i];
-  const pool = sk.target === 'enemy' ? aliveUnits(state, enemySide(u.side)) : sk.target === 'ally' ? aliveUnits(state, u.side) : [];
+  const buffs = buffTargets(state, u, sk);
+  const pool = sk.target === 'allyDown' ? downAllies(state, u.side) : buffs.length ? buffs : sk.target === 'enemy' ? aliveUnits(state, enemySide(u.side)) : sk.target === 'ally' ? aliveUnits(state, u.side) : [];
   return { skill: i, target: pool.length ? pool[Math.floor(rng() * pool.length)].id : null };
 }
 
@@ -30,12 +49,18 @@ function thinkFor(state, u, rng) {
   // 触媒: 継続ダメージ(1ターン分の合計)が一番多い敵
   const dotSum = x => x.dots.reduce((a, d) => a + d.dmg, 0);
   const soaked = [...foes].sort((a, b) => dotSum(b) - dotSum(a))[0];
-  const target = sk => (sk.kind === 'catalyst' ? soaked?.id ?? null : sk.target === 'enemy' ? weakest?.id ?? null : sk.target === 'ally' ? hurt?.id ?? null : null);
-  if (canUseSkill(u, 3)) return { skill: 3, target: target(skillsOf(u)[3]) };
+  const target = sk => {
+    if (sk.target === 'allyDown') return downAllies(state, u.side)[0]?.id;
+    const buffs = buffTargets(state, u, sk);
+    if (buffs.length) return buffs[0].id;
+    return (sk.kind === 'catalyst' ? soaked?.id ?? null : sk.target === 'enemy' ? weakest?.id ?? null : sk.target === 'ally' ? hurt?.id ?? null : null);
+  };
+  if (canUseSkill(u, 3, state)) return { skill: 3, target: target(skillsOf(u)[3]) };
 
   const value = sk => {
     const n = sk.target === 'enemyAll' ? foes.length : sk.target === 'allyAll' ? allies.length : 1;
     switch (sk.kind) {
+      case 'stealBuffs': case 'dispel': return 135;
       case 'attack': return (sk.power || 100) * (sk.target === 'enemyAll' ? 0.6 * n : 1) + (weakest && hpRate(weakest) < 0.3 ? 30 : 0);
       case 'poison': {
         const fresh = sk.target === 'enemy' ? !weakest?.dots.some(d => d.kind === (sk.dot || 'poison')) : true;
@@ -66,7 +91,7 @@ function thinkFor(state, u, rng) {
     }
   };
   let best = 0, bestV = -Infinity;
-  for (const k of [0, 1, 2].filter(k => canUseSkill(u, k))) {
+  for (const k of usableSkills(state, u)) {
     const v = value(skillsOf(u)[k]) * (0.9 + 0.2 * rng());
     if (v > bestV) { bestV = v; best = k; }
   }

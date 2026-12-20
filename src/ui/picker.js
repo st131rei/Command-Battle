@@ -1,4 +1,4 @@
-import { getUnit, aliveUnits, enemySide, skillsOf, canUseSkill } from '../battle/state.js';
+import { getUnit, downAllies, aliveUnits, enemySide, skillsOf, canUseSkill } from '../battle/state.js';
 import { smallActive } from '../battle/commands.js';
 
 // 自分の3人分のコマンド選択。すべて新しいオブジェクトを返す純粋関数
@@ -14,7 +14,7 @@ export function createPicker(state, side, prev = null) {
   if (!prev) return p;
   const picks = {};
   const valid = (u, pk, mp) => {
-    if (!pk || !usable(u, pk.skill, mp)) return false;
+    if (!pk || !usable(state, u, pk.skill, mp)) return false;
     const skill = skillsOf(u)[pk.skill];
     return !needsTarget(skill) || candidates(state, side, skill).includes(pk.target);
   };
@@ -43,7 +43,7 @@ const stageFor = (state, picks, id) => (id && picks[id] && !picks[id].second && 
 
 const costOf = (u, k) => (k === 1 || k === 2 ? skillsOf(u)[k].mp : 0);
 // その MP で使えるか(必殺技はゲージ)
-const usable = (u, k, mp) => (k === 1 || k === 2 ? mp >= skillsOf(u)[k].mp : canUseSkill(u, k));
+const usable = (state, u, k, mp) => (k === 1 || k === 2 ? mp >= skillsOf(u)[k].mp : canUseSkill(u, k, state));
 const slotOf = (p, id, stage) => (stage ? p.picks[id]?.second : p.picks[id]);
 const needsSecond = (state, id) => smallActive(getUnit(state, id));
 
@@ -79,13 +79,13 @@ export function skillOptions(state, p) {
   const mp = u.mp - (first ? costOf(u, first.skill) : 0);
   return skillsOf(u).map((s, index) => ({
     index, name: s.name, mp: s.mp,
-    enabled: usable(u, index, mp) && !(first && index === 3 && first.skill === 3),
+    enabled: usable(state, u, index, mp) && !(first && index === 3 && first.skill === 3),
   }));
 }
 
-const needsTarget = skill => skill.target === 'enemy' || skill.target === 'ally';
+const needsTarget = skill => skill.target === 'enemy' || skill.target === 'ally' || skill.target === 'allyDown';
 const kindOf = skill => (skill.target === 'enemy' ? 'enemy' : 'ally');
-const candidates = (state, side, skill) => aliveUnits(state, skill.target === 'enemy' ? enemySide(side) : side).map(u => u.id);
+const candidates = (state, side, skill) => (skill.target === 'allyDown' ? downAllies(state, side) : aliveUnits(state, skill.target === 'enemy' ? enemySide(side) : side)).map(u => u.id);
 
 // 次に選ぶキャラ: 順番どおり次のキャラ(選び済みでも)。最後のキャラの後は先頭からの未選択、全員済みなら order.length
 function nextIndex(order, picks, from) {
@@ -110,7 +110,7 @@ function confirm(state, p, id, skill, target) {
   if (p.stage) picks = { ...p.picks, [id]: { ...p.picks[id], second: { skill, target } } };
   else {
     const old = p.picks[id]?.second;
-    const keep = old && !(old.skill === 3 && skill === 3) && usable(u, old.skill, u.mp - costOf(u, skill));
+    const keep = old && !(old.skill === 3 && skill === 3) && usable(state, u, old.skill, u.mp - costOf(u, skill));
     picks = { ...p.picks, [id]: keep ? { skill, target, second: old } : { skill, target } };
   }
   let last = p.last || {};

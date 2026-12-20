@@ -37,8 +37,11 @@ function act(ctx, id, cmd, opts = {}) {
   if (!u.alive) return;
   const skillIndex = cmd.skill;
   const skill = opts.skill || skillsOf(u)[skillIndex];
-  let target = skill.target === 'enemy' || skill.target === 'ally' ? cmd.target : null;
-  if (target) {
+  let target = skill.target === 'enemy' || skill.target === 'ally' || skill.target === 'allyDown' ? cmd.target : null;
+  if (skill.target === 'allyDown') {
+    target = resolveTarget(state, u, skill, target, rng);
+    if (!target) return;
+  } else if (target) {
     const t = getUnit(state, target);
     if (!t.alive) {
       const pool = aliveUnits(state, t.side);

@@ -21,7 +21,7 @@ const priceRange = kind => { const p = shopItems(kind).map(id => COSMETICS[id].p
 
 // ルールブック(2026-12-14 ユーザーの指示)。数値はゲームの設定値から作るので、調整してもずれない
 const pct = x => `${Math.round(x * 1000) / 10}%`;
-const TRAITS = ['reviveOnce', 'poisonImmune', 'counterChance', 'regen', 'tough', 'prepared', 'transfer', 'anchor', 'holyLight', 'small', 'mpRegen'];
+const TRAITS = ['reviveOnce', 'poisonImmune', 'counterChance', 'regen', 'tough', 'blessing', 'prepared', 'transfer', 'anchor', 'holyLight', 'small', 'mpRegen'];
 
 // [{ id, title, blocks: [{ h, p: [...] }] }]
 export function rulebook() {

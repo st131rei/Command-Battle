@@ -5,6 +5,11 @@ export const NEWS_CATS = { feature: '新機能', event: '開催情報', fix: '�
 export const newsOf = (news, cat) => (cat === 'all' ? news : news.filter(n => n.cat === cat));
 
 export const NEWS = [
+  { id: '2026-12-20-bd-naoto', date: '2026-12-20', cat: 'event', title: 'なおとの誕生日プレゼント', body: [
+    'なおとの誕生日を記念して、限定キャラ なおと SSR〈バースデーボーイ〉を全員にプレゼントします。',
+    'プレゼントBOXができました。',
+    'ホームのプレゼントBOXから受け取ってください。すでに持っている人には覚醒石を1個お届けします。',
+  ] },
   { id: '2026-12-20-google', date: '2026-12-20', cat: 'fix', title: 'Google ログインの不具合を修正', body: [
     'ホーム画面のアイコンから開いたとき、Google でログインできないのを直しました。',
   ] },

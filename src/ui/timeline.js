@@ -185,13 +185,17 @@ export function buildTimeline(events, state, mySide, speed = 1) {
           voice: voice(e.unit, 'faint'), se: 'se-faint',
         });
         break;
+      case 'dispel': case 'stealBuffs':
+        push(e, BEAT_MS.info, { fx: [{ type: 'aura', unit: e.unit, dir: 'down' }], patch: [set(e.unit, { mods: e.mods })], se: 'se-debuff' });
+        break;
+      case 'revive':
       case 'trait':
         if (e.trait === 'transfer') {
           push(e, BEAT_MS.info, { fx: [{ type: 'aura', unit: e.unit, dir: 'up' }], patch: [set(e.unit, { mods: e.mods, healBlock: e.healBlock })], se: 'se-buff' });
         } else if (e.hp != null) {
           push(e, BEAT_MS.hit, {
             fx: [{ type: 'revive', unit: e.unit }, { type: 'number', unit: e.unit, amount: e.hp, kind: 'heal' }],
-            patch: [set(e.unit, { hp: e.hp, alive: true })],
+            patch: [set(e.unit, { hp: e.hp, alive: true, ...(e.type === 'revive' ? { dots: [], mods: [] } : {}) })],
             se: 'se-heal',
           });
         } else push(e, BEAT_MS.info, {});

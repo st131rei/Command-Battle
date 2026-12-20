@@ -74,10 +74,11 @@ test('連携ボーナス: 1人で撃った必殺技には付かない', () => {
   assert.ok(!defDown(r.state, 'B0'));
 });
 
-test('連携ボーナス: 遊べるキャラは全員、必殺技に連携ボーナスを持つ', async () => {
+test('連携ボーナス: 誕生日なおと以外の遊べるキャラは全員、必殺技に連携ボーナスを持つ', async () => {
   const { CHARACTERS, playableIds } = await import('../src/data/characters.js');
   for (const id of playableIds()) {
     const c = CHARACTERS[id].skills[3].combo;
+    if (id === 'naoto-ssr-bd') { assert.equal(c, undefined); continue; }
     assert.ok(c && typeof c.text === 'string' && c.text && Array.isArray(c.also) && c.also.length, id);
   }
 });

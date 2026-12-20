@@ -27,6 +27,11 @@ function normalizePoints(p) {
 }
 export const newOwned = () => ({ awaken: 0, exp: 0, points: normalizePoints() });
 
+export const addStone = (sv, cid, n) => ({ ...sv, awakenStones: { ...(sv.awakenStones || {}), [cid]: (sv.awakenStones?.[cid] || 0) + n } });
+export const grantCharacter = (save, id) => save.roster[id]
+  ? addStone(save, id, 1)
+  : { ...save, roster: { ...save.roster, [id]: newOwned() } };
+
 function normalizeOwned(o) {
   const { affection, deep, ...r } = isObj(o) ? o : {};   // 愛情度は廃止(2026-12-13)。古いデータからは捨てる
   const d = normalizeDeep(deep);   // 深層解放(2026-12-15)。未解放だけなら項目を作らない
@@ -41,6 +46,8 @@ function normalizeOwned(o) {
 
 // 欠けた項目・おかしな値を初期値で埋める。知らない項目やキャラは消さない
 // (新しい版のデータを古い版のページが読んで書き戻しても、育成やキャラが消えないように)
+const uniqueIds = ids => [...new Set(Array.isArray(ids) ? ids.filter(id => typeof id === 'string') : [])];
+
 export function normalize(raw) {
   if (!isObj(raw)) return null;
   const roster = {};
@@ -81,6 +88,8 @@ export function normalize(raw) {
     teams: Array.isArray(raw.teams) ? raw.teams : [],
     mpRefunded: true,
     awakenStones,
+    ...('gifts' in raw ? { gifts: uniqueIds(raw.gifts) } : {}),
+    ...('giftsSeen' in raw ? { giftsSeen: uniqueIds(raw.giftsSeen) } : {}),
     shards: intIn(raw.shards, 0, Number.MAX_SAFE_INTEGER, 0),
     awakenRefunded: true,
     ...normalizeProfile(raw),   // プロフィール・プレイヤーランク・勝敗(2026-12-14)
