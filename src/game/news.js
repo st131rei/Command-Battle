@@ -5,6 +5,10 @@ export const NEWS_CATS = { feature: '新機能', event: '開催情報', fix: '�
 export const newsOf = (news, cat) => (cat === 'all' ? news : news.filter(n => n.cat === cat));
 
 export const NEWS = [
+  { id: '2026-12-20-bd-gacha', date: '2026-12-20', cat: 'event', title: 'なおと誕生日ガチャ', body: [
+    '12月22日まで、なおと誕生日ガチャを開催します。',
+    'SSR が出たときの半分が なおと SSR〈バースデーボーイ〉です。重なると覚醒石になります。',
+  ] },
   { id: '2026-12-20-bd-naoto', date: '2026-12-20', cat: 'event', title: 'なおとの誕生日プレゼント', body: [
     'なおとの誕生日を記念して、限定キャラ なおと SSR〈バースデーボーイ〉を全員にプレゼントします。',
     'プレゼントBOXができました。',

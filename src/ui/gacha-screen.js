@@ -46,6 +46,7 @@ function showRates(b) {
       ...(pk ? [`SSR が出たとき、${PICKUP_SHARE * 100}% の確率でピックアップの「${displayName(pk)}(SSR)」になります。`,
         ...(b.srPickup ? [`SR が出たとき、${Math.round(b.srShare * 100)}% の確率でピックアップの「${displayName(CHARACTERS[b.srPickup])}(SR)」になります。`,
           `限定キャラクターはこのガチャ(${fmtUntil(b.until)})とイベントの交換所でだけ手に入ります。`]
+          : b.end ? [`開催期間は ${fmtUntil(b.until)}です。`]
           : [`ピックアップのキャラクターは ${PICKUP_DAYS} 日ごとに入れ替わります(${fmtUntil(b.until)})。`])] : ['すべてのキャラクターが同じ確率で出ます。']),
       '1回引くは星片 10、10回引くは星片 100 です。',
       '「10回引く」の10回目は、SR 以上のキャラクターが必ず出ます。',

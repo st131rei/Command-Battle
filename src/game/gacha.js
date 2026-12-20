@@ -2,6 +2,7 @@ import { CHARACTERS } from '../data/characters.js';
 import { PULL_COST, newOwned } from './save.js';
 import { MAX_AWAKEN } from './awaken.js';
 import { eventState } from './event.js';
+import { SPECIAL_BANNERS } from '../data/banners.js';
 import { EVENTS } from '../data/events.js';
 
 // ガチャ: 抽選と重複の処理(DOM に触れない)
@@ -23,7 +24,10 @@ export function banners(now = Date.now(), events = EVENTS) {
   const e = eventState(now, events);
   const limited = e?.phase === 'open' ? [{ id: 'limited', name: '限定ガチャ', pickup: e.ev.limited.ssr, srPickup: e.ev.limited.sr, srShare: e.ev.gacha.srShare,
     main: e.ev.limited.ssr, until: new Date(e.ends - 60 * 1000), ev: e.ev.id }] : [];
-  return [...limited, ...regularBanners(now)];
+  const special = SPECIAL_BANNERS
+    .filter(b => b.start <= now && now < b.end)
+    .map(b => ({ ...b, main: b.pickup, until: new Date(b.end - 60 * 1000) }));
+  return [...limited, ...special, ...regularBanners(now)];
 }
 function regularBanners(now) {
   const order = pickupOrder(), k = Math.floor((now - EPOCH) / (PICKUP_DAYS * DAY));
