@@ -5,9 +5,9 @@ import worker from '../worker.js';
 const origin = 'https://game.test';
 const url = origin + '/api/feedback';
 const env = { DISCORD_WEBHOOK: 'secret' };
-function post(data, config = env, from = origin) {
+function post(data, config = env, from = origin, extra = {}) {
   return worker.fetch(new Request(url, {
-    method: 'POST', headers: { Origin: from },
+    method: 'POST', headers: { ...(from ? { Origin: from } : {}), ...extra },
     body: typeof data === 'string' ? data : JSON.stringify(data),
   }), config);
 }
@@ -47,4 +47,12 @@ test('長い報告でも本文を残して1990文字以内に収め、メンシ�
 test('Discordのエラーは502', async t => {
   t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 500 }));
   assert.equal((await post({ text: 'a' })).status, 502);
+});
+
+test('Origin が無いブラウザ(iPhone など)は Referer で同じサイトか確かめる', async t => {
+  t.mock.method(globalThis, 'fetch', async () => new Response());
+  assert.equal((await post({ text: 'a' }, env, '', { Referer: origin + '/index.html' })).status, 204);
+  assert.equal((await post({ text: 'a' }, env, '', { Referer: 'https://other.test/' })).status, 403);
+  assert.equal((await post({ text: 'a' }, env, '', { Referer: 'not a url' })).status, 403);
+  assert.equal((await post({ text: 'a' }, env, 'https://other.test', { Referer: origin + '/' })).status, 403);
 });

@@ -1,6 +1,16 @@
 import { FEEDBACK_KINDS, TEXT_MAX } from './src/game/feedback.js';
 
 const reply = status => new Response(null, { status });
+// 断った理由を Cloudflare のログに残す(2026-12-20: iPhone から送っても届かず、理由が見えなかった)
+const refuse = (status, why) => { console.log('feedback refused', status, why); return reply(status); };
+
+// 同じサイトからの送信か。Origin が無いブラウザもあるので、そのときは Referer で確かめる
+function sameSite(request, origin) {
+  const from = request.headers.get('Origin');
+  if (from) return from === origin;
+  const referer = request.headers.get('Referer');
+  try { return !!referer && new URL(referer).origin === origin; } catch { return false; }
+}
 
 async function readPayload(request) {
   const bytes = new Uint8Array(8192);
@@ -32,16 +42,16 @@ export default {
     const url = new URL(request.url);
     if (url.pathname !== '/api/feedback') return env.ASSETS.fetch(request);
     if (request.method !== 'POST') return reply(405);
-    if (request.headers.get('Origin') !== url.origin) return reply(403);
+    if (!sameSite(request, url.origin)) return refuse(403, 'よそのサイトから');
 
     let data;
     try {
       data = await readPayload(request);
     } catch {
-      return reply(400);
+      return refuse(400, '読めない中身');
     }
-    if (typeof data?.text !== 'string' || !data.text.trim() || data.text.length > TEXT_MAX) return reply(400);
-    if (!env.DISCORD_WEBHOOK) return reply(503);
+    if (typeof data?.text !== 'string' || !data.text.trim() || data.text.length > TEXT_MAX) return refuse(400, '本文が無いか長すぎる');
+    if (!env.DISCORD_WEBHOOK) return refuse(503, 'DISCORD_WEBHOOK が無い');
 
     try {
       const response = await fetch(env.DISCORD_WEBHOOK, {
@@ -49,9 +59,9 @@ export default {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ content: format(data), allowed_mentions: { parse: [] } }),
       });
-      return reply(response.ok ? 204 : 502);
-    } catch {
-      return reply(502);
+      return response.ok ? reply(204) : refuse(502, 'Discord ' + response.status);
+    } catch (e) {
+      return refuse(502, 'Discord につながらない ' + e);
     }
   },
 };

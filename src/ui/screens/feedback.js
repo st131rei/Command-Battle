@@ -16,7 +16,7 @@ async function deliver(data, save, post) {
   return results.some(r => r.status === 'fulfilled');
 }
 
-export function bindFeedback({ input, send, msg, kinds, details, save = sendFeedback, post = fetch }) {
+export function bindFeedback({ input, send, msg, kinds, details, save = sendFeedback, post = (...a) => fetch(...a) }) {
   let kind = 'bug';
   let busy = false;
   let lastSentAt = -Infinity;
