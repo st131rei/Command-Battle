@@ -4,7 +4,7 @@ import { EVENTS, DAY, jst } from '../src/data/events.js';
 import { CHARACTERS } from '../src/data/characters.js';
 import {
   eventState, eventOf, normalizeEvents, evSave, bossFighter, bossHpLeft, medalsFor, settleAttempt,
-  missionStatus, claimMission, claimAll, exchangeItems, exchangeMax, exchange, countGachaPulls,
+  visibleMissions, visibleExchange, missionStatus, claimMission, claimAll, exchangeItems, exchangeMax, exchange, countGachaPulls,
 } from '../src/game/event.js';
 import { newSave, normalize, newOwned } from '../src/game/save.js';
 import { cosmeticsOf } from '../src/game/shop.js';
@@ -211,4 +211,14 @@ test('まとめて交換するときはメダルと残り回数の両方を守�
   const stone = exchangeItems(t, EV).find(x => x.id === 'x-kinpara-stone');
   assert.equal(exchangeMax(stone, evSave(t, EV).medals), 2);
   assert.equal(exchange(t, EV, stone.id, START, 3), t);
+});
+
+test('受取済みと交換上限の品だけを隠す', () => {
+  const save = rich(0);
+  Object.assign(save.events.w1, { attempts: 3, claimed: ['try-1'], bought: { 'x-kinpara': 1 } });
+  const missions = visibleMissions(save, EV);
+  assert.deepEqual(missions.slice(0, 2).map(m => [m.id, m.done]), [['try-3', true], ['try-5', false]]);
+  const items = visibleExchange(save, EV);
+  assert.deepEqual(items.map(x => x.id), EV.exchange.slice(1).map(x => x.id));
+  assert.equal(items.find(x => x.kind === 'candy').left, Infinity);
 });

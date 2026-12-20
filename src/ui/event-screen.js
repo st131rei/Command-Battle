@@ -1,7 +1,7 @@
 import { stonesOf } from '../game/awaken.js';
 import { CHARACTERS, displayName } from '../data/characters.js';
 import { COSMETICS } from '../data/cosmetics.js';
-import { eventState, evSave, bossFighter, bossHpLeft, missionStatus, claimMission, claimAll, exchangeItems, exchangeMax, exchange } from '../game/event.js';
+import { eventState, evSave, bossFighter, bossHpLeft, visibleMissions, claimMission, claimAll, visibleExchange, exchangeMax, exchange } from '../game/event.js';
 import { portrait } from './portrait.js';
 import { openModal } from './modal.js';
 import { $, el, amountEl } from './dom.js';
@@ -51,7 +51,7 @@ export function drawEvent({ getSave, setSave, audio, now = () => Date.now(), onC
     go.onclick = () => { audio?.playSe('se-decide'); onChallenge(ev); };
     row.append(go);
   }
-  const ready = missionStatus(save, ev).filter(m => m.done && !m.claimed).length;
+  const ready = visibleMissions(save, ev).filter(m => m.done).length;
   const ms = el('button', 'n-btn', 'ミッション');
   if (ready) ms.append(el('span', 'n-badge', String(ready)));
   ms.onclick = () => { audio?.playSe('se-tap'); openMissions(); };
@@ -69,17 +69,18 @@ export function drawEvent({ getSave, setSave, audio, now = () => Date.now(), onC
       { label: '閉じる', onClick: () => { redraw(); } },
     ], onClose: () => redraw() });
     function fill() {
-      const all = missionStatus(getSave(), ev);
+      const all = visibleMissions(getSave(), ev);
       list.replaceChildren(...all.map(m => {
-        const r = el('div', 'ev-m' + (m.claimed ? ' is-got' : m.done ? ' is-done' : ''));
+        const r = el('div', 'ev-m' + (m.done ? ' is-done' : ''));
         r.append(el('span', 'ev-mt', m.text), el('small', null, `${Math.min(m.progress, m.goal).toLocaleString('ja-JP')}/${m.goal.toLocaleString('ja-JP')}`), amountEl('span', 'ev-mr', rewardText(m.reward)));
-        const b = el('button', 'n-btn', m.claimed ? '受取済み' : '受け取る');
-        b.disabled = !m.done || m.claimed;
+        const b = el('button', 'n-btn', '受け取る');
+        b.disabled = !m.done;
         b.onclick = () => { if (!setSave(claimMission(getSave(), ev, m.id)).ok) return false; audio?.playSe('se-buff'); fill(); };
         r.append(b);
         return r;
       }));
-      handle.buttons[0].disabled = !all.some(m => m.done && !m.claimed);
+      if (!all.length) list.append('すべて受け取りました');
+      handle.buttons[0].disabled = !all.some(m => m.done);
     }
     fill();
   }
@@ -105,12 +106,12 @@ export function exchangeTab({ deepReady = false, getSave, setSave, audio, now = 
       head.append(amountEl('b', null, `${ev.medal.name} ${st.medals.toLocaleString('ja-JP')}`));
       if (e.phase === 'shop') head.append(el('small', null, 'イベントは終了しました'));
       const list = el('div', 'sh-ex-list');
-      for (const x of exchangeItems(getSave(), ev)) {
+      for (const x of visibleExchange(getSave(), ev)) {
         if (!deepReady && x.kind === 'drops') continue;
-        const r = el('div', 'sh-ex' + (x.left ? '' : ' none'));
+        const r = el('div', 'sh-ex');
         r.append(amountEl('span', 'sh-ex-nm', nameOf(x)), Number.isFinite(x.left) ? el('small', null, `残り ${x.left}/${x.limit}`) : '', amountEl('b', null, `メダル ${x.price}`));
-        const b = el('button', 'n-btn', x.left ? '交換' : '交換済み');
-        b.disabled = !x.left || st.medals < x.price;
+        const b = el('button', 'n-btn', '交換');
+        b.disabled = st.medals < x.price;
         b.onclick = () => {
           const max = exchangeMax(x, st.medals);
           const picker = exchangePicker(x, nameOf(x), getSave(), st.medals, max);
@@ -126,6 +127,7 @@ export function exchangeTab({ deepReady = false, getSave, setSave, audio, now = 
         r.append(b);
         list.append(r);
       }
+      if (!list.childElementCount) list.append('交換できるアイテムはありません');
       box.replaceChildren(head, list);
     },
   };

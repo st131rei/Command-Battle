@@ -141,6 +141,9 @@ export function exchangeItems(save, ev) {
   const st = evSave(save, ev);
   return ev.exchange.map(x => ({ ...x, left: Math.max(0, x.limit - (st.bought[x.id] || 0)) }));
 }
+export const visibleMissions = (save, ev) => missionStatus(save, ev).filter(m => !m.claimed);
+export const visibleExchange = (save, ev) => exchangeItems(save, ev).filter(x => x.left > 0);
+
 export const exchangeMax = (x, medals) => Math.min(x.left, Math.floor(medals / x.price));
 
 // 交換する。交換所が閉じている・メダル不足・上限なら同じ save
