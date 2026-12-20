@@ -17,6 +17,7 @@ OUT = ROOT / "ui-check"
 SIZES = [(844, 390), (667, 375), (932, 430)]
 IDS = ["nakata-ssr", "ogata-sr", "yamaguchi-sr", "usukura-sr"]
 SAVE = dict(v=1, stones=1000, roster={i: {} for i in IDS}, teams=[IDS[:3]], gifts=['bd-naoto-2026'],
+            loginBonus=dict(count=3, last='2099-01-01'),
             tower=dict(best=3, cleared=[1, 2, 3]), mpRefunded=True, awakenRefunded=True,
             cosmetics=dict(owned=['t-w1-breaker'], equip=dict(title='t-w1-breaker')))  # 称号: 上の帯の札が3行になる
 
@@ -40,6 +41,7 @@ ROUTES = [
     ("reenter", "home upgrade"),
     ("replace", "up-roster card deep menu-btn btn-data paste data-import ok back menu-close"),
     ("account", "account"),
+    ("login-bonus", "login-bonus"),
 ]
 BUTTONS = {
     **{i: f'[data-tab="{i}"]:visible' for i in 'upgrade gacha home shop arena'.split()},
@@ -145,6 +147,7 @@ Math.random = () => ((seed = (Math.imul(seed,1664525)+1013904223) >>> 0) / 42949
 Date.now = () => now;
 window.stepClock = () => now += 400;
 const save = SAVE_JSON;
+if (location.search === '?login-bonus') save.loginBonus.last = '';
 if (location.search === '?unformed') save.teams = [];
 localStorage.clear();
 localStorage.setItem('cb-save2', JSON.stringify(save));
@@ -166,6 +169,9 @@ def act(page, step, url):
     elif step == "invite":
         page.evaluate("location.hash='room=ABCD'")
         page.wait_for_selector("#lobby:visible")
+    elif step == "login-bonus":
+        page.goto(url + "?login-bonus")
+        page.wait_for_selector('.lb-day.today:nth-child(4) img[src="assets/ui/shard-64.png"]')
     elif step == "unformed":
         page.goto(url + "?unformed")
         page.wait_for_function("!!window.showAccount")
@@ -219,7 +225,9 @@ def run(browser, folder, url):
                 act(page, step, url)
                 state = page.evaluate(STATE)
                 name, = state["screen"]
-                if step == "hold" or route in ("gacha", "friendpop") and step in overlays:
+                if step == "login-bonus":
+                    name = step
+                elif step == "hold" or route in ("gacha", "friendpop") and step in overlays:
                     name = overlays[step]
                     page.wait_for_selector(dict(detail=".cd-overlay", confirm=".confirmation",
                                                 result="#gacha-result-ov", friend=".n-modal-box", unfriend=".confirmation")[name])
@@ -231,7 +239,7 @@ def run(browser, folder, url):
             except Exception:
                 print(route, step, page.evaluate(STATE), errors, page.locator("body").inner_text()[-300:])
                 raise
-    expected = set(page.locator("section.screen").evaluate_all("es=>es.map(e=>e.id)")) | set(overlays.values())
+    expected = set(page.locator("section.screen").evaluate_all("es=>es.map(e=>e.id)")) | set(overlays.values()) | {"login-bonus"}
     if seen != expected:
         raise ValueError(expected ^ seen)
     (folder / "nav.json").write_text(json.dumps(nav, ensure_ascii=False, indent=2), encoding="utf8")

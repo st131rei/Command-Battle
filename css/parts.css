@@ -127,6 +127,13 @@
 .n-modal-body { padding: var(--gap-l); overflow-y: auto; font-size: var(--fs-body); line-height: 1.6; }
 .n-modal-foot { display: flex; justify-content: center; gap: var(--gap-l); padding: var(--gap) var(--gap-l) var(--gap-l); flex-wrap: wrap; }
 .n-modal-foot .n-btn { min-width: 150px; }
+
+.lb-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; font-size:14px; }
+.lb-day { display:flex; flex-direction:column; align-items:center; gap:6px; padding:10px 0;
+  border:1px solid var(--c-line); border-radius:10px; background:rgba(255,255,255,.04); }
+.lb-day.done { opacity:.55; }
+.lb-day.today { color:#ffe495; border-color:#ffd564; background:rgba(255,197,51,.13);
+  box-shadow:0 0 10px rgba(255,197,51,.4), inset 0 0 8px rgba(255,197,51,.18); }
 @keyframes n-fade { from { opacity: 0; } }
 @keyframes n-pop { from { transform: scale(.94); opacity: 0; } }
 

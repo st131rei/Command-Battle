@@ -13,7 +13,9 @@ import { portrait, setCostumeSource } from './ui/portrait.js';
 import { icon } from './ui/icons.js';
 import { toast, closeModals, openModal, hasModal, onModalsClosed } from './ui/modal.js';
 import { activeTeam, fightersOf } from './game/teams.js';
-import { $, el } from './ui/dom.js';
+import { LOGIN_BONUS } from './data/login-bonus.js';
+import { dayKey, loginBonusToday, claimLoginBonus } from './game/login-bonus.js';
+import { $, el, amounts } from './ui/dom.js';
 import { createMatch } from './ui/match.js';
 import { bindEntrances } from './ui/entrances.js';
 import homeScreen from './ui/screens/home.js';
@@ -259,6 +261,34 @@ function refreshGifts() {
 }
 
 let invitePending = false;
+let bonusShownOn = '';
+function bonusAmounts(reward) {
+  const names = { stones: '星片', candy: '飴', shards: '聖晶' };
+  return Object.entries(reward).map(([key, value]) => names[key] + ' ' + value);
+}
+
+function showLoginBonus(today) {
+  const body = el('div', 'lb-days');
+  LOGIN_BONUS.forEach((reward, i) => {
+    const day = i + 1;
+    const cell = el('div', 'lb-day');
+    if (day < today.day) cell.classList.add('done');
+    if (day === today.day) cell.classList.add('today');
+    cell.append(el('strong', '', day + '日目'));
+    for (const text of bonusAmounts(reward)) cell.append(...amounts(text));
+    body.append(cell);
+  });
+  function receive() {
+    if (!canEdit() || save.v > SAVE_VERSION) return;
+    const result = claimLoginBonus(save, Date.now());
+    if (!result) return;
+    if (!setSave(result.save, true).ok) return false;
+    drawWallet();
+    toast(bonusAmounts(result.reward).join('、') + ' を受け取りました');
+  }
+  openModal({ title: 'ログインボーナス', body, actions: [{ label: '受け取る', primary: true, onClick: receive }] });
+}
+
 onModalsClosed(checkHome);
 function checkHome() {
   if (syncing || $('boot-title') || hasModal()) return;
@@ -281,6 +311,15 @@ function checkHome() {
       openModal({ title: 'プレゼントが届きました', body: after, actions: [{ label: '閉じる', primary: true }] });
     } });
     return;
+  }
+  const now = Date.now();
+  if (!$('home').hidden && canEdit() && save.v <= SAVE_VERSION && bonusShownOn !== dayKey(now)) {
+    const today = loginBonusToday(save, now);
+    if (today) {
+      bonusShownOn = dayKey(now);
+      showLoginBonus(today);
+      return;
+    }
   }
   if (invitePending) {
     invitePending = false;
