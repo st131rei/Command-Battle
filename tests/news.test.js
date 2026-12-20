@@ -59,12 +59,14 @@ test('お知らせ: メニューの更新に混ざっていたフレンドの読
   assert.equal(NEWS.find(n => n.id === '2026-12-15-friendfix').cat, 'fix');
 });
 
-test('お知らせの先頭はなおと誕生日ガチャで、過去のお知らせは順序を保つ', () => {
-  assert.equal(NEWS[0].id, '2026-12-20-bd-gacha');
-  assert.equal(NEWS[0].cat, 'event');
-  assert.equal(NEWS[1].id, '2026-12-20-bd-naoto');
+test('お知らせの先頭はショップの見た目の変更で、過去のお知らせは順序を保つ', () => {
+  assert.equal(NEWS[0].id, '2026-12-20-shop-tabs');
+  assert.equal(NEWS[0].cat, 'change');
+  assert.equal(NEWS[1].id, '2026-12-20-bd-gacha');
   assert.equal(NEWS[1].cat, 'event');
-  const past = NEWS.slice(2);
+  assert.equal(NEWS[2].id, '2026-12-20-bd-naoto');
+  assert.equal(NEWS[2].cat, 'event');
+  const past = NEWS.slice(3);
   assert.equal(past[0].id, '2026-12-20-google');
   assert.equal(past[0].cat, 'fix');
   assert.equal(past[1].id, '2026-12-20-feedback');
