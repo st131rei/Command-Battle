@@ -59,18 +59,19 @@ test('お知らせ: メニューの更新に混ざっていたフレンドの読
   assert.equal(NEWS.find(n => n.id === '2026-12-15-friendfix').cat, 'fix');
 });
 
-test('お知らせの先頭はログインボーナスで、過去のお知らせは順序を保つ', () => {
-  assert.equal(NEWS[0].id, '2026-12-21-login-bonus');
-  assert.equal(NEWS[0].cat, 'feature');
-  assert.equal(NEWS[1].id, '2026-12-20-candy-exchange');
-  assert.equal(NEWS[1].cat, 'event');
-  assert.equal(NEWS[2].id, '2026-12-20-shop-tabs');
-  assert.equal(NEWS[2].cat, 'change');
-  assert.equal(NEWS[3].id, '2026-12-20-bd-gacha');
-  assert.equal(NEWS[3].cat, 'event');
-  assert.equal(NEWS[4].id, '2026-12-20-bd-naoto');
-  assert.equal(NEWS[4].cat, 'event');
-  const past = NEWS.slice(5);
+test('お知らせはログインボーナスから前の順序を保つ', () => {
+  const L = NEWS.slice(NEWS.findIndex(n => n.id === '2026-12-21-login-bonus'));
+  assert.equal(L[0].id, '2026-12-21-login-bonus');
+  assert.equal(L[0].cat, 'feature');
+  assert.equal(L[1].id, '2026-12-20-candy-exchange');
+  assert.equal(L[1].cat, 'event');
+  assert.equal(L[2].id, '2026-12-20-shop-tabs');
+  assert.equal(L[2].cat, 'change');
+  assert.equal(L[3].id, '2026-12-20-bd-gacha');
+  assert.equal(L[3].cat, 'event');
+  assert.equal(L[4].id, '2026-12-20-bd-naoto');
+  assert.equal(L[4].cat, 'event');
+  const past = L.slice(5);
   assert.equal(past[0].id, '2026-12-20-google');
   assert.equal(past[0].cat, 'fix');
   assert.equal(past[1].id, '2026-12-20-feedback');
@@ -112,4 +113,9 @@ test('お知らせ: その次はセーブのクラウド化(新機能)、声の�
   assert.equal(N[3].cat, 'feature');
   assert.ok(N[3].body.some(t => t.includes('フレンド')));
   assert.equal(N[4].id, '2026-12-16-shopprice');
+});
+
+test('お知らせ: フレンドの称号の修正が先頭', () => {
+  assert.equal(NEWS[0].id, '2026-12-21-friend-title');
+  assert.equal(NEWS[0].cat, 'fix');
 });

@@ -62,7 +62,7 @@ FIREBASE_STUBS = {
         return ({
             me: { name: 'にょもも', code: 'ABCDEFGH' },
             a: { name: 'みずき', seen: Date.now(), last: Date.now(),
-                 pub: { icon: 'nakata-ssr', rank: 24, title: '挑戦者', comment: '対戦よろしく！' } },
+                 pub: { icon: 'nakata-ssr', rank: 24, title: 'ブレイクスルーの覇者たち', comment: '対戦よろしく！' } },
             b: { name: 'そら', seen: 0, last: Date.now() - 3 * 3600000,
                  pub: { icon: 'ogata-sr', rank: 15, comment: 'お気に入りの編成で遊んでいます' } },
             c: { name: 'かえで', seen: 0, pub: { icon: 'yamaguchi-sr', rank: 7 } },

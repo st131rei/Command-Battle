@@ -561,9 +561,11 @@
 .fr-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .fr-dot, .fr-on, .fr-cm { color: var(--c-text-sub); font-size: 12px; }
 .online .fr-dot, .online .fr-on { color: #4adf7a; }
-.fr-head .pf-badge { flex: none; width: clamp(130px, 30%, 200px); background: transparent; border: none; padding: 0; }
+.fr-head .pf-badge { flex: none; width: clamp(160px, 34%, 240px); background: transparent; border: none; padding: 0; }
 .fr-head .pf-bt { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--gap); min-width: 0; }
-.fr-head .pf-bt b { grid-column: 1 / -1; font-size: var(--fs-body); }
+.fr-head .pf-bt b, .fr-head .pf-bt .pf-title { grid-column: 1 / -1; }
+.fr-head .pf-bt b { font-size: var(--fs-body); }
+.fr-head .pf-bt > * { line-height: 1.25; }
 .fr-head .pf-bt > *, .fr-cm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fr-on { flex: none; width: 5.5em; }
 .n-modal-box .pf-badge { align-self: flex-start; width: fit-content; }

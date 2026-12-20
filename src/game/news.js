@@ -5,6 +5,8 @@ export const NEWS_CATS = { feature: '新機能', event: '開催情報', fix: '�
 export const newsOf = (news, cat) => (cat === 'all' ? news : news.filter(n => n.cat === cat));
 
 export const NEWS = [
+  { id: '2026-12-21-friend-title', date: '2026-12-21', cat: 'fix', title: 'フレンドの称号が見えないのを直しました',
+    body: ['フレンドの一覧で、称号が途中で切れていたのを直しました。'] },
   { id: '2026-12-21-login-bonus', date: '2026-12-21', cat: 'feature', title: 'ログインボーナスを始めました',
     body: ['毎日はじめてホームを開くと、ログインボーナスを受け取れます。', '7日目は星片500と聖晶20です。休んでも続きから進みます。'] },
   { id: '2026-12-20-candy-exchange', date: '2026-12-20', cat: 'event', title: '交換所に飴を追加しました',
