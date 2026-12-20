@@ -19,7 +19,7 @@ function setup() {
   const team = ['naoto-ssr-bd', 'ogata-ssr', 'sugai-ssr'].map(charId => ({ charId, stats: CHARACTERS[charId].base }));
   const state = createBattle(team, team);
   const [u, ally, other, enemy] = state.units;
-  u.gauge = 200;
+  u.gauge = u.gaugeMax;
   return { state, events: [], rng, u, ally, other, enemy };
 }
 
@@ -44,19 +44,20 @@ test('プレゼントは弱体を残し、同じ能力の強化も残りター�
   assert.deepEqual(u.mods, [buff, buff, speed]);
 });
 
-test('ピクルスケーキで全員のHP5%とMP10が回復', () => {
+test('ピクルスケーキで全員のHP10%とMP10が回復', () => {
   const ctx = setup();
   assert.equal(ctx.u.stats.mp, 50);   // 元の値 100 × mpScale
   for (const a of ctx.state.units.slice(0, 3)) a.hp = a.mp = 1;
   applySkill(ctx, ctx.u, skillsOf(ctx.u)[1], null);
   for (const a of ctx.state.units.slice(0, 3)) {
-    assert.equal(a.hp, 1 + Math.round(a.stats.hp * 0.05));
+    assert.equal(a.hp, 1 + Math.round(a.stats.hp * 0.10));
     assert.equal(a.mp, 11);
   }
 });
 
 test('蘇生は戦闘不能の味方が必要。選んだ1人だけ復活し、そのターンは行動しない', () => {
   const { state, u, ally, other } = setup();
+  assert.equal(u.gaugeMax, 150);
   const p = createPicker(state, 'A');
   assert.equal(canUseSkill(u, 3, state), false);
   assert.equal(skillOptions(state, p)[3].enabled, false);
@@ -73,7 +74,7 @@ test('蘇生は戦闘不能の味方が必要。選んだ1人だけ復活し、�
 
 test('ゲストの蘇生コマンドは受信検査と正規化を通る', () => {
   const { state, enemy } = setup();
-  enemy.gauge = 200;
+  enemy.gauge = enemy.gaugeMax;
   Object.assign(state.units[5], { alive: false, hp: 0 });
   const msg = JSON.parse(JSON.stringify(guestCommands(state, { B0: { skill: 3, target: 'B2' } })));
   assert.ok(validMessage(msg));

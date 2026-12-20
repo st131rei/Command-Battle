@@ -27341,7 +27341,7 @@
      "spd": 85,
      "foc": 60
     },
-    "autoPower": 1204,
+    "autoPower": 971,
     "zeroStats": {
      "hp": 520,
      "mp": 50,
@@ -27350,7 +27350,7 @@
      "spd": 85,
      "foc": 60
     },
-    "zeroPower": 1204
+    "zeroPower": 971
    },
    {
     "level": 1,
@@ -27371,7 +27371,7 @@
      "spd": 91,
      "foc": 64
     },
-    "autoPower": 1231,
+    "autoPower": 998,
     "zeroStats": {
      "hp": 554,
      "mp": 53,
@@ -27380,7 +27380,7 @@
      "spd": 91,
      "foc": 64
     },
-    "zeroPower": 1231
+    "zeroPower": 998
    },
    {
     "level": 1,
@@ -27401,7 +27401,7 @@
      "spd": 96,
      "foc": 68
     },
-    "autoPower": 1257,
+    "autoPower": 1024,
     "zeroStats": {
      "hp": 588,
      "mp": 56,
@@ -27410,7 +27410,7 @@
      "spd": 96,
      "foc": 68
     },
-    "zeroPower": 1257
+    "zeroPower": 1024
    },
    {
     "level": 1,
@@ -27431,7 +27431,7 @@
      "spd": 102,
      "foc": 72
     },
-    "autoPower": 1284,
+    "autoPower": 1051,
     "zeroStats": {
      "hp": 621,
      "mp": 60,
@@ -27440,7 +27440,7 @@
      "spd": 102,
      "foc": 72
     },
-    "zeroPower": 1284
+    "zeroPower": 1051
    },
    {
     "level": 1,
@@ -27461,7 +27461,7 @@
      "spd": 107,
      "foc": 76
     },
-    "autoPower": 1310,
+    "autoPower": 1077,
     "zeroStats": {
      "hp": 655,
      "mp": 63,
@@ -27470,7 +27470,7 @@
      "spd": 107,
      "foc": 76
     },
-    "zeroPower": 1310
+    "zeroPower": 1077
    },
    {
     "level": 1,
@@ -27491,7 +27491,7 @@
      "spd": 113,
      "foc": 80
     },
-    "autoPower": 1337,
+    "autoPower": 1104,
     "zeroStats": {
      "hp": 689,
      "mp": 66,
@@ -27500,7 +27500,7 @@
      "spd": 113,
      "foc": 80
     },
-    "zeroPower": 1337
+    "zeroPower": 1104
    },
    {
     "level": 2,
@@ -27521,7 +27521,7 @@
      "spd": 85,
      "foc": 60
     },
-    "autoPower": 1213,
+    "autoPower": 980,
     "zeroStats": {
      "hp": 520,
      "mp": 50,
@@ -27530,7 +27530,7 @@
      "spd": 85,
      "foc": 60
     },
-    "zeroPower": 1204
+    "zeroPower": 971
    },
    {
     "level": 2,
@@ -27551,7 +27551,7 @@
      "spd": 91,
      "foc": 64
     },
-    "autoPower": 1240,
+    "autoPower": 1007,
     "zeroStats": {
      "hp": 554,
      "mp": 53,
@@ -27560,7 +27560,7 @@
      "spd": 91,
      "foc": 64
     },
-    "zeroPower": 1231
+    "zeroPower": 998
    },
    {
     "level": 2,
@@ -27581,7 +27581,7 @@
      "spd": 96,
      "foc": 68
     },
-    "autoPower": 1266,
+    "autoPower": 1033,
     "zeroStats": {
      "hp": 588,
      "mp": 56,
@@ -27590,7 +27590,7 @@
      "spd": 96,
      "foc": 68
     },
-    "zeroPower": 1257
+    "zeroPower": 1024
    },
    {
     "level": 2,
@@ -27611,7 +27611,7 @@
      "spd": 102,
      "foc": 72
     },
-    "autoPower": 1295,
+    "autoPower": 1062,
     "zeroStats": {
      "hp": 621,
      "mp": 60,
@@ -27620,7 +27620,7 @@
      "spd": 102,
      "foc": 72
     },
-    "zeroPower": 1284
+    "zeroPower": 1051
    },
    {
     "level": 2,
@@ -27641,7 +27641,7 @@
      "spd": 107,
      "foc": 76
     },
-    "autoPower": 1320,
+    "autoPower": 1087,
     "zeroStats": {
      "hp": 655,
      "mp": 63,
@@ -27650,7 +27650,7 @@
      "spd": 107,
      "foc": 76
     },
-    "zeroPower": 1310
+    "zeroPower": 1077
    },
    {
     "level": 2,
@@ -27671,7 +27671,7 @@
      "spd": 113,
      "foc": 80
     },
-    "autoPower": 1348,
+    "autoPower": 1115,
     "zeroStats": {
      "hp": 689,
      "mp": 66,
@@ -27680,7 +27680,7 @@
      "spd": 113,
      "foc": 80
     },
-    "zeroPower": 1337
+    "zeroPower": 1104
    },
    {
     "level": 10,
@@ -27701,7 +27701,7 @@
      "spd": 89,
      "foc": 68
     },
-    "autoPower": 1265,
+    "autoPower": 1032,
     "zeroStats": {
      "hp": 520,
      "mp": 50,
@@ -27710,7 +27710,7 @@
      "spd": 85,
      "foc": 60
     },
-    "zeroPower": 1204
+    "zeroPower": 971
    },
    {
     "level": 10,
@@ -27731,7 +27731,7 @@
      "spd": 95,
      "foc": 72
     },
-    "autoPower": 1296,
+    "autoPower": 1063,
     "zeroStats": {
      "hp": 554,
      "mp": 53,
@@ -27740,7 +27740,7 @@
      "spd": 91,
      "foc": 64
     },
-    "zeroPower": 1231
+    "zeroPower": 998
    },
    {
     "level": 10,
@@ -27761,7 +27761,7 @@
      "spd": 101,
      "foc": 77
     },
-    "autoPower": 1326,
+    "autoPower": 1093,
     "zeroStats": {
      "hp": 588,
      "mp": 56,
@@ -27770,7 +27770,7 @@
      "spd": 96,
      "foc": 68
     },
-    "zeroPower": 1257
+    "zeroPower": 1024
    },
    {
     "level": 10,
@@ -27791,7 +27791,7 @@
      "spd": 106,
      "foc": 81
     },
-    "autoPower": 1357,
+    "autoPower": 1124,
     "zeroStats": {
      "hp": 621,
      "mp": 60,
@@ -27800,7 +27800,7 @@
      "spd": 102,
      "foc": 72
     },
-    "zeroPower": 1284
+    "zeroPower": 1051
    },
    {
     "level": 10,
@@ -27821,7 +27821,7 @@
      "spd": 112,
      "foc": 86
     },
-    "autoPower": 1387,
+    "autoPower": 1154,
     "zeroStats": {
      "hp": 655,
      "mp": 63,
@@ -27830,7 +27830,7 @@
      "spd": 107,
      "foc": 76
     },
-    "zeroPower": 1310
+    "zeroPower": 1077
    },
    {
     "level": 10,
@@ -27851,7 +27851,7 @@
      "spd": 118,
      "foc": 90
     },
-    "autoPower": 1417,
+    "autoPower": 1184,
     "zeroStats": {
      "hp": 689,
      "mp": 66,
@@ -27860,7 +27860,7 @@
      "spd": 113,
      "foc": 80
     },
-    "zeroPower": 1337
+    "zeroPower": 1104
    },
    {
     "level": 25,
@@ -27881,7 +27881,7 @@
      "spd": 97,
      "foc": 84
     },
-    "autoPower": 1363,
+    "autoPower": 1130,
     "zeroStats": {
      "hp": 520,
      "mp": 50,
@@ -27890,7 +27890,7 @@
      "spd": 85,
      "foc": 60
     },
-    "zeroPower": 1204
+    "zeroPower": 971
    },
    {
     "level": 25,
@@ -27911,7 +27911,7 @@
      "spd": 103,
      "foc": 89
     },
-    "autoPower": 1400,
+    "autoPower": 1167,
     "zeroStats": {
      "hp": 554,
      "mp": 53,
@@ -27920,7 +27920,7 @@
      "spd": 91,
      "foc": 64
     },
-    "zeroPower": 1231
+    "zeroPower": 998
    },
    {
     "level": 25,
@@ -27941,7 +27941,7 @@
      "spd": 110,
      "foc": 95
     },
-    "autoPower": 1436,
+    "autoPower": 1203,
     "zeroStats": {
      "hp": 588,
      "mp": 56,
@@ -27950,7 +27950,7 @@
      "spd": 96,
      "foc": 68
     },
-    "zeroPower": 1257
+    "zeroPower": 1024
    },
    {
     "level": 25,
@@ -27971,7 +27971,7 @@
      "spd": 116,
      "foc": 100
     },
-    "autoPower": 1473,
+    "autoPower": 1240,
     "zeroStats": {
      "hp": 621,
      "mp": 60,
@@ -27980,7 +27980,7 @@
      "spd": 102,
      "foc": 72
     },
-    "zeroPower": 1284
+    "zeroPower": 1051
    },
    {
     "level": 25,
@@ -28001,7 +28001,7 @@
      "spd": 122,
      "foc": 106
     },
-    "autoPower": 1511,
+    "autoPower": 1278,
     "zeroStats": {
      "hp": 655,
      "mp": 63,
@@ -28010,7 +28010,7 @@
      "spd": 107,
      "foc": 76
     },
-    "zeroPower": 1310
+    "zeroPower": 1077
    },
    {
     "level": 25,
@@ -28031,7 +28031,7 @@
      "spd": 129,
      "foc": 111
     },
-    "autoPower": 1546,
+    "autoPower": 1313,
     "zeroStats": {
      "hp": 689,
      "mp": 66,
@@ -28040,7 +28040,7 @@
      "spd": 113,
      "foc": 80
     },
-    "zeroPower": 1337
+    "zeroPower": 1104
    },
    {
     "level": 49,
@@ -28061,7 +28061,7 @@
      "spd": 111,
      "foc": 112
     },
-    "autoPower": 1505,
+    "autoPower": 1272,
     "zeroStats": {
      "hp": 520,
      "mp": 50,
@@ -28070,7 +28070,7 @@
      "spd": 85,
      "foc": 60
     },
-    "zeroPower": 1204
+    "zeroPower": 971
    },
    {
     "level": 49,
@@ -28091,7 +28091,7 @@
      "spd": 118,
      "foc": 119
     },
-    "autoPower": 1550,
+    "autoPower": 1317,
     "zeroStats": {
      "hp": 554,
      "mp": 53,
@@ -28100,7 +28100,7 @@
      "spd": 91,
      "foc": 64
     },
-    "zeroPower": 1231
+    "zeroPower": 998
    },
    {
     "level": 49,
@@ -28121,7 +28121,7 @@
      "spd": 125,
      "foc": 127
     },
-    "autoPower": 1597,
+    "autoPower": 1364,
     "zeroStats": {
      "hp": 588,
      "mp": 56,
@@ -28130,7 +28130,7 @@
      "spd": 96,
      "foc": 68
     },
-    "zeroPower": 1257
+    "zeroPower": 1024
    },
    {
     "level": 49,
@@ -28151,7 +28151,7 @@
      "spd": 133,
      "foc": 134
     },
-    "autoPower": 1642,
+    "autoPower": 1409,
     "zeroStats": {
      "hp": 621,
      "mp": 60,
@@ -28160,7 +28160,7 @@
      "spd": 102,
      "foc": 72
     },
-    "zeroPower": 1284
+    "zeroPower": 1051
    },
    {
     "level": 49,
@@ -28181,7 +28181,7 @@
      "spd": 140,
      "foc": 141
     },
-    "autoPower": 1688,
+    "autoPower": 1455,
     "zeroStats": {
      "hp": 655,
      "mp": 63,
@@ -28190,7 +28190,7 @@
      "spd": 107,
      "foc": 76
     },
-    "zeroPower": 1310
+    "zeroPower": 1077
    },
    {
     "level": 49,
@@ -28211,7 +28211,7 @@
      "spd": 147,
      "foc": 148
     },
-    "autoPower": 1735,
+    "autoPower": 1502,
     "zeroStats": {
      "hp": 689,
      "mp": 66,
@@ -28220,7 +28220,7 @@
      "spd": 113,
      "foc": 80
     },
-    "zeroPower": 1337
+    "zeroPower": 1104
    },
    {
     "level": 50,
@@ -28241,7 +28241,7 @@
      "spd": 113,
      "foc": 116
     },
-    "autoPower": 1508,
+    "autoPower": 1275,
     "zeroStats": {
      "hp": 520,
      "mp": 50,
@@ -28250,7 +28250,7 @@
      "spd": 85,
      "foc": 60
     },
-    "zeroPower": 1204
+    "zeroPower": 971
    },
    {
     "level": 50,
@@ -28271,7 +28271,7 @@
      "spd": 120,
      "foc": 124
     },
-    "autoPower": 1554,
+    "autoPower": 1321,
     "zeroStats": {
      "hp": 554,
      "mp": 53,
@@ -28280,7 +28280,7 @@
      "spd": 91,
      "foc": 64
     },
-    "zeroPower": 1231
+    "zeroPower": 998
    },
    {
     "level": 50,
@@ -28301,7 +28301,7 @@
      "spd": 128,
      "foc": 131
     },
-    "autoPower": 1600,
+    "autoPower": 1367,
     "zeroStats": {
      "hp": 588,
      "mp": 56,
@@ -28310,7 +28310,7 @@
      "spd": 96,
      "foc": 68
     },
-    "zeroPower": 1257
+    "zeroPower": 1024
    },
    {
     "level": 50,
@@ -28331,7 +28331,7 @@
      "spd": 135,
      "foc": 139
     },
-    "autoPower": 1646,
+    "autoPower": 1413,
     "zeroStats": {
      "hp": 621,
      "mp": 60,
@@ -28340,7 +28340,7 @@
      "spd": 102,
      "foc": 72
     },
-    "zeroPower": 1284
+    "zeroPower": 1051
    },
    {
     "level": 50,
@@ -28361,7 +28361,7 @@
      "spd": 142,
      "foc": 146
     },
-    "autoPower": 1692,
+    "autoPower": 1459,
     "zeroStats": {
      "hp": 655,
      "mp": 63,
@@ -28370,7 +28370,7 @@
      "spd": 107,
      "foc": 76
     },
-    "zeroPower": 1310
+    "zeroPower": 1077
    },
    {
     "level": 50,
@@ -28391,7 +28391,7 @@
      "spd": 150,
      "foc": 154
     },
-    "autoPower": 1739,
+    "autoPower": 1506,
     "zeroStats": {
      "hp": 689,
      "mp": 66,
@@ -28400,7 +28400,7 @@
      "spd": 113,
      "foc": 80
     },
-    "zeroPower": 1337
+    "zeroPower": 1104
    }
   ],
   "over": {
@@ -28420,9 +28420,9 @@
     "spd": 96,
     "foc": 68
    },
-   "power": 1341
+   "power": 1108
   },
-  "basePower": 1204
+  "basePower": 971
  },
  "sugai-ssr-w1": {
   "rank": "SSR",

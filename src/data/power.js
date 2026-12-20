@@ -24,7 +24,7 @@ export const CHAR_RATING = {
   // 限定キャラ(2026-12-16): 自動対戦の勝率(55.4%・34.3%)から近いキャラに合わせた仮の値。power-calibrate.mjs を回したら置き換わる
   "sugai-ssr-w1": 80,
   "kinpara-sr-w1": -185,
-  "naoto-ssr-bd": 204, // 暫定で恒常なおと SSR と同じ目盛り
+  "naoto-ssr-bd": -29, // 自動対戦(2026-12-20、ゲージ150・ケーキ10%)で測った値
 };
 // ステータス1あたりの値
 export const STAT_VALUE = {
