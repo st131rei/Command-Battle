@@ -141,18 +141,21 @@ export function exchangeItems(save, ev) {
   const st = evSave(save, ev);
   return ev.exchange.map(x => ({ ...x, left: Math.max(0, x.limit - (st.bought[x.id] || 0)) }));
 }
+export const exchangeMax = (x, medals) => Math.min(x.left, Math.floor(medals / x.price));
+
 // 交換する。交換所が閉じている・メダル不足・上限なら同じ save
-export function exchange(save, ev, id, now) {
+export function exchange(save, ev, id, now, count = 1) {
   if (!phaseOf(ev, now)) return save;
   const x = exchangeItems(save, ev).find(i => i.id === id);
   const st = evSave(save, ev);
-  if (!x || x.left <= 0 || st.medals < x.price) return save;
-  let s = putEv(save, ev, { ...st, medals: st.medals - x.price, bought: { ...st.bought, [id]: (st.bought[id] || 0) + 1 } });
+  if (!x || !Number.isSafeInteger(count) || count < 1 || count > exchangeMax(x, st.medals)) return save;
+  let s = putEv(save, ev, { ...st, medals: st.medals - x.price * count, bought: { ...st.bought, [id]: (st.bought[id] || 0) + count } });
   if (x.kind === 'char') s = grantCharacter(s, x.target);
-  else if (x.kind === 'stone') s = addStone(s, x.target, 1);
-  else if (x.kind === 'stones') s = { ...s, stones: s.stones + x.amount };
-  else if (x.kind === 'shards') s = { ...s, shards: (s.shards || 0) + x.amount };
-  else if (x.kind === 'drops') s = { ...s, drops: (s.drops || 0) + x.amount };
+  else if (x.kind === 'stone') s = addStone(s, x.target, count);
+  else if (x.kind === 'candy') s = { ...s, candy: (s.candy || 0) + x.amount * count };
+  else if (x.kind === 'stones') s = { ...s, stones: s.stones + x.amount * count };
+  else if (x.kind === 'shards') s = { ...s, shards: (s.shards || 0) + x.amount * count };
+  else if (x.kind === 'drops') s = { ...s, drops: (s.drops || 0) + x.amount * count };
   else if (x.kind === 'cosmetic') s = grantCosmetic(s, x.target);
   return s;
 }

@@ -5,6 +5,8 @@ export const NEWS_CATS = { feature: '新機能', event: '開催情報', fix: '�
 export const newsOf = (news, cat) => (cat === 'all' ? news : news.filter(n => n.cat === cat));
 
 export const NEWS = [
+  { id: '2026-12-20-candy-exchange', date: '2026-12-20', cat: 'event', title: '交換所に飴を追加しました',
+    body: ['ウィンターカップの交換所で、メダル1枚を飴1個と交換できるようになりました。何個でも交換できます。', '交換所で、交換する数を選べるようにしました。'] },
   { id: '2026-12-20-shop-tabs', date: '2026-12-20', cat: 'change', title: 'ショップの見た目を変えました', body: ['ショップの種類のボタンを左に縦に並べました。'] },
   { id: '2026-12-20-bd-gacha', date: '2026-12-20', cat: 'event', title: 'なおと誕生日ガチャ', body: [
     '12月22日まで、なおと誕生日ガチャを開催します。',

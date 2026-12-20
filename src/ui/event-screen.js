@@ -1,6 +1,7 @@
+import { stonesOf } from '../game/awaken.js';
 import { CHARACTERS, displayName } from '../data/characters.js';
 import { COSMETICS } from '../data/cosmetics.js';
-import { eventState, evSave, bossFighter, bossHpLeft, missionStatus, claimMission, claimAll, exchangeItems, exchange } from '../game/event.js';
+import { eventState, evSave, bossFighter, bossHpLeft, missionStatus, claimMission, claimAll, exchangeItems, exchangeMax, exchange } from '../game/event.js';
 import { portrait } from './portrait.js';
 import { openModal } from './modal.js';
 import { $, el, amountEl } from './dom.js';
@@ -94,7 +95,7 @@ export function exchangeTab({ deepReady = false, getSave, setSave, audio, now = 
     if (x.kind === 'char') return `${displayName(CHARACTERS[x.target])}(${CHARACTERS[x.target].rank})`;
     if (x.kind === 'stone') return `${displayName(CHARACTERS[x.target])}の覚醒石`;
     if (x.kind === 'cosmetic') return `${{ title: '称号', bg: '背景', mat: 'プレイマット' }[COSMETICS[x.target].kind]}「${COSMETICS[x.target].name}」`;
-    return { stones: `星片 ${x.amount}`, shards: `聖晶 ${x.amount}`, drops: `深層の雫 ${x.amount}` }[x.kind];
+    return { candy: `飴 ${x.amount}`, stones: `星片 ${x.amount}`, shards: `聖晶 ${x.amount}`, drops: `深層の雫 ${x.amount}` }[x.kind];
   };
   return {
     id: 'exchange', name: '交換所',
@@ -107,13 +108,15 @@ export function exchangeTab({ deepReady = false, getSave, setSave, audio, now = 
       for (const x of exchangeItems(getSave(), ev)) {
         if (!deepReady && x.kind === 'drops') continue;
         const r = el('div', 'sh-ex' + (x.left ? '' : ' none'));
-        r.append(amountEl('span', 'sh-ex-nm', nameOf(x)), el('small', null, `残り ${x.left}/${x.limit}`), amountEl('b', null, `メダル ${x.price}`));
+        r.append(amountEl('span', 'sh-ex-nm', nameOf(x)), Number.isFinite(x.left) ? el('small', null, `残り ${x.left}/${x.limit}`) : '', amountEl('b', null, `メダル ${x.price}`));
         const b = el('button', 'n-btn', x.left ? '交換' : '交換済み');
         b.disabled = !x.left || st.medals < x.price;
         b.onclick = () => {
-          openModal({ title: '交換所', body: amountEl('p', null, `${nameOf(x)} を ${ev.medal.name} ${x.price} で交換しますか？`), actions: [
+          const max = exchangeMax(x, st.medals);
+          const picker = exchangePicker(x, nameOf(x), getSave(), st.medals, max);
+          openModal({ title: '交換所', body: picker.body, actions: [
             { label: '交換する', primary: true, onClick: () => {
-              const next = exchange(getSave(), ev, x.id, now());
+              const next = exchange(getSave(), ev, x.id, now(), picker.count());
               if (next !== getSave()) { if (!setSave(next).ok) return false; audio?.playSe('se-buff'); }
               rerender();
             } },
@@ -126,4 +129,70 @@ export function exchangeTab({ deepReady = false, getSave, setSave, audio, now = 
       box.replaceChildren(head, list);
     },
   };
+}
+
+function exchangePicker(x, name, save, medals, max) {
+  const body = el('div', 'ex-picker');
+  const item = el('div', 'ex-item');
+  if (x.kind === 'char' || x.kind === 'stone') {
+    item.append(portrait({ ...CHARACTERS[x.target], charId: x.target }, 'face'));
+  } else if (x.kind === 'cosmetic') {
+    const c = COSMETICS[x.target];
+    const sample = el('div', 'sh-sample' + (c.kind === 'title' ? ' title' : ''));
+    if (c.kind === 'title') sample.textContent = c.text;
+    else sample.style.background = c.css;
+    item.append(sample);
+  }
+  const label = amountEl('b', null, name);
+  const icon = label.querySelector('img');
+  if (icon) {
+    item.append(icon);
+    label.textContent = name;
+  }
+  item.append(label);
+  const controls = el('div', 'ex-controls');
+  const [reset, minus, plus, all] = ['リセット', '−', '+', '最大'].map(label => el('button', 'n-btn', label));
+  const value = el('b');
+  controls.append(reset, minus, value, plus, all);
+  body.append(el('div', null, '以下のアイテムを交換しますか?'), item, controls);
+
+  let count = 1;
+  function balance(label, before, delta) {
+    const row = el('div', 'ex-balance');
+    const after = el('b');
+    row.append(label, el('span', null, before.toLocaleString('ja-JP')), '▶', after);
+    body.append(row);
+    return () => { after.textContent = (before + delta * count).toLocaleString('ja-JP'); };
+  }
+  const owned = x.kind === 'stone' ? balance('所持数', stonesOf(save, x.target), 1)
+    : x.amount ? balance('所持数', save[x.kind] || 0, x.amount) : null;
+  const cost = balance('メダル', medals, -x.price);
+  function select(n) {
+    count = Math.max(1, Math.min(max, n));
+    value.textContent = `${count} / ${max}`;
+    reset.disabled = minus.disabled = count === 1;
+    all.disabled = plus.disabled = count === max;
+    owned?.();
+    cost();
+  }
+  reset.onclick = () => select(1);
+  all.onclick = () => select(max);
+  for (const [button, step] of [[minus, -1], [plus, 1]]) {
+    let timer, repeated;
+    button.onpointerdown = e => {
+      if (e.button !== 0 || !e.isPrimary) return;
+      button.setPointerCapture(e.pointerId);
+      repeated = false;
+      timer = setTimeout(function repeat() {
+        if (!button.isConnected || button.disabled) return;
+        repeated = true;
+        select(count + step);
+        timer = setTimeout(repeat, 85);
+      }, 400);
+    };
+    button.onlostpointercapture = () => clearTimeout(timer);
+    button.onclick = e => { if (!repeated || !e.detail) select(count + step); };
+  }
+  select(1);
+  return { body, count: () => count };
 }

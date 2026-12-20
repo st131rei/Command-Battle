@@ -26,7 +26,7 @@ export const EVENTS = [{
     { id: 'ltd-10', kind: 'withLimited', goal: 10, reward: { medals: 100 } },
     { id: 'gacha-10', kind: 'gachaPulls', goal: 10, reward: { cosmetic: 't-w1-entry' } },
   ],
-  // 交換所: kind = char(本体。持っていれば覚醒石)・stone(覚醒石)・stones(星片)・drops(深層の雫。DEEP_READY のときだけ出す)・shards(聖晶)・cosmetic
+  // 交換所: kind = char(本体。持っていれば覚醒石)・stone(覚醒石)・stones(星片)・drops(深層の雫。DEEP_READY のときだけ出す)・shards(聖晶)・candy(飴)・cosmetic
   exchange: [
     { id: 'x-kinpara', kind: 'char', target: 'kinpara-sr-w1', price: 300, limit: 1 },
     { id: 'x-kinpara-stone', kind: 'stone', target: 'kinpara-sr-w1', price: 150, limit: 9 },
@@ -38,5 +38,6 @@ export const EVENTS = [{
     { id: 'x-drops', kind: 'drops', amount: 1, price: 300, limit: 3 },
     { id: 'x-stones', kind: 'stones', amount: 100, price: 40, limit: 20 },
     { id: 'x-shards', kind: 'shards', amount: 10, price: 50, limit: 10 },
+    { id: 'x-candy', kind: 'candy', amount: 1, price: 1, limit: Infinity },
   ],
 }];

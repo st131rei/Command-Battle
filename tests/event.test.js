@@ -4,7 +4,7 @@ import { EVENTS, DAY, jst } from '../src/data/events.js';
 import { CHARACTERS } from '../src/data/characters.js';
 import {
   eventState, eventOf, normalizeEvents, evSave, bossFighter, bossHpLeft, medalsFor, settleAttempt,
-  missionStatus, claimMission, claimAll, exchangeItems, exchange, countGachaPulls,
+  missionStatus, claimMission, claimAll, exchangeItems, exchangeMax, exchange, countGachaPulls,
 } from '../src/game/event.js';
 import { newSave, normalize, newOwned } from '../src/game/save.js';
 import { cosmeticsOf } from '../src/game/shop.js';
@@ -180,4 +180,35 @@ test('レビュー: すぐ降参(ダメージ 0・撃破なし)は挑戦の回�
   const r2 = settleAttempt(s0, EV, { damage: 10, killed: false, ids: ['sugai-ssr-w1'] });
   assert.equal(evSave(r2.save, EV).attempts, 1);
   assert.equal(evSave(r2.save, EV).withLimited, 1);
+});
+
+test('飴はメダルの数まで交換でき、交換後も上限なし', () => {
+  const s = { ...rich(83), candy: 7 };
+  const candy = save => exchangeItems(save, EV).find(x => x.id === 'x-candy');
+  assert.equal(exchangeMax(candy(s), 83), 83);
+  for (const n of [0, -1, 1.5, NaN, Infinity, 84]) {
+    assert.equal(exchange(s, EV, 'x-candy', START, n), s);
+  }
+  assert.equal(exchange(s, EV, 'x-candy', START + 8 * DAY, 2), s);
+  const next = exchange(s, EV, 'x-candy', START, 83);
+  assert.equal(s.candy, 7);
+  assert.equal(next.candy, 90);
+  assert.equal(evSave(next, EV).medals, 0);
+  assert.equal(candy(next).left, Infinity);
+  assert.equal(exchange(next, EV, 'x-candy', START), next);
+});
+
+test('まとめて交換するときはメダルと残り回数の両方を守る', () => {
+  const s = rich(119);
+  const item = exchangeItems(s, EV).find(x => x.id === 'x-stones');
+  assert.equal(exchangeMax(item, 119), 2);
+  assert.equal(exchange(s, EV, item.id, START, 3), s);
+  const next = exchange(s, EV, item.id, START, 2);
+  assert.equal(next.stones, s.stones + 200);
+  assert.equal(evSave(next, EV).medals, 39);
+  const t = exchange(rich(), EV, 'x-kinpara-stone', START, 7);
+  assert.equal(t.awakenStones['kinpara-sr-w1'], 7);
+  const stone = exchangeItems(t, EV).find(x => x.id === 'x-kinpara-stone');
+  assert.equal(exchangeMax(stone, evSave(t, EV).medals), 2);
+  assert.equal(exchange(t, EV, stone.id, START, 3), t);
 });
