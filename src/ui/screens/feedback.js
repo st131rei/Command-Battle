@@ -2,9 +2,12 @@ import { $ } from '../dom.js';
 import { buildFeedback, canSend, COOLDOWN_MS, FEEDBACK_KINDS } from '../../game/feedback.js';
 import { sendFeedback } from '../../net/firebase.js';
 
+// 送り先。GitHub Pages には受け口が無いので、Cloudflare の受け口に直接送る(2026-12-20)
+export const feedbackUrl = host => (host.endsWith('github.io') ? 'https://command-battle.zhongtianrei.workers.dev/api/feedback' : '/api/feedback');
+
 // オフラインで Firestore の書き込みが保留されたままでも画面を戻す。
 async function deliver(data, save, post) {
-  const requests = [post('/api/feedback', {
+  const requests = [post(feedbackUrl(globalThis.location?.hostname ?? ''), {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
   }).then(r => { if (!r.ok) throw r.status; })];
   if (data.uid) requests.push(save(data));

@@ -19,9 +19,8 @@ test('静的ファイルはそのまま渡す', async () => {
 
 test('メソッド、送信元、JSON、本文、バイト数を確認する', async () => {
   assert.equal((await worker.fetch(new Request(url), env)).status, 405);
-  for (const from of ['', 'https://other.test']) {
-    assert.equal((await post({ text: 'a' }, env, from)).status, 403);
-  }
+  assert.equal((await post({ text: 'a' }, env, 'https://other.test')).status, 403);
+  assert.equal((await post({ text: 'a' }, env, '', { 'Sec-Fetch-Site': 'cross-site' })).status, 403);
   for (const data of ['{', 'null', { text: 1 }, { text: '  ' },
     { text: 'a'.repeat(1001) }, { text: 'a', ua: 'あ'.repeat(2800) }]) {
     assert.equal((await post(data)).status, 400);
@@ -55,4 +54,24 @@ test('Origin が無いブラウザ(iPhone など)は Referer で同じサイト�
   assert.equal((await post({ text: 'a' }, env, '', { Referer: 'https://other.test/' })).status, 403);
   assert.equal((await post({ text: 'a' }, env, '', { Referer: 'not a url' })).status, 403);
   assert.equal((await post({ text: 'a' }, env, 'https://other.test', { Referer: origin + '/' })).status, 403);
+});
+
+test('Origin も Referer も無い送信(iPhone のホーム画面のアプリ)は通す', async t => {
+  t.mock.method(globalThis, 'fetch', async () => new Response());
+  assert.equal((await post({ text: 'a' }, env, '')).status, 204);
+  assert.equal((await post({ text: 'a' }, env, '', { 'Sec-Fetch-Site': 'same-origin' })).status, 204);
+});
+
+test('GitHub Pages から開いた人の報告も受け、CORS の印を返す。ほかのサイトは断る', async t => {
+  t.mock.method(globalThis, 'fetch', async () => new Response());
+  const gh = 'https://st131rei.github.io';
+  const pre = await worker.fetch(new Request(url, { method: 'OPTIONS', headers: { Origin: gh } }), env);
+  assert.equal(pre.status, 204);
+  assert.equal(pre.headers.get('Access-Control-Allow-Origin'), gh);
+  assert.match(pre.headers.get('Access-Control-Allow-Headers'), /Content-Type/);
+  const res = await post({ text: 'a' }, env, gh);
+  assert.equal(res.status, 204);
+  assert.equal(res.headers.get('Access-Control-Allow-Origin'), gh);
+  assert.equal((await worker.fetch(new Request(url, { method: 'OPTIONS', headers: { Origin: 'https://other.test' } }), env)).status, 405);
+  assert.equal((await post({ text: 'a' }, env, '', { Referer: gh + '/Command-Battle/' })).status, 204);
 });

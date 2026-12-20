@@ -1,16 +1,31 @@
 import { FEEDBACK_KINDS, TEXT_MAX } from './src/game/feedback.js';
 
-const reply = status => new Response(null, { status });
+// 同じゲームを出しているほかのサイト(GitHub Pages)。そこから開いた人の報告もここで受ける(2026-12-20)
+export const OTHER_SITES = ['https://st131rei.github.io'];
+// ほかのサイトから送られたときは、ブラウザが結果を読めるように CORS の印を付ける
+const cors = request => {
+  const o = request.headers.get('Origin');
+  return o && OTHER_SITES.includes(o)
+    ? { 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', Vary: 'Origin' }
+    : {};
+};
+let current = null;   // 今答えているリクエスト(cors の印のため)
+const reply = status => new Response(null, { status, headers: current ? cors(current) : {} });
 // 断った理由を Cloudflare のログに残す(2026-12-20: iPhone から送っても届かず、理由が見えなかった)
 const refuse = (status, why) => { console.log('feedback refused', status, why); return reply(status); };
 
-// 同じサイトからの送信か。Origin が無いブラウザもあるので、そのときは Referer で確かめる
+// 同じサイトからの送信か。よそのサイトからブラウザで送ると Origin か Referer が必ず付くので、付いていればそれで確かめる。
+// iPhone のホーム画面のアプリは、どちらも付けないことがある(2026-12-20)。そのときは Sec-Fetch-Site、それも無ければ通す
 function sameSite(request, origin) {
-  const from = request.headers.get('Origin');
-  if (from) return from === origin;
-  const referer = request.headers.get('Referer');
-  try { return !!referer && new URL(referer).origin === origin; } catch { return false; }
+  const h = name => request.headers.get(name);
+  const ok = o => o === origin || OTHER_SITES.includes(o);
+  if (h('Origin')) return ok(h('Origin'));
+  if (h('Referer')) { try { return ok(new URL(h('Referer')).origin); } catch { return false; } }
+  if (h('Sec-Fetch-Site')) return h('Sec-Fetch-Site') === 'same-origin';
+  console.log('feedback: Origin・Referer・Sec-Fetch-Site なしで受けた', h('User-Agent'));
+  return true;
 }
+
 
 async function readPayload(request) {
   const bytes = new Uint8Array(8192);
@@ -41,6 +56,8 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname !== '/api/feedback') return env.ASSETS.fetch(request);
+    current = request;
+    if (request.method === 'OPTIONS') return reply(Object.keys(cors(request)).length ? 204 : 405);
     if (request.method !== 'POST') return reply(405);
     if (!sameSite(request, url.origin)) return refuse(403, 'よそのサイトから');
 

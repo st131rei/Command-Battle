@@ -82,3 +82,10 @@ test('Firestore が保留されても Worker が成功していれば成功す�
   await sending;
   assert.equal(msg.textContent, '送りました。ありがとうございます');
 });
+
+test('GitHub Pages で開いたときは Cloudflare の受け口に直接送る', async () => {
+  const { feedbackUrl } = await import('../src/ui/screens/feedback.js');
+  assert.equal(feedbackUrl('st131rei.github.io'), 'https://command-battle.zhongtianrei.workers.dev/api/feedback');
+  assert.equal(feedbackUrl('command-battle.zhongtianrei.workers.dev'), '/api/feedback');
+  assert.equal(feedbackUrl(''), '/api/feedback');
+});
