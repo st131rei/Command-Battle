@@ -75,3 +75,23 @@ test('GitHub Pages から開いた人の報告も受け、CORS の印を返す�
   assert.equal((await worker.fetch(new Request(url, { method: 'OPTIONS', headers: { Origin: 'https://other.test' } }), env)).status, 405);
   assert.equal((await post({ text: 'a' }, env, '', { Referer: gh + '/Command-Battle/' })).status, 204);
 });
+
+test('認証ページは各環境の Firebase に中継し、転送応答をそのまま返す', async t => {
+  const response = Response.redirect('https://example.com');
+  const mock = t.mock.method(globalThis, 'fetch', async () => response);
+  for (const [prefix, project] of [['command-battle', 'ursula-fight'], ['dev-command-battle', 'command-battle-dev']]) {
+    const host = prefix + '.test.workers.dev';
+    const path = '/__/auth/handler?state=a%2Bb';
+    const req = new Request('https://' + host + path, {
+      method: 'POST', headers: { Host: host, 'X-Test': 'abc' }, body: 'data',
+    });
+    assert.equal(await worker.fetch(req, env), response);
+    const [sent, options] = mock.mock.calls.at(-1).arguments;
+    assert.equal(sent.url, 'https://' + project + '.firebaseapp.com' + path);
+    assert.equal(sent.method, 'POST');
+    assert.equal(sent.headers.get('X-Test'), 'abc');
+    assert.equal(sent.headers.has('host'), false);
+    assert.equal(await sent.text(), 'data');
+    assert.equal(options.redirect, 'manual');
+  }
+});

@@ -7,6 +7,40 @@ const V = '12.12.0';
 const SDK = name => `https://www.gstatic.com/firebasejs/${V}/firebase-${name}.js`;
 const CONFIG = pickConfig(globalThis.location?.hostname);   // 本番 / 開発用(firebase-config.js)
 
+const INTENT_KEY = 'googleRedirect';
+let redirectRead = null;
+let redirectResult = null;
+
+export function isStandalone(ios, displayMode) {
+  return ios === true || displayMode === true;
+}
+
+function googleFailure(A, error) {
+  const cred = error?.code === 'auth/credential-already-in-use' && A.GoogleAuthProvider.credentialFromError(error);
+  return cred ? { conflict: cred } : { error };
+}
+
+async function readRedirect(A, auth) {
+  try {
+    const result = await A.getRedirectResult(auth);
+    if (result) redirectResult = { uid: result.user.uid };
+  } catch (e) {
+    redirectResult = googleFailure(A, e);
+  }
+}
+
+export function takeGoogleRedirect() {
+  const result = redirectResult;
+  redirectResult = null;
+  let context;
+  try {
+    const saved = sessionStorage.getItem(INTENT_KEY);
+    sessionStorage.removeItem(INTENT_KEY);
+    if (saved) context = JSON.parse(saved);
+  } catch { /* 保存領域を使えないときも通常の起動を続ける */ }
+  return result && context ? { ...context, ...result } : null;
+}
+
 let ready = null;
 // { A: auth モジュール, F: firestore モジュール, auth, db }
 function load() {
@@ -18,6 +52,9 @@ function load() {
     const db = F.getFirestore(app);
     // 前回のログインを読み終えるのを待つ。無ければ匿名で入る
     await new Promise(res => { const off = A.onAuthStateChanged(auth, () => { off(); res(); }); });
+    // 匿名ユーザーを作る前に、連携を始めたユーザーで結果を受け取る。再試行でも一度だけ。
+    redirectRead ??= readRedirect(A, auth);
+    await redirectRead;
     if (!auth.currentUser) await A.signInAnonymously(auth);
     return { A, F, auth, db };
   })();
@@ -35,17 +72,25 @@ export async function connect() {
 
 // Google と連携する。すでに別のアカウントで連携済みの Google なら、切り替えずに { conflict: cred } を返す
 // (切り替えると今の端末のフレンドと記録から離れるので、画面で確かめてから switchTo を呼ぶ)
-export async function linkGoogle() {
+export async function linkGoogle(intent, code) {
   const { A, auth } = await load();
   const provider = new A.GoogleAuthProvider();
+  if (isStandalone(navigator.standalone, globalThis.matchMedia?.('(display-mode: standalone)').matches)) {
+    sessionStorage.setItem(INTENT_KEY, JSON.stringify({ intent, code }));
+    try {
+      return await A.linkWithRedirect(auth.currentUser, provider);
+    } catch (e) {
+      sessionStorage.removeItem(INTENT_KEY);
+      throw e;
+    }
+  }
   try {
     await A.linkWithPopup(auth.currentUser, provider);
     return { uid: auth.currentUser.uid };
   } catch (e) {
-    if (e?.code !== 'auth/credential-already-in-use') throw e;
-    const cred = A.GoogleAuthProvider.credentialFromError(e);
-    if (!cred) throw e;
-    return { conflict: cred };
+    const result = googleFailure(A, e);
+    if (result.error) throw e;
+    return result;
   }
 }
 export async function switchTo(cred) {
@@ -197,7 +242,7 @@ export async function changePassword(current, password) {
 export async function currentUid() { const { auth } = await load(); return auth.currentUser?.uid || ''; }
 // Google でログイン(新しい端末)。その Google がもう別のアカウントに付いていれば、そちらに切り替える
 export async function loginGoogle() {
-  const r = await linkGoogle();
+  const r = await linkGoogle('login');
   if (r.conflict) await switchTo(r.conflict);
   return account();
 }
@@ -237,4 +282,8 @@ export async function writeCloudSave(doc) {
 export async function watchSession(cb) {
   const { F, ref } = await privateDoc('session');
   return F.onSnapshot(ref, s => cb(s.exists() ? s.data() : null), () => {});
+}
+
+export function friendSwitchMessage(code) {
+  return `この Google アカウントは、別のプレイヤーデータで連携済みです。\nそちらに切り替えると、今のフレンドコード(${code})・フレンド・記録と、この端末のセーブ(ガチャ・育成)は、切り替えた先のデータになります(元に戻せません)。\n切り替えますか？`;
 }

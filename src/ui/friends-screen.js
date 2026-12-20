@@ -197,10 +197,10 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
   async function linkGoogle() {
     msg('Google のログイン画面を開いています…');
     try {
-      const r = await fb.linkGoogle();
+      const r = await fb.linkGoogle('friends', formatCode(profile.code));
       if (r.conflict) {
         // その Google は別のアカウント(前の端末など)で連携済み。切り替えると、この端末のフレンド・記録・コードからは離れる
-        const ok = confirm(`この Google アカウントは、別のプレイヤーデータで連携済みです。\nそちらに切り替えると、今のフレンドコード(${formatCode(profile.code)})・フレンド・記録と、この端末のセーブ(ガチャ・育成)は、切り替えた先のデータになります(元に戻せません)。\n切り替えますか？`);
+        const ok = confirm(fb.friendSwitchMessage(formatCode(profile.code)));
         if (!ok) { msg('切り替えをやめました'); return; }
         await onBeforeSwitch();
         try { await fb.switchTo(r.conflict); } catch (e) { onSwitchFailed(); throw e; }

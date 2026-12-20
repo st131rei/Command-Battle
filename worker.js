@@ -1,3 +1,5 @@
+import { workerProject } from './src/net/firebase-config.js';
+
 import { FEEDBACK_KINDS, TEXT_MAX } from './src/game/feedback.js';
 
 // 同じゲームを出しているほかのサイト(GitHub Pages)。そこから開いた人の報告もここで受ける(2026-12-20)
@@ -55,6 +57,14 @@ function format(data) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/__/auth/')) {
+      url.host = workerProject(url.hostname).authDomain;
+      url.protocol = 'https:';
+      url.port = '';
+      const upstream = new Request(url, request);
+      upstream.headers.delete('host');
+      return fetch(upstream, { redirect: 'manual' });
+    }
     if (url.pathname !== '/api/feedback') return env.ASSETS.fetch(request);
     current = request;
     if (request.method === 'OPTIONS') return reply(Object.keys(cors(request)).length ? 204 : 405);

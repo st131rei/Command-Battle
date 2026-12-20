@@ -2,7 +2,7 @@ import * as fb from '../net/firebase.js';
 import { PASSWORD_MIN, authMessage, cleanLoginName } from '../net/account.js';
 import { decide, cloudDoc, createSyncer, deviceId, loadSync, writeSync } from '../game/sync.js';
 import { PROFILE_NAME_MAX, rankOf } from '../game/profile.js';
-import { openModal } from './modal.js';
+import { openModal, toast } from './modal.js';
 import { $, el, amountEl } from './dom.js';
 
 // セーブのクラウド化とアカウント連携(2026-12-16。設計: docs/superpowers/specs/2026-12-16-cloud-save-design.md)
@@ -11,6 +11,8 @@ import { $, el, amountEl } from './dom.js';
 // - 遊んでいる間は、変更を 5 秒まとめて送る。ほかの端末で開かれたら「別の端末で開かれています」で止める
 // - 前に連携した端末は、通信できなくても端末のセーブで遊べる(つながったら送る)
 const CONNECT_TIMEOUT_MS = 12000;
+const LINK_CONFIRM = 'この Google は、別のデータに付いています。切り替えると、この端末のデータではなく、そのデータで遊びます。切り替えますか？';
+const SETTINGS_CONFIRM = 'この Google は、別のデータに付いています。切り替えると、そのデータで遊びます(今のデータは、このアカウントにログインすれば戻せます)。';
 const RETRY_MS = 30000;
 const withTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(Object.assign(new Error('timeout'), { code: 'network-timeout' })), ms))]);
 // 失うと痛い操作(ガチャ・覚醒・深層解放など、石・雫・聖晶・覚醒石を使ったとき)は、待たずにすぐ送る
@@ -126,10 +128,10 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
     say('Google の画面を開いています…');
     await busy(btns, async () => {
       try {
-        const r = await fb.linkGoogle();
+        const r = await fb.linkGoogle('link');
         if (r.conflict) {
           // その Google は別のアカウント(前の端末)で使われている: 切り替えると、そのアカウントのデータで遊ぶ
-          openModal({ title: 'Google で前に遊んでいました', body: el('p', null, 'この Google は、別のデータに付いています。切り替えると、この端末のデータではなく、そのデータで遊びます。切り替えますか？'), actions: [
+          openModal({ title: 'Google で前に遊んでいました', body: el('p', null, LINK_CONFIRM), actions: [
             { label: '切り替える', primary: true, onClick: async () => { try { await fb.switchTo(r.conflict); info = await fb.account(); await afterLogin(); } catch (e) { say(authMessage(e)); } } },
             { label: 'やめる' },
           ] });
@@ -258,6 +260,19 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
     onEnter();
   }
 
+  function confirmSwitch({ intent, code }) {
+    const text = intent === 'friends' ? fb.friendSwitchMessage(code)
+      : intent === 'settings' ? SETTINGS_CONFIRM : LINK_CONFIRM;
+    return new Promise(resolve => openModal({
+      title: 'Google で前に遊んでいました', body: el('p', null, text),
+      actions: [
+        { label: '切り替える', primary: true, onClick: () => resolve(true) },
+        { label: 'やめる', onClick: () => resolve(false) },
+      ],
+      onClose: () => resolve(false),
+    }));
+  }
+
   // 起動: つなぐ → ログイン方法が無ければ連携画面 → 同期 → ゲームへ
   async function start(preview = false) {
     clearTimeout(retry);
@@ -269,7 +284,25 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
       if (rec) playOffline(); else offline();
       return;
     }
-    if (!info.any) { gate(); return; }
+    const result = fb.takeGoogleRedirect();
+    if (result) {
+      const { intent, conflict, error } = result;
+      const inGame = intent === 'settings' || intent === 'friends';
+      try {
+        if (error) throw error;
+        if (conflict) {
+          if (intent === 'login' || await confirmSwitch(result)) {
+            await fb.switchTo(conflict);
+            if (inGame) { location.reload(); return; }
+            info = await fb.account();
+          }
+        } else if (inGame) toast('Google と連携しました');
+      } catch (e) {
+        if (!info.any) { gate(inGame ? undefined : intent); say(authMessage(e)); return; }
+        toast(authMessage(e));
+      }
+    }
+    if (!info.any) { gate(result?.intent === 'link' ? 'link' : undefined); return; }
     await afterLogin(preview);
   }
   // 通信できないまま遊んでいた端末が、つながったとき。違うアカウントや、ほかの端末で開かれた後なら開き直す
@@ -312,10 +345,10 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
       m.textContent = 'Google の画面を開いています…';
       await busy(btns, async () => {
         try {
-          const r = await fb.linkGoogle();
+          const r = await fb.linkGoogle('settings');
           if (r.conflict) {
             // その Google は別のアカウントに付いている: 切り替えるなら、そのアカウントのデータで遊ぶ(開き直す)
-            box.replaceChildren(el('p', null, 'この Google は、別のデータに付いています。切り替えると、そのデータで遊びます(今のデータは、このアカウントにログインすれば戻せます)。'),
+            box.replaceChildren(el('p', null, SETTINGS_CONFIRM),
               small('やめる', () => { m.textContent = ''; draw(); }),   // いいえを左、はいを右(2026-12-20)
               small('切り替える', async b => { await busy([b], async () => { try { await stop(); await fb.switchTo(r.conflict); location.reload(); } catch (e) { m.textContent = authMessage(e); resumeIfSame(); } }); }), m);
             return;

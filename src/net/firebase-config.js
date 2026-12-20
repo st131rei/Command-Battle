@@ -18,10 +18,17 @@ export const DEV = Object.freeze({
   appId: '1:178164594394:web:72d5219a8f8eba6dd297e3',
 });
 
+export function workerProject(hostname) {
+  return hostname.startsWith('dev-command-battle.') ? DEV : PROD;
+}
+
 // DEV: Cloudflare の dev ブランチの Preview(dev-command-battle.<アカウント>.workers.dev。2026-12-18 Workers にした)・
 // dev. で始まるホスト(Pages の形。念のため残す)・localhost・127.0.0.1。それ以外はすべて PROD
 export function pickConfig(hostname) {
   const h = String(hostname ?? '').toLowerCase();
-  const devPreview = h.startsWith('dev-command-battle.') && h.endsWith('.workers.dev');
-  return devPreview || h.startsWith('dev.') || h === 'localhost' || h === '127.0.0.1' ? DEV : PROD;
+  const project = workerProject(h);
+  if (h.endsWith('.workers.dev') && (project === DEV || h.startsWith('command-battle.'))) {
+    return { ...project, authDomain: h };
+  }
+  return h.startsWith('dev.') || h === 'localhost' || h === '127.0.0.1' ? DEV : PROD;
 }

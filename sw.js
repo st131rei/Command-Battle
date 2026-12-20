@@ -1,4 +1,4 @@
-const VERSION = '20261220l';
+const VERSION = '20261220m';
 const SHELL = `cb-shell-${VERSION}`;
 const RUNTIME = 'cb-runtime';
 
@@ -79,6 +79,7 @@ self.addEventListener('fetch', event => {
   const { request } = event;
   if (request.method !== 'GET' || request.headers.has('Range')) return;
   const url = new URL(request.url);
+  if (url.pathname.startsWith('/__/')) return;
   const local = url.origin === self.location.origin;
   if (!local && !url.href.startsWith('https://www.gstatic.com/firebasejs/')
       && url.origin !== 'https://cdnjs.cloudflare.com') return;
