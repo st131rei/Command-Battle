@@ -1030,6 +1030,7 @@
 .cs-info b { font-size: var(--fs-body); }
 .cs-info small { font-size: 12px; color: #c8d2f5; }
 .cs-info .pw { color: var(--c-accent); }
+.cs-info small.ltd { align-self: flex-start; margin-left: 0; color: #10142e; }   /* 縦並びの中で横に伸びない・文字を読める色に(2026-12-23) */
 .cs-card .cs-role { position: absolute; top: 4px; right: 4px; }
 .cs-role { padding: 1px 7px; font-size: 12px; font-weight: 900; border: 1px solid currentColor; background: rgba(6,8,30,.7); }
 .r-attack { color: #ff6b6b; } .r-disrupt { color: #b98cff; } .r-support { color: #ffd166; } .r-defense { color: #6bc4ff; } .r-heal { color: #7dffa8; }

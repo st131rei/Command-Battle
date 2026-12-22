@@ -115,7 +115,7 @@ test('お知らせ: その次はセーブのクラウド化(新機能)、声の�
   assert.equal(N[4].id, '2026-12-16-shopprice');
 });
 
-test('お知らせ: フレンドの称号の修正が先頭', () => {
-  assert.equal(NEWS[0].id, '2026-12-21-friend-title');
+test('お知らせ: 限定の表示の修正が先頭', () => {
+  assert.equal(NEWS[0].id, '2026-12-23-ltd-tag');
   assert.equal(NEWS[0].cat, 'fix');
 });

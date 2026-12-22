@@ -15,7 +15,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "ui-check"
 SIZES = [(844, 390), (667, 375), (932, 430)]
-IDS = ["nakata-ssr", "ogata-sr", "yamaguchi-sr", "usukura-sr"]
+IDS = ["nakata-ssr", "ogata-sr", "yamaguchi-sr", "usukura-sr", "sugai-ssr-w1"]  # 限定の札も一覧に出す
 SAVE = dict(v=1, stones=1000, roster={i: {} for i in IDS}, teams=[IDS[:3]], gifts=['bd-naoto-2026'],
             loginBonus=dict(count=3, last='2099-01-01'),
             tower=dict(best=3, cleared=[1, 2, 3]), mpRefunded=True, awakenRefunded=True,

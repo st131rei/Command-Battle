@@ -5,6 +5,8 @@ export const NEWS_CATS = { feature: '新機能', event: '開催情報', fix: '�
 export const newsOf = (news, cat) => (cat === 'all' ? news : news.filter(n => n.cat === cat));
 
 export const NEWS = [
+  { id: '2026-12-23-ltd-tag', date: '2026-12-23', cat: 'fix', title: '「限定」の表示を直しました',
+    body: ['キャラクター強化の一覧で、限定キャラの「限定」の表示が横に長く伸びていたのを直しました。'] },
   { id: '2026-12-21-friend-title', date: '2026-12-21', cat: 'fix', title: 'フレンドの称号が見えないのを直しました',
     body: ['フレンドの一覧で、称号が途中で切れていたのを直しました。'] },
   { id: '2026-12-21-login-bonus', date: '2026-12-21', cat: 'feature', title: 'ログインボーナスを始めました',
