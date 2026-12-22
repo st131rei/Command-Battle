@@ -59,6 +59,7 @@
   "./src/ui/audio.js?v=20261223a",
   "./src/ui/battle-screen.js?v=20261223a",
   "./src/ui/char-detail.js?v=20261223a",
+  "./src/ui/deep-look.js?v=20261223a",
   "./src/ui/deep-screen.js?v=20261223a",
   "./src/ui/describe.js?v=20261223a",
   "./src/ui/dom.js?v=20261223a",
