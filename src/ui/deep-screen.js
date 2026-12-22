@@ -1,3 +1,5 @@
+import { DEEP_LAYOUT, DEEP_LINKS, iconKey, iconSrc } from './deep-look.js';
+import { facePosition } from './portrait.js';
 import { CHARACTERS } from '../data/characters.js';
 import { DEEP, DEEP_KIND_NAMES, DEEP_STAT_NAMES, DEEP_STAT_SHORT, RANKS } from '../data/deep.js';
 import { deepOf, isSpecial, unlockCost, rerollCost, unlockTile, rerollTile, rerollUntil, rerollsAffordable } from '../game/deep.js';
@@ -15,6 +17,14 @@ function tileText(tile, slot) {
   return `${DEEP_KIND_NAMES[tile.kind]} ${tile.kind === 'dmgDown' ? '-' : '+'}${pct(v)}`;
 }
 
+function tileIcon(tile, i, onError) {
+  const img = el('img', tile.rank);
+  img.alt = '';
+  img.onerror = () => onError(img);
+  img.src = iconSrc(iconKey(tile, i));
+  return img;
+}
+
 export function openDeep({ getSave, setSave, audio, canEdit = () => true, charId, onBack }) {
   let slot = 0;
   const rng = Math.random;
@@ -30,18 +40,45 @@ export function openDeep({ getSave, setSave, audio, canEdit = () => true, charId
 
   function tileGrid(save) {
     const deep = deepOf(save.roster[charId]);
-    const box = el('div', 'dp-grid');
+    const { aspect, core, tiles } = DEEP_LAYOUT;
+    const field = el('div', 'dp-field');
+    const box = el('div', 'dp-map');
+    box.style.setProperty('--aspect', aspect);
+    field.append(box);
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('aria-hidden', 'true');
+    const point = id => id === 'core' ? core : tiles[id];
+    for (const [from, to] of DEEP_LINKS) {
+      const line = document.createElementNS(svg.namespaceURI, 'line');
+      line.setAttribute('x1', `${point(from).x}%`);
+      line.setAttribute('y1', `${point(from).y}%`);
+      line.setAttribute('x2', `${point(to).x}%`);
+      line.setAttribute('y2', `${point(to).y}%`);
+      svg.append(line);
+    }
+    function place(node, { x, y, r }) {
+      Object.assign(node.style, {
+        left: `${x}%`, top: `${y}%`, width: `${2 * r / aspect}%`, height: `${2 * r}%`,
+      });
+    }
+    const face = el('div', 'dp-core');
+    const { x, y } = facePosition(charId);
+    face.style.backgroundImage = `url("assets/chars/${charId}.jpg")`;
+    face.style.backgroundPosition = `${x}% ${y}%`;
+    place(face, core);
+    box.append(svg, face);
     deep.forEach((t, i) => {
       const special = isSpecial(i);
       const b = el('button', `dp-tile${special ? ' sp' : ''}${t ? ` on ${t.rank}` : ''}${i === slot ? ' sel' : ''}`);
       b.setAttribute('aria-label', `マス${i + 1}: ${t ? `${t.rank} ${tileText(t, i)}` : '未解放'}`);
-      const label = el('span', null, t ? t.rank : special ? '◆' : '・');
-      if (t && !special) label.append(el('br'), DEEP_STAT_SHORT[t.stat]);
-      b.append(label);
+      place(b, tiles[i]);
+      if (t) b.append(tileIcon(t, i, img => {
+        img.replaceWith(special ? DEEP_KIND_NAMES[t.kind].slice(0, 2) : DEEP_STAT_SHORT[t.stat]);
+      }));
       b.onclick = () => { slot = i; audio?.playSe('se-tap'); render(); };
       box.append(b);
     });
-    return box;
+    return field;
   }
 
   function side(save) {
@@ -49,6 +86,7 @@ export function openDeep({ getSave, setSave, audio, canEdit = () => true, charId
     const wrap = el('div', 'dp-side n-frame');
     const title = el('div', 'dp-sec', '解放内容');
     const body = el('div', 'dp-effect');
+    if (tile) body.append(tileIcon(tile, slot, img => img.remove()));
     body.append(el('b', `dp-rank ${tile ? tile.rank : ''}`, tile ? tile.rank : '未解放'), el('span', null, tileText(tile, slot)));
     const need = el('div', 'dp-sec', '必要なもの');
     const cost = el('div', 'dp-cost');

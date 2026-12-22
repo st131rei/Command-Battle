@@ -5,6 +5,7 @@ export const NEWS_CATS = { feature: '新機能', event: '開催情報', fix: '�
 export const newsOf = (news, cat) => (cat === 'all' ? news : news.filter(n => n.cat === cat));
 
 export const NEWS = [
+  { id: '2026-12-23-deep-look', date: '2026-12-23', cat: 'change', title: '深層解放の見た目を変えました', body: ['深層解放のマスを、絵と色でひと目でわかるようにしました。'] },
   { id: '2026-12-23-ltd-tag', date: '2026-12-23', cat: 'fix', title: '「限定」の表示を直しました',
     body: ['キャラクター強化の一覧で、限定キャラの「限定」の表示が横に長く伸びていたのを直しました。'] },
   { id: '2026-12-21-friend-title', date: '2026-12-21', cat: 'fix', title: 'フレンドの称号が見えないのを直しました',

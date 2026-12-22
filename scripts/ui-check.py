@@ -21,6 +21,11 @@ SAVE = dict(v=1, stones=1000, roster={i: {} for i in IDS}, teams=[IDS[:3]], gift
             tower=dict(best=3, cleared=[1, 2, 3]), mpRefunded=True, awakenRefunded=True,
             cosmetics=dict(owned=['t-w1-breaker'], equip=dict(title='t-w1-breaker')))  # 称号: 上の帯の札が3行になる
 
+SAVE['roster']['nakata-ssr']['deep'] = [
+    dict(rank='R', stat='hp'), dict(rank='SR', stat='atk'), dict(rank='SSR', stat='spd'),
+    None, None, None, None, None, dict(rank='SSR', kind='crit'), None,
+]
+
 # Each row continues from the previous one. Plain words are button IDs.
 ROUTES = [
     ("home", "boot home-profile back btn-news back btn-home-feedback back btn-friends fr-back"),
