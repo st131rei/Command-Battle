@@ -29,6 +29,7 @@ export function startReveal({ box, results, plan, audio, makeCard, onDone }) {
   box.replaceChildren(...slots);
   skip.hidden = false;
   ov.classList.add('revealing');
+  audio?.playSe('se-gacha-deal');   // 札が配られる音
 
   let timer, started = false, stopped = false;
   const watch = new MutationObserver(() => {
@@ -75,8 +76,9 @@ export function startReveal({ box, results, plan, audio, makeCard, onDone }) {
       if (signal.aborted) return;
     }
     // SR は最初の350msで光を走らせ、残りの150msでめくる。
-    if (tier === 'SR') slot.classList.add('charged');
+    if (tier === 'SR') { slot.classList.add('charged'); audio?.playSe('se-gacha-sr'); }
     slot.classList.add('open');
+    audio?.playSe('se-card-flip');
     timer = setTimeout(() => next(i + 1), flipDelay(tier));
   }
   function begin() {

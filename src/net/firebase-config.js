@@ -32,3 +32,8 @@ export function pickConfig(hostname) {
   }
   return h.startsWith('dev.') || h === 'localhost' || h === '127.0.0.1' ? DEV : PROD;
 }
+
+// 開発用のデータを使うサイトか(テスト用の機能を出すかどうかに使う。本番では false)
+export function isDevSite(hostname) {
+  return pickConfig(hostname).projectId === DEV.projectId;
+}

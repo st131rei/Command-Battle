@@ -11,6 +11,7 @@ import { onLongPress, showCharDetail } from './char-detail.js';
 import { toast, openModal } from './modal.js';
 import { icon } from './icons.js';
 import { $, el, coin } from './dom.js';
+import { isDevSite } from '../net/firebase-config.js';
 
 
 function card(r, i) {
@@ -138,6 +139,13 @@ export function openGacha({ getSave, setSave, audio, canEdit = () => true, goTea
     };
     cost(1, $('gacha-1')); cost(10, $('gacha-10'));
   };
+  // 開発用サイトだけ: テスト用に星片を足すボタン(本番には出ない)
+  if (isDevSite(location.hostname) && !$('gacha-dev-stones')) {
+    const b = el('button', 'gs-dev', '＋星片(テスト)');
+    b.id = 'gacha-dev-stones';
+    b.onclick = () => { if (canEdit() && setSave({ ...getSave(), stones: getSave().stones + 3000 }).ok) render(); };
+    document.querySelector('#gacha .gs-info').append(b);
+  }
   const overlay = $('gacha-result-ov');
   let stopReveal;
   function closeResults() {

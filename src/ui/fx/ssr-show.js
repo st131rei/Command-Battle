@@ -55,6 +55,7 @@ export function ssrShow({ layer, charId, audio, signal }) {
       title.append(el('strong', null, 'SSR'), el('span', null, displayName(ch)));
       band.append(pic, title);
       root.append(band);
+      audio?.playSe('se-cutin');
       audio?.playVoice(ch.friend, voice.readyState >= 2 ? 'gacha' : 'select');
       timer = setTimeout(end, 4500);
     }
@@ -70,6 +71,10 @@ export function ssrShow({ layer, charId, audio, signal }) {
     signal?.addEventListener('abort', end, { once: true });
     skip.onclick = e => { e.stopPropagation(); end(); };   // この SSR の演出だけ飛ばし、札の並びに戻る
     root.onclick = cutin;
+    // 暗転のうなり → 光が弾ける音(火花が出る 0.5 秒後)
+    audio?.playSe('se-ssr-dark');
+    const boom = setTimeout(() => { if (!done && !cut) audio?.playSe('se-ssr-burst'); }, 450);
+    signal?.addEventListener('abort', () => clearTimeout(boom), { once: true });
     timer = setTimeout(pose, 1500);
   });
 }

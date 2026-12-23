@@ -29,3 +29,9 @@ test('iOS または表示モードが standalone のときだけリダイレク�
   assert.equal(isStandalone(false, false), false);
   assert.equal(isStandalone('true', false), false);
 });
+
+import { isDevSite } from '../src/net/firebase-config.js';
+test('isDevSite: 開発用サイトと localhost だけ true', () => {
+  for (const h of ['dev-command-battle.zhongtianrei.workers.dev', 'localhost', '127.0.0.1']) assert.equal(isDevSite(h), true, h);
+  for (const h of ['command-battle.zhongtianrei.workers.dev', 'example.com', '']) assert.equal(isDevSite(h), false, h);
+});

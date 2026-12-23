@@ -332,6 +332,7 @@
 .gs-wallet { position: absolute; right: 10px; top: 8px; z-index: 2; display: flex; gap: var(--gap-l); align-items: baseline; background: #000a; border: 1px solid var(--c-line); border-radius: var(--radius); padding: 3px 12px; font-size: var(--fs-sub); }
 .gs-wallet > b { font-size: var(--fs-h); color: #9fd0ff; }
 .gs-wallet span { color: var(--c-text); font-size: 12px; }
+#gacha .gs-info .gs-dev { background: #4a7a22; color: #fff; }
 .gs-panel { position: absolute; right: 10px; top: 42px; bottom: 10px; width: 52%; display: flex; flex-direction: column; gap: 5px; z-index: 2; }
 .gs-banner { align-self: flex-end; font-size: var(--fs-title); font-weight: 900; letter-spacing: .05em; color: #fff; padding: 2px 14px; border-radius: var(--radius);
   background: var(--c-surface); border: 2px solid var(--c-text-sub);  }
