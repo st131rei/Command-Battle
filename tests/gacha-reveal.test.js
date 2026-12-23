@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { revealPlan, OMEN_RATE } from '../src/game/gacha-reveal.js';
+import { revealPlan, OMEN_RATE, GOLD_RATE } from '../src/game/gacha-reveal.js';
 
 const seq = (...xs) => { let i = 0; return () => xs[i++ % xs.length]; };
 const candy = { kind: 'candy', count: 3 };
@@ -25,7 +25,7 @@ test('SSR があり乱数が確率より小さいと、咆哮と金の裏面が�
 });
 
 test('乱数が確率以上なら確定演出は出ない', () => {
-  const p = revealPlan([ssr], seq(OMEN_RATE));
+  const p = revealPlan([ssr], seq(OMEN_RATE, GOLD_RATE));
   assert.equal(p.roar, false);
   assert.equal(p.cards[0].gold, false);
 });
@@ -39,4 +39,12 @@ test('咆哮と金の裏面は別々に決まる(1つ目の乱数が咆哮、2�
   assert.equal(q.cards[0].gold, true);
 });
 
-test('確定演出の確率は 30%', () => assert.equal(OMEN_RATE, 0.3));
+test('確定演出の確率は 咆哮 30%・金の裏面 50%', () => {
+  assert.equal(OMEN_RATE, 0.3);
+  assert.equal(GOLD_RATE, 0.5);
+});
+
+test('金の裏面は 50% 未満で出る(咆哮の確率とは別)', () => {
+  assert.equal(revealPlan([ssr], seq(0.99, 0.45)).cards[0].gold, true);
+  assert.equal(revealPlan([ssr], seq(0.99, 0.5)).cards[0].gold, false);
+});
