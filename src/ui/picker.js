@@ -8,9 +8,10 @@ import { smallActive } from '../battle/commands.js';
 // どのターンも先頭のキャラの技選択から始める
 // 特性スモールで2回動けるキャラは、1回目(stage 0)を決めると同じキャラの2回目(stage 1 = picks[id].second)に移る
 // 特性アンカーの「最後に動く」は anchors { [unitId]: true }(次のターンにも引き継ぐ)
+// 時間指定便の届くターンは delays { [unitId]: 1|2|3 }(技を押した時点で選べる。次のターンにも引き継ぐ)
 export function createPicker(state, side, prev = null) {
   const order = aliveUnits(state, side).map(u => u.id);
-  const p = { side, order, index: 0, stage: 0, picks: {}, pendingSkill: null, last: { ...(prev?.last || {}) }, anchors: { ...(prev?.anchors || {}) } };
+  const p = { side, order, index: 0, stage: 0, picks: {}, pendingSkill: null, last: { ...(prev?.last || {}) }, anchors: { ...(prev?.anchors || {}) }, delays: { ...(prev?.delays || {}) } };
   if (!prev) return p;
   const picks = {};
   const valid = (u, pk, mp) => {
@@ -113,7 +114,7 @@ function confirm(state, p, id, skill, target) {
     const keep = old && !(old.skill === 3 && skill === 3) && usable(state, u, old.skill, u.mp - costOf(u, skill));
     picks = { ...p.picks, [id]: keep ? { skill, target, second: old } : { skill, target } };
   }
-  if (skillsOf(u)[skill].kind === 'parcel') picks[id].delay = p.picks[id]?.delay ?? 2;
+  if (skillsOf(u)[skill].kind === 'parcel') picks[id].delay = p.delays?.[id] ?? 2;
   let last = p.last || {};
   if (target) {
     const kind = kindOf(skillsOf(u)[skill]);
@@ -179,8 +180,17 @@ export function chooseTarget(state, p, unitId) {
   return confirm(state, p, currentUnit(p), p.pendingSkill, unitId);
 }
 
+// 時間指定便の届くターンを選ぶ(技を押して対象を待っている間も、選び済みでもよい)
+export const parcelSkillOf = (state, p, unitId) => {
+  const u = getUnit(state, unitId);
+  const k = unitId === currentUnit(p) && p.pendingSkill !== null ? p.pendingSkill : p.picks[unitId]?.skill;
+  return u && k != null && skillsOf(u)[k]?.kind === 'parcel';
+};
+export const delayOf = (p, unitId) => p.delays?.[unitId] ?? 2;
 export function setDelay(state, p, unitId, delay) {
+  if (!parcelSkillOf(state, p, unitId)) return p;
+  const n = [1, 2, 3].includes(delay) ? delay : 2;
   const pk = p.picks[unitId];
-  if (!pk || skillsOf(getUnit(state, unitId))[pk.skill].kind !== 'parcel') return p;
-  return { ...p, picks: { ...p.picks, [unitId]: { ...pk, delay: [1, 2, 3].includes(delay) ? delay : 2 } } };
+  const picks = pk && skillsOf(getUnit(state, unitId))[pk.skill].kind === 'parcel' ? { ...p.picks, [unitId]: { ...pk, delay: n } } : p.picks;
+  return { ...p, picks, delays: { ...p.delays, [unitId]: n } };
 }

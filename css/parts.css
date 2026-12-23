@@ -340,4 +340,5 @@ button[aria-busy=true]::after {
 .spec-section b { color: #ffd24a; }
 .post-delay:not([hidden]) { position: absolute; right: 43cqw; top: 58cqh; height: 9.5cqh; display: flex; align-items: center; gap: .4cqw; padding: 0 .5cqw; background: #11192eee; border-radius: 1cqw; font-size: 1.5cqw; z-index: 6; }
 .post-delay button { width: 4.2cqw; height: 8cqh; font-size: 2cqw; }
-.parcels:not(:empty) { position: absolute; top: 0; left: 0; z-index: 3; background: #101526eb; color: #ffd24a; font-weight: 900; font-size: 1.6cqw; border-radius: .5cqw; padding: 0 .4cqw; pointer-events: none; }
+.parcels:empty { display: none; }
+.parcels { position: absolute; top: 0; left: 0; z-index: 3; background: #101526eb; color: #ffd24a; font-weight: 900; font-size: 1.6cqw; border-radius: .5cqw; padding: 0 .4cqw; pointer-events: none; }

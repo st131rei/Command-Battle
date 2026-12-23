@@ -458,6 +458,9 @@ test('時間指定便は宛先と一緒に届くターンを覚える', () => {
   const q = setDelay(s, p, 'A0', 3);
   assert.equal(commandsOf(q).A0.delay, 3);
   assert.equal(createPicker(s, 'A', q).picks.A0.delay, 3);
+  // 技を押して対象を待っている間に選んでもよい
+  const r = setDelay(s, chooseSkill(s, createPicker(s, 'A'), 1), 'A0', 1);
+  assert.equal(commandsOf(chooseTarget(s, r, 'B0')).A0.delay, 1);
   kill(s, 'B0');
   assert.equal(createPicker(s, 'A', q).picks.A0, undefined);
 });

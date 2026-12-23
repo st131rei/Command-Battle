@@ -8,7 +8,7 @@ import { portrait } from './portrait.js';
 import { BALANCE } from '../data/balance.js';
 import { skillSummary, describeSkill, comboText, traitInfo, statLines } from './describe.js';
 import {
-  setDelay, focus, createPicker, currentUnit, skillOptions, chooseSkill, targetOptions, suggestedTarget, tapUnit, toggleAnchor, toggleStage, isSecondStage, isComplete, commandsOf,
+  setDelay, parcelSkillOf, delayOf, createPicker, currentUnit, skillOptions, chooseSkill, targetOptions, suggestedTarget, tapUnit, toggleAnchor, toggleStage, isSecondStage, isComplete, commandsOf,
 } from './picker.js';
 import { createClock, createScope } from './fx/core.js';
 import { createFxCanvas } from './fx/canvas.js';
@@ -115,7 +115,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
         const pickEl = c.querySelector('.pick');
         if (!u.alive) pickEl.textContent = '戦闘不能';
         else if (pk) {
-          const one = x => { const sk = skillsOf(u)[x.skill]; return x.target ? `${x.delay ? x.delay + 'ターン後 ' : ''}${sk.name} → ${unitName(x.target)}` : sk.name; };
+          const one = x => { const sk = skillsOf(u)[x.skill]; return x.target ? `${sk.name} → ${unitName(x.target)}${x.delay ? ` ${x.delay}ターン後` : ''}` : sk.name; };
           pickEl.textContent = (picker.anchors?.[u.id] ? '[最後] ' : '') + one(pk) + (pk.second ? ` / ${one(pk.second)}` : '');
         } else pickEl.textContent = '未選択';
         pickEl.classList.toggle('empty', !pk);
@@ -196,8 +196,8 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     }
     skills.hidden = phase !== 'pick' || !cur;
     const cu = cur ? getUnit(shown, cur) : null;
-    const delay = picker.picks[cur]?.delay;
-    delays.hidden = !cur || !delay || picker.pendingSkill !== picker.picks[cur].skill;
+    const delay = cur ? delayOf(picker, cur) : 2;
+    delays.hidden = phase !== 'pick' || !cur || !parcelSkillOf(shown, picker, cur);
     delays.replaceChildren();
     if (!delays.hidden) {
       delays.append('到着');
@@ -243,9 +243,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   function onTap(id) {
     if (phase !== 'pick') return;
     const before = picker;
-    const cur = currentUnit(before);
     picker = tapUnit(shown, picker, id);
-    if (picker.picks[cur]?.delay && targetOptions(shown, before).includes(id)) picker = focus(shown, picker, cur);
     if (picker !== before) { audio?.playSe('se-tap'); draw(); }
   }
   traitBtn.addEventListener('click', () => {
