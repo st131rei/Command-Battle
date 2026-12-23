@@ -230,6 +230,6 @@ export function pullConfirmation(times, stones, execute) {
   return {
     title, confirmation: true,
     body: `消費 星片 ${fmt(cost)}\n今 ${fmt(stones)} → 後 ${fmt(stones - cost)}`,
-    actions: [{ label: 'キャンセル' }, { label: title, primary: true, onClick: () => execute(times) }],
+    actions: [{ label: 'キャンセル' }, { label: '引く', primary: true, onClick: () => execute(times) }],
   };
 }

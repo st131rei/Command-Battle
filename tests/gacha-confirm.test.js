@@ -8,6 +8,7 @@ for (const times of [1, 10]) {
     const calls = [];
     const { actions, body } = pullConfirmation(times, 500, n => calls.push(n));
     assert.ok(body.endsWith('今 500 → 後 ' + (500 - times * PULL_COST)));
+    assert.equal(actions[1].label, '引く');   // 見出しと同じ「○回引く」を2度書かない
     actions[0].onClick?.();
     assert.deepEqual(calls, []);
     actions[1].onClick();
