@@ -1,6 +1,6 @@
 import { CHARACTERS, displayName } from '../data/characters.js';
 import { eventOf, countGachaPulls } from '../game/event.js';
-import { pull, banners, rateTable, RATES, PICKUP_SHARE, PICKUP_DAYS } from '../game/gacha.js';
+import { pull, banners, rateTable, RATES, PICKUP_SHARE, PICKUP_DAYS, PACK_RATE } from '../game/gacha.js';
 import { SHARD_PER_STONE } from '../game/awaken.js';
 import { PULL_COST, ownedIds } from '../game/save.js';
 import { traitInfo } from './describe.js';
@@ -53,6 +53,7 @@ function showRates(b) {
           : [`ピックアップのキャラクターは ${PICKUP_DAYS} 日ごとに入れ替わります(${fmtUntil(b.until)})。`])] : ['すべてのキャラクターが同じ確率で出ます。']),
       '1回引くは星片 10、10回引くは星片 100 です。',
       '「10回引く」の10回目は、SR 以上のキャラクターが必ず出ます。',
+      `「10回引く」は ${PACK_RATE * 100}% の確率で、10枚すべてが SSR の「ウルスラパック」になります。`,
       '持っていないキャラクターが出たら、手持ちに加わります。',
       'すでに持っているキャラクターが出たら、そのキャラクターの「覚醒石」が1個もらえます(自動では覚醒しません)。',
       '「キャラクター強化」で覚醒石を使って覚醒する(1段階ごとに全ステータスが上がる)か、「覚醒石変換」で砕いて「聖晶」にできます。',
@@ -171,7 +172,7 @@ export function openGacha({ getSave, setSave, audio, canEdit = () => true, goTea
     foot.hidden = true;
     $('gacha-result-close').hidden = true;
     stopReveal = startReveal({
-      box: $('gacha-results'), results: r.results, plan: revealPlan(r.results, Math.random),
+      box: $('gacha-results'), results: r.results, plan: { ...revealPlan(r.results, Math.random), pack: !!r.pack },
       audio, makeCard: card,
       onAgain: () => go(times),
       onDone() {

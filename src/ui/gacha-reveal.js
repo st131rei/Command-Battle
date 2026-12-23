@@ -41,6 +41,10 @@ export function startReveal({ box, results, plan, audio, makeCard, onAgain, onDo
     slot.setAttribute('aria-label', (i + 1) + '枚目をめくる');
     return slot;
   });
+  if (plan.pack) {   // ウルスラパック: 山札が虹色に光り、文字が変わる
+    deck.classList.add('pack');
+    deck.querySelector('strong').textContent = 'ウルスラパック！';
+  }
   box.replaceChildren(deck);
   skip.hidden = false;
   ov.classList.add('revealing');

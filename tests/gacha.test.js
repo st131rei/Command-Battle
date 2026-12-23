@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { RATES, MAX_AWAKEN, rollOne, pull } from '../src/game/gacha.js';
+import { RATES, MAX_AWAKEN, rollOne, pull, PACK_RATE } from '../src/game/gacha.js';
 import { newSave } from '../src/game/save.js';
 import { makeRng } from '../src/battle/rng.js';
 import { CHARACTERS } from '../src/data/characters.js';
@@ -78,7 +78,7 @@ test('覚醒5の SSR がダブっても覚醒石', () => {
 
 test('10連の中の重複は順に処理され、飴は加算される', () => {
   // SR先頭, 飴3, SR先頭, 飴10, 以降飴1
-  const rng = seq(0.05, 0, 0.5, 0.25, 0.05, 0, 0.5, 0.95, 0.5, 0);
+  const rng = seq(0.5, 0.05, 0, 0.5, 0.25, 0.05, 0, 0.5, 0.95, 0.5, 0);   // 先頭はウルスラパックの抽選(外れ)
   const r = pull(newSave(), 10, rng);
   assert.equal(r.results[0].kind, 'new');
   assert.deepEqual(r.results[1], { kind: 'candy', count: 3 });
@@ -139,4 +139,15 @@ test('ピックアップは3日ごとに次の SSR へ。期限は3日目の 23:
   const u = at(14).until;
   assert.deepEqual([u.getMonth(), u.getDate(), u.getHours(), u.getMinutes()], [11, 16, 23, 59]);
   assert.equal(banners(new Date(2026, 11, 14).getTime() + 27 * 86400000)[0].pickup, pickupOrder()[0]);   // 9人で一巡
+});
+
+test('ウルスラパック: 10回引くの 1% で10枚すべて SSR', () => {
+  assert.equal(PACK_RATE, 0.01);
+  const r = pull(newSave(), 10, seq(0.005, 0.5));
+  assert.equal(r.pack, true);
+  assert.equal(r.results.length, 10);
+  assert.ok(r.results.every(x => x.kind !== 'candy' && CHARACTERS[x.charId].rank === 'SSR'));
+  const miss = pull(newSave(), 10, seq(0.01, 0.5));
+  assert.equal(miss.pack, undefined);
+  assert.equal(pull(newSave(), 1, seq(0.005, 0.5)).pack, undefined);   // 1回引くには無い
 });

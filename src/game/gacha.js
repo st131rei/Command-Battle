@@ -7,6 +7,8 @@ import { EVENTS } from '../data/events.js';
 
 // ガチャ: 抽選と重複の処理(DOM に触れない)
 export const RATES = { SSR: 0.03, SR: 0.10 };
+// 10回引くの 1% は、10枚すべて SSR の「ウルスラパック」(2026-12-23 ユーザーの指示)
+export const PACK_RATE = 0.01;
 export { MAX_AWAKEN };
 
 // 恒常の(限定でない)キャラだけ。限定キャラは限定ガチャでだけ出る(2026-12-16)
@@ -42,9 +44,9 @@ function regularBanners(now) {
 
 // 1回分。opts.pickup: ピックアップの SSR / opts.sure: SR 以上確定(10回引くの10回目)
 // opts.srPickup・srShare: SR が出たとき srShare の割合でこの SR(限定ガチャ)。限定キャラは恒常の一覧に無いので、外れたら恒常から
-export function rollOne(rng, { pickup = null, sure = false, srPickup = null, srShare = 0 } = {}) {
+export function rollOne(rng, { pickup = null, sure = false, srPickup = null, srShare = 0, ssr = false } = {}) {
   const r = rng();
-  const rank = sure ? (r < RATES.SSR ? 'SSR' : 'SR') : r < RATES.SSR ? 'SSR' : r < RATES.SSR + RATES.SR ? 'SR' : null;
+  const rank = ssr ? 'SSR' : sure ? (r < RATES.SSR ? 'SSR' : 'SR') : r < RATES.SSR ? 'SSR' : r < RATES.SSR + RATES.SR ? 'SR' : null;
   if (!rank) return { kind: 'candy', count: 1 + Math.min(9, Math.floor(rng() * 10)) };
   let ids = ofRank(rank);
   const ok = id => !!id && Object.hasOwn(CHARACTERS, id) && !CHARACTERS[id].hidden;   // 知らない・隠しのキャラは出さない
@@ -82,8 +84,9 @@ export function pull(save, times, rng, { pickup = null, srPickup = null, srShare
   const awakenStones = { ...(save.awakenStones || {}) };
   let candy = save.candy;
   const results = [];
+  const pack = times === 10 && rng() < PACK_RATE;   // ウルスラパック: 10枚すべて SSR(ピックアップの割合はふだんどおり)
   for (let i = 0; i < times; i++) {
-    const r = rollOne(rng, { pickup, srPickup, srShare, sure: times === 10 && i === 9 });   // 10回引くの10回目は SR 以上確定
+    const r = rollOne(rng, { pickup, srPickup, srShare, sure: times === 10 && i === 9, ssr: pack });   // 10回引くの10回目は SR 以上確定
     if (r.kind === 'candy') { candy += r.count; results.push(r); continue; }
     const own = roster[r.charId];
     if (!own) {
@@ -95,5 +98,5 @@ export function pull(save, times, rng, { pickup = null, srPickup = null, srShare
       results.push({ kind: 'stone', charId: r.charId });
     }
   }
-  return { save: { ...save, stones: save.stones - times * PULL_COST, candy, roster, awakenStones }, results };
+  return { save: { ...save, stones: save.stones - times * PULL_COST, candy, roster, awakenStones }, results, ...(pack ? { pack: true } : {}) };
 }

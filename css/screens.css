@@ -502,6 +502,10 @@
   90%,100% { transform:translateY(-95%); opacity:0; }
 }
 .gr-deck.dealing :is(strong,svg) { display:none; }
+/* ウルスラパック(10枚すべて SSR)の山札: 虹色に光る */
+.gr-deck.pack { filter:drop-shadow(0 0 14px #ff5ad1) drop-shadow(0 0 22px #5ad7ff); animation:gr-pack 1.2s linear infinite; }
+.gr-deck.pack strong { background:linear-gradient(90deg,#ff6a8d,#ffd84f,#6dff9c,#5ad7ff,#c77dff); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:none; }
+@keyframes gr-pack { to { filter:drop-shadow(0 0 14px #5ad7ff) drop-shadow(0 0 22px #ff5ad1) hue-rotate(360deg); } }
 @keyframes gr-deal { from { transform:var(--from) rotate(-10deg); } 15% { opacity:1; } }
 
 .gr-slot { perspective:800px; min-height:0; }
