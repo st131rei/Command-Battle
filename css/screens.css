@@ -449,7 +449,7 @@
 #gacha .gacha-card:not(.candy) .gc-info { position:relative; padding:4px; line-height:1.25; }
 /* 名前は1行に収める(2行になると絵の顔が隠れる。2026-12-23 ユーザーの指摘) */
 #gacha .gacha-card { container-type:inline-size; }
-#gacha .gacha-card:not(.candy) .nm { white-space:nowrap; font-size:clamp(10px, 9cqw, var(--fs-body)); }
+#gacha .gacha-card:not(.candy) .nm { white-space:nowrap; font-size:max(9px, min(var(--fs-body), calc(92cqw / var(--len, 6)))); }
 #gacha-result-ov .coin-amount { flex-direction:column; }
 #gacha-result-ov .coin-amount img { width:30px; height:30px; }
 /* ガチャの札とSSRカットイン */

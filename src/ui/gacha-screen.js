@@ -14,7 +14,7 @@ import { $, el, coin } from './dom.js';
 import { isDevSite } from '../net/firebase-config.js';
 
 
-function card(r, i) {
+export function card(r, i) {   // 結果の札(画面の確認用に export)
   if (r.kind === 'candy') {
     const c = el('div', 'gacha-card candy');
     c.append(coin('飴', r.count, '×'));
@@ -25,7 +25,9 @@ function card(r, i) {
   const c = el('div', `gacha-card ${ch.rank.toLowerCase()} ${r.kind}`);
   const tag = r.kind === 'new' ? 'NEW' : r.kind === 'stone' ? '覚醒石 +1' : r.kind === 'awaken' ? `覚醒 ${r.awaken}` : `経験値 +${r.exp}`;
   const info = el('div', 'gc-info');
-  info.append(el('div', 'rk', ch.rank), el('div', 'nm', displayName(ch)), el('div', 'tag', tag));
+  const nm = el('div', 'nm', displayName(ch));
+  nm.style.setProperty('--len', [...displayName(ch)].length);   // 長い名前だけ札の幅に合わせて小さくする(css)
+  info.append(el('div', 'rk', ch.rank), nm, el('div', 'tag', tag));
   c.append(portrait({ ...ch, charId: r.charId }, 'bust'), info);
   onLongPress(c, () => showCharDetail(r.charId, cardSave?.()?.roster[r.charId]));
   c.style.animationDelay = `${i * 80}ms`;
