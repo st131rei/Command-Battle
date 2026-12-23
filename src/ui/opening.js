@@ -1,5 +1,8 @@
 export const OPENING_ORDER = ['ogata', 'nakata', 'yamaguchi', 'usukura', 'kinpara', 'naoto', 'sugai', 'kazuma', 'matsumura'];
 export const CUT_MS = 3000;
+// AI で作った動画(Kling 4 → 12コマ・3秒に加工)があるキャラ。無い人・読めないときは絵のまま(2026-12-24)
+const VIDEOS = new Set(['ogata']);
+export const cutVideo = id => (VIDEOS.has(id) ? `assets/video/opening/${id}.mp4` : null);
 
 export function nextCut(order, loaded, from) {
   for (let n = 1; n <= order.length; n++) {
@@ -36,7 +39,15 @@ export function mountOpening(root, { order, cutMs, img = id => `assets/chars/${i
     const cut = document.createElement('div');
     cut.className = 'op-cut';
     cut.dataset.name = id.toUpperCase();
-    cut.append(images.get(id).cloneNode());
+    const still = images.get(id).cloneNode();
+    const src = cutVideo(id);
+    if (src) {
+      const video = document.createElement('video');
+      Object.assign(video, { muted: true, playsInline: true, autoplay: true, poster: still.src, src });
+      video.setAttribute('playsinline', '');
+      video.onerror = () => video.replaceWith(still);
+      cut.append(video);
+    } else cut.append(still);
     const band = document.createElement('div');
     band.className = 'op-band';
     root.replaceChildren(cut, band);

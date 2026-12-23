@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { OPENING_ORDER as order, CUT_MS, nextCut, createBootFlow } from '../src/ui/opening.js';
+import { OPENING_ORDER as order, CUT_MS, nextCut, createBootFlow, cutVideo } from '../src/ui/opening.js';
 
 test('9人を3秒ずつ繰り返し、未読の絵を飛ばす', () => {
   assert.deepEqual(order, ['ogata', 'nakata', 'yamaguchi', 'usukura', 'kinpara', 'naoto', 'sugai', 'kazuma', 'matsumura']);
@@ -22,4 +22,9 @@ test('連打してもオープニングとホームに一度ずつ進む', () =>
   flow.tap();
   assert.equal(flow.phase(), 'done');
   assert.deepEqual(calls, ['opening', 'done']);
+});
+
+test('動画のあるキャラは動画を、ほかは絵を使う', () => {
+  assert.equal(cutVideo('ogata'), 'assets/video/opening/ogata.mp4');
+  assert.equal(cutVideo('nakata'), null);
 });
