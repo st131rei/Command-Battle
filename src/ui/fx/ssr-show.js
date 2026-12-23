@@ -70,7 +70,7 @@ export function ssrShow({ layer, charId, audio, signal }) {
     }
     signal?.addEventListener('abort', end, { once: true });
     skip.onclick = e => { e.stopPropagation(); end(); };   // この SSR の演出だけ飛ばし、札の並びに戻る
-    root.onclick = cutin;
+    root.onclick = end;   // どこをタップしても、この SSR の演出を飛ばす(ユーザーの指示)
     // 暗転のうなり → 光が弾ける音(火花が出る 0.5 秒後)
     audio?.playSe('se-ssr-dark');
     const boom = setTimeout(() => { if (!done && !cut) audio?.playSe('se-ssr-burst'); }, 450);

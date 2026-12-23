@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { flipDelay, isSwipe, isUpSwipe, isMatSwipe } from '../src/ui/gacha-reveal.js';
+import { flipDelay, isSwipe, isUpSwipe, isMatSwipe, toScreen } from '../src/ui/gacha-reveal.js';
 
 test('飴は150ms、SRは光を含めて500ms、SSRは専用演出後に150ms', () => {
   assert.equal(flipDelay('candy'), 150);
@@ -25,4 +25,11 @@ test('山札は上方向、マットは上方向と左右の30px以上で反応�
     assert.ok(!isUpSwipe(dx, -1));
     assert.ok(isMatSwipe(dx, 0));
   }
+});
+
+test('縦持ち(画面を90度回している)では、指を右へ動かすと画面の上へのスワイプ', () => {
+  assert.deepEqual(toScreen(40, 0, true), [0, -40]);
+  assert.ok(isUpSwipe(...toScreen(40, 0, true)));
+  assert.ok(!isUpSwipe(...toScreen(0, -40, true)));
+  assert.deepEqual(toScreen(5, -40, false), [5, -40]);
 });

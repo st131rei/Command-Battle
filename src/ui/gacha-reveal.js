@@ -3,6 +3,8 @@ import { ssrShow } from './fx/ssr-show.js';
 
 export const isSwipe = (dx, dy) => Math.hypot(dx, dy) >= 30;
 export const isUpSwipe = (dx, dy) => isSwipe(dx, dy) && -dy >= Math.abs(dx);
+// 縦持ちでは body を 90 度回して横画面にしている(css/base.css)。指の動きを画面の向きに直す
+export const toScreen = (dx, dy, rotated) => rotated ? [dy, -dx] : [dx, dy];
 export const isMatSwipe = (dx, dy) => isSwipe(dx, dy) && dy <= Math.abs(dx);
 // SSRの上映時間はssrShowで待つ。ここは札に戻ってからの時間。
 export const flipDelay = tier => tier === 'SR' ? 500 : 150;
@@ -88,8 +90,7 @@ export function startReveal({ box, results, plan, audio, makeCard, onAgain, onDo
     deck.inert = true;
     deck.classList.add('dealing');
     box.append(...slots);
-    const duration = reduced ? 35 : 260;
-    const interval = reduced ? 0 : 60;
+    const duration = 420, interval = 75;   // 札が1枚ずつ上へ飛ぶ見せ場(動きを減らす設定でも見せる)
     const x = deck.offsetLeft + deck.offsetWidth / 2;
     const y = deck.offsetTop + deck.offsetHeight / 2;
     audio?.playSe('se-deal-swish');
@@ -97,7 +98,7 @@ export function startReveal({ box, results, plan, audio, makeCard, onAgain, onDo
       const dx = x - slot.offsetLeft - slot.offsetWidth / 2;
       const dy = y - slot.offsetTop - slot.offsetHeight / 2;
       slot.style.setProperty('--from', `translate(${dx}px,${dy}px) scale(.78)`);
-      slot.style.animation = `gr-deal ${duration}ms ease-out ${interval * i}ms backwards`;
+      slot.style.animation = `gr-deal ${duration}ms cubic-bezier(.2,.85,.3,1.12) ${interval * i}ms backwards`;
     });
     timer = setTimeout(() => {
       deck.remove();
@@ -139,7 +140,8 @@ export function startReveal({ box, results, plan, audio, makeCard, onAgain, onDo
   ov.addEventListener('pointercancel', () => { down = null; }, { signal });
   ov.addEventListener('pointerup', e => {
     if (down?.pointerId !== e.pointerId) return;
-    const dx = e.clientX - down.clientX, dy = e.clientY - down.clientY;
+    const [dx, dy] = toScreen(e.clientX - down.clientX, e.clientY - down.clientY,
+      matchMedia('(orientation: portrait)').matches);
     const fromDeck = deck.contains(down.target);
     down = null;
     dragged = isSwipe(dx, dy);

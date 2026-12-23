@@ -502,7 +502,7 @@
   90%,100% { transform:translateY(-95%); opacity:0; }
 }
 .gr-deck.dealing :is(strong,svg) { display:none; }
-@keyframes gr-deal { from { transform:var(--from); } }
+@keyframes gr-deal { from { transform:var(--from) rotate(-10deg); } 15% { opacity:1; } }
 
 .gr-slot { perspective:800px; min-height:0; }
 .gr-turn { height:100%; transform-style:preserve-3d; transition:transform 150ms ease-in-out; }
