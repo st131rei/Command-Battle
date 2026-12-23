@@ -166,22 +166,22 @@ export function startReveal({ box, results, plan, audio, makeCard, onAgain, onDo
     if (down?.pointerId !== e.pointerId) return;
     const [dx, dy] = toScreen(e.clientX - down.clientX, e.clientY - down.clientY,
       matchMedia('(orientation: portrait)').matches);
-    const fromDeck = deck.contains(down.target);
     down = null;
     dragged = isSwipe(dx, dy);
-    if (phase === 'deck' && fromDeck && isUpSwipe(dx, dy)) deal();
+    if (phase === 'deck' && isUpSwipe(dx, dy)) deal();   // 画面のどこからでも上へスワイプで配る(親指で操作しやすいように)
     else if (phase === 'ready' && isMatSwipe(dx, dy)) {
       next(slots.findIndex(s => !s.classList.contains('open')), true);
     }
   }, { signal });
   function activate(e) {
-    if (phase === 'deck' && deck.contains(e.target)) deal();
+    if (phase === 'deck') deal();
     else if (phase === 'ready') {
       const i = slots.indexOf(e.target.closest('.gr-slot:not(.open)'));
       if (i >= 0) next(i, false);
     }
   }
-  box.addEventListener('click', e => {
+  ov.addEventListener('click', e => {   // 山札の画面は、どこをタップしても配る
+    if (skip.contains(e.target)) return;
     if (!dragged || !e.detail) activate(e);
   }, { signal });
   box.addEventListener('keydown', e => {
