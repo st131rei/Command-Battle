@@ -183,7 +183,9 @@ export function openGacha({ getSave, setSave, audio, canEdit = () => true, goTea
         const again = $('gacha-again');
         const missing = times * PULL_COST - getSave().stones;
         again.disabled = missing > 0;
-        again.querySelector('small').textContent = missing > 0 ? 'あと 星片 ' + missing : '';
+        const note = again.querySelector('small');
+        note.textContent = missing > 0 ? 'あと 星片 ' + missing : '';
+        note.hidden = missing <= 0;   // 足りているときは行ごと消す(Safari で空の行が場所を取って文字が上に寄った)
         $('gacha-result-close').hidden = false;
         $('gacha-result-teams').hidden = !(goTeams && needTeam() && ownedIds(getSave()).length >= 3);
         foot.hidden = false;

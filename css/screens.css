@@ -479,10 +479,10 @@
   padding:0; font: bold 28px/1 sans-serif;
 }
 #app #gacha-result-ov .gr-foot button { min-width:160px; padding:3px 16px; line-height:1.2; }
-#app #gacha-again { flex-direction:column; justify-content:center !important; align-items:center !important; gap:0; }
+#app #gacha-again { display:inline-flex; flex-direction:column; justify-content:center; align-items:center; gap:0; }   /* Safari はボタンの中身を縦の真ん中に置かないので flex で寄せる */
 #app #gacha-again:disabled { opacity:.8 !important; }
 #app #gacha-again small { display:block; font-size:12px; }
-#app #gacha-again small:empty { display:none; }   /* 足りているときは空の行で文字が寄らないように */
+#app #gacha-again small:empty, #app #gacha-again small[hidden] { display:none !important; }   /* 足りているときは空の行で文字が寄らないように */
 #app #gacha-result-ov [hidden] { display:none; }
 #app #gacha #gacha-skip { top:calc(var(--sa-t) + 9px); }
 .gr-deck {
