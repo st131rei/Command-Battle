@@ -428,6 +428,8 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
         if (i >= 0) list.splice(i, 1);
       }
     }
+    // 宛先が倒れたら、その宛先の荷物は消える(エンジンと同じ。あとで蘇っても戻らない)
+    for (const p of b.patch) if (p.set.alive === false && shown.parcels?.length) shown.parcels = shown.parcels.filter(x => x.to !== p.unit);
     for (const p of b.patch) if (withFx && p.set.hp != null) {
       const u = getUnit(shown, p.unit);
       before.set(p.unit, { from: u.hp / u.stats.hp, to: p.set.hp / u.stats.hp });
