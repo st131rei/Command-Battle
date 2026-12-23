@@ -447,6 +447,9 @@
 #gacha .gacha-results.one { grid-template-columns:minmax(0,180px); grid-template-rows:minmax(0,1fr); }
 #gacha .gacha-card:not(.candy) { display:flex; flex-direction:column; justify-content:flex-end; padding:0; }
 #gacha .gacha-card:not(.candy) .gc-info { position:relative; padding:4px; line-height:1.25; }
+/* 名前は1行に収める(2行になると絵の顔が隠れる。2026-12-23 ユーザーの指摘) */
+#gacha .gacha-card { container-type:inline-size; }
+#gacha .gacha-card:not(.candy) .nm { white-space:nowrap; font-size:clamp(10px, 9cqw, var(--fs-body)); }
 #gacha-result-ov .coin-amount { flex-direction:column; }
 #gacha-result-ov .coin-amount img { width:30px; height:30px; }
 /* ガチャの札とSSRカットイン */
@@ -476,7 +479,7 @@
   padding:0; font: bold 28px/1 sans-serif;
 }
 #app #gacha-result-ov .gr-foot button { min-width:160px; padding:3px 16px; line-height:1.2; }
-#app #gacha-again { flex-direction:column; gap:0; }
+#app #gacha-again { flex-direction:column; justify-content:center !important; align-items:center !important; gap:0; }
 #app #gacha-again:disabled { opacity:.8 !important; }
 #app #gacha-again small { display:block; font-size:12px; }
 #app #gacha-again small:empty { display:none; }   /* 足りているときは空の行で文字が寄らないように */
