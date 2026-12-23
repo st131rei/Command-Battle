@@ -7,6 +7,19 @@ import { newSave, newOwned, normalize } from '../src/game/save.js';
 import { decide } from '../src/game/sync.js';
 
 const gift = GIFTS.find(g => g.id === 'bd-naoto-2026');
+test('お年玉は元日0時から表示し、一度だけ受け取れる', () => {
+  const start = Date.parse('2027-01-01T00:00:00+09:00');
+  const before = markGiftSeen(newSave(), gift.id);
+  const id = 'ny-ogata-2027';
+  assert.equal(pendingGifts(before, start - 1).some(g => g.id === id), false);
+  assert.equal(nextCelebration(before, start - 1), undefined);
+  assert.deepEqual(claimGifts(before, [id], start - 1), { save: before, received: [] });
+  assert.equal(nextCelebration(before, start).id, id);
+  const { save } = claimGifts(before, [id], start);
+  assert.deepEqual(save.roster['ogata-ssr-post'], newOwned());
+  assert.deepEqual(claimGifts(save, [id], start + 1), { save, received: [] });
+});
+
 const claim = save => claimGifts(save, [gift.id]);
 const id = 'naoto-ssr-bd';
 
@@ -43,7 +56,7 @@ test('受取印は文字列だけを重複なく残し、未知の印を保持�
 test('クラウドの自動採用と選択で受取印と演出の印を保ち、再配布しない', () => {
   const seen = markGiftSeen(newSave(), gift.id);
   assert.equal(nextCelebration(newSave()), gift);
-  assert.equal(nextCelebration(normalize(seen)), undefined);
+  assert.equal(nextCelebration(normalize(seen), Date.UTC(2026, 11, 20)), undefined);
   assert.equal(markGiftSeen(seen, gift.id), seen);
   assert.ok(pendingGifts(seen).includes(gift));
   assert.deepEqual(normalize({ giftsSeen: ['future', 0, 'future'] }).giftsSeen, ['future']);

@@ -115,7 +115,10 @@ test('お知らせ: その次はセーブのクラウド化(新機能)、声の�
   assert.equal(N[4].id, '2026-12-16-shopprice');
 });
 
-test('お知らせ: オープニングが先頭', () => {
-  assert.equal(NEWS[0].id, '2026-12-23-opening');
-  assert.equal(NEWS[0].cat, 'feature');
+test('お知らせ: お正月のお知らせが先頭', () => {
+  assert.equal(NEWS[0].id, '2027-01-01-ny-ogata');
+  assert.equal(NEWS[0].date, '2027-01-01');
+  assert.equal(NEWS[0].cat, 'event');
+  assert.equal(NEWS[1].id, '2026-12-23-opening');
+  assert.equal(NEWS[1].cat, 'feature');
 });

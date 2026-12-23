@@ -1,12 +1,12 @@
 import { GIFTS } from '../data/gifts.js';
 import { grantCharacter } from './save.js';
 
-export function pendingGifts(save) {
-  return GIFTS.filter(g => !save.gifts?.includes(g.id));
+export function pendingGifts(save, now = Date.now()) {
+  return GIFTS.filter(g => (g.start == null || now >= g.start) && !save.gifts?.includes(g.id));
 }
 
-export function nextCelebration(save) {
-  return pendingGifts(save).find(g => g.celebrate && !save.giftsSeen?.includes(g.id));
+export function nextCelebration(save, now = Date.now()) {
+  return pendingGifts(save, now).find(g => g.celebrate && !save.giftsSeen?.includes(g.id));
 }
 
 export function markGiftSeen(save, id) {
@@ -14,10 +14,10 @@ export function markGiftSeen(save, id) {
   return { ...save, giftsSeen: [...(save.giftsSeen ?? []), id] };
 }
 
-export function claimGifts(save, ids) {
+export function claimGifts(save, ids, now = Date.now()) {
   const received = [];
-  for (const gift of GIFTS) {
-    if (!ids.includes(gift.id) || save.gifts?.includes(gift.id)) continue;
+  for (const gift of pendingGifts(save, now)) {
+    if (!ids.includes(gift.id)) continue;
     received.push({ gift, stone: !!save.roster[gift.char] });
     save = {
       ...grantCharacter(save, gift.char),

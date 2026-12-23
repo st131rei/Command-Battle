@@ -1,8 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { banners } from '../src/game/gacha.js';
 import { resolveTurn } from '../src/battle/turn.js';
 import { getUnit } from '../src/battle/state.js';
 import { battle, spd } from './helpers.js';
+
+test('おがたお正月ガチャは日本時間の元日から3日まで', () => {
+  const start = Date.parse('2027-01-01T00:00:00+09:00');
+  const end = Date.parse('2027-01-04T00:00:00+09:00');
+  const find = now => banners(now).find(b => b.id === 'ny-ogata');
+  assert.equal(find(start - 1), undefined);
+  assert.equal(find(start).pickup, 'ogata-ssr-post');
+  assert.equal(find(start).main, 'ogata-ssr-post');
+  assert.equal(find(end - 1).until.getTime(), end - 60000);
+  assert.equal(find(end), undefined);
+});
 
 const mid = () => 0.5;   // 会心なし・乱数幅固定
 const tank = [{ stats: { hp: 99999, spd: 30 } }, { stats: { hp: 99999, spd: 20 } }, { stats: { hp: 99999, spd: 10 } }];
