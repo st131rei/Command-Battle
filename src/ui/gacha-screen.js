@@ -173,7 +173,7 @@ export function openGacha({ getSave, setSave, audio, canEdit = () => true, goTea
     $('gacha-results').classList.toggle('one', times === 1);
     overlay.hidden = false;
     const foot = overlay.querySelector('.gr-foot');
-    foot.hidden = true;
+    foot.classList.add("off");   // 場所は取ったまま見えなくする(札が縮まないように)
     $('gacha-result-close').hidden = true;
     stopReveal = startReveal({
       box: $('gacha-results'), results: r.results, plan: { ...revealPlan(r.results, Math.random), pack: !!r.pack },
@@ -188,7 +188,7 @@ export function openGacha({ getSave, setSave, audio, canEdit = () => true, goTea
         note.hidden = missing <= 0;   // 足りているときは行ごと消す(Safari で空の行が場所を取って文字が上に寄った)
         $('gacha-result-close').hidden = false;
         $('gacha-result-teams').hidden = !(goTeams && needTeam() && ownedIds(getSave()).length >= 3);
-        foot.hidden = false;
+        foot.classList.remove("off");
       },
     });
     render();

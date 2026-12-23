@@ -453,7 +453,7 @@
 #gacha-result-ov .coin-amount { flex-direction:column; }
 #gacha-result-ov .coin-amount img { width:30px; height:30px; }
 /* ガチャの札とSSRカットイン */
-#gacha-result-ov .gr-foot[hidden], #gacha-skip[hidden] { display:none; }
+#gacha-skip[hidden] { display:none; }
 #gacha-result-ov.revealing { touch-action:none; user-select:none; cursor:pointer; }
 #app #gacha .gr-skip, #app .ssr-show .gr-skip {
   position:absolute; z-index:5; top:calc(var(--sa-t) + 4px); right:calc(var(--sa-r) + 12px);
@@ -484,6 +484,8 @@
 #app #gacha-again small { display:block; font-size:12px; }
 #app #gacha-again small:empty, #app #gacha-again small[hidden] { display:none !important; }   /* 足りているときは空の行で文字が寄らないように */
 #app #gacha-result-ov [hidden] { display:none; }
+/* 下のボタンの場所は最初から取っておく(めくり終えたときに札が縮まないように。ユーザーの指示) */
+#gacha-result-ov > .gr-foot.off { visibility:hidden; }
 #app #gacha #gacha-skip { top:calc(var(--sa-t) + 9px); }
 .gr-deck {
   position:absolute; height:52%; aspect-ratio: .72; bottom:8%; left:50%; translate:-50% 0;

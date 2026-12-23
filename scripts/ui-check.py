@@ -185,7 +185,7 @@ def act(page, step, url):
         page.locator("#gacha-results .gr-slot[tabindex]").first.click()
         page.wait_for_function("""() => {
             document.querySelector('.ssr-show .gr-skip')?.click();
-            return document.querySelector('.gr-slot.open, .gr-foot:not([hidden])');
+            return document.querySelector('.gr-slot.open, .gr-foot:not(.off)');
         }""")
         if page.locator(".gr-slot:not(.open)").count():
             page.locator("#gacha-skip").click()
