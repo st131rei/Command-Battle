@@ -9,6 +9,10 @@ export const isMatSwipe = (dx, dy) => isSwipe(dx, dy) && dy <= Math.abs(dx);
 // SSRの上映時間はssrShowで待つ。ここは札に戻ってからの時間。
 // 札がくるっと裏返る時間(css の gr-flip と合わせる)。動きを減らす設定でも見せる(ユーザーの指示)
 export const FLIP_MS = 480;
+// 山札から札が上へ飛ぶ間と時間、マットに並ぶ間と時間
+export const FLY_GAP = 70, FLY_MS = 380, LAND_GAP = 70, LAND_MS = 320;
+// 山札の厚み(重ねる札の枚数)。10枚飛んでも束は残る(ユーザーの指示: まだ SSR が眠っていたかもと思えるように)
+const DECK_LAYERS = 9;
 // 一気にめくるときの次の札までの間。SR は光(350ms)を待つ
 export const flipDelay = tier => tier === 'SR' ? 650 : 200;
 
@@ -22,7 +26,7 @@ export function startReveal({ box, results, plan, audio, makeCard, onAgain, onDo
   deck.setAttribute('aria-label', '山札を上にスワイプまたはタップして配る');
   deck.innerHTML = `
     <strong>めくれ！</strong>
-    <i class="gr-back"></i><i class="gr-back"></i><i class="gr-back"></i>
+    ${Array.from({ length: DECK_LAYERS }, (_, k) => `<i class="gr-back" style="--k:${DECK_LAYERS - 1 - k}"></i>`).join('')}
     <svg viewBox="0 0 48 60" aria-hidden="true">
       <path d="M17 17V3m-7 7 7-7 7 7" fill="none" stroke="#ffe79a" stroke-width="4"/>
       <path d="M14 39V22a4 4 0 0 1 8 0v10a4 4 0 0 1 8 0v2a4 4 0 0 1 8 1v2a4 4 0 0 1 8 1l-2 11-4 9H19L4 42q-3-8 5-6Z"
@@ -64,7 +68,7 @@ export function startReveal({ box, results, plan, audio, makeCard, onAgain, onDo
     clearTimeout(timer);
     controller.abort();
     skip.hidden = true;
-    ov.classList.remove('revealing', 'roaring');
+    ov.classList.remove('revealing', 'roaring', 'mat-in');
   }
   function stop() {
     if (stopped) return;
@@ -91,26 +95,40 @@ export function startReveal({ box, results, plan, audio, makeCard, onAgain, onDo
     finish();
   }
 
+  // 山札を上へスワイプ: 札が1枚ずつ画面の上へ飛んでいき(スパパパ)、山札が尽きたら
+  // 場面が切り替わって、緑のマットに札が並んだ画面になる(2026-12-23 ユーザーの指示)
   function deal() {
     phase = 'dealing';
     deck.inert = true;
     deck.classList.add('dealing');
-    box.append(...slots);
-    const duration = 420, interval = 75;   // 札が1枚ずつ上へ飛ぶ見せ場(動きを減らす設定でも見せる)
-    const x = deck.offsetLeft + deck.offsetWidth / 2;
-    const y = deck.offsetTop + deck.offsetHeight / 2;
     audio?.playSe('se-deal-swish');
+    const n = slots.length;
+    const flyAt = i => FLY_GAP * i;
+    for (let i = 0; i < n; i++) {
+      const card = el('i', 'gr-back gr-fly');
+      card.style.animationDelay = flyAt(i) + 'ms';
+      card.style.setProperty('--tilt', ((i % 3) - 1) * 7 + 'deg');
+      deck.append(card);
+    }
+    // 最後の1枚が飛び去って少し間をおいたら、マットの画面に切り替える(束は最後まで残す)
+    timer = setTimeout(showMat, flyAt(n - 1) + FLY_MS + 250);
+  }
+  function showMat() {
+    deck.remove();
+    ov.classList.remove('mat-in');
+    void ov.offsetWidth;
+    ov.classList.add('mat-in');   // 場面が切り替わる光
+    box.append(...slots);
+    const n = slots.length;
+    // 札は画面の下の外から1枚ずつ飛んできて、自分の位置に着地する
     slots.forEach((slot, i) => {
-      const dx = x - slot.offsetLeft - slot.offsetWidth / 2;
-      const dy = y - slot.offsetTop - slot.offsetHeight / 2;
-      slot.style.setProperty('--from', `translate(${dx}px,${dy}px) scale(.78)`);
-      slot.style.animation = `gr-deal ${duration}ms cubic-bezier(.2,.85,.3,1.12) ${interval * i}ms backwards`;
+      slot.style.setProperty('--rise', (ov.clientHeight - box.offsetTop - slot.offsetTop + 20) + 'px');
+      slot.style.animation = `gr-land ${LAND_MS}ms cubic-bezier(.2,.8,.3,1.08) ${LAND_GAP * i}ms backwards`;
     });
     timer = setTimeout(() => {
-      deck.remove();
-      for (const slot of slots) slot.tabIndex = 0;
+      for (const slot of slots) { slot.tabIndex = 0; slot.style.animation = ''; }
       phase = 'ready';
-    }, duration + interval * (slots.length - 1));
+    }, LAND_MS + LAND_GAP * (n - 1));
   }
 
   async function next(i, all) {

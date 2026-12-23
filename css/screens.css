@@ -479,6 +479,7 @@
 #app #gacha-again { flex-direction:column; gap:0; }
 #app #gacha-again:disabled { opacity:.8 !important; }
 #app #gacha-again small { display:block; font-size:12px; }
+#app #gacha-again small:empty { display:none; }   /* 足りているときは空の行で文字が寄らないように */
 #app #gacha-result-ov [hidden] { display:none; }
 #app #gacha #gacha-skip { top:calc(var(--sa-t) + 9px); }
 .gr-deck {
@@ -490,8 +491,8 @@
   color:#ffebad; font:italic 1000 clamp(32px,12vh,80px)/1.3 sans-serif;
   text-shadow:0 3px #9c5217,0 5px 5px #001f1a;
 }
-.gr-deck i:first-of-type { transform:translate(-9%,5%) rotate(-9deg); }
-.gr-deck i:nth-of-type(2) { transform:translate(-4%,3%) rotate(-4deg); }
+/* 分厚い束: 札を少しずつずらして重ねる */
+.gr-deck > i:not(.gr-fly) { transform:translate(calc(var(--k) * -1.2px), calc(var(--k) * 2.4px)); box-shadow:0 1px 0 #6f8fd8, inset 0 0 18px #02081d; }
 .gr-deck svg {
   position:absolute; width:42%; left:42%; bottom:18%; filter:drop-shadow(0 2px 3px #02081d);
   animation:gr-guide 1.35s ease-in-out infinite;
@@ -506,7 +507,17 @@
 .gr-deck.pack { filter:drop-shadow(0 0 14px #ff5ad1) drop-shadow(0 0 22px #5ad7ff); animation:gr-pack 1.2s linear infinite; }
 .gr-deck.pack strong { background:linear-gradient(90deg,#ff6a8d,#ffd84f,#6dff9c,#5ad7ff,#c77dff); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:none; }
 @keyframes gr-pack { to { filter:drop-shadow(0 0 14px #5ad7ff) drop-shadow(0 0 22px #ff5ad1) hue-rotate(360deg); } }
-@keyframes gr-deal { from { transform:var(--from) rotate(-10deg); } 15% { opacity:1; } }
+/* 札が山札から1枚ずつ画面の上へ飛んでいく */
+.gr-deck .gr-fly { animation:gr-fly 380ms cubic-bezier(.5,0,.8,.4) both; z-index:2; }
+@keyframes gr-fly {
+  from { transform:none; }
+  20% { transform:translateY(-12%) rotate(calc(var(--tilt) * .3)) scale(1.04); }
+  to { transform:translateY(-260%) rotate(var(--tilt)) scale(1.1); opacity:.9; }
+}
+/* マットの画面に切り替わる: 白く光って、札が上から並ぶ */
+#gacha-result-ov.mat-in::after { content:""; position:absolute; inset:0; pointer-events:none; background:#fff; animation:gr-matin 320ms ease-out both; }
+@keyframes gr-matin { from { opacity:.75; } to { opacity:0; } }
+@keyframes gr-land { from { transform:translateY(var(--rise)) rotate(6deg); } }
 
 .gr-slot { perspective:800px; min-height:0; }
 .gr-turn { height:100%; transform-style:preserve-3d; }
