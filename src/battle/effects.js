@@ -1,6 +1,6 @@
 import { BALANCE } from '../data/balance.js';
 import { pick } from './rng.js';
-import { downAllies, aliveUnits, enemySide } from './state.js';
+import { getUnit, downAllies, aliveUnits, enemySide } from './state.js';
 import { damageTaken, calcDamage, effectiveStat } from './damage.js';
 import { tryRevive, blocksPoison, rollCounterTrait } from './traits.js';
 
@@ -22,7 +22,26 @@ function applyHpLoss(ctx, unit, amount) {
   if (tryRevive(ctx, unit)) return false;
   unit.alive = false;
   ctx.events.push({ type: 'faint', unit: unit.id });
+  const { state } = ctx;
+  if (state.parcels?.length) {
+    state.parcels = state.parcels.filter(p => p.to !== unit.id);
+    if (unit.trait === 'redeliver') deliverParcels(ctx, p => p.from === unit.id);
+  }
   return true;
+}
+
+// 再配達が連鎖することがあるので、残っている荷物から1個ずつ取り出す
+function deliverParcels(ctx, match) {
+  const { state } = ctx;
+  while (state.parcels?.length) {
+    const i = state.parcels.findIndex(match);
+    if (i < 0) return;
+    const [{ from, to, power }] = state.parcels.splice(i, 1);
+    const target = getUnit(state, to);
+    if (!target.alive) continue;
+    ctx.events.push({ type: 'deliver', actor: from, target: to });
+    dealDamage(ctx, getUnit(state, from), target, power);
+  }
 }
 
 // サドンデス: suddenStart ターン目から 1.5倍、suddenEvery ターンごとに +0.5(10〜14: 1.5、15〜19: 2、20: 2.5)
@@ -35,6 +54,12 @@ export function lateMultiplier(turn) {
 function dealDamage(ctx, actor, target, power, opts = {}) {
   const mult = (opts.mult ?? 1) * (opts.takeMult ?? 1) * lateMultiplier(ctx.state.turn);
   const { amount, crit } = calcDamage(actor, target, power, ctx.rng, { ...opts, mult });
+  return applyDamage(ctx, actor, target, amount, crit);
+}
+
+// 計算済みの攻撃ダメージを反映する。継続ダメージは受取拒否に含めない
+function applyDamage(ctx, actor, target, amount, crit) {
+  if (target.takenThisTurn !== undefined) target.takenThisTurn += amount;
   ctx.events.push({ type: 'damage', actor: actor.id, target: target.id, amount, crit, hp: Math.max(0, target.hp - amount) });
   const killed = applyHpLoss(ctx, target, amount);
   if (killed) addGauge(ctx, actor, BALANCE.gauge.kill);
@@ -58,9 +83,9 @@ function targetsOf(ctx, actor, skill, targetId) {
   }
 }
 
-// 単体の攻撃(attack / poison)は、相手側にかばうの構えの味方がいればそちらが受ける
+// 単体の攻撃(attack / poison / refuse)は、相手側にかばうの構えの味方がいればそちらが受ける
 function coverTarget(ctx, actor, skill, target) {
-  if (skill.target !== 'enemy' || (skill.kind !== 'attack' && skill.kind !== 'poison')) return target;
+  if (skill.target !== 'enemy' || !['attack', 'poison', 'refuse'].includes(skill.kind)) return target;
   const mates = aliveUnits(ctx.state, target.side).filter(u => u.id !== target.id);
   const guard = mates.find(u => u.guarding);
   if (!guard) return target;
@@ -113,6 +138,42 @@ function healUnit(ctx, unit, amount) {
 
 // 技の種類ごとの効果(t: 実際に受ける相手。hit: ダメージの倍率など。opts: applySkill に渡されたもの)
 const EFFECTS = {
+  lottery(ctx, actor, t, skill) {
+    const [first, second] = skill.odds;
+    const roll = ctx.rng();
+    const prize = roll < first ? 1 : roll < first + second ? 2 : 3;
+    ctx.events.push({ type: 'lottery', unit: t.id, prize });
+    if (prize === 1) addGauge(ctx, t, t.gaugeMax);
+    else if (prize === 2) addMod(ctx, t, { stat: 'atk', mult: 1.3, turns: 2 });
+    else healUnit(ctx, t, t.stats.hp * 0.15);
+  },
+  refuse(ctx, actor, t, skill, hit, opts) {
+    const amount = Math.round((actor.takenThisTurn ?? 0) * skill.ratio * (opts.mult ?? 1));
+    const mods = actor.mods.filter(m => m.mult < 1);
+    const healBlock = actor.healBlock;
+    if (!amount && !mods.length && !healBlock && !actor.dots.length) {
+      ctx.events.push({ type: 'noEffect', actor: actor.id });
+      return;
+    }
+    const dots = actor.dots.filter(d => d.kind !== 'poison' || !blocksPoison(ctx, t))
+      .map(d => d.kind === 'devour' ? { ...d, from: actor.id } : d);
+    actor.mods = actor.mods.filter(m => m.mult >= 1);
+    actor.healBlock = 0;
+    actor.dots = [];
+    t.mods.push(...mods);
+    t.healBlock = Math.max(t.healBlock, healBlock);
+    t.dots.push(...dots);
+    ctx.events.push({ type: 'refuse', actor: actor.id, target: t.id, amount, moved: { mods, healBlock, dots } });
+    if (amount) applyDamage(ctx, actor, t, amount, false);
+    maybeCounter(ctx, actor, t, skill, opts);
+  },
+  parcel(ctx, actor, t, skill, hit, opts) {
+    const delay = opts.delay ?? 2;
+    const due = ctx.state.turn + delay;
+    ctx.state.parcels ??= [];
+    ctx.state.parcels.push({ from: actor.id, to: t.id, power: skill.powers[delay], due });
+    ctx.events.push({ type: 'parcel', actor: actor.id, target: t.id, delay, due });
+  },
   attack(ctx, actor, t, skill, hit, opts) {
     dealDamage(ctx, actor, t, skill.power, hit);
     maybeCounter(ctx, actor, t, skill, opts);
@@ -238,9 +299,10 @@ function dotTick(ctx, u, d, dotsAfter) {
   }
 }
 
-// ターン終了: 継続ダメージ(残り −1。浄化の味方がいればもう −1)→ 再生 → MP 回復 → バフ/デバフの残り −1 → 構えを解く
+// ターン終了: 荷物 → 継続ダメージ(残り −1。浄化の味方がいればもう −1)→ 再生 → MP 回復 → バフ/デバフの残り −1 → 構えを解く
 export function endOfTurn(ctx) {
   const { state } = ctx;
+  deliverParcels(ctx, p => p.due === state.turn);
   for (const u of state.units) {
     if (u.alive && u.dots.length) {
       const cleanse = aliveUnits(state, u.side).some(x => x.trait === 'cleanse') ? 1 : 0;

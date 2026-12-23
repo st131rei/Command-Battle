@@ -28,6 +28,7 @@ export function normalizeCommands(state, commands, rng) {
     const ok = c && Number.isInteger(c.skill) && c.skill >= 0 && c.skill <= 3 && canUseSkill(u, c.skill, state);
     const skill = ok ? c.skill : 0;
     const n = { skill, target: resolveTarget(state, u, skillsOf(u)[skill], ok ? c.target : null, rng) };
+    if (skillsOf(u)[skill].kind === 'parcel') n.delay = [1, 2, 3].includes(c?.delay) ? c.delay : 2;
     if (c?.anchor === true && u.trait2 === 'anchor') n.anchor = true;
     const second = smallSecond(state, u, skill, c?.second, rng);
     if (second) n.second = second;

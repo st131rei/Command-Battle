@@ -17,6 +17,7 @@ function makeUnit(f, side, i) {
     mods: [], dots: [], guarding: false, countering: false,
     healBlock: 0, guardMult: 1, guardWide: false,
     caffeine: 0,   // カフェインチャージを使った回数(中毒で 0 に戻る)
+    ...(t.skills.some(s => s.kind === 'refuse') ? { takenThisTurn: 0 } : {}),
     traitUsed: false, alive: true,
     ...(costumeImg(f.costume, f.charId) ? { costume: f.costume } : {}),   // コスチューム(見た目だけ。相手の画面にも出る)
   };
@@ -33,6 +34,7 @@ export function createBattle(teamA, teamB, opts = {}) {
     for (const u of mine) u.gauge = Math.min(u.gaugeMax, u.gauge + BALANCE.preparedGauge);
   }
   return { turn: 1, units, winner: null,
+    ...(units.some(u => skillsOf(u).some(s => s.kind === 'parcel')) ? { parcels: [] } : {}),
     ...(Number.isInteger(opts.lastTurn) && opts.lastTurn > 0 ? { lastTurn: opts.lastTurn } : {}),
     ...(opts.raid ? { raid: true } : {}) };
 }

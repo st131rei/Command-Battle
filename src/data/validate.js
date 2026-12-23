@@ -1,7 +1,7 @@
-export const TRAITS = ['reviveOnce', 'poisonImmune', 'counterChance', 'regen', 'tough', 'blessing', 'cleanse', 'prepared', 'transfer'];
+export const TRAITS = ['reviveOnce', 'poisonImmune', 'counterChance', 'regen', 'tough', 'blessing', 'cleanse', 'prepared', 'transfer', 'redeliver'];
 const TRAITS2 = ['anchor', 'holyLight', 'small', 'mpRegen'];
 const DOTS = ['poison', 'bruise', 'shock', 'devour', 'burn'];
-export const KINDS = ['attack', 'buff', 'debuff', 'poison', 'guard', 'counter', 'gauge', 'heal', 'mp', 'healBlock', 'catalyst', 'extendDots', 'dispel', 'stealBuffs', 'revive'];
+export const KINDS = ['attack', 'buff', 'debuff', 'poison', 'guard', 'counter', 'gauge', 'heal', 'mp', 'healBlock', 'catalyst', 'extendDots', 'dispel', 'stealBuffs', 'revive', 'parcel', 'refuse', 'lottery'];
 const TARGETS = ['enemy', 'enemyAll', 'ally', 'allyAll', 'allyDown', 'self'];
 const STATS = ['hp', 'mp', 'atk', 'def', 'spd', 'foc'];
 const MOD_STATS = ['atk', 'def', 'spd', 'foc'];
@@ -15,6 +15,13 @@ function checkSkill(s, where, errs, nested = false) {
   if (!KINDS.includes(s.kind)) errs.push(`${where}: 未知の kind ${s.kind}`);
   if (!TARGETS.includes(s.target)) errs.push(`${where}: 未知の target ${s.target}`);
   if (!isNum(s.mp) || s.mp < 0) errs.push(`${where}: mp が不正`);
+  if (s.kind === 'lottery') {
+    const p = s.odds;
+    if (!Array.isArray(p) || p.length !== 3 || ![...p].every(v => isNum(v) && v >= 0 && v <= 1)
+      || Math.abs(p[0] + p[1] + p[2] - 1) > 1e-9) errs.push(`${where}: odds が不正`);
+  }
+  if (s.kind === 'refuse' && !(isNum(s.ratio) && s.ratio >= 0 && s.ratio <= 1)) errs.push(`${where}: ratio が不正`);
+  if (s.kind === 'parcel' && (Object.keys(s.powers ?? {}).length !== 3 || ![1, 2, 3].every(i => isNum(s.powers[i]) && s.powers[i] > 0))) errs.push(`${where}: powers が不正`);
   if (s.kind === 'attack' && !(isNum(s.power) && s.power > 0)) errs.push(`${where}: attack に power がない`);
   if (s.kind === 'poison' && s.power !== undefined && !(isNum(s.power) && s.power > 0)) errs.push(`${where}: power が不正`);
   if (s.kind === 'buff' || s.kind === 'debuff') {

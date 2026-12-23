@@ -56,7 +56,7 @@ function act(ctx, id, cmd, opts = {}) {
     u.gauge = 0;
     events.push({ type: 'gauge', unit: id, value: 0 });
   }
-  applySkill(ctx, u, skill, target, opts);
+  applySkill(ctx, u, skill, target, { ...opts, delay: cmd.delay });
   if (skill.caffeine && u.alive) caffeine(ctx, u);
   // 特性「聖なる光」: 攻撃の技(必殺技を除く)のあと、確率で同じ技をもう1回(MP なし・行動ゲージなし)
   const attacks = skill.kind === 'attack' || (skill.kind === 'poison' && skill.power > 0);   // 威力のある毒の技も攻撃
@@ -108,7 +108,10 @@ function fireSpecial(ctx, id, cmd, fired, count, extraMult) {
     ctx.events.push({ type: 'combo', side: u.side, count: n });
     const sk = skillsOf(u)[3];
     if (sk.combo) {
-      opts.skill = { ...sk, also: [...(sk.also || []), ...sk.combo.also] };
+      // くじは連携用の確率で1回だけ引く。既存の強化・回復・ゲージは本体と連携の両方を適用する
+      const bonus = sk.combo.also;
+      const also = (sk.also || []).filter(e => e.kind !== 'lottery' || !bonus.some(b => b.kind === e.kind));
+      opts.skill = { ...sk, also: [...also, ...bonus] };
       ctx.events.push({ type: 'comboBonus', unit: id, text: sk.combo.text });
     }
   }
@@ -146,6 +149,7 @@ export function resolveTurn(input, commands, rng) {
   const state = structuredClone(input);
   const ctx = { state, events: [], rng };
   const lastTurn = lastTurnOf(state);
+  for (const u of state.units) if (u.takenThisTurn !== undefined) u.takenThisTurn = 0;
   announceLate(ctx);
   transfer(ctx);
   const norm = normalizeCommands(state, commands, rng);
