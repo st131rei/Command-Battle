@@ -7,13 +7,15 @@ export const isUpSwipe = (dx, dy) => isSwipe(dx, dy) && -dy >= Math.abs(dx);
 export const toScreen = (dx, dy, rotated) => rotated ? [dy, -dx] : [dx, dy];
 export const isMatSwipe = (dx, dy) => isSwipe(dx, dy) && dy <= Math.abs(dx);
 // SSRの上映時間はssrShowで待つ。ここは札に戻ってからの時間。
-export const flipDelay = tier => tier === 'SR' ? 500 : 150;
+// 札がくるっと裏返る時間(css の gr-flip と合わせる)。動きを減らす設定でも見せる(ユーザーの指示)
+export const FLIP_MS = 480;
+// 一気にめくるときの次の札までの間。SR は光(350ms)を待つ
+export const flipDelay = tier => tier === 'SR' ? 650 : 200;
 
 export function startReveal({ box, results, plan, audio, makeCard, onAgain, onDone }) {
   const ov = $('gacha-result-ov'), skip = $('gacha-skip');
   const controller = new AbortController();
   const { signal } = controller;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const deck = el('div', 'gr-deck');
   deck.tabIndex = 0;
   deck.setAttribute('role', 'button');
@@ -124,10 +126,10 @@ export function startReveal({ box, results, plan, audio, makeCard, onAgain, onDo
     slot.removeAttribute('aria-label');
     timer = setTimeout(() => {
       const remaining = slots.findIndex(s => !s.classList.contains('open'));
-      if (remaining < 0) finish();
+      if (remaining < 0) timer = setTimeout(finish, FLIP_MS);   // 最後の札が裏返りきってから
       else if (all) next(remaining, true);
       else phase = 'ready';
-    }, reduced ? 40 : flipDelay(tier));
+    }, flipDelay(tier));
   }
 
   let down, dragged = false;

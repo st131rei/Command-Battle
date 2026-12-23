@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { flipDelay, isSwipe, isUpSwipe, isMatSwipe, toScreen } from '../src/ui/gacha-reveal.js';
+import { FLIP_MS, flipDelay, isSwipe, isUpSwipe, isMatSwipe, toScreen } from '../src/ui/gacha-reveal.js';
 
-test('飴は150ms、SRは光を含めて500ms、SSRは専用演出後に150ms', () => {
-  assert.equal(flipDelay('candy'), 150);
-  assert.equal(flipDelay('SR'), 500);
-  assert.equal(flipDelay('SSR'), 150);
+test('一気にめくる間: 飴とSSRは200ms、SRは光を含めて650ms。裏返りは0.4秒以上', () => {
+  assert.equal(flipDelay('candy'), 200);
+  assert.equal(flipDelay('SR'), 650);
+  assert.equal(flipDelay('SSR'), 200);
+  assert.ok(FLIP_MS >= 400);   // 表示されるだけに見えない長さ
 });
 
 test('向きを問わず移動距離30pxからスワイプ', () => {
