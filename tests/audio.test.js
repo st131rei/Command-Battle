@@ -252,3 +252,12 @@ test('勝敗のジングルの途中で次の曲を頼むと、ジングルを�
   assert.equal(made[1].src, 'assets/sound/bgm-home.mp3');
   assert.equal(made[1].paused, false);
 });
+
+test('keep の声(ガチャの咆哮)は、ほかの声を止めても止まらず、ほかの声も邪魔しない', () => {
+  const { made, makeAudio } = fakeAudio();
+  const a = createAudio({ settings: DEFAULT_SETTINGS, makeAudio });
+  assert.notEqual(a.playVoice('ogata', 'roar', { overlap: true, keep: true }), null);
+  assert.notEqual(a.playVoice('nakata', 'gacha'), null);   // 普通の声は止めない
+  a.stopVoice();
+  assert.deepEqual(made.map(v => v.paused), [false, true]);
+});

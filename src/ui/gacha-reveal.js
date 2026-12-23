@@ -54,7 +54,7 @@ export function startReveal({ box, results, plan, audio, makeCard, onAgain, onDo
   ov.classList.add('revealing');
   audio?.playSe('se-gacha-deal');
   if (plan.roar) {
-    audio?.playVoice('ogata', 'roar', { overlap: true });
+    audio?.playVoice('ogata', 'roar', { overlap: true, keep: true });   // スキップしても最後まで鳴らす
     ov.classList.add('roaring');
   }
 

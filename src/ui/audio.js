@@ -150,8 +150,13 @@ export function createAudio({ settings, makeAudio = src => new Audio(src), ctx =
       out.play(`assets/sound/${name}.mp3`, s.se * MIX.se, false);
     },
     // 鳴らした声の取っ手(onEnd で終わりを待てる)を返す。鳴らさなかったら null
-    playVoice(friend, cue, { overlap = false } = {}) {
+    // keep: ほかの声を止めても止めず、最後まで鳴らす(ガチャの確定演出の咆哮。2026-12-23 途中で切れると違和感があるため)
+    playVoice(friend, cue, { overlap = false, keep = false } = {}) {
       if (s.muted) return null;
+      if (keep) {
+        const h = out.play(`assets/voice/${friend}/${cue}.mp3`, Math.min(1.05, s.voice * MIX.voice), false);
+        return { onEnd: f => h.onEnd(f) };
+      }
       for (const current of voices.values()) if (!voiceWins(current, cue)) return null;
       if (!overlap) stopVoice();
       const h = out.play(`assets/voice/${friend}/${cue}.mp3`, Math.min(1.05, s.voice * MIX.voice), false);   // 声の一番大きい所(0.94)が割れない所まで
