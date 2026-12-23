@@ -330,3 +330,14 @@ button[aria-busy=true]::after {
   .n-topbar { gap:4px; }
   .n-coin { padding:0 4px; }
 }
+
+.cd-panel { display: flex; flex-direction: column; flex: 1; min-width: 0; gap: 6px; }
+.detail-tabs { display: flex; gap: 5px; flex: none; }
+.detail-tabs button, .post-delay button { background: #202b47; color: #dde6ff; border: 1px solid #52628a; border-radius: 8px; font-weight: 800; }
+.detail-tabs button { padding: 5px 16px; font-size: var(--fs-sub); }
+.detail-tabs button[aria-pressed=true], .post-delay button.on { color: #201800; background: #ffd24a; }
+.spec-section { margin-bottom: .6em; padding: .6em; background: #192138; color: #eef3ff; border-radius: 8px; line-height: 1.55; }
+.spec-section b { color: #ffd24a; }
+.post-delay:not([hidden]) { position: absolute; right: 43cqw; top: 58cqh; height: 9.5cqh; display: flex; align-items: center; gap: .4cqw; padding: 0 .5cqw; background: #11192eee; border-radius: 1cqw; font-size: 1.5cqw; z-index: 6; }
+.post-delay button { width: 4.2cqw; height: 8cqh; font-size: 2cqw; }
+.parcels:not(:empty) { position: absolute; top: 0; left: 0; z-index: 3; background: #101526eb; color: #ffd24a; font-weight: 900; font-size: 1.6cqw; border-radius: .5cqw; padding: 0 .4cqw; pointer-events: none; }

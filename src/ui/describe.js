@@ -6,7 +6,7 @@ export const TARGET_LABEL = { enemy: '敵1体', enemyAll: '敵全体', allyDown:
 const STAT_LABEL = { atk: '攻撃', def: '防御', spd: '速さ', foc: '集中' };
 // 強化・弱体の項目名(必殺ゲージの上昇量を含む)
 const MOD_LABEL = { ...STAT_LABEL, gauge: '必殺ゲージの上昇量' };
-const ALSO_LABEL = { dispel: '強化解除', attack: '攻撃', heal: '回復', buff: '強化', debuff: '弱体', poison: '毒', gauge: 'ゲージ', guard: 'かばう', counter: '反撃', mp: 'MP', healBlock: '回復無効', catalyst: '触媒', extendDots: '劇薬' };
+const ALSO_LABEL = { lottery: '年賀くじ', dispel: '強化解除', attack: '攻撃', heal: '回復', buff: '強化', debuff: '弱体', poison: '毒', gauge: 'ゲージ', guard: 'かばう', counter: '反撃', mp: 'MP', healBlock: '回復無効', catalyst: '触媒', extendDots: '劇薬' };
 // 継続ダメージの名前(毒・打撲・電気・食撃・やけど)
 export const dotName = kind => BALANCE.dots[kind || 'poison']?.name ?? '毒';
 const alsoLabel = a => (a.kind === 'poison' ? dotName(a.dot) : ALSO_LABEL[a.kind]);
@@ -20,6 +20,9 @@ export function skillSummary(sk) {
   const t = TARGET_LABEL[sk.target] ?? '';
   let s;
   switch (sk.kind) {
+    case 'parcel': s = t + '・1〜3ターン後に攻撃'; break;
+    case 'refuse': s = t + '・被ダメージの' + pct(sk.ratio) + 'と弱体を返す'; break;
+    case 'lottery': s = '味方全体・年賀くじ'; break;
     case 'attack': s = `${t}・威力${sk.power}${sk.pierce ? '・防御無視' : ''}`; break;
     case 'dispel': s = '強化をランダムに1つ解除'; break;
     case 'stealBuffs': s = t + '・強化をすべて奪う'; break;
@@ -46,12 +49,15 @@ export function describeSkill(sk) {
   const t = TARGET_LABEL[sk.target] ?? '';
   let s;
   switch (sk.kind) {
+    case 'parcel': s = t + 'に荷物を送る。' + Object.entries(sk.powers).map(([n, power]) => `${n}ターン後は威力${power}`).join('、'); break;
+    case 'refuse': s = `${t}にこのターンに受けた攻撃ダメージの${pct(sk.ratio)}を返し、弱体・回復無効・継続ダメージを移す`; break;
+    case 'lottery': s = '味方全員が年賀くじを引く。1等は必殺ゲージ満タン、2等は2ターン攻撃1.3倍、3等は最大HPの15%回復'; break;
     case 'attack': s = `${t}に威力${sk.power}の攻撃${sk.pierce ? '(防御を無視)' : ''}`; break;
     case 'dispel': s = t + 'の強化をランダムに1つ解除する'; break;
     case 'stealBuffs': s = t + 'の強化をすべて、倍率と残りターンを保って自分に移す'; break;
     case 'revive': s = t + 'を最大HPの' + pct(sk.ratio) + 'で蘇生する'; break;
     case 'heal': s = `${t}のHPを最大の${pct(sk.ratio)}回復${sk.cure ? 'し、継続ダメージを治す' : ''}${sk.soften ? 'し、毒・やけどの効果量を半減する(重ねがけ不可)' : ''}`; break;
-    case 'buff': s = `${t}の${MOD_LABEL[sk.stat]}を${sk.mult}倍にする(${sk.turns}ターン)`; break;
+    case 'buff': s = sk.name === '郵便バイク' ? `${sk.turns}ターン、自分の攻撃を${sk.mult}倍にする` : `${t}の${MOD_LABEL[sk.stat]}を${sk.mult}倍にする(${sk.turns}ターン)`; break;
     case 'debuff': s = `${t}の${MOD_LABEL[sk.stat]}を${sk.mult}倍にする(${sk.turns}ターン・${sk.sure ? '必ず効く' : chanceNote(sk.chance)})`; break;
     case 'poison': {
       const d = BALANCE.dots[sk.dot || 'poison'];
@@ -78,6 +84,7 @@ export const comboText = sk => (sk?.combo ? `連携ボーナス: ${sk.combo.text
 
 export function traitInfo(trait) {
   switch (trait) {
+    case 'redeliver': return { name: '再配達', text: '倒れたとき、まだ届いていない荷物がその場ですべて届く' };
     case 'reviveOnce': return { name: '一度だけ復活', text: `一度だけ、倒れてもHP${pct(BALANCE.reviveRatio)}で立ち上がる` };
     case 'poisonImmune': return { name: '毒無効', text: '毒にならない' };
     case 'counterChance': return { name: '反撃', text: `単体攻撃を受けると${pct(BALANCE.counterTraitChance)}の確率で反撃する` };

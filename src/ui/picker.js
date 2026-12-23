@@ -113,6 +113,7 @@ function confirm(state, p, id, skill, target) {
     const keep = old && !(old.skill === 3 && skill === 3) && usable(state, u, old.skill, u.mp - costOf(u, skill));
     picks = { ...p.picks, [id]: keep ? { skill, target, second: old } : { skill, target } };
   }
+  if (skillsOf(u)[skill].kind === 'parcel') picks[id].delay = p.picks[id]?.delay ?? 2;
   let last = p.last || {};
   if (target) {
     const kind = kindOf(skillsOf(u)[skill]);
@@ -176,4 +177,10 @@ export function suggestedTarget(state, p) {
 export function chooseTarget(state, p, unitId) {
   if (!targetOptions(state, p).includes(unitId)) return p;   // 対象のない技を選んでいる間は何もしない
   return confirm(state, p, currentUnit(p), p.pendingSkill, unitId);
+}
+
+export function setDelay(state, p, unitId, delay) {
+  const pk = p.picks[unitId];
+  if (!pk || skillsOf(getUnit(state, unitId))[pk.skill].kind !== 'parcel') return p;
+  return { ...p, picks: { ...p.picks, [unitId]: { ...pk, delay: [1, 2, 3].includes(delay) ? delay : 2 } } };
 }

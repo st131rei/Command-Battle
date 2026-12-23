@@ -50,6 +50,10 @@ export function formatEvent(e, state, mySide) {
   };
   const line = (text, kind) => ({ text, kind });
   switch (e.type) {
+    case 'parcel': return line(`${n(e.target)}へ発送！ ${e.delay}ターン後に到着`, 'info');
+    case 'deliver': return line(`${n(e.target)}に荷物が届いた！`, 'info');
+    case 'refuse': return line(`${n(e.actor)}が${n(e.target)}に${e.amount}ダメージを返した`, 'info');
+    case 'lottery': return line(`${n(e.unit)}は${e.prize}等！ ${['', '必殺ゲージ満タン', '攻撃1.3倍', 'HP15%回復'][e.prize]}`, e.prize === 1 ? 'crit' : 'good');
     case 'action': return line(`${n(e.actor)}の「${e.name}」!`, 'action');
     case 'damage':
       return line(`${e.crit ? '会心! ' : ''}${n(e.target)}に ${e.amount} ダメージ`, e.crit ? 'crit' : 'damage');

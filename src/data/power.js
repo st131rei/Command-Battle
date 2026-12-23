@@ -7,6 +7,7 @@ export const CHAR_RATING = {
   "nakata-ssr": 313,
   "ogata-sr": -133,
   "ogata-ssr": 83,
+  "ogata-ssr-post": 173,
   "yamaguchi-sr": -196,
   "yamaguchi-ssr": 183,
   "usukura-sr": -170,

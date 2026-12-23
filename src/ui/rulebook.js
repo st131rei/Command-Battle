@@ -21,7 +21,7 @@ const priceRange = kind => { const p = shopItems(kind).map(id => COSMETICS[id].p
 
 // ルールブック(2026-12-14 ユーザーの指示)。数値はゲームの設定値から作るので、調整してもずれない
 const pct = x => `${Math.round(x * 1000) / 10}%`;
-const TRAITS = ['reviveOnce', 'poisonImmune', 'counterChance', 'regen', 'tough', 'blessing', 'prepared', 'transfer', 'anchor', 'holyLight', 'small', 'mpRegen'];
+const TRAITS = ['redeliver', 'reviveOnce', 'poisonImmune', 'counterChance', 'regen', 'tough', 'blessing', 'prepared', 'transfer', 'anchor', 'holyLight', 'small', 'mpRegen'];
 
 // [{ id, title, blocks: [{ h, p: [...] }] }]
 export function rulebook() {
@@ -85,6 +85,9 @@ export function rulebook() {
         '同じ種類でも、重ねてかけるとそれぞれ別に数える(ダメージが足される)。',
         '治療の技で全部消せる。特性「タフネス」は半分、「毒無効」は毒にならない。',
         '半減(まつむら SSR のグレープ乾杯): かかっている毒・やけどの効果量を半分にする。一度半分にしたものは、もう一度かけても半分のまま。あとからかかった毒・やけどは元の強さ。',
+        '時間指定便は1〜3ターン後の終わりに届く。宛先の📦は届くまでのターン数。かばうと反撃はできない。',
+        '受取拒否はそのターンに受けた攻撃ダメージの30%を返し、弱体・回復無効・継続ダメージも移す。',
+        '年賀くじは味方ごとに必殺ゲージ満タン・攻撃強化・HP回復のどれかが当たる。連携すると全員2等以上。',
         '触媒(うすくら SSR): 敵1体の継続ダメージを、その場でもう1回受けさせる。残りターンは減らない。',
         '劇薬(うすくらの連携ボーナス): 敵の継続ダメージが、それぞれ1ターン長く続く。'] },
       { h: '回復無効化', p: ['かかっている間、HP が回復しない。ターンの終わりに残りが1減る。もう一度かけられたら、長いほうが残る。必ず効く。'] },

@@ -5,6 +5,7 @@ import { describeSkill, traitInfo, comboText } from './describe.js';
 import { powerOfStats } from '../game/power.js';
 import { portrait } from './portrait.js';
 import { icon } from './icons.js';
+import { specLines } from './spec-lines.js';
 import { el } from './dom.js';
 import { openLevel, openAwaken, openPoints, growMarks } from './grow-pop.js';
 
@@ -103,7 +104,10 @@ export function showCharDetail(charId, own = null, opts = {}) {
     close.setAttribute('aria-label', '閉じる');
     close.append(icon('close'));
     close.onclick = done;
-    return [pic, main, close];
+    const spec = el('div', 'cd-main');
+    const panel = el('div', 'cd-panel');
+    panel.append(detailTabs(charId, main, spec), main, spec);
+    return [pic, panel, close];
   };
   const done = () => ov.remove();
   ov.addEventListener('click', e => { if (e.target === ov) done(); });
@@ -112,4 +116,29 @@ export function showCharDetail(charId, own = null, opts = {}) {
   ov.append(box);
   document.getElementById('app').append(ov);
   return ov;
+}
+
+// 詳細とバトルで共通。仕様は最初に開いたときだけ作る。
+export function detailTabs(charId, status, spec, change = () => {}) {
+  const tabs = el('div', 'detail-tabs');
+  const stats = el('button', '', 'ステータス'), rules = el('button', '', '仕様');
+  function select(open) {
+    status.hidden = open;
+    spec.hidden = !open;
+    stats.setAttribute('aria-pressed', String(!open));
+    rules.setAttribute('aria-pressed', String(open));
+    if (open && !spec.childElementCount) {
+      for (const { h, p } of specLines(charId)) {
+        const section = el('section', 'spec-section');
+        section.append(el('b', '', h), ...p.map(line => el('div', '', line)));
+        spec.append(section);
+      }
+    }
+    change(open);
+  }
+  stats.onclick = () => select(false);
+  rules.onclick = () => select(true);
+  tabs.append(stats, rules);
+  select(false);
+  return tabs;
 }

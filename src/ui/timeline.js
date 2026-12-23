@@ -125,6 +125,23 @@ export function buildTimeline(events, state, mySide, speed = 1) {
     if (e.type === 'action') lastActor = e.actor;
     if (e.type === 'counter') lastActor = e.unit;
     switch (e.type) {
+      case 'parcel':
+      case 'deliver':
+        push(e, BEAT_MS.info, { parcel: e });
+        break;
+      case 'refuse': {
+        const a = u(e.actor), t = u(e.target), m = e.moved;
+        push(e, BEAT_MS.info, { patch: [
+          set(a.id, { mods: a.mods.filter(x => x.mult >= 1), healBlock: 0, dots: [] }),
+          set(t.id, { mods: t.mods.concat(m.mods), healBlock: Math.max(t.healBlock, m.healBlock), dots: t.dots.concat(m.dots) }),
+        ] });
+        break;
+      }
+      case 'lottery':
+        push(e, e.prize === 1 ? BEAT_MS.banner : BEAT_MS.info, {
+          fx: e.prize === 1 ? [{ type: 'banner', text: '年賀くじ 1等！', sub: u(e.unit).name + 'の必殺ゲージ満タン！' }] : [],
+        });
+        break;
       case 'combo': variant = 'combo'; break;
       case 'action': {
         if (e.skillIndex === 3) {

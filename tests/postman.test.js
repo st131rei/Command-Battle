@@ -213,3 +213,17 @@ test('再配達の途中で宛先が倒れたら同じ宛先の残りだけ消�
   assert.deepEqual(ofType(ctx, 'deliver').map(e => e.target), ['B0', 'A1', 'B1']);
   assert.deepEqual(ctx.state.parcels, []);
 });
+
+import { displayName, regularIds } from '../src/data/characters.js';
+import { pickupOrder } from '../src/game/gacha.js';
+import { describeSkill } from '../src/ui/describe.js';
+
+test('郵便屋さんは限定で、恒常ガチャとCPUの候補から外れる', () => {
+  const c = CHARACTERS['ogata-ssr-post'];
+  assert.equal(c.limited, 'post');
+  assert.equal(displayName(c), 'おがた〈郵便屋さん〉');
+  assert.deepEqual(validateData(CHARACTERS), []);
+  assert.ok(!pickupOrder().includes(c.id) && !regularIds().includes(c.id));
+  assert.match(describeSkill(c.skills[1]), /150.*200.*300/);
+  assert.match(describeSkill(c.skills[2]), /30%/);
+});

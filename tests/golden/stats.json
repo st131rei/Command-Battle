@@ -27287,6 +27287,1143 @@
   },
   "basePower": 1123
  },
+ "ogata-ssr-post": {
+  "rank": "SSR",
+  "base": {
+   "hp": 650,
+   "mp": 25,
+   "atk": 120,
+   "def": 115,
+   "spd": 75,
+   "foc": 30
+  },
+  "caps": {
+   "hp": 1300,
+   "mp": 50,
+   "atk": 240,
+   "def": 230,
+   "spd": 150,
+   "foc": 60
+  },
+  "max": {
+   "hp": 1723,
+   "mp": 66,
+   "atk": 318,
+   "def": 305,
+   "spd": 199,
+   "foc": 80
+  },
+  "maxDeep": {
+   "hp": 2347,
+   "mp": 90,
+   "atk": 433,
+   "def": 415,
+   "spd": 271,
+   "foc": 108
+  },
+  "rows": [
+   {
+    "level": 1,
+    "aw": 0,
+    "auto": {
+     "hp": 0,
+     "mp": 0,
+     "atk": 0,
+     "def": 0,
+     "spd": 0,
+     "foc": 0
+    },
+    "autoStats": {
+     "hp": 650,
+     "mp": 25,
+     "atk": 120,
+     "def": 115,
+     "spd": 75,
+     "foc": 30
+    },
+    "autoPower": 1173,
+    "zeroStats": {
+     "hp": 650,
+     "mp": 25,
+     "atk": 120,
+     "def": 115,
+     "spd": 75,
+     "foc": 30
+    },
+    "zeroPower": 1173
+   },
+   {
+    "level": 1,
+    "aw": 1,
+    "auto": {
+     "hp": 0,
+     "mp": 0,
+     "atk": 0,
+     "def": 0,
+     "spd": 0,
+     "foc": 0
+    },
+    "autoStats": {
+     "hp": 692,
+     "mp": 27,
+     "atk": 128,
+     "def": 122,
+     "spd": 80,
+     "foc": 32
+    },
+    "autoPower": 1207,
+    "zeroStats": {
+     "hp": 692,
+     "mp": 27,
+     "atk": 128,
+     "def": 122,
+     "spd": 80,
+     "foc": 32
+    },
+    "zeroPower": 1207
+   },
+   {
+    "level": 1,
+    "aw": 2,
+    "auto": {
+     "hp": 0,
+     "mp": 0,
+     "atk": 0,
+     "def": 0,
+     "spd": 0,
+     "foc": 0
+    },
+    "autoStats": {
+     "hp": 734,
+     "mp": 28,
+     "atk": 136,
+     "def": 130,
+     "spd": 85,
+     "foc": 34
+    },
+    "autoPower": 1241,
+    "zeroStats": {
+     "hp": 734,
+     "mp": 28,
+     "atk": 136,
+     "def": 130,
+     "spd": 85,
+     "foc": 34
+    },
+    "zeroPower": 1241
+   },
+   {
+    "level": 1,
+    "aw": 3,
+    "auto": {
+     "hp": 0,
+     "mp": 0,
+     "atk": 0,
+     "def": 0,
+     "spd": 0,
+     "foc": 0
+    },
+    "autoStats": {
+     "hp": 777,
+     "mp": 30,
+     "atk": 143,
+     "def": 137,
+     "spd": 90,
+     "foc": 36
+    },
+    "autoPower": 1273,
+    "zeroStats": {
+     "hp": 777,
+     "mp": 30,
+     "atk": 143,
+     "def": 137,
+     "spd": 90,
+     "foc": 36
+    },
+    "zeroPower": 1273
+   },
+   {
+    "level": 1,
+    "aw": 4,
+    "auto": {
+     "hp": 0,
+     "mp": 0,
+     "atk": 0,
+     "def": 0,
+     "spd": 0,
+     "foc": 0
+    },
+    "autoStats": {
+     "hp": 819,
+     "mp": 32,
+     "atk": 151,
+     "def": 145,
+     "spd": 95,
+     "foc": 38
+    },
+    "autoPower": 1308,
+    "zeroStats": {
+     "hp": 819,
+     "mp": 32,
+     "atk": 151,
+     "def": 145,
+     "spd": 95,
+     "foc": 38
+    },
+    "zeroPower": 1308
+   },
+   {
+    "level": 1,
+    "aw": 5,
+    "auto": {
+     "hp": 0,
+     "mp": 0,
+     "atk": 0,
+     "def": 0,
+     "spd": 0,
+     "foc": 0
+    },
+    "autoStats": {
+     "hp": 861,
+     "mp": 33,
+     "atk": 159,
+     "def": 152,
+     "spd": 99,
+     "foc": 40
+    },
+    "autoPower": 1341,
+    "zeroStats": {
+     "hp": 861,
+     "mp": 33,
+     "atk": 159,
+     "def": 152,
+     "spd": 99,
+     "foc": 40
+    },
+    "zeroPower": 1341
+   },
+   {
+    "level": 2,
+    "aw": 0,
+    "auto": {
+     "hp": 3,
+     "mp": 0,
+     "atk": 0,
+     "def": 0,
+     "spd": 0,
+     "foc": 0
+    },
+    "autoStats": {
+     "hp": 674,
+     "mp": 25,
+     "atk": 120,
+     "def": 115,
+     "spd": 75,
+     "foc": 30
+    },
+    "autoPower": 1182,
+    "zeroStats": {
+     "hp": 650,
+     "mp": 25,
+     "atk": 120,
+     "def": 115,
+     "spd": 75,
+     "foc": 30
+    },
+    "zeroPower": 1173
+   },
+   {
+    "level": 2,
+    "aw": 1,
+    "auto": {
+     "hp": 3,
+     "mp": 0,
+     "atk": 0,
+     "def": 0,
+     "spd": 0,
+     "foc": 0
+    },
+    "autoStats": {
+     "hp": 718,
+     "mp": 27,
+     "atk": 128,
+     "def": 122,
+     "spd": 80,
+     "foc": 32
+    },
+    "autoPower": 1216,
+    "zeroStats": {
+     "hp": 692,
+     "mp": 27,
+     "atk": 128,
+     "def": 122,
+     "spd": 80,
+     "foc": 32
+    },
+    "zeroPower": 1207
+   },
+   {
+    "level": 2,
+    "aw": 2,
+    "auto": {
+     "hp": 3,
+     "mp": 0,
+     "atk": 0,
+     "def": 0,
+     "spd": 0,
+     "foc": 0
+    },
+    "autoStats": {
+     "hp": 762,
+     "mp": 28,
+     "atk": 136,
+     "def": 130,
+     "spd": 85,
+     "foc": 34
+    },
+    "autoPower": 1251,
+    "zeroStats": {
+     "hp": 734,
+     "mp": 28,
+     "atk": 136,
+     "def": 130,
+     "spd": 85,
+     "foc": 34
+    },
+    "zeroPower": 1241
+   },
+   {
+    "level": 2,
+    "aw": 3,
+    "auto": {
+     "hp": 3,
+     "mp": 0,
+     "atk": 0,
+     "def": 0,
+     "spd": 0,
+     "foc": 0
+    },
+    "autoStats": {
+     "hp": 805,
+     "mp": 30,
+     "atk": 143,
+     "def": 137,
+     "spd": 90,
+     "foc": 36
+    },
+    "autoPower": 1283,
+    "zeroStats": {
+     "hp": 777,
+     "mp": 30,
+     "atk": 143,
+     "def": 137,
+     "spd": 90,
+     "foc": 36
+    },
+    "zeroPower": 1273
+   },
+   {
+    "level": 2,
+    "aw": 4,
+    "auto": {
+     "hp": 3,
+     "mp": 0,
+     "atk": 0,
+     "def": 0,
+     "spd": 0,
+     "foc": 0
+    },
+    "autoStats": {
+     "hp": 849,
+     "mp": 32,
+     "atk": 151,
+     "def": 145,
+     "spd": 95,
+     "foc": 38
+    },
+    "autoPower": 1318,
+    "zeroStats": {
+     "hp": 819,
+     "mp": 32,
+     "atk": 151,
+     "def": 145,
+     "spd": 95,
+     "foc": 38
+    },
+    "zeroPower": 1308
+   },
+   {
+    "level": 2,
+    "aw": 5,
+    "auto": {
+     "hp": 3,
+     "mp": 0,
+     "atk": 0,
+     "def": 0,
+     "spd": 0,
+     "foc": 0
+    },
+    "autoStats": {
+     "hp": 893,
+     "mp": 33,
+     "atk": 159,
+     "def": 152,
+     "spd": 99,
+     "foc": 40
+    },
+    "autoPower": 1353,
+    "zeroStats": {
+     "hp": 861,
+     "mp": 33,
+     "atk": 159,
+     "def": 152,
+     "spd": 99,
+     "foc": 40
+    },
+    "zeroPower": 1341
+   },
+   {
+    "level": 10,
+    "aw": 0,
+    "auto": {
+     "hp": 9,
+     "mp": 0,
+     "atk": 8,
+     "def": 4,
+     "spd": 2,
+     "foc": 4
+    },
+    "autoStats": {
+     "hp": 722,
+     "mp": 25,
+     "atk": 136,
+     "def": 123,
+     "spd": 79,
+     "foc": 38
+    },
+    "autoPower": 1234,
+    "zeroStats": {
+     "hp": 650,
+     "mp": 25,
+     "atk": 120,
+     "def": 115,
+     "spd": 75,
+     "foc": 30
+    },
+    "zeroPower": 1173
+   },
+   {
+    "level": 10,
+    "aw": 1,
+    "auto": {
+     "hp": 9,
+     "mp": 0,
+     "atk": 8,
+     "def": 4,
+     "spd": 2,
+     "foc": 4
+    },
+    "autoStats": {
+     "hp": 769,
+     "mp": 27,
+     "atk": 145,
+     "def": 131,
+     "spd": 84,
+     "foc": 40
+    },
+    "autoPower": 1272,
+    "zeroStats": {
+     "hp": 692,
+     "mp": 27,
+     "atk": 128,
+     "def": 122,
+     "spd": 80,
+     "foc": 32
+    },
+    "zeroPower": 1207
+   },
+   {
+    "level": 10,
+    "aw": 2,
+    "auto": {
+     "hp": 9,
+     "mp": 0,
+     "atk": 8,
+     "def": 4,
+     "spd": 2,
+     "foc": 4
+    },
+    "autoStats": {
+     "hp": 816,
+     "mp": 28,
+     "atk": 154,
+     "def": 139,
+     "spd": 89,
+     "foc": 43
+    },
+    "autoPower": 1310,
+    "zeroStats": {
+     "hp": 734,
+     "mp": 28,
+     "atk": 136,
+     "def": 130,
+     "spd": 85,
+     "foc": 34
+    },
+    "zeroPower": 1241
+   },
+   {
+    "level": 10,
+    "aw": 3,
+    "auto": {
+     "hp": 9,
+     "mp": 0,
+     "atk": 8,
+     "def": 4,
+     "spd": 2,
+     "foc": 4
+    },
+    "autoStats": {
+     "hp": 863,
+     "mp": 30,
+     "atk": 163,
+     "def": 147,
+     "spd": 94,
+     "foc": 45
+    },
+    "autoPower": 1348,
+    "zeroStats": {
+     "hp": 777,
+     "mp": 30,
+     "atk": 143,
+     "def": 137,
+     "spd": 90,
+     "foc": 36
+    },
+    "zeroPower": 1273
+   },
+   {
+    "level": 10,
+    "aw": 4,
+    "auto": {
+     "hp": 9,
+     "mp": 0,
+     "atk": 8,
+     "def": 4,
+     "spd": 2,
+     "foc": 4
+    },
+    "autoStats": {
+     "hp": 910,
+     "mp": 32,
+     "atk": 171,
+     "def": 155,
+     "spd": 100,
+     "foc": 48
+    },
+    "autoPower": 1385,
+    "zeroStats": {
+     "hp": 819,
+     "mp": 32,
+     "atk": 151,
+     "def": 145,
+     "spd": 95,
+     "foc": 38
+    },
+    "zeroPower": 1308
+   },
+   {
+    "level": 10,
+    "aw": 5,
+    "auto": {
+     "hp": 9,
+     "mp": 0,
+     "atk": 8,
+     "def": 4,
+     "spd": 2,
+     "foc": 4
+    },
+    "autoStats": {
+     "hp": 957,
+     "mp": 33,
+     "atk": 180,
+     "def": 163,
+     "spd": 105,
+     "foc": 50
+    },
+    "autoPower": 1422,
+    "zeroStats": {
+     "hp": 861,
+     "mp": 33,
+     "atk": 159,
+     "def": 152,
+     "spd": 99,
+     "foc": 40
+    },
+    "zeroPower": 1341
+   },
+   {
+    "level": 25,
+    "aw": 0,
+    "auto": {
+     "hp": 18,
+     "mp": 0,
+     "atk": 24,
+     "def": 12,
+     "spd": 6,
+     "foc": 12
+    },
+    "autoStats": {
+     "hp": 794,
+     "mp": 25,
+     "atk": 168,
+     "def": 139,
+     "spd": 87,
+     "foc": 54
+    },
+    "autoPower": 1332,
+    "zeroStats": {
+     "hp": 650,
+     "mp": 25,
+     "atk": 120,
+     "def": 115,
+     "spd": 75,
+     "foc": 30
+    },
+    "zeroPower": 1173
+   },
+   {
+    "level": 25,
+    "aw": 1,
+    "auto": {
+     "hp": 18,
+     "mp": 0,
+     "atk": 24,
+     "def": 12,
+     "spd": 6,
+     "foc": 12
+    },
+    "autoStats": {
+     "hp": 846,
+     "mp": 27,
+     "atk": 179,
+     "def": 148,
+     "spd": 93,
+     "foc": 58
+    },
+    "autoPower": 1377,
+    "zeroStats": {
+     "hp": 692,
+     "mp": 27,
+     "atk": 128,
+     "def": 122,
+     "spd": 80,
+     "foc": 32
+    },
+    "zeroPower": 1207
+   },
+   {
+    "level": 25,
+    "aw": 2,
+    "auto": {
+     "hp": 18,
+     "mp": 0,
+     "atk": 24,
+     "def": 12,
+     "spd": 6,
+     "foc": 12
+    },
+    "autoStats": {
+     "hp": 897,
+     "mp": 28,
+     "atk": 190,
+     "def": 157,
+     "spd": 98,
+     "foc": 61
+    },
+    "autoPower": 1420,
+    "zeroStats": {
+     "hp": 734,
+     "mp": 28,
+     "atk": 136,
+     "def": 130,
+     "spd": 85,
+     "foc": 34
+    },
+    "zeroPower": 1241
+   },
+   {
+    "level": 25,
+    "aw": 3,
+    "auto": {
+     "hp": 18,
+     "mp": 0,
+     "atk": 24,
+     "def": 12,
+     "spd": 6,
+     "foc": 12
+    },
+    "autoStats": {
+     "hp": 949,
+     "mp": 30,
+     "atk": 201,
+     "def": 166,
+     "spd": 104,
+     "foc": 65
+    },
+    "autoPower": 1465,
+    "zeroStats": {
+     "hp": 777,
+     "mp": 30,
+     "atk": 143,
+     "def": 137,
+     "spd": 90,
+     "foc": 36
+    },
+    "zeroPower": 1273
+   },
+   {
+    "level": 25,
+    "aw": 4,
+    "auto": {
+     "hp": 18,
+     "mp": 0,
+     "atk": 24,
+     "def": 12,
+     "spd": 6,
+     "foc": 12
+    },
+    "autoStats": {
+     "hp": 1000,
+     "mp": 32,
+     "atk": 212,
+     "def": 175,
+     "spd": 110,
+     "foc": 68
+    },
+    "autoPower": 1508,
+    "zeroStats": {
+     "hp": 819,
+     "mp": 32,
+     "atk": 151,
+     "def": 145,
+     "spd": 95,
+     "foc": 38
+    },
+    "zeroPower": 1308
+   },
+   {
+    "level": 25,
+    "aw": 5,
+    "auto": {
+     "hp": 18,
+     "mp": 0,
+     "atk": 24,
+     "def": 12,
+     "spd": 6,
+     "foc": 12
+    },
+    "autoStats": {
+     "hp": 1052,
+     "mp": 33,
+     "atk": 223,
+     "def": 184,
+     "spd": 115,
+     "foc": 72
+    },
+    "autoPower": 1553,
+    "zeroStats": {
+     "hp": 861,
+     "mp": 33,
+     "atk": 159,
+     "def": 152,
+     "spd": 99,
+     "foc": 40
+    },
+    "zeroPower": 1341
+   },
+   {
+    "level": 49,
+    "aw": 0,
+    "auto": {
+     "hp": 39,
+     "mp": 0,
+     "atk": 52,
+     "def": 26,
+     "spd": 12,
+     "foc": 15
+    },
+    "autoStats": {
+     "hp": 962,
+     "mp": 25,
+     "atk": 224,
+     "def": 167,
+     "spd": 99,
+     "foc": 60
+    },
+    "autoPower": 1502,
+    "zeroStats": {
+     "hp": 650,
+     "mp": 25,
+     "atk": 120,
+     "def": 115,
+     "spd": 75,
+     "foc": 30
+    },
+    "zeroPower": 1173
+   },
+   {
+    "level": 49,
+    "aw": 1,
+    "auto": {
+     "hp": 39,
+     "mp": 0,
+     "atk": 52,
+     "def": 26,
+     "spd": 12,
+     "foc": 15
+    },
+    "autoStats": {
+     "hp": 1025,
+     "mp": 27,
+     "atk": 239,
+     "def": 178,
+     "spd": 105,
+     "foc": 64
+    },
+    "autoPower": 1558,
+    "zeroStats": {
+     "hp": 692,
+     "mp": 27,
+     "atk": 128,
+     "def": 122,
+     "spd": 80,
+     "foc": 32
+    },
+    "zeroPower": 1207
+   },
+   {
+    "level": 49,
+    "aw": 2,
+    "auto": {
+     "hp": 39,
+     "mp": 0,
+     "atk": 52,
+     "def": 26,
+     "spd": 12,
+     "foc": 15
+    },
+    "autoStats": {
+     "hp": 1087,
+     "mp": 28,
+     "atk": 253,
+     "def": 189,
+     "spd": 112,
+     "foc": 68
+    },
+    "autoPower": 1612,
+    "zeroStats": {
+     "hp": 734,
+     "mp": 28,
+     "atk": 136,
+     "def": 130,
+     "spd": 85,
+     "foc": 34
+    },
+    "zeroPower": 1241
+   },
+   {
+    "level": 49,
+    "aw": 3,
+    "auto": {
+     "hp": 39,
+     "mp": 0,
+     "atk": 52,
+     "def": 26,
+     "spd": 12,
+     "foc": 15
+    },
+    "autoStats": {
+     "hp": 1150,
+     "mp": 30,
+     "atk": 268,
+     "def": 200,
+     "spd": 118,
+     "foc": 72
+    },
+    "autoPower": 1668,
+    "zeroStats": {
+     "hp": 777,
+     "mp": 30,
+     "atk": 143,
+     "def": 137,
+     "spd": 90,
+     "foc": 36
+    },
+    "zeroPower": 1273
+   },
+   {
+    "level": 49,
+    "aw": 4,
+    "auto": {
+     "hp": 39,
+     "mp": 0,
+     "atk": 52,
+     "def": 26,
+     "spd": 12,
+     "foc": 15
+    },
+    "autoStats": {
+     "hp": 1212,
+     "mp": 32,
+     "atk": 282,
+     "def": 210,
+     "spd": 125,
+     "foc": 76
+    },
+    "autoPower": 1722,
+    "zeroStats": {
+     "hp": 819,
+     "mp": 32,
+     "atk": 151,
+     "def": 145,
+     "spd": 95,
+     "foc": 38
+    },
+    "zeroPower": 1308
+   },
+   {
+    "level": 49,
+    "aw": 5,
+    "auto": {
+     "hp": 39,
+     "mp": 0,
+     "atk": 52,
+     "def": 26,
+     "spd": 12,
+     "foc": 15
+    },
+    "autoStats": {
+     "hp": 1275,
+     "mp": 33,
+     "atk": 297,
+     "def": 221,
+     "spd": 131,
+     "foc": 80
+    },
+    "autoPower": 1778,
+    "zeroStats": {
+     "hp": 861,
+     "mp": 33,
+     "atk": 159,
+     "def": 152,
+     "spd": 99,
+     "foc": 40
+    },
+    "zeroPower": 1341
+   },
+   {
+    "level": 50,
+    "aw": 0,
+    "auto": {
+     "hp": 41,
+     "mp": 0,
+     "atk": 52,
+     "def": 26,
+     "spd": 13,
+     "foc": 15
+    },
+    "autoStats": {
+     "hp": 978,
+     "mp": 25,
+     "atk": 224,
+     "def": 167,
+     "spd": 101,
+     "foc": 60
+    },
+    "autoPower": 1508,
+    "zeroStats": {
+     "hp": 650,
+     "mp": 25,
+     "atk": 120,
+     "def": 115,
+     "spd": 75,
+     "foc": 30
+    },
+    "zeroPower": 1173
+   },
+   {
+    "level": 50,
+    "aw": 1,
+    "auto": {
+     "hp": 41,
+     "mp": 0,
+     "atk": 52,
+     "def": 26,
+     "spd": 13,
+     "foc": 15
+    },
+    "autoStats": {
+     "hp": 1042,
+     "mp": 27,
+     "atk": 239,
+     "def": 178,
+     "spd": 108,
+     "foc": 64
+    },
+    "autoPower": 1564,
+    "zeroStats": {
+     "hp": 692,
+     "mp": 27,
+     "atk": 128,
+     "def": 122,
+     "spd": 80,
+     "foc": 32
+    },
+    "zeroPower": 1207
+   },
+   {
+    "level": 50,
+    "aw": 2,
+    "auto": {
+     "hp": 41,
+     "mp": 0,
+     "atk": 52,
+     "def": 26,
+     "spd": 13,
+     "foc": 15
+    },
+    "autoStats": {
+     "hp": 1105,
+     "mp": 28,
+     "atk": 253,
+     "def": 189,
+     "spd": 114,
+     "foc": 68
+    },
+    "autoPower": 1619,
+    "zeroStats": {
+     "hp": 734,
+     "mp": 28,
+     "atk": 136,
+     "def": 130,
+     "spd": 85,
+     "foc": 34
+    },
+    "zeroPower": 1241
+   },
+   {
+    "level": 50,
+    "aw": 3,
+    "auto": {
+     "hp": 41,
+     "mp": 0,
+     "atk": 52,
+     "def": 26,
+     "spd": 13,
+     "foc": 15
+    },
+    "autoStats": {
+     "hp": 1169,
+     "mp": 30,
+     "atk": 268,
+     "def": 200,
+     "spd": 121,
+     "foc": 72
+    },
+    "autoPower": 1675,
+    "zeroStats": {
+     "hp": 777,
+     "mp": 30,
+     "atk": 143,
+     "def": 137,
+     "spd": 90,
+     "foc": 36
+    },
+    "zeroPower": 1273
+   },
+   {
+    "level": 50,
+    "aw": 4,
+    "auto": {
+     "hp": 41,
+     "mp": 0,
+     "atk": 52,
+     "def": 26,
+     "spd": 13,
+     "foc": 15
+    },
+    "autoStats": {
+     "hp": 1232,
+     "mp": 32,
+     "atk": 282,
+     "def": 210,
+     "spd": 127,
+     "foc": 76
+    },
+    "autoPower": 1729,
+    "zeroStats": {
+     "hp": 819,
+     "mp": 32,
+     "atk": 151,
+     "def": 145,
+     "spd": 95,
+     "foc": 38
+    },
+    "zeroPower": 1308
+   },
+   {
+    "level": 50,
+    "aw": 5,
+    "auto": {
+     "hp": 41,
+     "mp": 0,
+     "atk": 52,
+     "def": 26,
+     "spd": 13,
+     "foc": 15
+    },
+    "autoStats": {
+     "hp": 1296,
+     "mp": 33,
+     "atk": 297,
+     "def": 221,
+     "spd": 134,
+     "foc": 80
+    },
+    "autoPower": 1786,
+    "zeroStats": {
+     "hp": 861,
+     "mp": 33,
+     "atk": 159,
+     "def": 152,
+     "spd": 99,
+     "foc": 40
+    },
+    "zeroPower": 1341
+   }
+  ],
+  "over": {
+   "hp": 650,
+   "mp": 25,
+   "atk": 120,
+   "def": 115,
+   "spd": 75,
+   "foc": 30
+  },
+  "deep": {
+   "stats": {
+    "hp": 747,
+    "mp": 28,
+    "atk": 148,
+    "def": 130,
+    "spd": 85,
+    "foc": 34
+   },
+   "power": 1335
+  },
+  "basePower": 1173
+ },
  "naoto-ssr-bd": {
   "rank": "SSR",
   "base": {

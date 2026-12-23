@@ -101,3 +101,11 @@ test('見直し: 裏モードの範囲は、その Lv の範囲より弱くな�
   }
   assert.deepEqual(hardBand(cpuLevel(10).band), [0, 0.02]);
 });
+
+test('CPUも時間指定便のターンを選ぶ', () => {
+  const s = battle([{ charId: 'ogata-ssr-post' }]);
+  s.units[0].mp = 50;
+  const cmd = cpuCommands(s, 'A', () => 0.5).A0;
+  assert.equal(cmd.skill, 1);
+  assert.ok([1, 2, 3].includes(cmd.delay));
+});

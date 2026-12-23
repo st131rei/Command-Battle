@@ -7,6 +7,8 @@ export function cpuCommands(state, side, rng, { smart = 0 } = {}) {
   const cmds = {};
   for (const u of aliveUnits(state, side)) {
     cmds[u.id] = smart > 0 && rng() < smart ? thinkFor(state, u, rng) : randomFor(state, u, rng);
+    const cmd = cmds[u.id];
+    if (skillsOf(u)[cmd.skill].kind === 'parcel') cmd.delay = 1 + Math.floor(rng() * 3);
   }
   return cmds;
 }
@@ -61,6 +63,7 @@ function thinkFor(state, u, rng) {
     const n = sk.target === 'enemyAll' ? foes.length : sk.target === 'allyAll' ? allies.length : 1;
     switch (sk.kind) {
       case 'stealBuffs': case 'dispel': return 135;
+      case 'parcel': return sk.powers[2];
       case 'attack': return (sk.power || 100) * (sk.target === 'enemyAll' ? 0.6 * n : 1) + (weakest && hpRate(weakest) < 0.3 ? 30 : 0);
       case 'poison': {
         const fresh = sk.target === 'enemy' ? !weakest?.dots.some(d => d.kind === (sk.dot || 'poison')) : true;

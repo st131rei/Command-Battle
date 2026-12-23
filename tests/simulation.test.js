@@ -59,12 +59,16 @@ test('倒れたユニットは action を出さない・damage を受けない',
   for (let seed = 1; seed <= 200; seed++) {
     play(seed, (before, { events }) => {
       const down = new Set(before.units.filter(u => !u.alive).map(u => u.id));
+      let delivery;
       for (const e of events) {
         if (e.type === 'action') assert.ok(!down.has(e.actor), `seed ${seed}: ${e.actor} acted while down`);
         if (e.type === 'damage') {
           assert.ok(!down.has(e.target), `seed ${seed}: ${e.target} hit while down`);
-          assert.ok(!down.has(e.actor), `seed ${seed}: ${e.actor} dealt damage while down`);
+          // 再配達は倒れた直後にも届く。直前の配達と送り主・宛先が一致する場合だけ許す。
+          const delivered = delivery?.actor === e.actor && delivery?.target === e.target;
+          assert.ok(!down.has(e.actor) || delivered, `seed ${seed}: ${e.actor} dealt damage while down`);
         }
+        delivery = e.type === 'deliver' ? e : null;
         if (e.type === 'faint') down.add(e.unit);
         if (e.type === 'revive') down.delete(e.unit);
       }

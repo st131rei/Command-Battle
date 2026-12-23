@@ -65,6 +65,8 @@ export function validateData(chars) {
     const pct = x => isNum(x) && x >= 0 && x <= 100;
     if (c.face !== undefined && !(c.face && pct(c.face.x) && pct(c.face.y))) errs.push(`${key}: face が不正`);
     if (c.flip !== undefined && typeof c.flip !== 'boolean') errs.push(`${key}: flip が不正`);
+    if (c.spec !== undefined && (!Array.isArray(c.spec) || c.spec.some(s =>
+      typeof s?.h !== 'string' || !Array.isArray(s.p) || s.p.some(line => typeof line !== 'string')))) errs.push(`${key}: 仕様の形式が不正`);
     if (!Array.isArray(c.skills) || c.skills.length !== 4) { errs.push(`${key}: 技が4つでない`); continue; }
     c.skills.forEach((s, i) => checkSkill(s, `${key}.skills[${i}]`, errs));
     if (c.skills[0]?.mp !== 0) errs.push(`${key}: 技1の mp が 0 でない`);

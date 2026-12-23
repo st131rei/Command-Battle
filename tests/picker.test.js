@@ -447,3 +447,17 @@ test('スモール: 2回目の途中で他のキャラに切り替えて戻る�
   p = twice(s, p, 1);
   assert.deepEqual(commandsOf(p).A0.second, { skill: 1, target: null });
 });
+
+import { setDelay } from '../src/ui/picker.js';
+
+test('時間指定便は宛先と一緒に届くターンを覚える', () => {
+  const s = battle([{ charId: 'ogata-ssr-post' }]);
+  s.units[0].mp = 50;
+  const p = chooseTarget(s, chooseSkill(s, createPicker(s, 'A'), 1), 'B0');
+  assert.equal(commandsOf(p).A0.delay, 2);
+  const q = setDelay(s, p, 'A0', 3);
+  assert.equal(commandsOf(q).A0.delay, 3);
+  assert.equal(createPicker(s, 'A', q).picks.A0.delay, 3);
+  kill(s, 'B0');
+  assert.equal(createPicker(s, 'A', q).picks.A0, undefined);
+});

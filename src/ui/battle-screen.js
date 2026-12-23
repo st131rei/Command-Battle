@@ -1,4 +1,5 @@
 import { powerOfStats } from '../game/power.js';
+import { detailTabs } from './char-detail.js';
 import { getUnit, skillsOf } from '../battle/state.js';
 import { voiceOf } from '../data/characters.js';
 import { smallActive } from '../battle/commands.js';
@@ -7,7 +8,7 @@ import { portrait } from './portrait.js';
 import { BALANCE } from '../data/balance.js';
 import { skillSummary, describeSkill, comboText, traitInfo, statLines } from './describe.js';
 import {
-  createPicker, currentUnit, skillOptions, chooseSkill, targetOptions, suggestedTarget, tapUnit, toggleAnchor, toggleStage, isSecondStage, isComplete, commandsOf,
+  setDelay, focus, createPicker, currentUnit, skillOptions, chooseSkill, targetOptions, suggestedTarget, tapUnit, toggleAnchor, toggleStage, isSecondStage, isComplete, commandsOf,
 } from './picker.js';
 import { createClock, createScope } from './fx/core.js';
 import { createFxCanvas } from './fx/canvas.js';
@@ -53,7 +54,8 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   // 選択完了の左: 特性アンカーの「最後に動く」切り替え / 特性スモールの「1回目・2回目」の表示
   const traitBtn = el('button', 'trait-ctl');
   const fxLayer = el('div', 'fx-layer');
-  root.append(hero, enemies, allies, lineEl, top, skills, traitBtn, doneBtn, fxLayer);
+  const delays = el('div', 'post-delay');
+  root.append(delays, hero, enemies, allies, lineEl, top, skills, traitBtn, doneBtn, fxLayer);
 
   // ---- キャラの札 ----
   const cards = {};
@@ -66,7 +68,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     nm.append(el('span', null, u.name), el('small', null, `Lv${u.level ?? 1}`));
     info.append(nm, el('div', 'pick' + (mine ? '' : ' none')), el('div', 'num hp-num'), el('div', 'bar hp'), el('div', 'num mp-num'), el('div', 'bar mp'), el('div', 'bar gauge'));
     for (const b of info.querySelectorAll('.bar')) b.append(el('i'));
-    card.append(portrait(u, 'face'), info, el('div', 'icons'));
+    card.append(el('div', 'parcels'), portrait(u, 'face'), info, el('div', 'icons'));
     bindPress(card, () => onTap(u.id), () => showDetail(u.id));
     (mine ? allies : enemies).append(card);
     cards[u.id] = card;
@@ -98,6 +100,8 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     const suggested = phase === 'pick' ? suggestedTarget(shown, picker) : null;
     for (const u of shown.units) {
       const c = cards[u.id];
+      c.querySelector('.parcels').textContent = u.alive ? (shown.parcels ?? [])
+        .filter(p => p.to === u.id).map(p => '📦' + (p.due - shown.turn)).join(' ') : '';
       const w = (v, max) => `${Math.max(0, Math.min(100, (100 * v) / max))}%`;
       c.querySelector('.hp-num').textContent = `HP ${u.hp}/${u.stats.hp}`;
       c.querySelector('.hp > i:not(.trail)').style.transform = `scaleX(${u.hp / u.stats.hp})`;
@@ -111,7 +115,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
         const pickEl = c.querySelector('.pick');
         if (!u.alive) pickEl.textContent = '戦闘不能';
         else if (pk) {
-          const one = x => { const sk = skillsOf(u)[x.skill]; return x.target ? `${sk.name} → ${unitName(x.target)}` : sk.name; };
+          const one = x => { const sk = skillsOf(u)[x.skill]; return x.target ? `${x.delay ? x.delay + 'ターン後 ' : ''}${sk.name} → ${unitName(x.target)}` : sk.name; };
           pickEl.textContent = (picker.anchors?.[u.id] ? '[最後] ' : '') + one(pk) + (pk.second ? ` / ${one(pk.second)}` : '');
         } else pickEl.textContent = '未選択';
         pickEl.classList.toggle('empty', !pk);
@@ -192,6 +196,21 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     }
     skills.hidden = phase !== 'pick' || !cur;
     const cu = cur ? getUnit(shown, cur) : null;
+    const delay = picker.picks[cur]?.delay;
+    delays.hidden = !cur || !delay || picker.pendingSkill !== picker.picks[cur].skill;
+    delays.replaceChildren();
+    if (!delays.hidden) {
+      delays.append('到着');
+      for (const n of [1, 2, 3]) {
+        const btn = el('button', n === delay ? 'on' : '', String(n));
+        btn.onclick = () => {
+          picker = setDelay(shown, picker, cur, n);
+          draw();
+        };
+        delays.append(btn);
+      }
+      delays.append('ターン後');
+    }
     traitBtn.hidden = !cu || !(cu.trait2 === 'anchor' || smallActive(cu));
     if (cu?.trait2 === 'anchor') {
       const on = !!picker.anchors?.[cur];
@@ -224,7 +243,9 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   function onTap(id) {
     if (phase !== 'pick') return;
     const before = picker;
+    const cur = currentUnit(before);
     picker = tapUnit(shown, picker, id);
+    if (picker.picks[cur]?.delay && targetOptions(shown, before).includes(id)) picker = focus(shown, picker, cur);
     if (picker !== before) { audio?.playSe('se-tap'); draw(); }
   }
   traitBtn.addEventListener('click', () => {
@@ -289,7 +310,11 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     const scroll = el('div', 'd-scroll');
     const close = el('button', 'd-close', '閉じる');
     close.addEventListener('click', e => { e.stopPropagation(); closeOverlay(ov); });
-    box.append(el('div', 'd-caption', 'キャラクター状況'), scroll, close);
+    const spec = el('div', 'd-scroll');
+    const tabs = detailTabs(getUnit(shown, id).charId, scroll, spec, open => {
+      if (!open && detail?.ov === ov) fillDetail();
+    });
+    box.append(el('div', 'd-caption', 'キャラクター状況'), tabs, scroll, spec, close);
     ov.append(box);
     detail = { ov, id, scroll };
     fillDetail();
@@ -299,6 +324,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   function fillDetail() {
     if (!detail || !detail.ov.isConnected) { detail = null; return; }
     const { id, scroll } = detail;
+    if (scroll.hidden) return;
     const u = getUnit(shown, id);
     // 変わったときだけ描き直す(スクロール中に絵がちらつかないように)
     const key = JSON.stringify([u.hp, u.mp, u.gauge, u.alive, u.mods, u.dots, u.healBlock, u.guarding, u.countering, u.traitUsed, u.caffeine]);
@@ -391,6 +417,17 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   function applyBeat(b, withFx) {
     if (b.line) { history.push(...(b.history || [b.line])); setLine(b.line.text, b.line.kind); }   // まとめたコマは履歴に1人ずつ
     const before = new Map();
+    if (b.parcel) {
+      const { type, actor, target, due } = b.parcel;
+      const list = shown.parcels ??= [];
+      if (type === 'parcel') list.push({ from: actor, to: target, due });
+      else {
+        // 再配達ではターンの途中で届くので、期日が今のターンのものがなければ同じ宛先の一番早い荷物を消す
+        let i = list.findIndex(p => p.from === actor && p.to === target && p.due === shown.turn);
+        if (i < 0) i = list.findIndex(p => p.from === actor && p.to === target);
+        if (i >= 0) list.splice(i, 1);
+      }
+    }
     for (const p of b.patch) if (withFx && p.set.hp != null) {
       const u = getUnit(shown, p.unit);
       before.set(p.unit, { from: u.hp / u.stats.hp, to: p.set.hp / u.stats.hp });
