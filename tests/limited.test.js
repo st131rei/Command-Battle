@@ -101,9 +101,11 @@ test('なおと誕生日ガチャは日本時間の12月20日から22日まで�
   assert.equal(roll(0.49999).charId, b.pickup);
   assert.notEqual(roll(0.5).charId, b.pickup);
   const table = rateTable(b.pickup, b.srPickup, b.srShare);
-  for (const t of [table.normal, table.tenth]) {
-    assert.equal(t.SSR, 3);
-    assert.equal(t.chars.find(c => c.id === b.pickup).rate, 1.5);
+  assert.equal(table.normal.SSR, 3);
+  assert.equal(table.normal.chars.find(c => c.id === b.pickup).rate, 1.5);
+  // 10回引くはウルスラパック(1%)の分だけ上がる。ピックアップは SSR の半分のまま
+  for (const t of [table.ten, table.tenth]) assert.ok(Math.abs(t.chars.find(c => c.id === b.pickup).rate - t.SSR / 2) < 1e-9);
+  for (const t of [table.normal, table.ten, table.tenth]) {
     assert.ok(Math.abs(t.chars.reduce((sum, c) => sum + c.rate, t.candy) - 100) < 1e-9);
   }
 });

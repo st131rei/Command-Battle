@@ -60,7 +60,8 @@ export function rollOne(rng, { pickup = null, sure = false, srPickup = null, srS
   return { kind: 'char', charId: ids[Math.min(ids.length - 1, Math.floor(rng() * ids.length))] };
 }
 
-// 提供割合(%)。normal は1回引く・10回引くの1〜9回目、tenth は10回引くの10回目
+// 提供割合(%)。normal は1回引く、ten は10回引くの1〜9回目、tenth は10回引くの10回目
+// 10回引くは PACK_RATE でウルスラパック(すべて SSR)になるので、その分を混ぜた割合にする(2026-12-23)
 export function rateTable(pickup = null, srPickup = null, srShare = 0) {
   const table = sure => {
     // 限定のピックアップは恒常の一覧に無いので先頭に足す
@@ -74,7 +75,16 @@ export function rateTable(pickup = null, srPickup = null, srShare = 0) {
       chars: [...ssr.map(id => ({ id, rate: ssrRate(id) * 100 })), ...sr.map(id => ({ id, rate: srRate(id) * 100 }))],
     };
   };
-  return { normal: table(false), tenth: table(true) };
+  // ウルスラパックの分を混ぜる: SSR のキャラは SSR の中の割合で PACK_RATE ぶん上がる
+  const withPack = x => {
+    const ssrShare = id => x.chars.find(c => c.id === id).rate / x.SSR;
+    return {
+      SSR: PACK_RATE * 100 + (1 - PACK_RATE) * x.SSR, SR: (1 - PACK_RATE) * x.SR, candy: (1 - PACK_RATE) * x.candy,
+      chars: x.chars.map(c => ({ id: c.id, rate: (1 - PACK_RATE) * c.rate + (CHARACTERS[c.id].rank === 'SSR' ? PACK_RATE * 100 * ssrShare(c.id) : 0) })),
+    };
+  };
+  const normal = table(false);
+  return { normal, ten: withPack(normal), tenth: withPack(table(true)) };
 }
 
 export function pull(save, times, rng, { pickup = null, srPickup = null, srShare = 0 } = {}) {

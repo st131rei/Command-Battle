@@ -79,82 +79,161 @@
     }
    ]
   },
+  "ten": {
+   "SSR": 3.9699999999999998,
+   "SR": 9.9,
+   "candy": 86.13,
+   "chars": [
+    {
+     "id": "nakata-ssr",
+     "rate": 0.44111111111111106
+    },
+    {
+     "id": "ogata-ssr",
+     "rate": 0.44111111111111106
+    },
+    {
+     "id": "yamaguchi-ssr",
+     "rate": 0.44111111111111106
+    },
+    {
+     "id": "usukura-ssr",
+     "rate": 0.44111111111111106
+    },
+    {
+     "id": "kinpara-ssr",
+     "rate": 0.44111111111111106
+    },
+    {
+     "id": "naoto-ssr",
+     "rate": 0.44111111111111106
+    },
+    {
+     "id": "sugai-ssr",
+     "rate": 0.44111111111111106
+    },
+    {
+     "id": "kazuma-ssr",
+     "rate": 0.44111111111111106
+    },
+    {
+     "id": "matsumura-ssr",
+     "rate": 0.44111111111111106
+    },
+    {
+     "id": "nakata-sr",
+     "rate": 1.1
+    },
+    {
+     "id": "ogata-sr",
+     "rate": 1.1
+    },
+    {
+     "id": "yamaguchi-sr",
+     "rate": 1.1
+    },
+    {
+     "id": "usukura-sr",
+     "rate": 1.1
+    },
+    {
+     "id": "kinpara-sr",
+     "rate": 1.1
+    },
+    {
+     "id": "naoto-sr",
+     "rate": 1.1
+    },
+    {
+     "id": "sugai-sr",
+     "rate": 1.1
+    },
+    {
+     "id": "kazuma-sr",
+     "rate": 1.1
+    },
+    {
+     "id": "matsumura-sr",
+     "rate": 1.1
+    }
+   ]
+  },
   "tenth": {
-   "SSR": 3,
-   "SR": 97,
+   "SSR": 3.9699999999999998,
+   "SR": 96.03,
    "candy": 0,
    "chars": [
     {
      "id": "nakata-ssr",
-     "rate": 0.3333333333333333
+     "rate": 0.44111111111111106
     },
     {
      "id": "ogata-ssr",
-     "rate": 0.3333333333333333
+     "rate": 0.44111111111111106
     },
     {
      "id": "yamaguchi-ssr",
-     "rate": 0.3333333333333333
+     "rate": 0.44111111111111106
     },
     {
      "id": "usukura-ssr",
-     "rate": 0.3333333333333333
+     "rate": 0.44111111111111106
     },
     {
      "id": "kinpara-ssr",
-     "rate": 0.3333333333333333
+     "rate": 0.44111111111111106
     },
     {
      "id": "naoto-ssr",
-     "rate": 0.3333333333333333
+     "rate": 0.44111111111111106
     },
     {
      "id": "sugai-ssr",
-     "rate": 0.3333333333333333
+     "rate": 0.44111111111111106
     },
     {
      "id": "kazuma-ssr",
-     "rate": 0.3333333333333333
+     "rate": 0.44111111111111106
     },
     {
      "id": "matsumura-ssr",
-     "rate": 0.3333333333333333
+     "rate": 0.44111111111111106
     },
     {
      "id": "nakata-sr",
-     "rate": 10.777777777777779
+     "rate": 10.67
     },
     {
      "id": "ogata-sr",
-     "rate": 10.777777777777779
+     "rate": 10.67
     },
     {
      "id": "yamaguchi-sr",
-     "rate": 10.777777777777779
+     "rate": 10.67
     },
     {
      "id": "usukura-sr",
-     "rate": 10.777777777777779
+     "rate": 10.67
     },
     {
      "id": "kinpara-sr",
-     "rate": 10.777777777777779
+     "rate": 10.67
     },
     {
      "id": "naoto-sr",
-     "rate": 10.777777777777779
+     "rate": 10.67
     },
     {
      "id": "sugai-sr",
-     "rate": 10.777777777777779
+     "rate": 10.67
     },
     {
      "id": "kazuma-sr",
-     "rate": 10.777777777777779
+     "rate": 10.67
     },
     {
      "id": "matsumura-sr",
-     "rate": 10.777777777777779
+     "rate": 10.67
     }
    ]
   }
@@ -242,82 +321,161 @@
       }
      ]
     },
+    "ten": {
+     "SSR": 3.9699999999999998,
+     "SR": 9.9,
+     "candy": 86.13,
+     "chars": [
+      {
+       "id": "nakata-ssr",
+       "rate": 1.9849999999999999
+      },
+      {
+       "id": "ogata-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "yamaguchi-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "usukura-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "kinpara-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "naoto-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "sugai-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "kazuma-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "matsumura-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "nakata-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "ogata-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "yamaguchi-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "usukura-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "kinpara-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "naoto-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "sugai-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "kazuma-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "matsumura-sr",
+       "rate": 1.1
+      }
+     ]
+    },
     "tenth": {
-     "SSR": 3,
-     "SR": 97,
+     "SSR": 3.9699999999999998,
+     "SR": 96.03,
      "candy": 0,
      "chars": [
       {
        "id": "nakata-ssr",
-       "rate": 1.5
+       "rate": 1.9849999999999999
       },
       {
        "id": "ogata-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "yamaguchi-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "usukura-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "kinpara-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "naoto-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "sugai-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "kazuma-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "matsumura-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "nakata-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "ogata-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "yamaguchi-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "usukura-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "kinpara-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "naoto-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "sugai-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "kazuma-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "matsumura-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       }
      ]
     }
@@ -405,82 +563,161 @@
       }
      ]
     },
+    "ten": {
+     "SSR": 3.9699999999999998,
+     "SR": 9.9,
+     "candy": 86.13,
+     "chars": [
+      {
+       "id": "nakata-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "ogata-ssr",
+       "rate": 1.9849999999999999
+      },
+      {
+       "id": "yamaguchi-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "usukura-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "kinpara-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "naoto-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "sugai-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "kazuma-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "matsumura-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "nakata-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "ogata-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "yamaguchi-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "usukura-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "kinpara-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "naoto-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "sugai-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "kazuma-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "matsumura-sr",
+       "rate": 1.1
+      }
+     ]
+    },
     "tenth": {
-     "SSR": 3,
-     "SR": 97,
+     "SSR": 3.9699999999999998,
+     "SR": 96.03,
      "candy": 0,
      "chars": [
       {
        "id": "nakata-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "ogata-ssr",
-       "rate": 1.5
+       "rate": 1.9849999999999999
       },
       {
        "id": "yamaguchi-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "usukura-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "kinpara-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "naoto-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "sugai-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "kazuma-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "matsumura-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "nakata-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "ogata-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "yamaguchi-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "usukura-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "kinpara-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "naoto-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "sugai-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "kazuma-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "matsumura-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       }
      ]
     }
@@ -568,82 +805,161 @@
       }
      ]
     },
+    "ten": {
+     "SSR": 3.9699999999999998,
+     "SR": 9.9,
+     "candy": 86.13,
+     "chars": [
+      {
+       "id": "nakata-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "ogata-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "yamaguchi-ssr",
+       "rate": 1.9849999999999999
+      },
+      {
+       "id": "usukura-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "kinpara-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "naoto-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "sugai-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "kazuma-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "matsumura-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "nakata-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "ogata-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "yamaguchi-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "usukura-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "kinpara-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "naoto-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "sugai-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "kazuma-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "matsumura-sr",
+       "rate": 1.1
+      }
+     ]
+    },
     "tenth": {
-     "SSR": 3,
-     "SR": 97,
+     "SSR": 3.9699999999999998,
+     "SR": 96.03,
      "candy": 0,
      "chars": [
       {
        "id": "nakata-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "ogata-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "yamaguchi-ssr",
-       "rate": 1.5
+       "rate": 1.9849999999999999
       },
       {
        "id": "usukura-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "kinpara-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "naoto-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "sugai-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "kazuma-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "matsumura-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "nakata-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "ogata-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "yamaguchi-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "usukura-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "kinpara-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "naoto-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "sugai-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "kazuma-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "matsumura-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       }
      ]
     }
@@ -731,82 +1047,161 @@
       }
      ]
     },
+    "ten": {
+     "SSR": 3.9699999999999998,
+     "SR": 9.9,
+     "candy": 86.13,
+     "chars": [
+      {
+       "id": "nakata-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "ogata-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "yamaguchi-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "usukura-ssr",
+       "rate": 1.9849999999999999
+      },
+      {
+       "id": "kinpara-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "naoto-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "sugai-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "kazuma-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "matsumura-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "nakata-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "ogata-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "yamaguchi-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "usukura-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "kinpara-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "naoto-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "sugai-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "kazuma-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "matsumura-sr",
+       "rate": 1.1
+      }
+     ]
+    },
     "tenth": {
-     "SSR": 3,
-     "SR": 97,
+     "SSR": 3.9699999999999998,
+     "SR": 96.03,
      "candy": 0,
      "chars": [
       {
        "id": "nakata-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "ogata-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "yamaguchi-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "usukura-ssr",
-       "rate": 1.5
+       "rate": 1.9849999999999999
       },
       {
        "id": "kinpara-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "naoto-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "sugai-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "kazuma-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "matsumura-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "nakata-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "ogata-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "yamaguchi-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "usukura-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "kinpara-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "naoto-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "sugai-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "kazuma-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "matsumura-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       }
      ]
     }
@@ -894,82 +1289,161 @@
       }
      ]
     },
+    "ten": {
+     "SSR": 3.9699999999999998,
+     "SR": 9.9,
+     "candy": 86.13,
+     "chars": [
+      {
+       "id": "nakata-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "ogata-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "yamaguchi-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "usukura-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "kinpara-ssr",
+       "rate": 1.9849999999999999
+      },
+      {
+       "id": "naoto-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "sugai-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "kazuma-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "matsumura-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "nakata-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "ogata-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "yamaguchi-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "usukura-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "kinpara-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "naoto-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "sugai-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "kazuma-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "matsumura-sr",
+       "rate": 1.1
+      }
+     ]
+    },
     "tenth": {
-     "SSR": 3,
-     "SR": 97,
+     "SSR": 3.9699999999999998,
+     "SR": 96.03,
      "candy": 0,
      "chars": [
       {
        "id": "nakata-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "ogata-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "yamaguchi-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "usukura-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "kinpara-ssr",
-       "rate": 1.5
+       "rate": 1.9849999999999999
       },
       {
        "id": "naoto-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "sugai-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "kazuma-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "matsumura-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "nakata-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "ogata-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "yamaguchi-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "usukura-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "kinpara-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "naoto-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "sugai-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "kazuma-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "matsumura-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       }
      ]
     }
@@ -1057,82 +1531,161 @@
       }
      ]
     },
+    "ten": {
+     "SSR": 3.9699999999999998,
+     "SR": 9.9,
+     "candy": 86.13,
+     "chars": [
+      {
+       "id": "nakata-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "ogata-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "yamaguchi-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "usukura-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "kinpara-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "naoto-ssr",
+       "rate": 1.9849999999999999
+      },
+      {
+       "id": "sugai-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "kazuma-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "matsumura-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "nakata-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "ogata-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "yamaguchi-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "usukura-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "kinpara-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "naoto-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "sugai-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "kazuma-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "matsumura-sr",
+       "rate": 1.1
+      }
+     ]
+    },
     "tenth": {
-     "SSR": 3,
-     "SR": 97,
+     "SSR": 3.9699999999999998,
+     "SR": 96.03,
      "candy": 0,
      "chars": [
       {
        "id": "nakata-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "ogata-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "yamaguchi-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "usukura-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "kinpara-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "naoto-ssr",
-       "rate": 1.5
+       "rate": 1.9849999999999999
       },
       {
        "id": "sugai-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "kazuma-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "matsumura-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "nakata-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "ogata-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "yamaguchi-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "usukura-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "kinpara-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "naoto-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "sugai-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "kazuma-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "matsumura-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       }
      ]
     }
@@ -1220,82 +1773,161 @@
       }
      ]
     },
+    "ten": {
+     "SSR": 3.9699999999999998,
+     "SR": 9.9,
+     "candy": 86.13,
+     "chars": [
+      {
+       "id": "nakata-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "ogata-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "yamaguchi-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "usukura-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "kinpara-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "naoto-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "sugai-ssr",
+       "rate": 1.9849999999999999
+      },
+      {
+       "id": "kazuma-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "matsumura-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "nakata-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "ogata-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "yamaguchi-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "usukura-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "kinpara-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "naoto-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "sugai-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "kazuma-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "matsumura-sr",
+       "rate": 1.1
+      }
+     ]
+    },
     "tenth": {
-     "SSR": 3,
-     "SR": 97,
+     "SSR": 3.9699999999999998,
+     "SR": 96.03,
      "candy": 0,
      "chars": [
       {
        "id": "nakata-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "ogata-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "yamaguchi-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "usukura-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "kinpara-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "naoto-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "sugai-ssr",
-       "rate": 1.5
+       "rate": 1.9849999999999999
       },
       {
        "id": "kazuma-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "matsumura-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "nakata-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "ogata-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "yamaguchi-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "usukura-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "kinpara-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "naoto-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "sugai-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "kazuma-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "matsumura-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       }
      ]
     }
@@ -1383,82 +2015,161 @@
       }
      ]
     },
+    "ten": {
+     "SSR": 3.9699999999999998,
+     "SR": 9.9,
+     "candy": 86.13,
+     "chars": [
+      {
+       "id": "nakata-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "ogata-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "yamaguchi-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "usukura-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "kinpara-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "naoto-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "sugai-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "kazuma-ssr",
+       "rate": 1.9849999999999999
+      },
+      {
+       "id": "matsumura-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "nakata-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "ogata-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "yamaguchi-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "usukura-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "kinpara-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "naoto-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "sugai-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "kazuma-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "matsumura-sr",
+       "rate": 1.1
+      }
+     ]
+    },
     "tenth": {
-     "SSR": 3,
-     "SR": 97,
+     "SSR": 3.9699999999999998,
+     "SR": 96.03,
      "candy": 0,
      "chars": [
       {
        "id": "nakata-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "ogata-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "yamaguchi-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "usukura-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "kinpara-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "naoto-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "sugai-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "kazuma-ssr",
-       "rate": 1.5
+       "rate": 1.9849999999999999
       },
       {
        "id": "matsumura-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "nakata-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "ogata-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "yamaguchi-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "usukura-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "kinpara-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "naoto-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "sugai-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "kazuma-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "matsumura-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       }
      ]
     }
@@ -1546,82 +2257,161 @@
       }
      ]
     },
+    "ten": {
+     "SSR": 3.9699999999999998,
+     "SR": 9.9,
+     "candy": 86.13,
+     "chars": [
+      {
+       "id": "nakata-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "ogata-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "yamaguchi-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "usukura-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "kinpara-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "naoto-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "sugai-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "kazuma-ssr",
+       "rate": 0.24812499999999998
+      },
+      {
+       "id": "matsumura-ssr",
+       "rate": 1.9849999999999999
+      },
+      {
+       "id": "nakata-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "ogata-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "yamaguchi-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "usukura-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "kinpara-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "naoto-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "sugai-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "kazuma-sr",
+       "rate": 1.1
+      },
+      {
+       "id": "matsumura-sr",
+       "rate": 1.1
+      }
+     ]
+    },
     "tenth": {
-     "SSR": 3,
-     "SR": 97,
+     "SSR": 3.9699999999999998,
+     "SR": 96.03,
      "candy": 0,
      "chars": [
       {
        "id": "nakata-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "ogata-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "yamaguchi-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "usukura-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "kinpara-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "naoto-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "sugai-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "kazuma-ssr",
-       "rate": 0.1875
+       "rate": 0.24812499999999998
       },
       {
        "id": "matsumura-ssr",
-       "rate": 1.5
+       "rate": 1.9849999999999999
       },
       {
        "id": "nakata-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "ogata-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "yamaguchi-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "usukura-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "kinpara-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "naoto-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "sugai-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "kazuma-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       },
       {
        "id": "matsumura-sr",
-       "rate": 10.777777777777779
+       "rate": 10.67
       }
      ]
     }

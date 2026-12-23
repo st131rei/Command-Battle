@@ -74,8 +74,10 @@ function showRates(b) {
       row.append(el('span', 'rk ' + ch.rank.toLowerCase(), ch.rank), el('span', 'gd-nm', displayName(ch) + (c.id === b.pickup || c.id === b.srPickup ? '(ピックアップ)' : '')), el('span', 'gd-rate', pct(c.rate)));
       return row;
     });
-    body.replaceChildren(...head('「1回引く」と「10回引く」の1〜9回目', t.normal), ...head('「10回引く」の10回目', t.tenth),
-      el('div', 'gd-h', 'キャラクターごと(1回引く・10回引くの1〜9回目)'), ...list(t.normal),
+    // 10回引くはウルスラパックの分を含めた割合(2026-12-23 ユーザーの指示)
+    body.replaceChildren(...head('「1回引く」', t.normal), ...head('「10回引く」の1〜9回目', t.ten), ...head('「10回引く」の10回目', t.tenth),
+      el('div', 'gd-h', 'キャラクターごと(1回引く)'), ...list(t.normal),
+      el('div', 'gd-h', 'キャラクターごと(10回引くの1〜9回目)'), ...list(t.ten),
       el('div', 'gd-h', 'キャラクターごと(10回引くの10回目)'), ...list(t.tenth));
   };
   const tab = (name, fn) => {

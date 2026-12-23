@@ -151,3 +151,15 @@ test('ウルスラパック: 10回引くの 1% で10枚すべて SSR', () => {
   assert.equal(miss.pack, undefined);
   assert.equal(pull(newSave(), 1, seq(0.005, 0.5)).pack, undefined);   // 1回引くには無い
 });
+
+test('提供割合: 10回引くはウルスラパックの分を含める', () => {
+  const t = rateTable();
+  assert.ok(Math.abs(t.normal.SSR - 3) < 1e-9);
+  assert.ok(Math.abs(t.ten.SSR - (1 + 0.99 * 3)) < 1e-9);          // 3.97%
+  assert.ok(Math.abs(t.tenth.SSR - (1 + 0.99 * 3)) < 1e-9);
+  assert.ok(Math.abs(t.tenth.SR - 0.99 * 97) < 1e-9);
+  for (const x of [t.normal, t.ten, t.tenth]) {
+    assert.ok(Math.abs(x.SSR + x.SR + x.candy - 100) < 1e-9);
+    assert.ok(Math.abs(x.chars.reduce((a, c) => a + c.rate, 0) - x.SSR - x.SR) < 1e-9);
+  }
+});
