@@ -448,6 +448,91 @@
 #gacha .gacha-card:not(.candy) .gc-info { position:relative; padding:4px; line-height:1.25; }
 #gacha-result-ov .coin-amount { flex-direction:column; }
 #gacha-result-ov .coin-amount img { width:30px; height:30px; }
+/* ガチャの札とSSRカットイン */
+#gacha-result-ov .gr-foot[hidden], #gacha-skip[hidden] { display:none; }
+#gacha-result-ov.revealing { touch-action:none; user-select:none; cursor:pointer; }
+#app #gacha .gr-skip, #app .ssr-show .gr-skip {
+  position:absolute; z-index:5; top:calc(var(--sa-t) + 4px); right:calc(var(--sa-r) + 12px);
+  min-width:92px !important; min-height:var(--tap) !important; border-radius:40px !important;
+  background:#080f24ed !important; color:#fff4cf !important; border-color:#efcf84 !important;
+  font-weight:800; padding:0 14px; cursor:pointer;
+}
+#gacha-result-ov.revealing { padding-top:calc(var(--sa-t) + var(--tap) + 10px); }
+.gr-slot { perspective:800px; min-height:0; }
+.gr-turn { height:100%; transform-style:preserve-3d; transition:transform 150ms ease-in-out; }
+.gr-slot.open .gr-turn { transform:rotateY(180deg); }
+.gr-turn > * { -webkit-backface-visibility:hidden; backface-visibility:hidden; }
+#gacha .gr-turn > .gacha-card { position:absolute; inset:0; transform:rotateY(180deg); }
+.gr-back {
+  position:absolute; inset:0; overflow:hidden; border-radius:var(--radius);
+  color:#a2c3ff; border:2px solid currentColor; outline:1px solid currentColor; outline-offset:-7px;
+  background:repeating-linear-gradient(55deg,#789bfd22 0 1px,transparent 1px 16px),
+    repeating-linear-gradient(-55deg,#789bfd22 0 1px,transparent 1px 16px),
+    radial-gradient(ellipse,#203870,#070d26 80%);
+  box-shadow:inset 0 0 18px #02081d;
+}
+.gr-back::before {
+  content:""; position:absolute; top:50%; left:50%; width:23%; aspect-ratio:1;
+  transform:translate(-50%,-50%) rotate(45deg); border:4px double currentColor;
+  background:radial-gradient(currentColor 0 12%,transparent 14% 42%,currentColor 44% 46%,transparent 48%);
+  box-shadow:0 0 14px currentColor;
+}
+.gr-back.gold {
+  color:#fff8c6; background:linear-gradient(130deg,#995013,#ffcf4e 27%,#fff5ae 36%,#c47709 55%,#ffdb53 80%,#ab5d09);
+  box-shadow:0 0 16px #ffbe35,inset 0 0 12px #fff4ac;
+}
+.gr-back.gold::after, .charged .gr-back::after {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(112deg,transparent 20%,#ffce47aa,#fff, #ffce47aa,transparent 80%);
+  animation:gr-shine 1.6s linear infinite;
+}
+.charged .gr-back::after { animation:gr-shine 350ms ease-out both; }
+.charged .gr-turn { transition-delay:350ms; }
+@keyframes gr-shine { from { transform:translateX(-110%); } to { transform:translateX(110%); } }
+.roaring .gacha-results { animation:gr-shake 70ms linear 5; }
+@keyframes gr-shake { 25% { transform:translate(5px,-3px); } 75% { transform:translate(-5px,3px); } }
+@media (prefers-reduced-motion:reduce) { .gr-turn { transition-duration:35ms; } }
+
+.ssr-show {
+  position:absolute; inset:0; z-index:9999; overflow:hidden; display:grid; place-items:center;
+  isolation:isolate; background:#000; animation:ssr-dark 400ms ease-out; container-type:size;
+}
+@keyframes ssr-dark { from { opacity:0; } }
+.ssr-burst {
+  position:absolute; width:150cqmax; aspect-ratio:1;
+  background:radial-gradient(circle,#fff 3%,#fff5b4 8%,#ffaf19aa 17%,transparent 45%),
+    repeating-conic-gradient(#ffc45c88 0deg,transparent 2deg 8deg,#fff6b566 8.3deg,transparent 9deg 13deg);
+  animation:ssr-flash 1.2s .45s both;
+}
+@keyframes ssr-flash {
+  0% { transform:scale(.02); opacity:0; }
+  35% { transform:scale(1.9); opacity:1; filter:brightness(2); }
+  100% { transform:scale(1); opacity:.45; }
+}
+.ssr-burst i {
+  position:absolute; left:50%; top:50%; width:5px; height:5px; background:white;
+  border-radius:50%; box-shadow:0 0 9px 3px #ffc443; animation:ssr-spark 1.4s ease-out infinite both;
+}
+@keyframes ssr-spark {
+  from { transform:rotate(var(--angle)) translateX(0); opacity:0; }
+  20% { opacity:1; }
+  to { transform:rotate(var(--angle)) translateX(58cqmax); opacity:0; }
+}
+.ssr-show > .portrait { position:absolute; width:68cqh; height:100%; animation:ssr-zoom 2s both; }
+@keyframes ssr-zoom {
+  from { transform:scale(.7); opacity:0; filter:brightness(3); }
+  to { transform:scale(1.2); box-shadow:0 0 60px #ffcb4a; }
+}
+.ssr-show video { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:black; }
+.ssr-band {
+  position:absolute; width:115%; height:68%; display:flex; align-items:center; justify-content:center;
+  gap:5cqw; transform:rotate(-6deg); background:linear-gradient(100deg,#361954,#100e28 60%,#713810);
+  border-block:3px solid #ffdf83; box-shadow:0 0 35px #ffad2e; animation:ssr-slide .32s ease-out;
+}
+@keyframes ssr-slide { from { transform:translateX(-110%) rotate(-6deg); } }
+.ssr-band .portrait { width:35cqw; height:100%; }
+.ssr-title { display:grid; color:white; font-size:min(5cqw,10cqh); font-weight:900; text-shadow:0 3px 8px black; }
+.ssr-title strong { font:italic 900 19cqh/1 Georgia,serif; color:#ffe798; text-shadow:0 3px #995022,0 0 25px #ff9919; }
 @media (orientation: landscape) and (max-height: 340px), (orientation: portrait) and (max-width: 340px) {
   #app.tabbed #gacha .gs-desc, #app.tabbed #gacha .gs-until { display: none; }
   #gacha .gs-char, #gacha .gs-banner { line-height:1.2; }

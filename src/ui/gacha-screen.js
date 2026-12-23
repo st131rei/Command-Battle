@@ -5,6 +5,8 @@ import { SHARD_PER_STONE } from '../game/awaken.js';
 import { PULL_COST, ownedIds } from '../game/save.js';
 import { traitInfo } from './describe.js';
 import { portrait } from './portrait.js';
+import { revealPlan } from '../game/gacha-reveal.js';
+import { startReveal } from './gacha-reveal.js';
 import { onLongPress, showCharDetail } from './char-detail.js';
 import { toast, openModal } from './modal.js';
 import { icon } from './icons.js';
@@ -136,6 +138,13 @@ export function openGacha({ getSave, setSave, audio, canEdit = () => true, goTea
     };
     cost(1, $('gacha-1')); cost(10, $('gacha-10'));
   };
+  const overlay = $('gacha-result-ov');
+  let stopReveal;
+  function closeResults() {
+    stopReveal?.();
+    stopReveal = null;
+    overlay.hidden = true;
+  }
   const go = times => {
     if (!canEdit()) return;
     // 画面を開いたまま期間が変わっていたら、今のピックアップで引く(期間が終わったものは引かない)
@@ -147,13 +156,19 @@ export function openGacha({ getSave, setSave, audio, canEdit = () => true, goTea
     // 限定ガチャはイベントのミッション(限定ガチャを引く)に数える
     const ev = cur.ev ? eventOf(cur.ev) : null;
     if (!setSave(ev ? countGachaPulls(r.save, ev, times) : r.save).ok) return false;
-    $('gacha-results').replaceChildren(...r.results.map(card));
+    stopReveal?.();
     $('gacha-results').classList.toggle('one', times === 1);
-    $('gacha-result-ov').hidden = false;
-    // 編成がまだ無く、3人そろったら「チーム編成へ」を出す(初めての人が次にすることが分かるように)
-    $('gacha-result-teams').hidden = !(goTeams && needTeam() && ownedIds(getSave()).length >= 3);
-    const best = r.results.some(x => x.kind !== 'candy' && CHARACTERS[x.charId].rank === 'SSR') ? 'se-cutin' : 'se-tap';
-    audio?.playSe(best);
+    overlay.hidden = false;
+    const foot = overlay.querySelector('.gr-foot');
+    foot.hidden = true;
+    stopReveal = startReveal({
+      box: $('gacha-results'), results: r.results, plan: revealPlan(r.results, Math.random),
+      audio, makeCard: card,
+      onDone() {
+        $('gacha-result-teams').hidden = !(goTeams && needTeam() && ownedIds(getSave()).length >= 3);
+        foot.hidden = false;
+      },
+    });
     render();
   };
   function ask(times) {
@@ -167,8 +182,8 @@ export function openGacha({ getSave, setSave, audio, canEdit = () => true, goTea
   }
   $('gacha-1').onclick = () => ask(1);
   $('gacha-10').onclick = () => ask(10);
-  $('gacha-result-close').onclick = () => { $('gacha-result-ov').hidden = true; };
-  $('gacha-result-teams').onclick = () => { $('gacha-result-ov').hidden = true; audio?.playSe('se-tap'); goTeams?.(); };
+  $('gacha-result-close').onclick = closeResults;
+  $('gacha-result-teams').onclick = () => { closeResults(); audio?.playSe('se-tap'); goTeams?.(); };
   $('gs-get').onclick = () => showCharDetail(cur.main, null, { max: true, title: '獲得詳細', choices: [cur.main, cur.pickup, cur.srPickup].filter((id, i, a) => id && a.indexOf(id) === i) });
   $('gs-rates').onclick = () => showRates(cur);
   $('gacha-result-ov').hidden = true;

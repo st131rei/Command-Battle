@@ -42,7 +42,7 @@ ROUTES = [
     ("tower", "arena-tower edit arrow challenge surrender yes leave arrow"),
     ("raid", "arena-event raid surrender yes leave arrow"),
     ("invite", "home invite lobby-cancel"),
-    ("gacha", "unformed gacha gacha-1 ok gacha-result-teams arrow"),
+    ("gacha", "unformed gacha gacha-1 ok flip gacha-result-teams arrow"),
     ("reenter", "home upgrade"),
     ("replace", "up-roster card deep menu-btn btn-data paste data-import ok back menu-close"),
     ("account", "account"),
@@ -180,6 +180,10 @@ def act(page, step, url):
     elif step == "unformed":
         page.goto(url + "?unformed")
         page.wait_for_function("!!window.showAccount")
+    elif step == "flip":  # ガチャの札をめくって、めくり終わるまで待つ(SSR の演出はスキップ)
+        page.locator("#gacha-results .gr-slot").first.click()
+        page.wait_for_function("""() => { document.querySelector('.ssr-show .gr-skip')?.click();
+            return document.querySelector('#gacha-result-ov .gr-foot').checkVisibility() }""", polling=200, timeout=20000)
     elif step == "paste":
         data = json.dumps(dict(SAVE, roster={}, teams=[])).encode()
         page.fill("#data-text", "CB1:" + base64.b64encode(data).decode())
@@ -223,7 +227,7 @@ def run(browser, folder, url):
     page.add_init_script(script=INIT.replace("SAVE_JSON", json.dumps(SAVE)))
     page.goto(url)
     page.wait_for_function("!!window.showAccount")
-    overlays = {"hold": "detail", "gacha-1": "confirm", "ok": "result", "frhead": "friend", "unfriend": "unfriend"}
+    overlays = {"hold": "detail", "gacha-1": "confirm", "ok": "result", "flip": "result-open", "frhead": "friend", "unfriend": "unfriend"}
     for route, steps in ROUTES:
         for step in steps.split():
             try:
@@ -235,7 +239,7 @@ def run(browser, folder, url):
                 elif step == "hold" or route in ("gacha", "friendpop") and step in overlays:
                     name = overlays[step]
                     page.wait_for_selector(dict(detail=".cd-overlay", confirm=".confirmation",
-                                                result="#gacha-result-ov", friend=".n-modal-box", unfriend=".confirmation")[name])
+                                                result="#gacha-result-ov", **{"result-open": "#gacha-result-ov .gr-foot"}, friend=".n-modal-box", unfriend=".confirmation")[name])
                 if name not in seen:
                     capture(page, shots, name)
                     seen.add(name)
