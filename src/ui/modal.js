@@ -36,7 +36,7 @@ export const footOrder = actions => {
   return actions.map((a, i) => i).sort((i, j) => rank(actions[i]) - rank(actions[j]) || i - j);
 };
 
-export function openModal({ title, body, actions = [], onClose = null, confirmation = false, celebration = false }) {
+export function openModal({ title, body, actions = [], onClose = null, confirmation = false, celebration = false, hideTitle = false }) {
   const root = document.createElement('div');
   root.className = celebration ? 'n-modal celebration' : 'n-modal';
   const box = document.createElement('div');
@@ -53,6 +53,7 @@ export function openModal({ title, body, actions = [], onClose = null, confirmat
   t.className = 'n-title';
   t.id = titleId;
   t.textContent = title;
+  t.hidden = hideTitle;   // 見出しを見せない(読み上げの名前には使う)
   const x = document.createElement('button');
   x.className = 'n-iconbtn';
   x.setAttribute('aria-label', '閉じる');

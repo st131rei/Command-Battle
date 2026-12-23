@@ -228,8 +228,8 @@ export function pullConfirmation(times, stones, execute) {
   const cost = times * PULL_COST;
   const fmt = n => n.toLocaleString('ja-JP');
   return {
-    title, confirmation: true,
+    title, hideTitle: true, confirmation: true,   // 見出しはボタンと同じ文言なので見せない(ユーザーの指示)
     body: `消費 星片 ${fmt(cost)}\n今 ${fmt(stones)} → 後 ${fmt(stones - cost)}`,
-    actions: [{ label: 'キャンセル' }, { label: '引く', primary: true, onClick: () => execute(times) }],
+    actions: [{ label: 'キャンセル' }, { label: title, primary: true, onClick: () => execute(times) }],
   };
 }
