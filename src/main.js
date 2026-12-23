@@ -382,6 +382,7 @@ function enterGame() {
   window.addEventListener('hashchange', () => { invitePending = true; checkHome(); });
 }
 let opening;
+audio.preloadBgm('bgm-opening');
 $('boot-title').onclick = createBootFlow({
   onOpen() {
     if (!unlocked) { audio.unlock(); unlocked = true; }

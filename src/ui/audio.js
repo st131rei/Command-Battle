@@ -55,6 +55,7 @@ function webBackend(ctx, load) {
     return cache.get(url);
   };
   return {
+    preload(url) { buffer(url); },
     // 着信・アプリの切り替えなどで止まっている(iPhone は自分では戻らない)
     suspended: () => !!ctx.state && ctx.state !== 'running',
     unlock() {
@@ -161,6 +162,8 @@ export function createAudio({ settings, makeAudio = src => new Audio(src), ctx =
 
   return {
     unlock() { out.unlock(); },
+    // 先に読んで解いておく(オープニングの曲がタップから遅れて始まっていた。2026-12-24)
+    preloadBgm(name) { out.preload?.(bgmUrl(name)); },
     suspended() { return !!out.suspended?.(); },
     playSe(name) {
       if (s.muted) return;

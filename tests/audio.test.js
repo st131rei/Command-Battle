@@ -293,3 +293,17 @@ test('keep の声(ガチャの咆哮)は、ほかの声を止めても止まら�
   a.stopVoice();
   assert.deepEqual(made.map(v => v.paused), [false, true]);
 });
+
+test('曲を先に読んでおける(タップしてから読むと始まりが遅れるため)', async () => {
+  const { ctx } = fakeCtx();
+  const loads = [];
+  const a = createAudio({ settings: DEFAULT_SETTINGS, ctx, load: async url => { loads.push(url); return new ArrayBuffer(8); } });
+  a.preloadBgm('bgm-opening');
+  await new Promise(r => setTimeout(r, 0));
+  assert.deepEqual(loads, ['assets/sound/bgm-opening.mp3']);
+  a.unlock();
+  a.playBgm('bgm-opening');
+  await new Promise(r => setTimeout(r, 0));
+  assert.deepEqual(loads, ['assets/sound/bgm-opening.mp3']);
+  createAudio({ settings: DEFAULT_SETTINGS, makeAudio: fakeAudio().makeAudio }).preloadBgm('bgm-opening');   // 要素で鳴らすときは何もしない
+});
