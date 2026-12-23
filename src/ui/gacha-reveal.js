@@ -2,14 +2,28 @@ import { $, el } from './dom.js';
 import { ssrShow } from './fx/ssr-show.js';
 
 export const isSwipe = (dx, dy) => Math.hypot(dx, dy) >= 30;
+export const isUpSwipe = (dx, dy) => isSwipe(dx, dy) && -dy >= Math.abs(dx);
+export const isMatSwipe = (dx, dy) => isSwipe(dx, dy) && dy <= Math.abs(dx);
 // SSRの上映時間はssrShowで待つ。ここは札に戻ってからの時間。
 export const flipDelay = tier => tier === 'SR' ? 500 : 150;
 
-export function startReveal({ box, results, plan, audio, makeCard, onDone }) {
+export function startReveal({ box, results, plan, audio, makeCard, onAgain, onDone }) {
   const ov = $('gacha-result-ov'), skip = $('gacha-skip');
   const controller = new AbortController();
   const { signal } = controller;
-  const single = results.length === 1;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const deck = el('div', 'gr-deck');
+  deck.tabIndex = 0;
+  deck.setAttribute('role', 'button');
+  deck.setAttribute('aria-label', '山札を上にスワイプまたはタップして配る');
+  deck.innerHTML = `
+    <strong>めくれ！</strong>
+    <i class="gr-back"></i><i class="gr-back"></i><i class="gr-back"></i>
+    <svg viewBox="0 0 48 60" aria-hidden="true">
+      <path d="M17 17V3m-7 7 7-7 7 7" fill="none" stroke="#ffe79a" stroke-width="4"/>
+      <path d="M14 39V22a4 4 0 0 1 8 0v10a4 4 0 0 1 8 0v2a4 4 0 0 1 8 1v2a4 4 0 0 1 8 1l-2 11-4 9H19L4 42q-3-8 5-6Z"
+        fill="white" stroke="#172341" stroke-width="2"/>
+    </svg>`;
   const faces = results.map(makeCard);
   const slots = faces.map((face, i) => {
     const slot = el('div', 'gr-slot');
@@ -19,19 +33,20 @@ export function startReveal({ box, results, plan, audio, makeCard, onDone }) {
     face.inert = true;
     turn.append(back, face);
     slot.append(turn);
-    if (single || !i) {
-      slot.tabIndex = 0;
-      slot.setAttribute('role', 'button');
-      slot.setAttribute('aria-label', single ? '札をめくる' : 'すべてめくる');
-    }
+    slot.setAttribute('role', 'button');
+    slot.setAttribute('aria-label', (i + 1) + '枚目をめくる');
     return slot;
   });
-  box.replaceChildren(...slots);
+  box.replaceChildren(deck);
   skip.hidden = false;
   ov.classList.add('revealing');
-  audio?.playSe('se-gacha-deal');   // 札が配られる音
+  audio?.playSe('se-gacha-deal');
+  if (plan.roar) {
+    audio?.playVoice('ogata', 'roar', { overlap: true });
+    ov.classList.add('roaring');
+  }
 
-  let timer, started = false, stopped = false;
+  let timer, stopped = false, phase = 'deck';
   const watch = new MutationObserver(() => {
     if (ov.hidden || $('gacha').hidden) stop();
   });
@@ -47,28 +62,52 @@ export function startReveal({ box, results, plan, audio, makeCard, onDone }) {
     if (stopped) return;
     stopped = true;
     watch.disconnect();
+    $('gacha-again').onclick = null;
     if (!signal.aborted) {
       cleanup();
       box.replaceChildren();
     }
-    if (started) audio?.stopVoice?.();
+    audio?.stopVoice?.();
   }
   function finish() {
     if (signal.aborted) return;
     cleanup();
     faces.forEach(face => { face.inert = false; });
     box.replaceChildren(...faces);
+    $('gacha-again').onclick = onAgain;
     onDone();
   }
   function skipAll() {
     if (signal.aborted) return;
-    if (started) audio?.stopVoice?.();
+    audio?.stopVoice?.();
     finish();
   }
 
-  async function next(i) {
-    if (signal.aborted) return;
-    if (i === slots.length) return finish();
+  function deal() {
+    phase = 'dealing';
+    deck.inert = true;
+    deck.classList.add('dealing');
+    box.append(...slots);
+    const duration = reduced ? 35 : 260;
+    const interval = reduced ? 0 : 60;
+    const x = deck.offsetLeft + deck.offsetWidth / 2;
+    const y = deck.offsetTop + deck.offsetHeight / 2;
+    audio?.playSe('se-deal-swish');
+    slots.forEach((slot, i) => {
+      const dx = x - slot.offsetLeft - slot.offsetWidth / 2;
+      const dy = y - slot.offsetTop - slot.offsetHeight / 2;
+      slot.style.setProperty('--from', `translate(${dx}px,${dy}px) scale(.78)`);
+      slot.style.animation = `gr-deal ${duration}ms ease-out ${interval * i}ms backwards`;
+    });
+    timer = setTimeout(() => {
+      deck.remove();
+      for (const slot of slots) slot.tabIndex = 0;
+      phase = 'ready';
+    }, duration + interval * (slots.length - 1));
+  }
+
+  async function next(i, all) {
+    phase = 'flipping';
     const { tier } = plan.cards[i];
     const slot = slots[i];
     if (tier === 'SSR') {
@@ -79,39 +118,48 @@ export function startReveal({ box, results, plan, audio, makeCard, onDone }) {
     if (tier === 'SR') { slot.classList.add('charged'); audio?.playSe('se-gacha-sr'); }
     slot.classList.add('open');
     audio?.playSe('se-card-flip');
-    timer = setTimeout(() => next(i + 1), flipDelay(tier));
+    slot.removeAttribute('tabindex');
+    slot.removeAttribute('role');
+    slot.removeAttribute('aria-label');
+    timer = setTimeout(() => {
+      const remaining = slots.findIndex(s => !s.classList.contains('open'));
+      if (remaining < 0) finish();
+      else if (all) next(remaining, true);
+      else phase = 'ready';
+    }, reduced ? 40 : flipDelay(tier));
   }
-  function begin() {
-    if (started || signal.aborted) return;
-    started = true;
-    slots[0].removeAttribute('tabindex');
-    slots[0].removeAttribute('role');
-    slots[0].removeAttribute('aria-label');
-    if (plan.roar) {
-      audio?.playVoice('ogata', 'roar', { overlap: true });
-      ov.classList.add('roaring');
-    }
-    next(0);
-  }
+
+  let down, dragged = false;
   skip.addEventListener('click', skipAll, { signal });
-  const target = single ? slots[0] : ov;
-  target.addEventListener('click', e => { if (!skip.contains(e.target)) begin(); }, { signal });
-  slots[0].addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); begin(); }
+  ov.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || skip.contains(e.target)) return;
+    dragged = false;
+    down = e;
   }, { signal });
-  if (!single) {
-    let down;
-    ov.addEventListener('pointerdown', e => {
-      if (e.isPrimary && !skip.contains(e.target)) down = e;
-    }, { signal });
-    const move = e => {
-      if (down && e.pointerId === down.pointerId && isSwipe(e.clientX - down.clientX, e.clientY - down.clientY)) begin();
-    };
-    ov.addEventListener('pointermove', move, { signal });
-    for (const type of ['pointerup', 'pointercancel']) ov.addEventListener(type, e => {
-      if (type === 'pointerup') move(e);
-      if (e.pointerId === down?.pointerId) down = null;
-    }, { signal });
+  ov.addEventListener('pointercancel', () => { down = null; }, { signal });
+  ov.addEventListener('pointerup', e => {
+    if (down?.pointerId !== e.pointerId) return;
+    const dx = e.clientX - down.clientX, dy = e.clientY - down.clientY;
+    const fromDeck = deck.contains(down.target);
+    down = null;
+    dragged = isSwipe(dx, dy);
+    if (phase === 'deck' && fromDeck && isUpSwipe(dx, dy)) deal();
+    else if (phase === 'ready' && isMatSwipe(dx, dy)) {
+      next(slots.findIndex(s => !s.classList.contains('open')), true);
+    }
+  }, { signal });
+  function activate(e) {
+    if (phase === 'deck' && deck.contains(e.target)) deal();
+    else if (phase === 'ready') {
+      const i = slots.indexOf(e.target.closest('.gr-slot:not(.open)'));
+      if (i >= 0) next(i, false);
+    }
   }
+  box.addEventListener('click', e => {
+    if (!dragged || !e.detail) activate(e);
+  }, { signal });
+  box.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(e); }
+  }, { signal });
   return stop;
 }

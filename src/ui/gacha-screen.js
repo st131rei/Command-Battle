@@ -158,7 +158,7 @@ export function openGacha({ getSave, setSave, audio, canEdit = () => true, goTea
     // 画面を開いたまま期間が変わっていたら、今のピックアップで引く(期間が終わったものは引かない)
     const before = cur.pickup;
     drawBanner();
-    if (cur.pickup !== before) { toast('ガチャが入れ替わりました。確かめてから、もう一度押してください'); return; }   // 切り替わった: 新しいガチャを見てから引き直してもらう
+    if (cur.pickup !== before) { closeResults(); toast('ガチャが入れ替わりました。確かめてから、もう一度押してください'); return; }   // 切り替わった: 新しいガチャを見てから引き直してもらう
     const r = pull(getSave(), times, Math.random, { pickup: cur.pickup, srPickup: cur.srPickup, srShare: cur.srShare });
     if (!r.results) return;
     // 限定ガチャはイベントのミッション(限定ガチャを引く)に数える
@@ -169,10 +169,17 @@ export function openGacha({ getSave, setSave, audio, canEdit = () => true, goTea
     overlay.hidden = false;
     const foot = overlay.querySelector('.gr-foot');
     foot.hidden = true;
+    $('gacha-result-close').hidden = true;
     stopReveal = startReveal({
       box: $('gacha-results'), results: r.results, plan: revealPlan(r.results, Math.random),
       audio, makeCard: card,
+      onAgain: () => go(times),
       onDone() {
+        const again = $('gacha-again');
+        const missing = times * PULL_COST - getSave().stones;
+        again.disabled = missing > 0;
+        again.querySelector('small').textContent = missing > 0 ? 'あと 星片 ' + missing : '';
+        $('gacha-result-close').hidden = false;
         $('gacha-result-teams').hidden = !(goTeams && needTeam() && ownedIds(getSave()).length >= 3);
         foot.hidden = false;
       },

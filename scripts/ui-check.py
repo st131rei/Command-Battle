@@ -180,10 +180,16 @@ def act(page, step, url):
     elif step == "unformed":
         page.goto(url + "?unformed")
         page.wait_for_function("!!window.showAccount")
-    elif step == "flip":  # ガチャの札をめくって、めくり終わるまで待つ(SSR の演出はスキップ)
-        page.locator("#gacha-results .gr-slot").first.click()
-        page.wait_for_function("""() => { document.querySelector('.ssr-show .gr-skip')?.click();
-            return document.querySelector('#gacha-result-ov .gr-foot').checkVisibility() }""", polling=200, timeout=20000)
+    elif step == "flip":
+        page.locator(".gr-deck").click()
+        page.locator("#gacha-results .gr-slot[tabindex]").first.click()
+        page.wait_for_function("""() => {
+            document.querySelector('.ssr-show .gr-skip')?.click();
+            return document.querySelector('.gr-slot.open, .gr-foot:not([hidden])');
+        }""")
+        if page.locator(".gr-slot:not(.open)").count():
+            page.locator("#gacha-skip").click()
+        page.locator("#gacha-result-ov .gr-foot").wait_for()
     elif step == "paste":
         data = json.dumps(dict(SAVE, roster={}, teams=[])).encode()
         page.fill("#data-text", "CB1:" + base64.b64encode(data).decode())

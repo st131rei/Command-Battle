@@ -458,7 +458,52 @@
   background:#080f24ed !important; color:#fff4cf !important; border-color:#efcf84 !important;
   font-weight:800; padding:0 14px; cursor:pointer;
 }
-#gacha-result-ov.revealing { padding-top:calc(var(--sa-t) + var(--tap) + 10px); }
+#gacha-result-ov {
+  overflow:hidden;
+  background:repeating-linear-gradient(55deg,#ffffff06 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(-55deg,#001c1514 0 1px,transparent 1px 4px),
+    radial-gradient(ellipse,#21855e,#0b503d 74%,#07352c);
+  box-shadow:inset 0 0 0 5px #05281e,inset 0 0 0 6px #bc995c,inset 0 0 36px #001c17;
+  padding-top:calc(var(--sa-t) + var(--tap) + 14px);
+  padding-bottom:calc(var(--sa-b) + 12px);
+  gap:8px;
+}
+#gacha-results { position:relative; max-width: min(94%, 178vh); }
+#app #gacha-result-ov #gacha-result-close {
+  position:absolute; left:calc(var(--sa-l) + 12px); top:calc(var(--sa-t) + 9px);
+  min-width:var(--tap) !important; min-height:var(--tap) !important;
+  width:var(--tap); height:var(--tap); border-radius:50% !important;
+  padding:0; font: bold 28px/1 sans-serif;
+}
+#app #gacha-result-ov .gr-foot button { min-width:160px; padding:3px 16px; line-height:1.2; }
+#app #gacha-again { flex-direction:column; gap:0; }
+#app #gacha-again:disabled { opacity:.8 !important; }
+#app #gacha-again small { display:block; font-size:12px; }
+#app #gacha-result-ov [hidden] { display:none; }
+#app #gacha #gacha-skip { top:calc(var(--sa-t) + 9px); }
+.gr-deck {
+  position:absolute; height:52%; aspect-ratio: .72; bottom:8%; left:50%; translate:-50% 0;
+  filter:drop-shadow(0 7px 6px #001e23aa);
+}
+.gr-deck strong {
+  position:absolute; bottom:115%; left:50%; translate:-50% 0; white-space:nowrap;
+  color:#ffebad; font:italic 1000 clamp(32px,12vh,80px)/1.3 sans-serif;
+  text-shadow:0 3px #9c5217,0 5px 5px #001f1a;
+}
+.gr-deck i:first-of-type { transform:translate(-9%,5%) rotate(-9deg); }
+.gr-deck i:nth-of-type(2) { transform:translate(-4%,3%) rotate(-4deg); }
+.gr-deck svg {
+  position:absolute; width:42%; left:42%; bottom:18%; filter:drop-shadow(0 2px 3px #02081d);
+  animation:gr-guide 1.35s ease-in-out infinite;
+}
+@keyframes gr-guide {
+  0% { transform:translateY(50%); opacity:0; }
+  25%,65% { opacity:1; }
+  90%,100% { transform:translateY(-95%); opacity:0; }
+}
+.gr-deck.dealing :is(strong,svg) { display:none; }
+@keyframes gr-deal { from { transform:var(--from); } }
+
 .gr-slot { perspective:800px; min-height:0; }
 .gr-turn { height:100%; transform-style:preserve-3d; transition:transform 150ms ease-in-out; }
 .gr-slot.open .gr-turn { transform:rotateY(180deg); }
@@ -492,7 +537,11 @@
 @keyframes gr-shine { from { transform:translateX(-110%); } to { transform:translateX(110%); } }
 .roaring .gacha-results { animation:gr-shake 70ms linear 5; }
 @keyframes gr-shake { 25% { transform:translate(5px,-3px); } 75% { transform:translate(-5px,3px); } }
-@media (prefers-reduced-motion:reduce) { .gr-turn { transition-duration:35ms; } }
+@media (prefers-reduced-motion:reduce) {
+  .gr-turn, .charged .gr-turn { transition:transform 35ms; }
+  .gr-deck svg, .roaring .gacha-results, .gr-back.gold::after, .charged .gr-back::after { animation:none; }
+  .gr-back.gold::after, .charged .gr-back::after { opacity:.25; }
+}
 
 .ssr-show {
   position:absolute; inset:0; z-index:9999; overflow:hidden; display:grid; place-items:center;
