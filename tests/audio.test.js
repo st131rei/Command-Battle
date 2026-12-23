@@ -24,6 +24,38 @@ function fakeAudio({ reject = false } = {}) {
   return { made, makeAudio };
 }
 
+function openingAudio(t, muted = false) {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { made, makeAudio } = fakeAudio();
+  const audio = createAudio({ settings: { ...DEFAULT_SETTINGS, muted }, makeAudio, setTimeout });
+  audio.playBgm('bgm-opening');
+  audio.playBgm('bgm-home', { fadeMs: 1000 });
+  return { made, audio };
+}
+
+test('ホーム曲をすぐ鳴らし、前の曲は1秒かけて消す', t => {
+  const { made: [old, home] } = openingAudio(t);
+  assert.equal(old.paused, false);
+  assert.equal(home.paused, false);
+  const initial = old.volume;
+  t.mock.timers.tick(500);
+  assert.ok(old.volume > 0 && old.volume < initial);
+  t.mock.timers.tick(500);
+  assert.equal(old.paused, true);
+  assert.equal(old.volume, 0);
+});
+
+test('切り替え中に対戦へ進んでも対戦曲だけが残る', t => {
+  const { made, audio } = openingAudio(t);
+  audio.playBgm('bgm-battle');
+  t.mock.timers.tick(1000);
+  assert.deepEqual(made.map(a => a.paused), [true, true, false]);
+});
+
+test('消音ならフェード指定でも曲を鳴らさない', t => {
+  assert.equal(openingAudio(t, true).made.length, 0);
+});
+
 test('既定値', () => {
   assert.deepEqual(DEFAULT_SETTINGS, { bgm: 0.4, se: 0.6, voice: 0.8, muted: false, speed: 1 });
 });

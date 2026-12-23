@@ -70,7 +70,7 @@ function webBackend(ctx, load) {
       const h = handle();
       let node = null, gain = null;
       h.stop = () => { h.stopped = true; try { node?.stop(); } catch { /* 無視 */ } h.finish(); };
-      h.setVolume = v => { if (gain) gain.gain.value = v; };
+      h.setVolume = v => { volume = v; if (gain) gain.gain.value = v; };
       buffer(url).then(buf => {
         if (!buf || h.stopped) { h.finish(); return; }
         gain = ctx.createGain();
@@ -119,7 +119,8 @@ function elementBackend(makeAudio) {
   };
 }
 
-export function createAudio({ settings, makeAudio = src => new Audio(src), ctx = null, load = defaultLoad }) {
+export function createAudio({ settings, makeAudio = src => new Audio(src), ctx = null, load = defaultLoad,
+  setTimeout = globalThis.setTimeout }) {
   const out = ctx ? webBackend(ctx, load) : elementBackend(makeAudio);
   let s = { ...settings };
   const voices = new Map();
@@ -131,11 +132,27 @@ export function createAudio({ settings, makeAudio = src => new Audio(src), ctx =
 
   // 勝利・敗北のジングルは自前で合成した wav(scripts/make-jingles.py)
   const bgmUrl = name => `assets/sound/${name}.${WAV_BGM.has(name) ? 'wav' : 'mp3'}`;
-  function startBgm() {
+  let fading = null;
+  function stopFade() {
+    fading?.stop();
+    fading = null;
+  }
+  function startBgm(fadeMs = 0) {
+    stopFade();
     // 先に外してから止める(勝敗のジングルを止めると onEnd で bgmName が消え、次の曲が始まらなかった。2026-12-20)
     const old = bgm;
     bgm = null;
-    old?.stop();
+    if (old && fadeMs > 0) {
+      fading = old;
+      const steps = 20;
+      for (let i = 1; i <= steps; i++) {
+        setTimeout(() => {
+          if (fading !== old) return;
+          old.setVolume(s.bgm * MIX.bgm * (1 - i / steps));
+          if (i === steps) stopFade();
+        }, fadeMs * i / steps);
+      }
+    } else old?.stop();
     if (!bgmName) return;
     const h = out.play(bgmUrl(bgmName), s.bgm * MIX.bgm, bgmLoop);
     bgm = h;
@@ -164,19 +181,19 @@ export function createAudio({ settings, makeAudio = src => new Audio(src), ctx =
       h.onEnd(() => voices.delete(h));
       return { onEnd: f => h.onEnd(f) };
     },
-    playBgm(name, { loop = true } = {}) {
+    playBgm(name, { loop = true, fadeMs = 0 } = {}) {
       if (name === bgmName && bgm && !s.muted) return;
       bgmName = name; bgmLoop = loop;
       if (s.muted) { bgm?.stop(); bgm = null; return; }
-      startBgm();
+      startBgm(fadeMs);
     },
     // 声を止める(再生を一時停止したときなど)
     stopVoice,
-    stopBgm() { bgm?.stop(); bgm = null; bgmName = null; },
+    stopBgm() { stopFade(); bgm?.stop(); bgm = null; bgmName = null; },
     setSettings(next) {
       const wasMuted = s.muted;
       s = { ...next };
-      if (s.muted) { bgm?.stop(); bgm = null; stopVoice(); return; }
+      if (s.muted) { stopFade(); bgm?.stop(); bgm = null; stopVoice(); return; }
       if (wasMuted && bgmName) startBgm();
       else bgm?.setVolume(s.bgm * MIX.bgm);
     },

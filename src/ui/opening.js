@@ -1,0 +1,63 @@
+export const OPENING_ORDER = ['ogata', 'nakata', 'yamaguchi', 'usukura', 'kinpara', 'naoto', 'sugai', 'kazuma', 'matsumura'];
+export const CUT_MS = 3000;
+
+export function nextCut(order, loaded, from) {
+  for (let n = 1; n <= order.length; n++) {
+    const i = (from + n) % order.length;
+    if (loaded.has(order[i])) return i;
+  }
+  return -1;
+}
+
+export function createBootFlow({ onOpen, onStart }) {
+  let phase = 'title';
+  return {
+    phase: () => phase,
+    tap() {
+      if (phase === 'title') {
+        phase = 'opening';
+        onOpen();
+      } else if (phase === 'opening') {
+        phase = 'done';
+        onStart();
+      }
+    },
+  };
+}
+
+export function mountOpening(root, { order, cutMs, img = id => `assets/chars/${id}-sr.jpg` }) {
+  const loaded = new Set();
+  const images = new Map();
+  let current = -1, timer;
+  function showNext() {
+    current = nextCut(order, loaded, current);
+    if (current < 0) return;
+    const id = order[current];
+    const cut = document.createElement('div');
+    cut.className = 'op-cut';
+    cut.dataset.name = id.toUpperCase();
+    cut.append(images.get(id).cloneNode());
+    const band = document.createElement('div');
+    band.className = 'op-band';
+    root.replaceChildren(cut, band);
+    timer = setTimeout(showNext, cutMs);
+  }
+  root.style.setProperty('--cut-ms', cutMs + 'ms');
+  for (const id of order) {
+    const image = new Image();
+    images.set(id, image);
+    image.alt = '';
+    image.onload = () => {
+      loaded.add(id);
+      if (current === -1) showNext();
+    };
+    image.src = img(id);
+  }
+  return {
+    stop() {
+      clearTimeout(timer);
+      for (const image of images.values()) image.onload = null;
+      root.replaceChildren();
+    },
+  };
+}

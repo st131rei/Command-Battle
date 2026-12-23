@@ -1,0 +1,25 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { OPENING_ORDER as order, CUT_MS, nextCut, createBootFlow } from '../src/ui/opening.js';
+
+test('9人を3秒ずつ繰り返し、未読の絵を飛ばす', () => {
+  assert.deepEqual(order, ['ogata', 'nakata', 'yamaguchi', 'usukura', 'kinpara', 'naoto', 'sugai', 'kazuma', 'matsumura']);
+  assert.equal(CUT_MS, 3000);
+  assert.equal(nextCut(order, new Set(order), 0), 1);
+  assert.equal(nextCut(order, new Set(order), 8), 0);
+  assert.equal(nextCut(order, new Set(['ogata', 'kazuma']), 0), 7);
+  assert.equal(nextCut(order, new Set(['ogata']), 0), 0);
+  assert.equal(nextCut(order, new Set(), 0), -1);
+});
+
+test('連打してもオープニングとホームに一度ずつ進む', () => {
+  const calls = [];
+  const flow = createBootFlow({ onOpen: () => calls.push(flow.phase()), onStart: () => calls.push(flow.phase()) });
+  assert.equal(flow.phase(), 'title');
+  flow.tap();
+  assert.deepEqual(calls, ['opening']);
+  flow.tap();
+  flow.tap();
+  assert.equal(flow.phase(), 'done');
+  assert.deepEqual(calls, ['opening', 'done']);
+});

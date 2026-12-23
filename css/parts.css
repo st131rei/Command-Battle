@@ -275,7 +275,43 @@ button[aria-busy=true]::after {
   transform:skewX(-5deg); border-bottom:.055em solid var(--c-accent);
 }
 #boot-title em { color:var(--c-accent); }
-#boot-title span {
+#boot-title.is-open { box-sizing:border-box; padding:0 50% 0 0; }
+#boot-title.is-open strong { font-size:min(calc(7 * var(--vw)),calc(15 * var(--vh))); }
+#boot-opening {
+  position:absolute; inset:0 0 0 50%; overflow:hidden; pointer-events:none;
+  color:var(--c-accent);
+}
+.op-cut {
+  position:absolute; inset:0; display:grid; place-items:center;
+  animation:op-enter .55s .12s cubic-bezier(.16,1,.3,1) backwards;
+}
+.op-cut img {
+  position:absolute; width:100%; height:100%; object-fit:contain;
+  animation:op-zoom var(--cut-ms) linear forwards;
+  -webkit-mask-image:linear-gradient(90deg,transparent 18%,#000 34%,#000 66%,transparent 82%); mask-image:linear-gradient(90deg,transparent 18%,#000 34%,#000 66%,transparent 82%);
+}
+.op-cut::before {
+  content:attr(data-name); font:italic 1000 calc(7 * var(--vw)) Arial,sans-serif;
+  letter-spacing:-.06em; opacity:.23; animation:op-name .6s .45s backwards;
+}
+.op-band::before {
+  content:""; position:absolute; inset:-30% 43%;
+  background:currentColor; box-shadow:0 0 4em currentColor;
+  animation:op-band .5s ease-out forwards;
+}
+.op-band::after {
+  content:""; position:absolute; inset:0; background:white;
+  animation:op-flash .16s forwards;
+}
+@keyframes op-enter { from { translate:100% 0; } }
+@keyframes op-zoom { to { transform:scale(1.06); } }
+@keyframes op-name { from { opacity:0; translate:-12% 0; } }
+@keyframes op-band {
+  from { transform:skewX(-22deg) translateX(-600%); }
+  to { transform:skewX(-22deg) translateX(600%); opacity:0; }
+}
+@keyframes op-flash { from { opacity:.8; } to { opacity:0; } }
+#boot-hint {
   font-weight:800; font-size:var(--fs-btn); letter-spacing:.14em;
   border:1px solid var(--c-accent); border-radius:2em; display:flex; align-items:center; box-sizing:border-box; min-height:var(--btn-h-primary); padding:var(--gap) calc(2 * var(--gap-l)); background:#0b122688;
 }

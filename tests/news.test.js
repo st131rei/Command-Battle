@@ -115,7 +115,7 @@ test('お知らせ: その次はセーブのクラウド化(新機能)、声の�
   assert.equal(N[4].id, '2026-12-16-shopprice');
 });
 
-test('お知らせ: ガチャのめくる演出が先頭', () => {
-  assert.equal(NEWS[0].id, '2026-12-23-gacha-reveal');
+test('お知らせ: オープニングが先頭', () => {
+  assert.equal(NEWS[0].id, '2026-12-23-opening');
   assert.equal(NEWS[0].cat, 'feature');
 });

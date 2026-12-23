@@ -2,6 +2,7 @@ import './moved.js';   // 前の URL(GitHub Pages)なら引っ越しの案内だ
 import { createSaveGateway } from './ui/save-gateway.js';
 import { createNav } from './ui/nav.js';
 import { createAudio, loadSettings, saveSettings } from './ui/audio.js';
+import { createBootFlow, mountOpening, OPENING_ORDER, CUT_MS } from './ui/opening.js';
 import { loadSync, canPreviewHome, canChangeSave } from './game/sync.js';
 import { CHARACTERS, displayName } from './data/characters.js';
 import { claimGifts, pendingGifts, nextCelebration, markGiftSeen } from './game/gifts.js';
@@ -226,7 +227,7 @@ document.addEventListener('pointerdown', () => {
   // 最初のタップが通常の画面の外(アカウントの画面など)だと曲が始まらなかったので、通常の画面でタップしたら毎回確かめる(鳴っていれば何もしない。2026-12-19)
   if (unlocked) { if (audio.suspended()) audio.unlock(); }
   else { unlocked = true; audio.unlock(); }
-  if (onTabScreen()) audio.playBgm('bgm-home');
+  if (!$('boot-title') && onTabScreen()) audio.playBgm('bgm-home');
 }, { capture: true });
 
 ctx.friendsReady = FRIENDS_READY;
@@ -380,13 +381,23 @@ function enterGame() {
   checkHome();
   window.addEventListener('hashchange', () => { invitePending = true; checkHome(); });
 }
-$('boot-title').onclick = () => {
-  if (!unlocked) { audio.unlock(); unlocked = true; }
-  audio.playBgm('bgm-home');
-  $('boot-title').remove();
-  $('app').inert = false;
-  checkHome();
-};
+let opening;
+$('boot-title').onclick = createBootFlow({
+  onOpen() {
+    if (!unlocked) { audio.unlock(); unlocked = true; }
+    audio.playBgm('bgm-opening');
+    $('boot-title').classList.add('is-open');
+    $('boot-hint').textContent = 'タップでスタート';
+    opening = mountOpening($('boot-opening'), { order: OPENING_ORDER, cutMs: CUT_MS });
+  },
+  onStart() {
+    opening.stop();
+    audio.playBgm('bgm-home', { fadeMs: 1000 });
+    $('boot-title').remove();
+    $('app').inert = false;
+    checkHome();
+  },
+}).tap;
 if (preview) {
   $('sync-spinner').hidden = false;
   nav.tab('home');
