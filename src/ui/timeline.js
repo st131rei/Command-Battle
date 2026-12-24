@@ -192,7 +192,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
           push(e, BEAT_MS.cutin, {
             fx: [{ type: 'cutin', unit: e.actor, name: e.name, variant }],
             patch: e.mp == null ? [] : [set(e.actor, { mp: e.mp })],
-            voice: voice(e.actor, 'special'),
+            voice: voice(e.actor, u(e.actor).rage ? 'rage-special' : 'special'),
             se: variant === 'special' ? 'se-cutin' : 'se-combo',
           });
           variant = 'special';
@@ -201,7 +201,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
           push(e, BEAT_MS.lunge, {
             fx: [{ type: 'lunge', unit: e.actor }],
             patch: e.mp == null ? [] : [set(e.actor, { mp: e.mp })],
-            voice: u(e.actor).rage ? voice(e.actor, 'rage-attack')
+            voice: u(e.actor).rage ? alt(e.actor, 'rage-attack')
               : u(e.actor).dog && e.skillIndex === 2 ? voice(e.actor, 'allen-howl')
               : u(e.actor).dog && e.skillIndex === 1 ? voice(e.actor, 'heal') : alt(e.actor, 'attack'),   // まて: 「よし、まてだ。いい子だぞ。」
           });
@@ -290,7 +290,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
         const winner = e.winner === 'draw' ? null
           : last && last.side === e.winner && last.alive ? last
           : work.units.find(x => x.side === e.winner && x.alive);
-        push(e, BEAT_MS.end, { voice: winner ? voice(winner.id, 'victory') : null });
+        push(e, BEAT_MS.end, { voice: winner ? voice(winner.id, winner.rage ? 'rage-victory' : 'victory') : null });
         break;
       }
       case 'counter':   // 反撃も行動なので、反撃したキャラが喋る

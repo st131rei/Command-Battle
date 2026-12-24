@@ -211,7 +211,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
         skills.append(b);
       }
       setLine('', 'hint');
-      if (lastSelect !== cur) { lastSelect = cur; audio?.playVoice(voiceOf(u), 'select'); }
+      if (lastSelect !== cur) { lastSelect = cur; audio?.playVoice(voiceOf(u), u.rage ? 'rage-select' : 'select'); }
     } else if (phase === 'pick' || phase === 'wait') {
       lastSelect = null;
       setLine(phase === 'wait' ? '相手を待っています…' : '', 'hint');

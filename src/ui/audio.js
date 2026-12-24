@@ -21,7 +21,7 @@ export function saveSettings(storage, settings) {
 }
 
 // 勝利は最優先(決着の直前は必ず誰かの「倒れる」声が鳴っているため)
-const VOICE_PRIORITY = { victory: 7, rage: 6, 'rage-attack': 3, 'allen-chase': 6, 'allen-faint': 6, 'allen-howl': 3, special: 6, faint: 5, attack1: 3, attack2: 3, damage1: 2, damage2: 2, heal: 1, select: 0 };
+const VOICE_PRIORITY = { victory: 7, 'rage-victory': 7, rage: 6, 'rage-special': 6, 'rage-attack1': 3, 'rage-attack2': 3, 'rage-select': 0, 'allen-chase': 6, 'allen-faint': 6, 'allen-howl': 3, special: 6, faint: 5, attack1: 3, attack2: 3, damage1: 2, damage2: 2, heal: 1, select: 0 };
 
 export function voiceWins(current, next) {
   if (current == null) return true;

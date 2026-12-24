@@ -34,7 +34,7 @@ test('アレンのログと声', () => {
   assert.equal(formatEvent(events[1], state(), 'A').text, 'アレンの追撃!');
   assert.match(formatEvent(events[2], state(), 'A').text, /アレンは戦闘不能になった/);
   assert.deepEqual(buildTimeline(events, state(), 'A').map(b => b.voice?.cue),
-    ['allen-howl', 'allen-chase', 'allen-faint', 'rage', 'rage-attack']);
+    ['allen-howl', 'allen-chase', 'allen-faint', 'rage', 'rage-attack1']);
 });
 test('時間指定便の発送も演出が作れる(アレンの処理に巻き込まない)', () => {
   const s = battle([{ charId: 'ogata-ssr-post' }], [{}]);
@@ -44,4 +44,12 @@ test('時間指定便の発送も演出が作れる(アレンの処理に巻き�
 test('まての声は「よし、まてだ」(heal)。攻撃の声にしない', () => {
   const events = [{ type: 'action', actor: 'B1', skillIndex: 1, name: 'まて' }];
   assert.equal(buildTimeline(events, state(), 'A')[0].voice?.cue, 'heal');
+});
+test('逆鱗の声: 技は交互、必殺・勝利は逆鱗用', () => {
+  const s = state(); s.units.at(-1).rage = true;
+  const owner = s.units.at(-1).id;
+  const act = i => ({ type: 'action', actor: owner, skillIndex: i, name: '技' });
+  const cues = buildTimeline([act(0), act(1), act(3), { type: 'end', winner: 'B' }], s, 'A').map(b => b.voice?.cue).filter(Boolean);
+  assert.deepEqual(cues.slice(0, 3), ['rage-attack1', 'rage-attack2', 'rage-special']);
+  assert.ok(cues.includes('rage-victory'));
 });
