@@ -101,7 +101,7 @@ export const comboText = sk => (sk?.combo ? `連携ボーナス: ${sk.combo.text
 
 export function traitInfo(trait) {
   switch (trait) {
-    case 'loyalDog': return { name: '忠犬', text: 'アレンが生きていれば一度だけHP30%で復活する' };
+    case 'loyalDog': return { name: '忠犬', text: 'まつむらが倒れたとき、アレンが戦闘不能でなければ、1度だけ最大HPの30%で復活させる' };
     case 'redeliver': return { name: '再配達', text: '倒れたとき、まだ届いていない荷物がその場ですべて届く' };
     case 'reviveOnce': return { name: '一度だけ復活', text: `一度だけ、倒れてもHP${pct(BALANCE.reviveRatio)}で立ち上がる` };
     case 'poisonImmune': return { name: '毒無効', text: '毒にならない' };
