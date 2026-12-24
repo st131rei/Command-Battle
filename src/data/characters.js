@@ -237,7 +237,6 @@ const LIMITED = [
     { ...atk('ゴールデンタイム', 60, 'enemyAll'), hits: 3, markOnCrit: BALANCE.dog.markTurns,
       combo: { text: 'マーキングが3ターン続く', also: [], patch: { markOnCrit: 3 } } },
   ])),
-    unreleased: true,
     dog: { name: 'アレン' },
     rageSkills: [
       atk('怒りの掌底', 130),

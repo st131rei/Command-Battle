@@ -91,7 +91,8 @@ test('連携ボーナス: 誕生日なおと以外の遊べるキャラは全員
   for (const id of playableIds()) {
     const c = CHARACTERS[id].skills[3].combo;
     if (id === 'naoto-ssr-bd') { assert.equal(c, undefined); continue; }
-    assert.ok(c && typeof c.text === 'string' && c.text && Array.isArray(c.also) && c.also.length, id);
+    // ドッグトレーナーの連携は追加効果ではなく技の中身を変える(patch)
+    assert.ok(c && typeof c.text === 'string' && c.text && Array.isArray(c.also) && (c.also.length || c.patch), id);
   }
 });
 
