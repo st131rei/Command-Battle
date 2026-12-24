@@ -52,12 +52,12 @@ export function formatEvent(e, state, mySide) {
   switch (e.type) {
     case 'dogDamage': return line(`${e.crit ? '会心! ' : ''}アレンに ${e.amount} ダメージ`, e.crit ? 'crit' : 'damage');
     case 'dogHeal': return line(`アレンのHPが ${e.amount} 回復`, 'good');
-    case 'dogFaint': return line(e.follow ? 'アレンがまつむらの後を追った' : 'アレンが倒れた!', 'damage');
+    case 'dogFaint': return line(e.follow ? 'アレンもまつむらと一緒に戦線離脱!' : 'アレンは戦闘不能になった!', 'damage');
     case 'chase': return line('アレンの追撃!', 'action');
     case 'mark': return line(`${n(e.unit)}にマーキング 🐾${e.count}`, 'info');
     case 'stay': return line(`アレンはまて! 追撃強化 ${e.count}回目`, 'good');
     case 'rage': return line(n(e.unit) + 'が逆鱗モードに突入!', 'action');
-    case 'keepsake': return line(`マーキング${e.count}個がアレンの形見になった`, 'info');
+    case 'keepsake': return line(`マーキング${e.count}個が残り香になった`, 'info');
     case 'selfDamage': return line(`${n(e.unit)}は反動でHPを${e.amount}失った`, 'damage');
     case 'parcel': return line(`${n(e.target)}へ発送！ ${e.delay}ターン後に到着`, 'info');
     case 'deliver': return line(`${n(e.target)}に荷物が届いた！`, 'info');

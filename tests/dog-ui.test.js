@@ -32,7 +32,12 @@ test('アレンのログと声', () => {
     { type: 'chase', owner }, { type: 'dogFaint', owner }, { type: 'rage', unit: owner },
     { type: 'action', actor: owner, skillIndex: 0, name: '怒りの掌底' }];
   assert.equal(formatEvent(events[1], state(), 'A').text, 'アレンの追撃!');
-  assert.match(formatEvent(events[2], state(), 'A').text, /アレンが倒れた/);
+  assert.match(formatEvent(events[2], state(), 'A').text, /アレンは戦闘不能になった/);
   assert.deepEqual(buildTimeline(events, state(), 'A').map(b => b.voice?.cue),
     ['allen-howl', 'allen-chase', 'allen-faint', 'rage', 'rage-attack']);
+});
+test('時間指定便の発送も演出が作れる(アレンの処理に巻き込まない)', () => {
+  const s = battle([{ charId: 'ogata-ssr-post' }], [{}]);
+  const beats = buildTimeline([{ type: 'parcel', actor: 'A0', target: 'B0', delay: 2, due: 3 }], s, 'A');
+  assert.equal(beats.at(-1).parcel.type, 'parcel');
 });

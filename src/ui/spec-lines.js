@@ -17,6 +17,6 @@ export function specLines(charId) {
     return { h: sk.name, p };
   });
   const normal = rows(c.skills);
-  if (c.rageSkills) normal.push({ h: '逆鱗モードの技', p: ['アレンが倒れると次の4つに切り替わる。'] }, ...rows(c.rageSkills));
+  if (c.rageSkills) normal.push({ h: '逆鱗モードの技', p: ['アレンが戦闘不能になると次の4つに切り替わる。'] }, ...rows(c.rageSkills));
   return normal.concat(c.spec ?? []);
 }

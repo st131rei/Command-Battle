@@ -155,7 +155,7 @@ function rageSetup() {
 test('逆鱗は強化と独立し、形見は消えず増えない', () => {
   const { a, b, ctx, events } = rageSetup();
   assert.equal(effectiveStat(a, 'atk'), 180);
-  assert.deepEqual(skillsOf(a).map(s => s.name), ['怒りの掌底', '仇討ち', '咆哮', '逆鱗']);
+  assert.deepEqual(skillsOf(a).map(s => s.name), ['怒りの掌底', 'リベンジ', '咆哮', '逆鱗']);
   assert.equal(events('keepsake')[0].count, 2);
   endOfTurn(ctx);
   endOfTurn(ctx);
@@ -184,7 +184,7 @@ test('行動前に逆鱗になるとまてが仇討ちに変わり敵に当た�
   a.dog.hp = 1;
   b.gauge = b.gaugeMax;
   const r = resolveTurn(ctx.state, { A0: { skill: 1, anchor: true }, B0: { skill: 3 } }, () => 0.5);
-  assert.ok(r.events.some(e => e.name === '仇討ち'));
+  assert.ok(r.events.some(e => e.name === 'リベンジ'));
   assert.ok(r.events.some(e => e.type === 'damage' && e.target === b.id));
 });
 

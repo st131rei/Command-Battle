@@ -127,7 +127,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
       const kept = marks.length - timed.length;
       c.querySelector('.dog-marks').textContent = [
         timed.length && `🐾${timed.length} ${Math.max(...timed.map(m => m.turns))}T`,
-        kept && `🐾${kept} 形見`,
+        kept && `🐾${kept} 残り香`,
       ].filter(Boolean).join(' ');
       c.querySelector('.parcels').textContent = u.alive ? (shown.parcels ?? [])
         .filter(p => p.to === u.id).map(p => '📦' + (p.due - shown.turn)).join(' ') : '';

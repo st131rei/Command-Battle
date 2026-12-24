@@ -125,7 +125,6 @@ export function buildTimeline(events, state, mySide, speed = 1) {
     if (e.type === 'action') lastActor = e.actor;
     if (e.type === 'counter') lastActor = e.unit;
     switch (e.type) {
-      case 'parcel':
       case 'dogDamage': case 'dogHeal': case 'dogFaint': {
         const faint = e.type === 'dogFaint';
         const dog = { ...u(e.owner).dog, hp: faint ? 0 : e.hp };
@@ -152,6 +151,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
       case 'selfDamage':
         push(e, BEAT_MS.hit, { patch: [set(e.unit, { hp: e.hp })], fx: [{ type: 'number', unit: e.unit, amount: e.amount, kind: 'damage' }] });
         break;
+      case 'parcel':
       case 'deliver':
         push(e, BEAT_MS.info, { parcel: e });
         break;
