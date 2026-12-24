@@ -98,6 +98,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     const cur = phase === 'pick' ? currentUnit(picker) : null;
     const targets = phase === 'pick' ? targetOptions(shown, picker) : [];
     const suggested = phase === 'pick' ? suggestedTarget(shown, picker) : null;
+    const beckon = !!cur && !!parcelSkillOf(shown, picker, cur);   // 時間指定便: ターン数のあとに敵を選ぶとわかるよう、選べる札を光らせる
     for (const u of shown.units) {
       const c = cards[u.id];
       c.querySelector('.parcels').textContent = u.alive ? (shown.parcels ?? [])
@@ -124,7 +125,8 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
       c.classList.toggle('down', !u.alive);
       c.classList.toggle('current', u.id === cur);
       c.classList.toggle('targetable', targets.includes(u.id));
-      c.classList.toggle('suggested', u.id === suggested);   // 前回の対象・ただ1人の候補
+      c.classList.toggle('suggested', u.id === suggested);
+      c.classList.toggle('beckon', beckon && targets.includes(u.id));   // 前回の対象・ただ1人の候補
     }
     if (detail) fillDetail();
   }

@@ -47,6 +47,8 @@
 .unit.current { border-color: var(--c-accent); }
 .unit.targetable { border-color: #ff5a5a; cursor: pointer;  }
 .unit.targetable.suggested { border-color: #ffd24a; }   /* おすすめの対象(前回選んだ相手など) */
+.unit.targetable.beckon { animation: beckon 0.9s ease-in-out infinite alternate; }   /* 時間指定便: 敵を選ぶ番 */
+@keyframes beckon { from { box-shadow: 0 0 0 0 #ff5a5a00; } to { box-shadow: 0 0 2.4cqw .7cqw #ff5a5a; } }
 
 .unit.down { opacity: .35; filter: grayscale(1); transform: translateY(1.5cqh); }
 
