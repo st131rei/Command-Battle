@@ -118,15 +118,16 @@ test('お知らせ: その次はセーブのクラウド化(新機能)、声の�
 test('お知らせ: おがたのお知らせが先頭', () => {
   assert.equal(NEWS[0].id, '2026-12-24-matsumura-dog');
   assert.equal(NEWS[0].cat, 'event');
-  assert.equal(NEWS[1].id, '2026-12-24-rage-voice');
-  assert.equal(NEWS[2].id, '2026-12-24-icons');
-  assert.equal(NEWS[3].id, '2026-12-24-caffeine');
-  assert.equal(NEWS[3].cat, 'change');
-  assert.equal(NEWS[4].id, '2026-12-24-sugai-w1-up');
-  assert.equal(NEWS[5].id, '2026-12-24-ogata-up');
-  assert.equal(NEWS[6].id, '2026-12-24-op-name');
-  assert.equal(NEWS[7].id, '2026-12-24-ogata-post');
-  assert.equal(NEWS[7].cat, 'event');
-  assert.equal(NEWS[8].id, '2026-12-23-opening');
-  assert.equal(NEWS[8].cat, 'feature');
+  assert.equal(NEWS[1].id, '2026-12-24-matsumura-up');
+  assert.equal(NEWS[2].id, '2026-12-24-rage-voice');
+  assert.equal(NEWS[3].id, '2026-12-24-icons');
+  assert.equal(NEWS[4].id, '2026-12-24-caffeine');
+  assert.equal(NEWS[4].cat, 'change');
+  assert.equal(NEWS[5].id, '2026-12-24-sugai-w1-up');
+  assert.equal(NEWS[6].id, '2026-12-24-ogata-up');
+  assert.equal(NEWS[7].id, '2026-12-24-op-name');
+  assert.equal(NEWS[8].id, '2026-12-24-ogata-post');
+  assert.equal(NEWS[8].cat, 'event');
+  assert.equal(NEWS[9].id, '2026-12-23-opening');
+  assert.equal(NEWS[9].cat, 'feature');
 });

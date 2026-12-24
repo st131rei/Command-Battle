@@ -20,7 +20,7 @@ function setup(right = [foe]) {
 
 test('アレンの初期HPと通常キャラの状態', () => {
   const { a, b } = setup();
-  assert.deepEqual(a.dog, { hp: 216, max: 216, alive: true });
+  assert.deepEqual(a.dog, { hp: 324, max: 324, alive: true });
   for (const k of ['dog', 'stay', 'rage', 'marks']) assert.ok(!(k in b));
 });
 
@@ -43,7 +43,7 @@ test('全体回復だけアレンにも効き、持ち主の回復無効は無�
   a.dog.hp = 1;
   for (const target of ['ally', 'allyAll']) {
     applySkill(ctx, a, { kind: 'heal', target, ratio: 0.5 }, a.id);
-    assert.equal(a.dog.hp, target === 'ally' ? 1 : 109);
+    assert.equal(a.dog.hp, target === 'ally' ? 1 : 163);
   }
 });
 
@@ -152,9 +152,9 @@ function rageSetup() {
   return s;
 }
 
-test('逆鱗は強化と独立し、形見は消えず増えない', () => {
+test('逆鱗は強化と独立し、残り香は消えず増えない', () => {
   const { a, b, ctx, events } = rageSetup();
-  assert.equal(effectiveStat(a, 'atk'), 180);
+  assert.equal(effectiveStat(a, 'atk'), 216);
   assert.deepEqual(skillsOf(a).map(s => s.name), ['怒りの掌底', 'リベンジ', '咆哮', '逆鱗']);
   assert.equal(events('keepsake')[0].count, 2);
   endOfTurn(ctx);
@@ -163,11 +163,11 @@ test('逆鱗は強化と独立し、形見は消えず増えない', () => {
   assert.deepEqual(b.marks.map(m => m.keep), [true, true]);
 });
 
-test('仇討ちだけ形見2つで1.44倍', () => {
+test('リベンジだけ残り香2つで1.44倍', () => {
   const { a, b, ctx, events, use } = rageSetup();
   for (const i of [1, 0]) {
     use(i);
-    assert.equal(events('damage').at(-1).amount, calcDamage(a, b, i ? 150 : 130, ctx.rng, { mult: i ? 1.44 : 1 }).amount);
+    assert.equal(events('damage').at(-1).amount, calcDamage(a, b, i ? 200 : 130, ctx.rng, { mult: i ? 1.44 : 1 }).amount);
   }
 });
 
