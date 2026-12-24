@@ -291,8 +291,12 @@ button[aria-busy=true]::after {
   -webkit-mask-image:linear-gradient(90deg,transparent 18%,#000 34%,#000 66%,transparent 82%); mask-image:linear-gradient(90deg,transparent 18%,#000 34%,#000 66%,transparent 82%);
 }
 .op-cut::before {
-  content:attr(data-name); font:italic 1000 calc(7 * var(--vw)) Arial,sans-serif;
-  letter-spacing:-.06em; opacity:.23; animation:op-name .6s .45s backwards;
+  content:attr(data-name); font:italic 1000 calc(6 * var(--vw)) Arial,sans-serif;
+  letter-spacing:-.04em; animation:op-name .6s .45s backwards;
+  /* 名前は絵の前・下に。薄くて見えなかった(2026-12-24 ユーザー報告) */
+  position:relative; z-index:1; align-self:end; margin-bottom:8%;
+  color:#fff; -webkit-text-stroke:.03em var(--c-accent);
+  text-shadow:0 0 .25em var(--c-accent), 0 .06em .12em #000c;
 }
 .op-band::before {
   content:""; position:absolute; inset:-30% 43%;

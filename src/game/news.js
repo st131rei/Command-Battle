@@ -5,6 +5,7 @@ export const NEWS_CATS = { feature: '新機能', event: '開催情報', fix: '�
 export const newsOf = (news, cat) => (cat === 'all' ? news : news.filter(n => n.cat === cat));
 
 export const NEWS = [
+  { id: '2026-12-24-op-name', date: '2026-12-24', cat: 'fix', title: 'オープニングの名前を見やすくしました', body: ['オープニングでキャラの名前が薄くて読めなかったのを直しました。'] },
   { id: '2026-12-24-ogata-post', date: '2026-12-24', cat: 'event', title: 'おがた SSR〈郵便屋さん〉が登場！', body: [
     'おがた SSR〈郵便屋さん〉を全員にプレゼントします。プレゼントBOXで受け取れます。',
     '12月31日までは「おがたピックアップガチャ」で、おがた SSR〈郵便屋さん〉をピックアップします。',
