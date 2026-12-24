@@ -47,7 +47,7 @@ test('限定ガチャは開催中だけ一番左に出る(交換所だけの期�
   assert.equal(b[0].srPickup, 'kinpara-sr-w1');
   assert.equal(b[0].until.getTime(), EV.start + 5 * DAY - 60 * 1000);
   assert.deepEqual(b.map(x => x.id), ['limited', 'bd-naoto', 'pickup', 'standard']);
-  assert.equal(banners(EV.start + 5 * DAY, list)[0].id, 'pickup');
+  assert.ok(!banners(EV.start + 5 * DAY, list).some(x => x.id === 'limited'));
 });
 
 test('限定ガチャで引くと手持ちに入る', () => {

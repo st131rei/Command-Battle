@@ -7,10 +7,10 @@ import { newSave, newOwned, normalize } from '../src/game/save.js';
 import { decide } from '../src/game/sync.js';
 
 const gift = GIFTS.find(g => g.id === 'bd-naoto-2026');
-test('お年玉は元日0時から表示し、一度だけ受け取れる', () => {
-  const start = Date.parse('2027-01-01T00:00:00+09:00');
+test('おがたのお届け物は12/24 0時から表示し、一度だけ受け取れる', () => {
+  const start = Date.parse('2026-12-24T00:00:00+09:00');
   const before = markGiftSeen(newSave(), gift.id);
-  const id = 'ny-ogata-2027';
+  const id = 'post-ogata-2026';
   assert.equal(pendingGifts(before, start - 1).some(g => g.id === id), false);
   assert.equal(nextCelebration(before, start - 1), undefined);
   assert.deepEqual(claimGifts(before, [id], start - 1), { save: before, received: [] });

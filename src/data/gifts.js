@@ -10,12 +10,12 @@ export const GIFTS = [
     text: 'なおとの誕生日を記念して、なおと SSR〈バースデーボーイ〉をプレゼント！',
   },
   {
-    id: 'ny-ogata-2027', char: 'ogata-ssr-post', title: 'おがたのお年玉',
-    start: jst(2027, 1, 1),
+    id: 'post-ogata-2026', char: 'ogata-ssr-post', title: 'おがたからのお届け物',
+    start: jst(2026, 12, 24),
     celebrate: {
-      title: 'あけましておめでとう!',
+      title: 'おがたが配達に来た!',
       after: 'おがたSSR【郵便屋さん】を獲得しました！プレゼントBOXをご確認ください。',
     },
-    text: '新年を記念して、おがた SSR〈郵便屋さん〉をプレゼント!',
+    text: 'おがた SSR〈郵便屋さん〉をお届けします!',
   },
 ];
