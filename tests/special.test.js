@@ -16,6 +16,16 @@ test('おがたピックアップガチャは日本時間の12/24から12/31ま�
   assert.equal(find(end), undefined);
 });
 
+test('まつむらピックアップガチャは日本時間の12/24から12/31まで', () => {
+  const start = Date.parse('2026-12-24T00:00:00+09:00');
+  const end = Date.parse('2027-01-01T00:00:00+09:00');
+  const find = now => banners(now).find(b => b.id === 'pu-matsumura');
+  assert.equal(find(start - 1), undefined);
+  assert.equal(find(start).pickup, 'matsumura-ssr-dog');
+  assert.equal(find(end - 1).until.getTime(), end - 60000);
+  assert.equal(find(end), undefined);
+});
+
 const mid = () => 0.5;   // 会心なし・乱数幅固定
 const tank = [{ stats: { hp: 99999, spd: 30 } }, { stats: { hp: 99999, spd: 20 } }, { stats: { hp: 99999, spd: 10 } }];
 const full = (s, ...ids) => ids.forEach(id => { const u = getUnit(s, id); u.gauge = u.gaugeMax; });

@@ -6,4 +6,7 @@ export const SPECIAL_BANNERS = [{
 }, {
   id: 'pu-ogata', name: 'おがたピックアップガチャ', pickup: 'ogata-ssr-post',
   start: jst(2026, 12, 24), end: jst(2027, 1, 1),
+}, {
+  id: 'pu-matsumura', name: 'まつむらピックアップガチャ', pickup: 'matsumura-ssr-dog',
+  start: jst(2026, 12, 24), end: jst(2027, 1, 1),
 }];
