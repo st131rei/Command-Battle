@@ -1,7 +1,7 @@
-export const TRAITS = ['reviveOnce', 'poisonImmune', 'counterChance', 'regen', 'tough', 'blessing', 'cleanse', 'prepared', 'transfer', 'redeliver'];
+export const TRAITS = ['reviveOnce', 'poisonImmune', 'counterChance', 'regen', 'tough', 'blessing', 'cleanse', 'prepared', 'transfer', 'redeliver', 'loyalDog'];
 const TRAITS2 = ['anchor', 'holyLight', 'small', 'mpRegen'];
 const DOTS = ['poison', 'bruise', 'shock', 'devour', 'burn'];
-export const KINDS = ['attack', 'buff', 'debuff', 'poison', 'guard', 'counter', 'gauge', 'heal', 'mp', 'healBlock', 'catalyst', 'extendDots', 'dispel', 'stealBuffs', 'revive', 'parcel', 'refuse', 'lottery'];
+export const KINDS = ['attack', 'buff', 'debuff', 'poison', 'guard', 'counter', 'gauge', 'heal', 'mp', 'healBlock', 'catalyst', 'extendDots', 'dispel', 'stealBuffs', 'revive', 'parcel', 'refuse', 'lottery', 'stay', 'mpDrain'];
 const TARGETS = ['enemy', 'enemyAll', 'ally', 'allyAll', 'allyDown', 'self'];
 const STATS = ['hp', 'mp', 'atk', 'def', 'spd', 'foc'];
 const MOD_STATS = ['atk', 'def', 'spd', 'foc'];
@@ -30,18 +30,21 @@ function checkSkill(s, where, errs, nested = false) {
     if (!(Number.isInteger(s.turns) && s.turns > 0)) errs.push(`${where}: turns が不正`);
   }
   if ((s.kind === 'debuff' || s.kind === 'poison') && !(isNum(s.chance) && s.chance >= 0 && s.chance <= 1)) errs.push(`${where}: chance が不正`);
-  if ((s.kind === 'gauge' || s.kind === 'mp') && !(isNum(s.amount) && s.amount > 0)) errs.push(`${where}: amount が不正`);
+  if ((s.kind === 'gauge' || s.kind === 'mp' || s.kind === 'mpDrain') && !(isNum(s.amount) && s.amount > 0)) errs.push(`${where}: amount が不正`);
   if (s.kind === 'healBlock' && !(Number.isInteger(s.turns) && s.turns > 0)) errs.push(`${where}: turns が不正`);
   if (s.kind === 'extendDots' && !(Number.isInteger(s.amount) && s.amount > 0)) errs.push(`${where}: amount が不正`);
   if (s.kind === 'poison' && s.turns !== undefined && !(Number.isInteger(s.turns) && s.turns > 0)) errs.push(`${where}: turns が不正`);
-  for (const f of ['sure', 'first', 'last']) if (s[f] !== undefined && typeof s[f] !== 'boolean') errs.push(`${where}: ${f} が不正`);
+  for (const f of ['mark', 'needsDog', 'keepsake', 'sure', 'first', 'last']) if (s[f] !== undefined && typeof s[f] !== 'boolean') errs.push(`${where}: ${f} が不正`);
   if (s.takeMult !== undefined && !(isNum(s.takeMult) && s.takeMult > 0)) errs.push(`${where}: takeMult が不正`);
   if ((s.kind === 'revive') !== (s.target === 'allyDown')) errs.push(`${where}: revive の対象が不正`);
   if (['heal', 'revive'].includes(s.kind) && !(isNum(s.ratio) && s.ratio > 0 && s.ratio <= 1)) errs.push(`${where}: ratio が不正`);
   if (s.dot !== undefined && (s.kind !== 'poison' || !DOTS.includes(s.dot))) errs.push(`${where}: dot が不正`);
   if (s.cure !== undefined && typeof s.cure !== 'boolean') errs.push(`${where}: cure が不正`);
+  for (const f of ['hits', 'markOnCrit']) if (s[f] !== undefined && !(Number.isInteger(s[f]) && s[f] > 0)) errs.push(where + ': ' + f + ' が不正');
+  if (s.selfCost !== undefined && !(isNum(s.selfCost) && s.selfCost > 0 && s.selfCost <= 1)) errs.push(where + ': selfCost が不正');
   if (s.combo !== undefined) {
-    if (nested || !s.combo || typeof s.combo.text !== 'string' || !s.combo.text || !Array.isArray(s.combo.also) || !s.combo.also.length) errs.push(`${where}: combo が不正`);
+    if (nested || !s.combo || typeof s.combo.text !== 'string' || !s.combo.text || !Array.isArray(s.combo.also) || (!s.combo.also.length && !s.combo.patch)) errs.push(`${where}: combo が不正`);
+    else if (s.combo.patch && !(s.markOnCrit && Number.isInteger(s.combo.patch.markOnCrit) && s.combo.patch.markOnCrit > 0 && Object.keys(s.combo.patch).length === 1)) errs.push(where + ": patch が不正");
     else s.combo.also.forEach((x, i) => checkSkill(x, `${where}.combo[${i}]`, errs, true));
   }
   if (s.also !== undefined) {
@@ -54,7 +57,8 @@ function checkSkill(s, where, errs, nested = false) {
 // 問題の説明の配列を返す。空なら正常
 export function validateData(chars) {
   const errs = [];
-  for (const [key, c] of Object.entries(chars)) {
+  for (const key of Object.getOwnPropertyNames(chars)) {
+    const c = chars[key];
     if (c.id !== key) errs.push(`${key}: id とキーが一致しない`);
     if (typeof c.friend !== 'string' || !c.friend) errs.push(`${key}: friend がない`);
     if (c.rank !== 'SR' && c.rank !== 'SSR') errs.push(`${key}: rank が不正`);
@@ -67,6 +71,10 @@ export function validateData(chars) {
     if (c.flip !== undefined && typeof c.flip !== 'boolean') errs.push(`${key}: flip が不正`);
     if (c.spec !== undefined && (!Array.isArray(c.spec) || c.spec.some(s =>
       typeof s?.h !== 'string' || !Array.isArray(s.p) || s.p.some(line => typeof line !== 'string')))) errs.push(`${key}: 仕様の形式が不正`);
+    if (c.dog || c.rageSkills !== undefined) {
+      if (!Array.isArray(c.rageSkills) || c.rageSkills.length !== 4) errs.push(key + ': rageSkills が4つでない');
+      else c.rageSkills.forEach((s, i) => checkSkill(s, key + '.rageSkills[' + i + ']', errs));
+    }
     if (!Array.isArray(c.skills) || c.skills.length !== 4) { errs.push(`${key}: 技が4つでない`); continue; }
     c.skills.forEach((s, i) => checkSkill(s, `${key}.skills[${i}]`, errs));
     if (c.skills[0]?.mp !== 0) errs.push(`${key}: 技1の mp が 0 でない`);

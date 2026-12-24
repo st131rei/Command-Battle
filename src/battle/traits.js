@@ -4,10 +4,11 @@ const announce = (ctx, unit, trait, extra = {}) => ctx.events.push({ type: 'trai
 
 // HP が 0 になった直後に呼ぶ。立ち上がったら true
 export function tryRevive(ctx, unit) {
-  if (unit.trait !== 'reviveOnce' || unit.traitUsed) return false;
+  const loyal = unit.trait === 'loyalDog' && unit.dog?.alive;
+  if ((!loyal && unit.trait !== 'reviveOnce') || unit.traitUsed) return false;
   unit.traitUsed = true;
   unit.hp = Math.ceil(unit.stats.hp * BALANCE.reviveRatio);
-  announce(ctx, unit, 'reviveOnce', { hp: unit.hp });
+  announce(ctx, unit, unit.trait, { hp: unit.hp });
   return true;
 }
 

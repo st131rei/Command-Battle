@@ -1,0 +1,72 @@
+import { BALANCE } from '../data/balance.js';
+import { calcDamage } from './damage.js';
+import { applyDamage, addGauge, lateMultiplier } from './effects.js';
+
+export const canTargetDog = skill => skill.target === 'enemy' && skill.power > 0 && ['attack', 'poison'].includes(skill.kind);
+export const dogId = owner => owner.id + ':dog';
+export const dogOwner = (state, id) => state.units.find(u => u.dog && dogId(u) === id) ?? null;
+export const dogAlive = u => !!(u?.alive && u.dog?.alive && !u.rage);
+
+export function dogFaint(ctx, owner, follow) {
+  owner.dog.hp = 0;
+  owner.dog.alive = false;
+  ctx.events.push({ type: 'dogFaint', owner: owner.id, follow });
+  if (!follow && owner.alive) enterRage(ctx, owner);
+}
+
+export function enterRage(ctx, owner) {
+  owner.rage = true;
+  let count = 0;
+  for (const t of ctx.state.units) {
+    for (const m of t.marks ?? []) {
+      if (m.owner !== owner.id) continue;
+      m.keep = true;
+      count++;
+    }
+  }
+  ctx.events.push({ type: 'rage', unit: owner.id });
+  if (count) ctx.events.push({ type: 'keepsake', owner: owner.id, count });
+}
+
+export function hitDog(ctx, actor, owner, power, opts = {}) {
+  if (!dogAlive(owner)) return;
+  const mult = (opts.mult ?? 1) * lateMultiplier(ctx.state.turn);
+  const { amount, crit } = calcDamage(actor, owner, power, ctx.rng, { ...opts, mult });
+  const hp = owner.dog.hp = Math.max(0, owner.dog.hp - amount);
+  ctx.events.push({ type: 'dogDamage', actor: actor.id, owner: owner.id, amount, crit, hp });
+  if (!hp) {
+    dogFaint(ctx, owner, false);
+    addGauge(ctx, actor, BALANCE.gauge.kill);
+  }
+}
+
+export function healDog(ctx, owner, ratio) {
+  if (!dogAlive(owner)) return;
+  const d = owner.dog;
+  const amount = Math.min(d.max - d.hp, Math.round(d.max * ratio));
+  d.hp += amount;
+  if (amount) ctx.events.push({ type: 'dogHeal', owner: owner.id, amount, hp: d.hp });
+}
+
+export function addMark(ctx, owner, t, turns) {
+  if (!dogAlive(owner)) return;
+  t.marks ??= [];
+  t.marks.push({ owner: owner.id, turns });
+  const count = t.marks.filter(m => m.owner === owner.id).length;
+  ctx.events.push({ type: 'mark', unit: t.id, owner: owner.id, count, turns });
+}
+
+export function chase(ctx, actor, t) {
+  if (!t.marks?.length) return;
+  for (const owner of ctx.state.units) {
+    if (owner.side !== actor.side || !dogAlive(owner)) continue;
+    const mult = BALANCE.dog.stayMult ** owner.stay * lateMultiplier(ctx.state.turn);
+    for (const mark of t.marks) {
+      if (!t.alive) return;
+      if (mark.owner !== owner.id) continue;
+      ctx.events.push({ type: 'chase', owner: owner.id, target: t.id });
+      const { amount, crit } = calcDamage(owner, t, BALANCE.dog.chasePower, ctx.rng, { mult });
+      applyDamage(ctx, owner, t, amount, crit);
+    }
+  }
+}

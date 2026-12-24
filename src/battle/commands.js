@@ -1,3 +1,4 @@
+import { canTargetDog, dogAlive, dogOwner } from './dog.js';
 import { getUnit, downAllies, aliveUnits, enemySide, skillsOf, canUseSkill } from './state.js';
 import { effectiveStat } from './damage.js';
 import { pick } from './rng.js';
@@ -11,6 +12,10 @@ export function resolveTarget(state, unit, skill, wanted, rng) {
   }
   if (skill.target === 'enemy' || skill.target === 'ally') {
     const side = skill.target === 'enemy' ? enemySide(unit.side) : unit.side;
+    if (canTargetDog(skill)) {
+      const owner = dogOwner(state, wanted);
+      if (dogAlive(owner) && owner.side === side) return wanted;
+    }
     const t = getUnit(state, wanted);
     if (t && t.alive && t.side === side) return t.id;
     const pool = aliveUnits(state, side);

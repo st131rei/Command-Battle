@@ -1,3 +1,4 @@
+import { dogAlive, dogOwner } from './dog.js';
 import { getUnit, aliveUnits, skillsOf } from './state.js';
 import { normalizeCommands, actionOrder, resolveTarget } from './commands.js';
 import { effectiveStat } from './damage.js';
@@ -35,19 +36,24 @@ function act(ctx, id, cmd, opts = {}) {
   const { state, events, rng } = ctx;
   const u = getUnit(state, id);
   if (!u.alive) return;
-  const skillIndex = cmd.skill;
+  const skillIndex = cmd.skill !== 3 && skillsOf(u)[cmd.skill].mp > u.mp ? 0 : cmd.skill;
   const skill = opts.skill || skillsOf(u)[skillIndex];
   let target = skill.target === 'enemy' || skill.target === 'ally' || skill.target === 'allyDown' ? cmd.target : null;
-  if (skill.target === 'allyDown') {
+  if (skill.target === 'enemy' && (!target || skillIndex !== cmd.skill)) {
+    target = resolveTarget(state, u, skill, null, rng);
+    if (!target) return;
+  } else if (skill.target === 'allyDown') {
     target = resolveTarget(state, u, skill, target, rng);
     if (!target) return;
   } else if (target) {
-    const t = getUnit(state, target);
-    if (!t.alive) {
+    const owner = dogOwner(state, target);
+    const t = owner ?? getUnit(state, target);
+    if (owner ? !dogAlive(owner) : !t.alive) {
       const pool = aliveUnits(state, t.side);
       if (!pool.length) return;
+      const from = target;
       target = pick(rng, pool).id;
-      events.push({ type: 'retarget', actor: id, from: t.id, to: target });
+      events.push({ type: 'retarget', actor: id, from, to: target });
     }
   }
   u.mp -= skillIndex === 3 ? 0 : skill.mp;
@@ -61,10 +67,10 @@ function act(ctx, id, cmd, opts = {}) {
   // 特性「聖なる光」: 攻撃の技(必殺技を除く)のあと、確率で同じ技をもう1回(MP なし・行動ゲージなし)
   const attacks = skill.kind === 'attack' || (skill.kind === 'poison' && skill.power > 0);   // 威力のある毒の技も攻撃
   if (u.alive && u.trait2 === 'holyLight' && skillIndex !== 3 && !opts.skill && attacks && rng() < BALANCE.holyChance) {
-    const again = target && !getUnit(state, target).alive ? resolveTarget(state, u, skill, null, rng) : target;
+    const again = target && !getUnit(state, target)?.alive && !dogAlive(dogOwner(state, target)) ? resolveTarget(state, u, skill, null, rng) : target;
     if (!target || again) {
       announceTrait(ctx, u, 'holyLight');
-      applySkill(ctx, u, skill, again, opts);
+      applySkill(ctx, u, skill, again, { ...opts, isRepeat: true });
     }
   }
   addGauge(ctx, u, BALANCE.gauge.action);   // 技を使ったら(攻撃に限らず)+15(必殺技も、0 に戻したあと +15)
@@ -120,7 +126,7 @@ function fireSpecial(ctx, id, cmd, fired, count, extraMult) {
       // くじは連携用の確率で1回だけ引く。既存の強化・回復・ゲージは本体と連携の両方を適用する
       const bonus = sk.combo.also;
       const also = (sk.also || []).filter(e => e.kind !== 'lottery' || !bonus.some(b => b.kind === e.kind));
-      opts.skill = { ...sk, also: [...also, ...bonus] };
+      opts.skill = { ...sk, ...sk.combo.patch, also: [...also, ...bonus] };
       ctx.events.push({ type: 'comboBonus', unit: id, text: sk.combo.text });
     }
   }

@@ -5,6 +5,14 @@ import { powerOfStats, powerOf } from '../src/game/power.js';
 import { CHARACTERS } from '../src/data/characters.js';
 import { pointsLeft } from '../src/game/growth.js';
 import { makeRng } from '../src/battle/rng.js';
+import { cpuCommands } from '../src/battle/ai.js';
+import { getUnit, skillsOf } from '../src/battle/state.js';
+import { battle } from './helpers.js';
+import { cpuUnderMult, cpuStoneMult } from '../src/game/cpu.js';
+import { applyOutcome } from '../src/game/outcome.js';
+import { newSave } from '../src/game/save.js';
+import { META_TEAMS } from '../src/data/meta-teams.js';
+import { createBattle } from '../src/battle/state.js';
 
 test('CPU の強さは Lv1〜10。Lv が上がるほど、賢さ・組み合わせの順位・戦闘力のどれも下がらない', () => {
   assert.equal(CPU_LEVELS.length, CPU_MAX);
@@ -37,10 +45,6 @@ test('相手のチーム: 3人・同じ友人なし・合計の戦闘力がね�
   }
 });
 
-import { cpuCommands } from '../src/battle/ai.js';
-import { getUnit, skillsOf } from '../src/battle/state.js';
-import { battle } from './helpers.js';
-
 test('賢い CPU: 必殺技が撃てれば撃ち、単体攻撃は一番 HP の少ない相手を狙う', () => {
   const s = battle();
   getUnit(s, 'A1').hp = 5;
@@ -52,10 +56,6 @@ test('賢い CPU: 必殺技が撃てれば撃ち、単体攻撃は一番 HP の�
     if (sk.target === 'enemy') assert.equal(c[id].target, 'A1');
   }
 });
-
-import { cpuUnderMult, cpuStoneMult } from '../src/game/cpu.js';
-import { applyOutcome } from '../src/game/outcome.js';
-import { newSave } from '../src/game/save.js';
 
 test('CPU戦の石: Lv1 ×0.5・Lv4 ×1・Lv10 ×2。生き残り3人なら Lv10 で 200', () => {
   assert.equal(cpuStoneMult(1), 0.5);
@@ -78,7 +78,6 @@ test('格下補正は85%以上で等倍、60%以下で下限、その間は直�
   for (const p of [0, -1, NaN, Infinity, '9000']) assert.equal(cpuUnderMult(10, p), 1);
 });
 
-import { META_TEAMS } from '../src/data/meta-teams.js';
 test('強い組み合わせ: 672組すべて・同じ友人なし・edge の大きい順。高い Lv の CPU はその上位から選ぶ', () => {
   assert.equal(META_TEAMS.length, 672);
   for (let i = 1; i < META_TEAMS.length; i++) assert.ok(META_TEAMS[i].edge <= META_TEAMS[i - 1].edge);
@@ -108,4 +107,17 @@ test('CPUも時間指定便のターンを選ぶ', () => {
   const cmd = cpuCommands(s, 'A', () => 0.5).A0;
   assert.equal(cmd.skill, 1);
   assert.ok([1, 2, 3].includes(cmd.delay));
+});
+
+test('CPUはアレンを狙い、序盤にまてを使うが4回目は選ばない', () => {
+  const charId = 'matsumura-ssr-dog';
+  const f = { charId, stats: CHARACTERS[charId].base };
+  const s = createBattle([f], [f]);
+  const choose = () => cpuCommands(s, 'A', () => 0.1, { smart: 1 }).A0;
+  s.units[1].mp = 0;
+  assert.equal(choose().skill, 1);
+  s.units[0].stay = 3;
+  assert.equal(choose().target, 'B0:dog');
+  s.units[1].mp = 30;
+  assert.equal(choose().skill, 2);
 });

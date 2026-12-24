@@ -1,3 +1,4 @@
+import { canTargetDog, dogAlive, dogId } from './dog.js';
 import { BALANCE } from '../data/balance.js';
 import { downAllies, aliveUnits, enemySide, skillsOf, canUseSkill } from './state.js';
 
@@ -55,6 +56,10 @@ function thinkFor(state, u, rng) {
     if (sk.target === 'allyDown') return downAllies(state, u.side)[0]?.id;
     const buffs = buffTargets(state, u, sk);
     if (buffs.length) return buffs[0].id;
+    if (canTargetDog(sk)) {
+      const owner = foes.find(dogAlive);
+      if (owner && owner.dog.hp < weakest.hp && rng() < 0.35) return dogId(owner);
+    }
     return (sk.kind === 'catalyst' ? soaked?.id ?? null : sk.target === 'enemy' ? weakest?.id ?? null : sk.target === 'ally' ? hurt?.id ?? null : null);
   };
   if (canUseSkill(u, 3, state)) return { skill: 3, target: target(skillsOf(u)[3]) };
@@ -63,6 +68,8 @@ function thinkFor(state, u, rng) {
     const n = sk.target === 'enemyAll' ? foes.length : sk.target === 'allyAll' ? allies.length : 1;
     switch (sk.kind) {
       case 'stealBuffs': case 'dispel': return 135;
+      case 'stay': return state.turn <= 3 ? 125 : 40;
+      case 'mpDrain': return foes.some(t => t.mp >= 15) ? 120 : 35;
       case 'parcel': return sk.powers[2];
       case 'attack': return (sk.power || 100) * (sk.target === 'enemyAll' ? 0.6 * n : 1) + (weakest && hpRate(weakest) < 0.3 ? 30 : 0);
       case 'poison': {

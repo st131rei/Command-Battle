@@ -4,6 +4,7 @@ export function effectiveStat(unit, stat) {
   let up = 1, down = 1;
   for (const m of unit.mods) if (m.stat === stat) { if (m.mult > 1) up *= m.mult; else down *= m.mult; }
   if (stat === 'atk') up = Math.min(up, BALANCE.atkBuffCap);   // 攻撃の強化は重ねても上限まで
+  if (stat === 'atk' && unit.rage) up *= BALANCE.dog.rageAtk;
   return unit.stats[stat] * up * down;
 }
 

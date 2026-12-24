@@ -1,3 +1,4 @@
+import { canTargetDog, dogOwner, addMark, chase, dogFaint, healDog, hitDog } from './dog.js';
 import { BALANCE } from '../data/balance.js';
 import { pick } from './rng.js';
 import { getUnit, downAllies, aliveUnits, enemySide } from './state.js';
@@ -21,6 +22,7 @@ function applyHpLoss(ctx, unit, amount) {
   if (unit.hp > 0) return false;
   if (tryRevive(ctx, unit)) return false;
   unit.alive = false;
+  if (unit.dog?.alive) dogFaint(ctx, unit, true);
   ctx.events.push({ type: 'faint', unit: unit.id });
   const { state } = ctx;
   if (state.parcels?.length) {
@@ -54,11 +56,11 @@ export function lateMultiplier(turn) {
 function dealDamage(ctx, actor, target, power, opts = {}) {
   const mult = (opts.mult ?? 1) * (opts.takeMult ?? 1) * lateMultiplier(ctx.state.turn);
   const { amount, crit } = calcDamage(actor, target, power, ctx.rng, { ...opts, mult });
-  return applyDamage(ctx, actor, target, amount, crit);
+  return { killed: applyDamage(ctx, actor, target, amount, crit), crit };
 }
 
 // 計算済みの攻撃ダメージを反映する。継続ダメージは受取拒否に含めない
-function applyDamage(ctx, actor, target, amount, crit) {
+export function applyDamage(ctx, actor, target, amount, crit) {
   if (target.takenThisTurn !== undefined) target.takenThisTurn += amount;
   ctx.events.push({ type: 'damage', actor: actor.id, target: target.id, amount, crit, hp: Math.max(0, target.hp - amount) });
   const killed = applyHpLoss(ctx, target, amount);
@@ -137,7 +139,29 @@ function healUnit(ctx, unit, amount) {
 }
 
 // 技の種類ごとの効果(t: 実際に受ける相手。hit: ダメージの倍率など。opts: applySkill に渡されたもの)
+function skillDamage(ctx, actor, t, skill, hit) {
+  if (skill.keepsake) {
+    const n = t.marks?.filter(m => m.keep && m.owner === actor.id).length ?? 0;
+    hit.mult = (hit.mult ?? 1) * BALANCE.dog.keepsakeMult ** n;
+  }
+  const { killed, crit } = dealDamage(ctx, actor, t, skill.power, hit);
+  if (killed || hit.isExtra || hit.isCounter || hit.isRepeat || hit.isChase) return;
+  if (!hit.covered) chase(ctx, actor, t);
+  if (t.alive && (skill.mark || (crit && skill.markOnCrit))) {
+    addMark(ctx, actor, t, skill.markOnCrit ?? BALANCE.dog.markTurns);
+  }
+}
+
 const EFFECTS = {
+  stay(ctx, actor) {
+    actor.stay += 1;
+    ctx.events.push({ type: 'stay', unit: actor.id, count: actor.stay });
+  },
+  mpDrain(ctx, actor, t, skill) {
+    const drain = Math.min(t.mp, skill.amount);
+    t.mp -= drain;
+    ctx.events.push({ type: 'mp', unit: t.id, mp: t.mp, drain });
+  },
   lottery(ctx, actor, t, skill) {
     const [first, second] = skill.odds;
     const roll = ctx.rng();
@@ -175,12 +199,12 @@ const EFFECTS = {
     ctx.events.push({ type: 'parcel', actor: actor.id, target: t.id, delay, due });
   },
   attack(ctx, actor, t, skill, hit, opts) {
-    dealDamage(ctx, actor, t, skill.power, hit);
+    skillDamage(ctx, actor, t, skill, hit);
     maybeCounter(ctx, actor, t, skill, opts);
   },
   // 継続ダメージ(毒・打撲・電気・食撃・やけど)。skill.dot が種類(省略時は毒)
   poison(ctx, actor, t, skill, hit, opts) {
-    if (skill.power) dealDamage(ctx, actor, t, skill.power, hit);
+    if (skill.power) skillDamage(ctx, actor, t, skill, hit);
     const kind = skill.dot || 'poison';
     if (t.alive && !(kind === 'poison' && blocksPoison(ctx, t))) {
       if (skill.sure || ctx.rng() < statusChance(actor, t, skill.chance)) addDot(ctx, actor, t, kind, skill.turns);
@@ -263,10 +287,18 @@ const EFFECTS = {
       if (n) ctx.events.push({ type: 'soften', unit: t.id, dots: dotsOf(t) });
     }
     healUnit(ctx, t, t.stats.hp * skill.ratio);
+    if (skill.target === 'allyAll') healDog(ctx, t, skill.ratio);
   },
 };
 
-export function applySkill(ctx, actor, skill, targetId, opts = {}) {
+function applyHit(ctx, actor, skill, targetId, opts) {
+  if (!opts.isExtra && canTargetDog(skill)) {
+    const owner = dogOwner(ctx.state, targetId);
+    if (owner && owner.side !== actor.side) {
+      hitDog(ctx, actor, owner, skill.power, { ...opts, pierce: skill.pierce });
+      return targetId;
+    }
+  }
   let hitId = targetId;   // 単体技で実際に当たった相手(かばわれたらかばったキャラ)
   for (const t0 of targetsOf(ctx, actor, skill, targetId)) {
     if ((!t0.alive && skill.target !== 'allyDown') || !actor.alive) continue;
@@ -274,10 +306,26 @@ export function applySkill(ctx, actor, skill, targetId, opts = {}) {
     if (skill.target === 'enemy' || skill.target === 'ally') hitId = t.id;
     // かばった相手が受けるダメージの倍率(かばう SSR は 1.3、死ぬ気でかばうは 1.2)
     const takeMult = t !== t0 ? t.guardMult : 1;
-    const hit = { ...opts, takeMult, pierce: skill.pierce };
+    const hit = { ...opts, covered: t !== t0, takeMult, pierce: skill.pierce };
     if (Object.hasOwn(EFFECTS, skill.kind)) EFFECTS[skill.kind](ctx, actor, t, skill, hit, opts);   // 知らない種類は何もしない
   }
   // 追加効果: 本体のあとに、同じ対象指定で順に(アンカーの倍率などは本体だけ)
+  if (actor.alive && !opts.isExtra && skill.target === 'enemyAll' && skill.power && ['attack', 'poison'].includes(skill.kind)) {
+    for (const owner of aliveUnits(ctx.state, enemySide(actor.side))) hitDog(ctx, actor, owner, skill.power, { ...opts, pierce: skill.pierce });
+  }
+  return hitId;
+}
+
+export function applySkill(ctx, actor, skill, targetId, opts = {}) {
+  let hitId;
+  for (let i = 0; i < (skill.hits ?? 1) && actor.alive; i++) {
+    hitId = applyHit(ctx, actor, skill, targetId, opts);
+  }
+  if (actor.alive && skill.selfCost) {
+    const amount = Math.ceil(actor.stats.hp * skill.selfCost);
+    ctx.events.push({ type: 'selfDamage', unit: actor.id, amount, hp: Math.max(0, actor.hp - amount) });
+    applyHpLoss(ctx, actor, amount);
+  }
   for (const extra of skill.also || []) {
     if (!actor.alive) break;
     // 本体と同じ種類の単体対象なら本体が実際に当たった相手へ(身代わりの判定はもうしない)
@@ -321,6 +369,7 @@ export function endOfTurn(ctx) {
       }
     }
     if (u.alive && u.trait === 'regen') healUnit(ctx, u, u.stats.hp * BALANCE.regenRatio);   // 毎ターン出るので特性の行は出さない
+    if (u.marks) u.marks = u.marks.filter(m => m.keep || --m.turns > 0);
     u.mods = u.mods.map(m => ({ ...m, turns: m.turns - 1 })).filter(m => m.turns > 0);
     if (u.healBlock > 0) u.healBlock -= 1;
     u.guarding = false;

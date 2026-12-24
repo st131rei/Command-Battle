@@ -1,0 +1,244 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createBattle, skillsOf, canUseSkill } from '../src/battle/state.js';
+import { applySkill, endOfTurn } from '../src/battle/effects.js';
+import { calcDamage, effectiveStat } from '../src/battle/damage.js';
+import { resolveTurn } from '../src/battle/turn.js';
+import { resolveTarget } from '../src/battle/commands.js';
+
+const trainer = { charId: 'matsumura-ssr-dog', stats: { hp: 540, mp: 30, atk: 120, def: 95, spd: 95, foc: 60 } };
+const foe = { charId: 'p1-sr', stats: { ...trainer.stats, hp: 5000 } };
+const attack = { kind: 'attack', target: 'enemy', power: 100 };
+function setup(right = [foe]) {
+  const state = createBattle([trainer], right);
+  const [a, b] = state.units;
+  const ctx = { state, events: [], rng: () => 0.5 };
+  const events = type => ctx.events.filter(e => e.type === type);
+  const use = (i, opts) => applySkill(ctx, a, skillsOf(a)[i], b.id, opts);
+  return { a, b, ctx, events, use };
+}
+
+test('アレンの初期HPと通常キャラの状態', () => {
+  const { a, b } = setup();
+  assert.deepEqual(a.dog, { hp: 216, max: 216, alive: true });
+  for (const k of ['dog', 'stay', 'rage', 'marks']) assert.ok(!(k in b));
+});
+
+test('全体攻撃の本体だけがアレンに当たり、撃破だけゲージが増える', () => {
+  const { a, b, ctx, events } = setup();
+  const all = { ...attack, target: 'enemyAll', also: [{ kind: 'poison', target: 'enemyAll', sure: true }] };
+  applySkill(ctx, b, all);
+  assert.equal(events('dogDamage').length, 1);
+  assert.equal(a.dog.dots, undefined);
+  assert.equal(events('gauge').length, 1);
+  a.dog.hp = 1;
+  applySkill(ctx, b, all);
+  assert.equal(b.gauge, 15);
+  assert.equal(a.dog.alive, false);
+});
+
+test('全体回復だけアレンにも効き、持ち主の回復無効は無関係', () => {
+  const { a, ctx } = setup();
+  a.healBlock = 2;
+  a.dog.hp = 1;
+  for (const target of ['ally', 'allyAll']) {
+    applySkill(ctx, a, { kind: 'heal', target, ratio: 0.5 }, a.id);
+    assert.equal(a.dog.hp, target === 'ally' ? 1 : 109);
+  }
+});
+
+test('忠犬は一度だけ。次は後を追う', () => {
+  const { a, b, ctx, events } = setup();
+  const kill = () => applySkill(ctx, b, { ...attack, power: 9999 }, a.id);
+  kill();
+  assert.equal(a.hp, 162);
+  kill();
+  assert.equal(a.alive, false);
+  assert.equal(a.dog.alive, false);
+  assert.equal(events('dogFaint')[0].follow, true);
+  assert.equal(a.rage, false);
+});
+
+test('アレンが倒れていると忠犬は発動しない', () => {
+  const { a, b, ctx } = setup();
+  a.dog.alive = false;
+  a.hp = 1;
+  applySkill(ctx, b, attack, a.id);
+  assert.equal(a.alive, false);
+});
+
+test('印は独立に期限切れ。付けた攻撃では以前の印だけ追撃', () => {
+  const { a, b, ctx, use, events } = setup();
+  use(0);
+  endOfTurn(ctx);
+  use(0);
+  assert.deepEqual(b.marks.map(m => m.turns), [1, 2]);
+  assert.equal(events('chase').length, 1);
+  applySkill(ctx, a, attack, b.id);
+  assert.equal(events('chase').length, 3);
+  endOfTurn(ctx);
+  assert.equal(b.marks.length, 1);
+  endOfTurn(ctx);
+  assert.equal(b.marks.length, 0);
+});
+
+test('追加・反撃・再攻撃・追撃・かばう・相手の印では追撃なし', () => {
+  const { a, b, ctx, use, events } = setup([foe, trainer]);
+  use(0);
+  for (const key of ['isExtra', 'isCounter', 'isRepeat', 'isChase']) applySkill(ctx, a, attack, b.id, { [key]: true });
+  b.guarding = true;
+  applySkill(ctx, a, attack, 'B1');
+  b.guarding = false;
+  b.marks[0].owner = 'B1';
+  applySkill(ctx, a, attack, b.id);
+  assert.equal(events('chase').length, 0);
+});
+
+test('まての倍率だけ追撃に乗り、3回で上限', () => {
+  const { a, b, ctx, use, events } = setup();
+  use(0);
+  use(1);
+  use(1);
+  use(0, { mult: 1.5 });
+  assert.equal(events('damage').at(-1).amount, calcDamage(a, b, 100, ctx.rng, { mult: 1.44 }).amount);
+  use(1);
+  assert.equal(canUseSkill(a, 1), false);
+});
+
+test('追撃で倒したら中断し、持ち主に撃破ゲージ', () => {
+  const { a, b, ctx, use, events } = setup();
+  use(0);
+  use(0);
+  b.hp = 2;
+  applySkill(ctx, a, { ...attack, power: 1 }, b.id);
+  assert.equal(events('chase').length, 2);
+  assert.equal(a.gauge, 15);
+});
+
+test('遠吠えのMP減少は確定、弱体は確率', () => {
+  const { b, ctx, use } = setup([foe, foe]);
+  b.mp = 3;
+  ctx.rng = () => 0.99;
+  use(2);
+  assert.deepEqual(ctx.state.units.slice(1).map(t => t.mp), [0, 8]);
+  assert.equal(b.mods.length, 0);
+  ctx.rng = () => 0;
+  use(2);
+  assert.equal(b.mods[0].mult, 0.85);
+});
+
+test('ゴールデンタイムの会心は次の打撃から各敵を追撃', () => {
+  const { ctx, use, events } = setup([foe, foe]);
+  ctx.rng = () => 0;
+  use(3);
+  assert.equal(events('mark').length, 6);
+  assert.equal(events('chase').length, 6);
+  assert.equal(events('damage').length, 12);
+});
+
+test('連携で会心の印が3ターンになる', () => {
+  const state = createBattle([foe, trainer], [foe]);
+  for (const u of state.units) u.gauge = u.gaugeMax;
+  const r = resolveTurn(state, { A0: { skill: 3 }, A1: { skill: 3, anchor: true } }, () => 0);
+  assert.equal(r.events.find(e => e.type === 'mark').turns, 3);
+});
+
+function rageSetup() {
+  const s = setup();
+  s.use(0);
+  s.use(0);
+  s.a.dog.hp = 1;
+  applySkill(s.ctx, s.b, { ...attack, target: 'enemyAll' });
+  return s;
+}
+
+test('逆鱗は強化と独立し、形見は消えず増えない', () => {
+  const { a, b, ctx, events } = rageSetup();
+  assert.equal(effectiveStat(a, 'atk'), 180);
+  assert.deepEqual(skillsOf(a).map(s => s.name), ['怒りの掌底', '仇討ち', '咆哮', '逆鱗']);
+  assert.equal(events('keepsake')[0].count, 2);
+  endOfTurn(ctx);
+  endOfTurn(ctx);
+  applySkill(ctx, a, { ...attack, mark: true }, b.id);
+  assert.deepEqual(b.marks.map(m => m.keep), [true, true]);
+});
+
+test('仇討ちだけ形見2つで1.44倍', () => {
+  const { a, b, ctx, events, use } = rageSetup();
+  for (const i of [1, 0]) {
+    use(i);
+    assert.equal(events('damage').at(-1).amount, calcDamage(a, b, i ? 150 : 130, ctx.rng, { mult: i ? 1.44 : 1 }).amount);
+  }
+});
+
+test('逆鱗の消費で倒れ、忠犬は発動しない', () => {
+  const { a, use, events } = rageSetup();
+  a.hp = 108;
+  use(3);
+  assert.equal(events('selfDamage')[0].amount, 108);
+  assert.equal(a.alive, false);
+});
+
+test('行動前に逆鱗になるとまてが仇討ちに変わり敵に当たる', () => {
+  const { ctx, a, b } = setup([trainer]);
+  a.dog.hp = 1;
+  b.gauge = b.gaugeMax;
+  const r = resolveTurn(ctx.state, { A0: { skill: 1, anchor: true }, B0: { skill: 3 } }, () => 0.5);
+  assert.ok(r.events.some(e => e.name === '仇討ち'));
+  assert.ok(r.events.some(e => e.type === 'damage' && e.target === b.id));
+});
+
+test('ミラーで互いのアレンを狙える。不正な指定と非攻撃技は通常対象へ', () => {
+  const { a, b, ctx } = setup([trainer, foe]);
+  const resolve = (u, id, sk = attack) => resolveTarget(ctx.state, u, sk, id, () => 0);
+  assert.equal(resolve(a, 'B0:dog'), 'B0:dog');
+  assert.equal(resolve(b, 'A0:dog'), 'A0:dog');
+  for (const id of ['B9:dog', 'B1:dog', 'A0:dog']) assert.equal(resolve(a, id), b.id);
+  for (const kind of ['parcel', 'refuse', 'debuff', 'poison']) {
+    assert.equal(resolve(a, 'B0:dog', { kind, target: 'enemy' }), b.id);
+  }
+});
+
+test('アレンはかばう・反撃・毒を無視し、自分への追加効果は残る', () => {
+  const { a, b, ctx, events } = setup([trainer, foe]);
+  ctx.state.units[2].guarding = b.countering = true;
+  applySkill(ctx, a, { ...attack, kind: 'poison', sure: true, also: [
+    { kind: 'buff', target: 'self', stat: 'atk', mult: 1.2, turns: 2 },
+    { kind: 'healBlock', target: 'enemy', turns: 2 },
+  ] }, 'B0:dog');
+  assert.equal(events('dogDamage').length, 1);
+  assert.equal(events('damage').length + events('status').length + events('counter').length, 0);
+  assert.equal(a.mods.length, 1);
+});
+
+test('先に倒れたアレンから生存ユニットへ選び直す', () => {
+  const state = createBattle([foe, foe], [trainer]);
+  state.units[2].dog.hp = 1;
+  const cmd = { skill: 0, target: 'B0:dog' };
+  const r = resolveTurn(state, { A0: cmd, A1: cmd }, () => 0.5);
+  assert.equal(r.events.find(e => e.type === 'retarget').from, cmd.target);
+  assert.equal(r.events.filter(e => e.type === 'dogDamage').length, 1);
+});
+
+test('遠吠えでMP不足になったら技1で敵を攻撃', () => {
+  const { ctx } = setup([trainer]);
+  const r = resolveTurn(ctx.state, { A0: { skill: 1, anchor: true }, B0: { skill: 2 } }, () => 0.5);
+  assert.ok(r.events.some(e => e.actor === 'A0' && e.name === 'マーキング'));
+  assert.ok(r.events.some(e => e.type === 'mark' && e.unit === 'B0'));
+});
+
+test('全体必殺でアレンにも3回命中し、非会心なら印なし', () => {
+  const { use, events } = setup([trainer]);
+  use(3);
+  assert.equal(events('dogDamage').length, 3);
+  assert.equal(events('mark').length, 0);
+});
+
+test('逆鱗の自傷で同時全滅なら引き分け', () => {
+  const { a, b, ctx } = rageSetup();
+  a.hp = b.hp = 1;
+  a.gauge = a.gaugeMax;
+  a.stats.spd = 200;
+  const r = resolveTurn(ctx.state, { A0: { skill: 3, target: b.id } }, () => 0.5);
+  assert.equal(r.state.winner, 'draw');
+});

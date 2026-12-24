@@ -1,3 +1,4 @@
+import { dogAlive } from './dog.js';
 import { costumeImg } from '../data/cosmetics.js';
 import { CHARACTERS } from '../data/characters.js';
 import { BALANCE } from '../data/balance.js';
@@ -7,7 +8,9 @@ const deepNum = (f, k) => { const v = f.deep?.[k]; return typeof v === 'number' 
 
 function makeUnit(f, side, i) {
   const t = CHARACTERS[f.charId];
+  const max = t.dog && Math.ceil(f.stats.hp * BALANCE.dog.hpRatio);
   return {
+    ...(t.dog ? { dog: { hp: max, max, alive: true }, stay: 0, rage: false } : {}),
     id: side + i, side, charId: f.charId, friend: t.friend, name: t.name, rank: t.rank,
     level: Number.isInteger(f.level) && f.level >= 1 ? f.level : 1,
     trait: t.trait, trait2: t.trait2 ?? null,
@@ -42,12 +45,15 @@ export function createBattle(teamA, teamB, opts = {}) {
 export const getUnit = (state, id) => state.units.find(u => u.id === id);
 export const aliveUnits = (state, side) => state.units.filter(u => u.side === side && u.alive);
 export const enemySide = side => (side === 'A' ? 'B' : 'A');
-export const skillsOf = unit => CHARACTERS[unit.charId].skills;
+export const skillsOf = unit => CHARACTERS[unit.charId][unit.rage ? 'rageSkills' : 'skills'];
 
 export const downAllies = (state, side) => state.units.filter(u => u.side === side && !u.alive);
 
 export function canUseSkill(unit, i, state) {
-  if (skillsOf(unit)[i]?.target === 'allyDown' && (!state || !downAllies(state, unit.side).length)) return false;
+  const skill = skillsOf(unit)[i];
+  if (skill?.needsDog && !dogAlive(unit)) return false;
+  if (skill?.kind === 'stay' && unit.stay >= BALANCE.dog.stayMax) return false;
+  if (skill?.target === 'allyDown' && (!state || !downAllies(state, unit.side).length)) return false;
   if (i === 0) return true;
   if (i === 3) return unit.gauge >= unit.gaugeMax;
   if (i === 1 || i === 2) return unit.mp >= skillsOf(unit)[i].mp;

@@ -229,6 +229,31 @@ for (const c of REAL) CHARACTERS[c.id] = { ...c, trait2: PERK[c.friend], role: R
 const limited = (evId, variant, role, c) => ({ ...c, id: `${c.id}-${evId}`, variant, limited: evId, trait2: PERK[c.friend], role, voice: `${c.friend}-${evId}` });
 const lottery = odds => ({ name: '年賀くじ', kind: 'lottery', target: 'allyAll', mp: 0, odds });
 const LIMITED = [
+  { ...limited('dog', 'ドッグトレーナー', 'attack', char('matsumura', 'まつむら', 'SSR', b(540, 60, 120, 95, 95, 60), 120, 'loyalDog', [
+    { ...atk('マーキング', 100), mark: true },
+    { name: 'まて', kind: 'stay', target: 'self', mp: 15, needsDog: true },
+    { name: '遠吠え', kind: 'mpDrain', target: 'enemyAll', amount: 7, mp: 15,
+      also: [debuff('遠吠え', 'enemyAll', 'atk', 0.85, 0.7)] },
+    { ...atk('ゴールデンタイム', 60, 'enemyAll'), hits: 3, markOnCrit: BALANCE.dog.markTurns,
+      combo: { text: 'マーキングが3ターン続く', also: [], patch: { markOnCrit: 3 } } },
+  ])),
+    unreleased: true,
+    dog: { name: 'アレン' },
+    rageSkills: [
+      atk('怒りの掌底', 130),
+      { ...atk('仇討ち', 150, 'enemy', 15), keepsake: true },
+      { ...debuff('咆哮', 'enemyAll', 'atk', 0.85, 0.7, 15), also: [debuff('咆哮', 'enemyAll', 'def', 0.85, 0.7)] },
+      { ...atk('逆鱗', 400), selfCost: BALANCE.dog.rageCost },
+    ],
+    spec: [
+      { h: 'アレン', p: ['最大HPはまつむらの40%。威力のある単体攻撃で狙え、全体攻撃も受ける。状態異常は無効。味方全体の回復で回復する。まつむらが倒れると後を追う。'] },
+      { h: '忠犬', p: ['アレンが生きていれば一度だけまつむらがHP30%で起きる。'] },
+      { h: 'マーキング', p: ['2ターンずつ重なり、味方の攻撃が当たると印の数だけアレンが威力100で追撃する。かばわれた攻撃、追加効果、聖なる光の再攻撃、反撃、荷物、受取拒否、継続ダメージ、追撃では発動しない。'] },
+      { h: 'まて・遠吠え', p: ['まては追撃を毎回1.2倍にする。3回まで重なり、最後まで続く。遠吠えは敵全体のMPを必ず7減らす。'] },
+      { h: 'ゴールデンタイム', p: ['3回の攻撃で会心のたびにマーキング。次の攻撃から追撃する。連携時は3ターン続く。'] },
+      { h: '逆鱗モード', p: ['アレンが倒れると攻撃が1.5倍になり、技が入れ替わる。残った印は消えない形見になり、仇討ちの威力が形見ごとに1.2倍になる。必殺の逆鱗は最大HPの20%を失い、倒れることもある。'] },
+    ],
+  },
   { ...limited('post', '郵便屋さん', 'attack', char('ogata', 'おがた', 'SSR', b(650, 60, 120, 115, 75, 30), 120, 'redeliver', [
     atk('郵便バイク', 120, 'enemy', 0, [buff('郵便バイク', 'self', 'atk', 1.2)]),
     { name: '時間指定便', kind: 'parcel', target: 'enemy', mp: 15, powers: { 1: 200, 2: 280, 3: 400 } },
@@ -271,7 +296,11 @@ const LIMITED = [
     combo(heal('フレー!フレー!', 'allyAll', 0.12, 0, { also: [buff('応援', 'allyAll', 'atk', 1.25)] }), '敵全体の防御 ×0.85', sure(debuff('気迫', 'enemyAll', 'def', 0.85, 1))),
   ])),
 ];
-for (const c of LIMITED) CHARACTERS[c.id] = c;
+// 未公開の限定は戦闘用にIDで参照できるが、素材が揃うまで一覧には出さない。
+for (const c of LIMITED) {
+  if (c.unreleased) Object.defineProperty(CHARACTERS, c.id, { value: c, configurable: true, writable: true });
+  else CHARACTERS[c.id] = c;
+}
 // バトルの声のフォルダ(限定キャラは別の声、それ以外は友人)
 export const voiceOf = unit => CHARACTERS[unit?.charId]?.voice ?? unit?.friend;
 
