@@ -1,4 +1,4 @@
-const VERSION = '20261224e';
+const VERSION = '20261224f';
 const SHELL = `cb-shell-${VERSION}`;
 const RUNTIME = 'cb-runtime';
 
