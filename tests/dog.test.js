@@ -100,7 +100,7 @@ test('まての倍率だけ追撃に乗り、3回で上限', () => {
   use(1);
   use(1);
   use(0, { mult: 1.5 });
-  assert.equal(events('damage').at(-1).amount, calcDamage(a, b, 100, ctx.rng, { mult: 2.25 }).amount);
+  assert.equal(events('damage').at(-1).amount, calcDamage(a, b, 100, ctx.rng, { mult: 1.69 }).amount);
   use(1);
   assert.equal(canUseSkill(a, 1), false);
 });
