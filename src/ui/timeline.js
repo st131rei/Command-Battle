@@ -185,7 +185,8 @@ export function buildTimeline(events, state, mySide, speed = 1) {
             fx: [{ type: 'lunge', unit: e.actor }],
             patch: e.mp == null ? [] : [set(e.actor, { mp: e.mp })],
             voice: u(e.actor).rage ? voice(e.actor, 'rage-attack')
-              : u(e.actor).dog && e.skillIndex === 2 ? voice(e.actor, 'allen-howl') : alt(e.actor, 'attack'),
+              : u(e.actor).dog && e.skillIndex === 2 ? voice(e.actor, 'allen-howl')
+              : u(e.actor).dog && e.skillIndex === 1 ? voice(e.actor, 'heal') : alt(e.actor, 'attack'),   // まて: 「よし、まてだ。いい子だぞ。」
           });
         }
         break;

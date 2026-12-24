@@ -41,3 +41,7 @@ test('時間指定便の発送も演出が作れる(アレンの処理に巻き�
   const beats = buildTimeline([{ type: 'parcel', actor: 'A0', target: 'B0', delay: 2, due: 3 }], s, 'A');
   assert.equal(beats.at(-1).parcel.type, 'parcel');
 });
+test('まての声は「よし、まてだ」(heal)。攻撃の声にしない', () => {
+  const events = [{ type: 'action', actor: 'B1', skillIndex: 1, name: 'まて' }];
+  assert.equal(buildTimeline(events, state(), 'A')[0].voice?.cue, 'heal');
+});
