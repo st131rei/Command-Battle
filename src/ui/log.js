@@ -65,7 +65,7 @@ export function formatEvent(e, state, mySide) {
     case 'soften': return line(`${n(e.unit)}の毒・やけどの効果量が半減した`, 'good');
     case 'extend': return line(`${n(e.unit)}の継続ダメージが長引いた`, 'bad');
     case 'caffeine':
-      return e.addicted ? line(`${n(e.unit)}はカフェイン中毒になった`, 'bad') : line(`${n(e.unit)}のカフェイン ${e.count}/${BALANCE.caffeineLimit}`, 'info');
+      return e.extended ? line(`${n(e.unit)}のカフェイン中毒が長引いた`, 'bad') : e.addicted ? line(`${n(e.unit)}はカフェイン中毒になった`, 'bad') : line(`${n(e.unit)}のカフェイン ${e.count}/${BALANCE.caffeineLimit}`, 'info');
     case 'late': return line(`${lateTitle(e)}ダメージ量が${e.mult}倍になる！`, 'combo');
     case 'judge': return line(judgeText(e, mySide), 'combo');
     case 'timeUp': return line('時間切れ！', 'combo');

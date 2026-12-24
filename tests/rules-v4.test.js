@@ -132,6 +132,27 @@ test('カフェイン: 3回目で効果のあと中毒(回復無効2ターン)�
   assert.equal(getUnit(r.state, 'A0').healBlock, 1);   // 2 を付けて、このターンの終わりに 1 減った
 });
 
+test('カフェイン: 中毒のあいだにカフェインチャージを使うと、数えずに中毒が1ターン延びる。切れたらまた数える', () => {
+  let s = battle([{ charId: 'nakata-ssr', stats: { hp: 99999, mp: 999 } }, tough, tough], [tough, tough, tough]);
+  getUnit(s, 'A0').mp = 999;
+  const cmds = { A0: { skill: 2, target: 'B0' }, A1: { skill: 0, target: 'B0' }, A2: { skill: 0, target: 'B0' }, B0: { skill: 0, target: 'A1' }, B1: { skill: 0, target: 'A1' }, B2: { skill: 0, target: 'A1' } };
+  for (let n = 0; n < 3; n++) s = resolveTurn(s, cmds, mid).state;
+  assert.equal(getUnit(s, 'A0').healBlock, 1);
+  for (let n = 0; n < 4; n++) {
+    const r = resolveTurn(s, cmds, mid);
+    assert.ok(r.events.some(e => e.type === 'caffeine' && e.extended));
+    s = r.state;
+    assert.equal(getUnit(s, 'A0').healBlock, 1);   // 1 延びて、ターンの終わりに 1 減る
+    assert.equal(getUnit(s, 'A0').caffeine, 0);
+  }
+  const rest = { ...cmds, A0: { skill: 0, target: 'B0' } };
+  s = resolveTurn(s, rest, mid).state;
+  assert.equal(getUnit(s, 'A0').healBlock, 0);
+  s = resolveTurn(s, cmds, mid).state;
+  assert.equal(getUnit(s, 'A0').caffeine, 1);
+  assert.equal(getUnit(s, 'A0').addicted, false);
+});
+
 test('データ: 調整後の技と特性', () => {
   const C = CHARACTERS;
   assert.deepEqual([C['matsumura-ssr'].skills[1].name, C['matsumura-ssr'].skills[1].power, C['matsumura-ssr'].skills[1].mp, C['matsumura-ssr'].skills[1].pierce], ['発勁', 130, 15, true]);

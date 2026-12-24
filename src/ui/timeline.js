@@ -194,7 +194,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
         push(e, BEAT_MS.info, { fx: [{ type: 'aura', unit: e.unit, dir: 'down' }], patch: [set(e.unit, { dots: e.dots })], se: 'se-debuff' });
         break;
       case 'caffeine':
-        push(e, BEAT_MS.info, { patch: [set(e.unit, { caffeine: e.count })], se: e.addicted ? 'se-debuff' : null });
+        push(e, BEAT_MS.info, { patch: [set(e.unit, { caffeine: e.count, addicted: !!e.addicted })], se: e.addicted ? 'se-debuff' : null });
         break;
       case 'faint':
         push(e, BEAT_MS.faint, {

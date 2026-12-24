@@ -71,11 +71,20 @@ function act(ctx, id, cmd, opts = {}) {
 }
 
 // カフェインチャージ: 使うたびに数え、決まった回数でカフェイン中毒(自分が回復無効)
+// 中毒のあいだに使うと、数えずに中毒が延びる(2026-12-24 ユーザー指示)。回復無効が切れたら中毒も終わり、また数え始める
 function caffeine(ctx, u) {
+  if (u.addicted && u.healBlock > 0) {
+    u.healBlock += BALANCE.caffeineExtend;
+    ctx.events.push({ type: 'caffeine', unit: u.id, count: 0, addicted: true, extended: true });
+    ctx.events.push({ type: 'status', unit: u.id, status: 'healBlock', turns: u.healBlock });
+    return;
+  }
+  u.addicted = false;
   u.caffeine += 1;
   ctx.events.push({ type: 'caffeine', unit: u.id, count: u.caffeine });
   if (u.caffeine < BALANCE.caffeineLimit) return;
   u.caffeine = 0;
+  u.addicted = true;
   u.healBlock = Math.max(u.healBlock, BALANCE.caffeineBlockTurns);
   ctx.events.push({ type: 'caffeine', unit: u.id, count: 0, addicted: true });
   ctx.events.push({ type: 'status', unit: u.id, status: 'healBlock', turns: u.healBlock });

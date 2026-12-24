@@ -327,7 +327,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     if (scroll.hidden) return;
     const u = getUnit(shown, id);
     // 変わったときだけ描き直す(スクロール中に絵がちらつかないように)
-    const key = JSON.stringify([u.hp, u.mp, u.gauge, u.alive, u.mods, u.dots, u.healBlock, u.guarding, u.countering, u.traitUsed, u.caffeine]);
+    const key = JSON.stringify([u.hp, u.mp, u.gauge, u.alive, u.mods, u.dots, u.healBlock, u.guarding, u.countering, u.traitUsed, u.caffeine, u.addicted]);
     if (key === detail.key) return;
     detail.key = key;
     const bar = (label, cls, v, max) => {
@@ -372,7 +372,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
       states.push(`${label}×${m.mult} あと${m.turns}ターン`);
     }
     if (u.healBlock > 0) states.push(`回復無効 あと${u.healBlock}ターン`);
-    if (skillsOf(u).some(sk => sk.caffeine)) states.push(`カフェイン ${u.caffeine || 0}/${BALANCE.caffeineLimit}`);
+    if (skillsOf(u).some(sk => sk.caffeine)) states.push(u.addicted && u.healBlock > 0 ? 'カフェイン中毒' : `カフェイン ${u.caffeine || 0}/${BALANCE.caffeineLimit}`);
     if (u.guarding) states.push('かばう構え(このターン)');
     if (u.countering) states.push('反撃の構え(このターン)');
     if (!u.alive) states.push('戦闘不能');

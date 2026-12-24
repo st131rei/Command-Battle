@@ -100,8 +100,8 @@
   "start": "b0316e6527079744",
   "turns": 14,
   "winner": "B",
-  "logic": "caf7124f7dd34ccb",
-  "beats": "73775a49a41a1b86"
+  "logic": "050a7eb1d6a9ced0",
+  "beats": "ecfe35d40662cd8a"
  },
  {
   "seed": 14,
@@ -148,8 +148,8 @@
   "start": "749fbb6f343d772a",
   "turns": 10,
   "winner": "B",
-  "logic": "0296ae240f956368",
-  "beats": "1b1e92d2a2e52195"
+  "logic": "2b4b90c68eeece9a",
+  "beats": "0d91a9c1da0e98ac"
  },
  {
   "seed": 20,
@@ -188,8 +188,8 @@
   "start": "b4e49a27f8554968",
   "turns": 10,
   "winner": "B",
-  "logic": "d32f9d42ea981339",
-  "beats": "5cd1455f6cb3529b"
+  "logic": "ab94e709fbe8ac39",
+  "beats": "4f268b27fe17a895"
  },
  {
   "seed": 25,
@@ -212,8 +212,8 @@
   "start": "1d0945861391ac1c",
   "turns": 12,
   "winner": "B",
-  "logic": "2e565ad8db0e2318",
-  "beats": "9c3878f8e9032ff3"
+  "logic": "6bd86c9d490f1320",
+  "beats": "3d28239495cfcc1b"
  },
  {
   "seed": 28,
@@ -340,8 +340,8 @@
   "start": "c189a88745fd3277",
   "turns": 15,
   "winner": "B",
-  "logic": "b07975ad12f8353b",
-  "beats": "f801226c14035ebd"
+  "logic": "969b77ae02c3a24b",
+  "beats": "74f6e38acc43aa32"
  },
  {
   "seed": 44,
@@ -380,8 +380,8 @@
   "start": "00181798624ef437",
   "turns": 8,
   "winner": "A",
-  "logic": "980f91bad4229bfe",
-  "beats": "a41fcddf33ab91b0"
+  "logic": "bcad45e5ff06b4c3",
+  "beats": "a79dde5d43a75f0d"
  },
  {
   "seed": 49,
@@ -396,16 +396,16 @@
   "start": "061657f61c93df3e",
   "turns": 19,
   "winner": "A",
-  "logic": "50b515e56a82e2a0",
-  "beats": "90fbde365fb621c7"
+  "logic": "eca7f821fb9abb3a",
+  "beats": "6643ab2ac20c74c4"
  },
  {
   "seed": 51,
   "start": "3b79b5422d331b73",
   "turns": 16,
   "winner": "A",
-  "logic": "2a08ccd8cd0ad1cb",
-  "beats": "e27848979c1b9371"
+  "logic": "960603846028412b",
+  "beats": "35de0b0ed4ee2533"
  },
  {
   "seed": 52,
@@ -420,8 +420,8 @@
   "start": "67528c81f5c01c99",
   "turns": 4,
   "winner": "B",
-  "logic": "f728b865bdfdaf7f",
-  "beats": "7d58ae90079e6b0a"
+  "logic": "2c5b560e3acc6253",
+  "beats": "f14c5780458105f6"
  },
  {
   "seed": 54,
@@ -436,16 +436,16 @@
   "start": "4d193d8adeb81ec6",
   "turns": 10,
   "winner": "A",
-  "logic": "33ef2599105014b4",
-  "beats": "64fc819c1fbeb1e9"
+  "logic": "5d45c8da710a7181",
+  "beats": "6777b4cd47adb2b7"
  },
  {
   "seed": 56,
   "start": "7ac38f956579cf96",
   "turns": 6,
   "winner": "B",
-  "logic": "0fbc58440dccfdfa",
-  "beats": "ec16139849fa00cb"
+  "logic": "68e9fd9d9eaedf66",
+  "beats": "dac297131d37a8fb"
  },
  {
   "seed": 57,
@@ -460,8 +460,8 @@
   "start": "45fb816c57eeec7d",
   "turns": 19,
   "winner": "A",
-  "logic": "c02907601d34a171",
-  "beats": "7c1b73f6f20aea5c"
+  "logic": "259453a9ff788579",
+  "beats": "0e40e12a1d1d1bac"
  },
  {
   "seed": 59,
@@ -556,8 +556,8 @@
   "start": "edff3b585e393f20",
   "turns": 6,
   "winner": "A",
-  "logic": "329d1738a469ed5b",
-  "beats": "feeba2b2a67dafd7"
+  "logic": "eb71e00666385075",
+  "beats": "7ee64bf973eb7b73"
  },
  {
   "seed": 71,
@@ -572,8 +572,8 @@
   "start": "683793417bb14518",
   "turns": 4,
   "winner": "A",
-  "logic": "49547cb7010328d1",
-  "beats": "0c3467a1c733fabc"
+  "logic": "b30258300004aecc",
+  "beats": "93cead2d78824668"
  },
  {
   "seed": 73,
@@ -780,8 +780,8 @@
   "start": "1f59fb840f1a9c43",
   "turns": 11,
   "winner": "B",
-  "logic": "25a14c746dfb988e",
-  "beats": "87f7ef2a2697f964"
+  "logic": "6fee8f1e60201416",
+  "beats": "28d93f9901513746"
  },
  {
   "seed": 99,
@@ -860,16 +860,16 @@
   "start": "48fd164b2f7708b0",
   "turns": 4,
   "winner": "B",
-  "logic": "f0504772df7c9251",
-  "beats": "9c10ff1f82d791e2"
+  "logic": "66357a73ed8d10b6",
+  "beats": "7a8a6010e99ef656"
  },
  {
   "seed": 109,
   "start": "95312b25af44ef24",
   "turns": 5,
   "winner": "A",
-  "logic": "80bda00521e3ad0c",
-  "beats": "0ef45d8314ac2050"
+  "logic": "22c95412e4037a63",
+  "beats": "dc433ec7acb3d413"
  },
  {
   "seed": 110,
@@ -900,8 +900,8 @@
   "start": "6d2ff83eb0a0cb49",
   "turns": 7,
   "winner": "A",
-  "logic": "806debd47d13326b",
-  "beats": "b3c0753b23814f77"
+  "logic": "8964803ebfa25aea",
+  "beats": "275bb3b753dc69a9"
  },
  {
   "seed": 114,
@@ -1028,8 +1028,8 @@
   "start": "3ac2375dba32f452",
   "turns": 16,
   "winner": "A",
-  "logic": "885449ab9176af15",
-  "beats": "72c10e33ef2b3ad1"
+  "logic": "637bd8061181c956",
+  "beats": "bbe4cdc2ff72835b"
  },
  {
   "seed": 130,
@@ -1044,8 +1044,8 @@
   "start": "b4a9be80d4f4c440",
   "turns": 20,
   "winner": "A",
-  "logic": "a4258188f5b8c0a7",
-  "beats": "13531f002d9f195f"
+  "logic": "1decf496602fb89e",
+  "beats": "4dcf433532c36c2e"
  },
  {
   "seed": 132,
@@ -1188,16 +1188,16 @@
   "start": "6954c9792249c680",
   "turns": 11,
   "winner": "A",
-  "logic": "ca68ab345d24ca2d",
-  "beats": "1b32db7778c5249f"
+  "logic": "2e64ed595e430d7d",
+  "beats": "2fc9b80ef6661d8d"
  },
  {
   "seed": 150,
   "start": "e180db2a740d684e",
   "turns": 8,
   "winner": "B",
-  "logic": "f85e6f5d8c5fa181",
-  "beats": "44a6eebdba4147f2"
+  "logic": "a926e437b54887d2",
+  "beats": "31bd7e0876a6efbd"
  },
  {
   "seed": 151,
@@ -1228,8 +1228,8 @@
   "start": "ffab7be75eb8ae5c",
   "turns": 6,
   "winner": "B",
-  "logic": "072c8fd0f69a8f08",
-  "beats": "f02ae8d55af779e9"
+  "logic": "26ca72538f4f8ef6",
+  "beats": "a3d0eb2a1fbbc4cf"
  },
  {
   "seed": 155,
@@ -1268,8 +1268,8 @@
   "start": "318190a78934d66b",
   "turns": 5,
   "winner": "B",
-  "logic": "cfd7775eac2e03a5",
-  "beats": "99421fbcd78d3d6d"
+  "logic": "8634311964196e8a",
+  "beats": "eb8c6eee62e42d50"
  },
  {
   "seed": 160,
@@ -1316,8 +1316,8 @@
   "start": "78fa28bc2e417978",
   "turns": 11,
   "winner": "A",
-  "logic": "6197417021bd9557",
-  "beats": "e7b0e6d04c15e4ff"
+  "logic": "0083e1c2b43df1a6",
+  "beats": "d4bf9570d2c33cb1"
  },
  {
   "seed": 166,
@@ -1340,8 +1340,8 @@
   "start": "70142770f063a0aa",
   "turns": 7,
   "winner": "B",
-  "logic": "af767638a9047c72",
-  "beats": "f62633c5afcc526a"
+  "logic": "4fac92ef04a384d3",
+  "beats": "dba94b8b108a9c0d"
  },
  {
   "seed": 169,
@@ -1364,8 +1364,8 @@
   "start": "5cee0bb8f713a782",
   "turns": 12,
   "winner": "A",
-  "logic": "7d5e09c24f974822",
-  "beats": "95e11362ede38dbb"
+  "logic": "30891573e8ed7e04",
+  "beats": "0d23be96052115e2"
  },
  {
   "seed": 172,
@@ -1380,8 +1380,8 @@
   "start": "73136cc39bf098c1",
   "turns": 9,
   "winner": "A",
-  "logic": "69ac9d5c44438111",
-  "beats": "12cc3bbe8cc53b74"
+  "logic": "6edce71740d883a7",
+  "beats": "7fdfb8bc75a5abc7"
  },
  {
   "seed": 174,
@@ -1396,8 +1396,8 @@
   "start": "a90522dacf0cefdc",
   "turns": 4,
   "winner": "A",
-  "logic": "498d527c817c602a",
-  "beats": "e7aa71d71fe2bc57"
+  "logic": "096049eba3250dfd",
+  "beats": "c369533858b9ac86"
  },
  {
   "seed": 176,
@@ -1412,8 +1412,8 @@
   "start": "3f1302dd9b929986",
   "turns": 11,
   "winner": "A",
-  "logic": "c3f15650cdae714e",
-  "beats": "dea02d39e3367012"
+  "logic": "5560d5f008372bda",
+  "beats": "062d9411eb048f9c"
  },
  {
   "seed": 178,
@@ -1436,8 +1436,8 @@
   "start": "a9f8e50f1752265a",
   "turns": 8,
   "winner": "A",
-  "logic": "85dcfc853e661a67",
-  "beats": "0eb94d05515d6cbb"
+  "logic": "c5858cbb13ed2ed8",
+  "beats": "967d2f95ef8d9099"
  },
  {
   "seed": 181,
@@ -1484,8 +1484,8 @@
   "start": "d7fd4cc6c9335429",
   "turns": 14,
   "winner": "A",
-  "logic": "9f024147e7e1b798",
-  "beats": "843f46f19f067b2e"
+  "logic": "0f78a4dbd1697792",
+  "beats": "8852500e5c4a15dc"
  },
  {
   "seed": 187,
@@ -1668,8 +1668,8 @@
   "start": "91f3bb978ab914dd",
   "turns": 15,
   "winner": "B",
-  "logic": "ab0263ad7fad4713",
-  "beats": "3f1a07a08fea996c"
+  "logic": "83104b16c95cf990",
+  "beats": "0cf5249c2b2391e5"
  },
  {
   "seed": 210,
@@ -1804,8 +1804,8 @@
   "start": "f54bbc0b57f1ee38",
   "turns": 16,
   "winner": "A",
-  "logic": "32aab0099d74b199",
-  "beats": "1a2beb365fce3ba0"
+  "logic": "52e8f56729a796c2",
+  "beats": "51da1537c6b55a24"
  },
  {
   "seed": 227,
@@ -1868,8 +1868,8 @@
   "start": "baad18c688cb383e",
   "turns": 5,
   "winner": "A",
-  "logic": "02f5467755700227",
-  "beats": "15ed4a0a3708db27"
+  "logic": "047bab64f9b2b755",
+  "beats": "349b6616078093e4"
  },
  {
   "seed": 235,
@@ -1892,8 +1892,8 @@
   "start": "c31467c044fe8455",
   "turns": 7,
   "winner": "A",
-  "logic": "c32208a0cfe27834",
-  "beats": "a34b38bb5bfeab65"
+  "logic": "b54cf2e92276e603",
+  "beats": "1706d00b570ef427"
  },
  {
   "seed": 238,
@@ -1908,8 +1908,8 @@
   "start": "fcf3c7852f526720",
   "turns": 7,
   "winner": "B",
-  "logic": "75fea258da17d5f0",
-  "beats": "730e3c5be6682c96"
+  "logic": "dac886ce923eecad",
+  "beats": "11106b83683db76b"
  },
  {
   "seed": 240,
@@ -1996,8 +1996,8 @@
   "start": "6bbe8464c27015a4",
   "turns": 15,
   "winner": "B",
-  "logic": "35de5ca3f89842a2",
-  "beats": "7c12c95551fc959d"
+  "logic": "c6b1c476b73d8ff5",
+  "beats": "1a02427998390240"
  },
  {
   "seed": 251,
@@ -2052,8 +2052,8 @@
   "start": "46cf6a6b57454dc4",
   "turns": 7,
   "winner": "A",
-  "logic": "18ff1aaf22345c95",
-  "beats": "fcb3775b1f7b82c9"
+  "logic": "1a2029dadd8b29ff",
+  "beats": "bde0f3f21afa939f"
  },
  {
   "seed": 258,
@@ -2076,8 +2076,8 @@
   "start": "5d8666ebf3b4ff2b",
   "turns": 12,
   "winner": "B",
-  "logic": "393f7043e4fa3b93",
-  "beats": "0fb808bc47f0da1c"
+  "logic": "6a96d4dbd0585498",
+  "beats": "cab162190718d394"
  },
  {
   "seed": 261,
@@ -2132,8 +2132,8 @@
   "start": "11625a59c9f55a39",
   "turns": 6,
   "winner": "B",
-  "logic": "b7095e708062219f",
-  "beats": "f2e6177a76bb7eda"
+  "logic": "5914d40d18bff26e",
+  "beats": "9c08233d9328721d"
  },
  {
   "seed": 268,
@@ -2252,8 +2252,8 @@
   "start": "2588a549b59afda4",
   "turns": 3,
   "winner": "B",
-  "logic": "d4edadeb26880b1f",
-  "beats": "a3b05b9396bf7fa8"
+  "logic": "1219ae996f2a7a55",
+  "beats": "b90e7551726a8560"
  },
  {
   "seed": 283,
@@ -2292,8 +2292,8 @@
   "start": "b6a4dccc600abcf7",
   "turns": 17,
   "winner": "A",
-  "logic": "b12f3265c3d06dfd",
-  "beats": "bd3b14b1c451c2ed"
+  "logic": "7c797ae128234193",
+  "beats": "44f9e61a86f0b241"
  },
  {
   "seed": 288,
@@ -2380,8 +2380,8 @@
   "start": "992990b911beb088",
   "turns": 7,
   "winner": "A",
-  "logic": "7d98e2f8be78ed9b",
-  "beats": "f76ddc09a43888af"
+  "logic": "3b90b114e92b54c3",
+  "beats": "b39be3d474882c80"
  },
  {
   "seed": 299,

@@ -75,7 +75,7 @@ export function describeSkill(sk) {
     case 'extendDots': s = `${t}の継続ダメージを${sk.amount}ターン長く続かせる`; break;
     default: s = t;
   }
-  const caffeine = sk.caffeine ? [`${BALANCE.caffeineLimit}回使うとカフェイン中毒(自分が${BALANCE.caffeineBlockTurns}ターン回復無効)`] : [];
+  const caffeine = sk.caffeine ? [`${BALANCE.caffeineLimit}回使うとカフェイン中毒(自分が${BALANCE.caffeineBlockTurns}ターン回復無効。中毒のあいだに使うと中毒が${BALANCE.caffeineExtend}ターン延びる)`] : [];
   return [s, ...(sk.also || []).map(describeSkill), ...caffeine].join('。');
 }
 

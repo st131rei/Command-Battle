@@ -20,7 +20,7 @@ test('説明: 乾杯・発勁・触媒・死ぬ気でかばう・カフェイン
   assert.equal(skillSummary(C['usukura-ssr'].skills[2]), '敵1体・継続ダメージをもう1回');
   assert.equal(describeSkill(C['ogata-ssr'].skills[1]), 'このターン、他の味方への単体攻撃と全体攻撃(毒などの技も)を代わりに受ける。受けるダメージは1.2倍。この技は誰よりも先に動く');
   assert.equal(skillSummary(C['ogata-ssr'].skills[1]), '最初に動いて味方を全体攻撃からもかばう');
-  assert.ok(describeSkill(C['nakata-ssr'].skills[2]).endsWith('。3回使うとカフェイン中毒(自分が2ターン回復無効)'));
+  assert.ok(describeSkill(C['nakata-ssr'].skills[2]).endsWith('。3回使うとカフェイン中毒(自分が2ターン回復無効。中毒のあいだに使うと中毒が1ターン延びる)'));
   assert.equal(describeSkill(C['usukura-ssr'].skills[3].combo.also[0]), '敵全体の継続ダメージを1ターン長く続かせる');
 });
 
@@ -37,6 +37,7 @@ test('記録: 半減・長引く・カフェイン・中毒・乗り換え上手
   assert.equal(f({ type: 'extend', unit: 'B0', dots: [] }), '相手の仮Bの継続ダメージが長引いた');
   assert.equal(f({ type: 'caffeine', unit: 'A0', count: 2 }), 'なかたのカフェイン 2/3');
   assert.equal(f({ type: 'caffeine', unit: 'A0', count: 0, addicted: true }), 'なかたはカフェイン中毒になった');
+  assert.equal(f({ type: 'caffeine', unit: 'A0', count: 0, addicted: true, extended: true }), 'なかたのカフェイン中毒が長引いた');
   assert.equal(f({ type: 'trait', unit: 'A1', trait: 'transfer', removed: { stat: 'spd', mult: 0.8 }, mods: [], healBlock: 0 }), 'うすくらの特性:乗り換え上手 素早さダウンを解いた');
   assert.equal(f({ type: 'trait', unit: 'A1', trait: 'transfer', removed: 'healBlock', mods: [], healBlock: 0 }), 'うすくらの特性:乗り換え上手 回復無効を解いた');
   assert.equal(formatGroup([{ type: 'soften', unit: 'A1', dots: [] }, { type: 'soften', unit: 'A2', dots: [] }], s, 'A').text, '味方2人の毒・やけどの効果量が半減した');
@@ -48,7 +49,7 @@ test('演出: 半減・長引くは継続ダメージ、カフェインは数、
   const patches = ev => buildTimeline([ev], s, 'A').flatMap(b => b.patch);
   assert.deepEqual(patches({ type: 'soften', unit: 'A1', dots }), [{ unit: 'A1', set: { dots } }]);
   assert.deepEqual(patches({ type: 'extend', unit: 'B1', dots }), [{ unit: 'B1', set: { dots } }]);
-  assert.deepEqual(patches({ type: 'caffeine', unit: 'A0', count: 2 }), [{ unit: 'A0', set: { caffeine: 2 } }]);
+  assert.deepEqual(patches({ type: 'caffeine', unit: 'A0', count: 2 }), [{ unit: 'A0', set: { caffeine: 2, addicted: false } }]);
   assert.deepEqual(patches({ type: 'trait', unit: 'A0', trait: 'transfer', removed: 'healBlock', mods: [], healBlock: 0 }), [{ unit: 'A0', set: { mods: [], healBlock: 0 } }]);
 });
 
