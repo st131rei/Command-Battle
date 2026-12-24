@@ -235,7 +235,7 @@ const LIMITED = [
     { name: '遠吠え', kind: 'mpDrain', target: 'enemyAll', amount: 10, mp: 15,
       also: [debuff('遠吠え', 'enemyAll', 'atk', 0.7, 0.7)] },
     { ...atk('ゴールデンタイム', 60, 'enemyAll'), hits: 3, markOnCrit: BALANCE.dog.markTurns,
-      combo: { text: 'ゴールデンタイムで付けるマーキングを3ターンに延長', also: [], patch: { markOnCrit: 3 } } },
+      combo: { text: 'ゴールデンタイムで付けるマーキングを7ターンに延長', also: [], patch: { markOnCrit: 7 } } },
   ])),
     dog: { name: 'アレン' },
     rageSkills: [

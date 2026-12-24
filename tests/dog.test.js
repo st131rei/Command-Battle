@@ -136,11 +136,11 @@ test('ゴールデンタイムの会心は次の打撃から各敵を追撃', ()
   assert.equal(events('damage').length, 12);
 });
 
-test('連携で会心の印が3ターンになる', () => {
+test('連携で会心の印が7ターンになる', () => {
   const state = createBattle([foe, trainer], [foe]);
   for (const u of state.units) u.gauge = u.gaugeMax;
   const r = resolveTurn(state, { A0: { skill: 3 }, A1: { skill: 3, anchor: true } }, () => 0);
-  assert.equal(r.events.find(e => e.type === 'mark').turns, 3);
+  assert.equal(r.events.find(e => e.type === 'mark').turns, 7);
 });
 
 function rageSetup() {
