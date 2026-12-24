@@ -1,6 +1,8 @@
 import { CHARACTERS } from '../data/characters.js';
-import { describeSkill, TARGET_LABEL } from './describe.js';
+import { describeSkill, TARGET_LABEL, traitInfo } from './describe.js';
 
+// 仕様のタブ(2026-12-25 ユーザー指示で並べ直し): 仕組み → 逆鱗モード(説明と技) → 特性 → 細かい決まり。
+// ふだんの技はステータスのタブで見られるので出さない。逆鱗の技は逆鱗になるまで見られないので出す
 export function specLines(charId) {
   const c = CHARACTERS[charId];
   const rows = skills => skills.map((sk, i) => {
@@ -14,9 +16,15 @@ export function specLines(charId) {
       p.push('連携ボーナス　' + sk.combo.text);
       for (const a of sk.combo.also ?? []) if (a.kind !== 'lottery') p.push(describeSkill(a));
     }
-    return { h: sk.name, p };
+    return { h: (i === 3 ? '必殺 ' : '') + sk.name, p };
   });
-  const normal = rows(c.skills);
-  if (c.rageSkills) normal.push({ h: '逆鱗モードの技', p: ['アレンが戦闘不能になると次の4つに切り替わる。'] }, ...rows(c.rageSkills));
-  return normal.concat(c.spec ?? []);
+  const spec = (c.spec ?? []).map(({ at, ...r }) => ({ at, r }));
+  const pick = at => spec.filter(x => x.at === at).map(x => x.r);
+  const traits = [c.trait, c.trait2].map(traitInfo).filter(Boolean).map(t => ({ h: '特性 ' + t.name, p: [t.text] }));
+  return [
+    ...pick('concept'),
+    ...(c.rageSkills ? [...pick('rage'), ...rows(c.rageSkills)] : []),
+    ...traits,
+    ...pick(undefined),
+  ];
 }

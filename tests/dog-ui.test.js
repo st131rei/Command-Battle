@@ -18,7 +18,7 @@ test('アレンと逆鱗の技の説明', () => {
   assert.match(describeSkill(c.rageSkills[3]), /最大HP.*20%/);
 });
 test('仕様に逆鱗の4技', () => {
-  for (const sk of CHARACTERS[charId].rageSkills) assert.ok(specLines(charId).some(r => r.h === sk.name));
+  for (const sk of CHARACTERS[charId].rageSkills) assert.ok(specLines(charId).some(r => r.h.replace('必殺 ', '') === sk.name));
 });
 test('単体攻撃で生存中のアレンを選べる', () => {
   const s = state(), p = chooseSkill(s, createPicker(s, 'A'), 0);
