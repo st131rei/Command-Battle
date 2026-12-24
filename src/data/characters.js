@@ -257,11 +257,11 @@ const LIMITED = [
     { name: '祝い済みな音', kind: 'revive', target: 'allyDown', ratio: 0.3, mp: 0 },
   ])), voice: 'naoto' },
   // すがい SSR〈冬の選手権〉: キャプテン。味方に繋ぐ攻撃型
-  limited('w1', '冬の選手権', 'support', char('sugai', 'すがい', 'SSR', b(480, 50, 140, 80, 125, 75), 110, 'tough', [
-    atk('キック', 100),
-    atk('ロングシュート', 150, 'enemy', 15, [gauge('スルーパス', 'self', 15)]),
-    buff('キャプテンマーク', 'allyAll', 'atk', 1.2, 20),
-    combo(atk('ゴールデンゴール', 300), '味方全体の必殺ゲージ +15', gauge('歓喜の輪', 'allyAll', 15)),
+  limited('w1', '冬の選手権', 'support', char('sugai', 'すがい', 'SSR', b(520, 50, 140, 95, 125, 75), 110, 'tough', [
+    atk('キック', 120),
+    atk('ロングシュート', 180, 'enemy', 15, [gauge('スルーパス', 'self', 20)]),
+    buff('キャプテンマーク', 'allyAll', 'atk', 1.2, 15),
+    combo(atk('ゴールデンゴール', 330), '味方全体の必殺ゲージ +15', gauge('歓喜の輪', 'allyAll', 15)),
   ])),
   // きんぱら SR〈応援団長〉: 声で味方を守る支援型
   limited('w1', '応援団長', 'support', char('kinpara', 'きんぱら', 'SR', b(440, 50, 95, 85, 85, 50), 80, 'counterChance', [

@@ -23,7 +23,7 @@ export const CHAR_RATING = {
   "matsumura-sr": -177,
   "matsumura-ssr": 123,
   // 限定キャラ(2026-12-16): 自動対戦の勝率(55.4%・34.3%)から近いキャラに合わせた仮の値。power-calibrate.mjs を回したら置き換わる
-  "sugai-ssr-w1": 80,
+  "sugai-ssr-w1": 177,
   "kinpara-sr-w1": -185,
   "naoto-ssr-bd": -29, // 自動対戦(2026-12-20、ゲージ150・ケーキ10%)で測った値
 };

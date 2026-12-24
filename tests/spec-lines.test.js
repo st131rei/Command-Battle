@@ -10,6 +10,6 @@ test('全キャラの技の仕様と郵便屋さんの補足', () => {
   const guard = specLines('nakata-ssr').find(s => s.h === 'かばう').p.join('');
   assert.match(guard, /誰よりも先に動く/);
   assert.match(guard, /1\.3 倍/);
-  assert.match(specLines('sugai-ssr-w1')[1].p.join(''), /威力 150.*MP 15/);
+  assert.match(specLines('sugai-ssr-w1')[1].p.join(''), /威力 180.*MP 15/);
   assert.equal(specLines('ogata-ssr-post')[4].h, '荷物が届くタイミング');
 });

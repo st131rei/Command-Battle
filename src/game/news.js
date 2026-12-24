@@ -5,6 +5,7 @@ export const NEWS_CATS = { feature: '新機能', event: '開催情報', fix: '�
 export const newsOf = (news, cat) => (cat === 'all' ? news : news.filter(n => n.cat === cat));
 
 export const NEWS = [
+  { id: '2026-12-24-sugai-w1-up', date: '2026-12-24', cat: 'change', title: 'すがい〈冬の選手権〉を強くしました', body: ['HP 480→520、防御 80→95。', 'キックの威力 100→120。', 'ロングシュートの威力 150→180、必殺ゲージ +15→+20。', 'キャプテンマークの MP 20→15。', 'ゴールデンゴールの威力 300→330。'] },
   { id: '2026-12-24-ogata-up', date: '2026-12-24', cat: 'change', title: 'おがた〈郵便屋さん〉を強くしました', body: ['時間指定便の威力: 1ターン後 150→200、2ターン後 200→280、3ターン後 300→400。', '受取拒否で返すダメージ: 30%→50%。', '最大MP: 50→60。'] },
   { id: '2026-12-24-op-name', date: '2026-12-24', cat: 'fix', title: 'オープニングの名前を見やすくしました', body: ['オープニングでキャラの名前が薄くて読めなかったのを直しました。'] },
   { id: '2026-12-24-ogata-post', date: '2026-12-24', cat: 'event', title: 'おがた SSR〈郵便屋さん〉が登場！', body: [
