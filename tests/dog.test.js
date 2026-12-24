@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBattle, skillsOf, canUseSkill } from '../src/battle/state.js';
 import { applySkill, endOfTurn } from '../src/battle/effects.js';
-import { calcDamage, effectiveStat } from '../src/battle/damage.js';
+import { calcDamage, effectiveStat, damageTaken } from '../src/battle/damage.js';
+const makeRngFixed = () => () => 0.5;
 import { resolveTurn } from '../src/battle/turn.js';
 import { resolveTarget } from '../src/battle/commands.js';
 
@@ -241,4 +242,18 @@ test('逆鱗の自傷で同時全滅なら引き分け', () => {
   a.stats.spd = 200;
   const r = resolveTurn(ctx.state, { A0: { skill: 3, target: b.id } }, () => 0.5);
   assert.equal(r.state.winner, 'draw');
+});
+
+test('逆鱗: 受けるダメージ(継続ダメージも)は0.4倍、回復はできない', () => {
+  const { a, b, ctx } = rageSetup();
+  assert.equal(damageTaken(a), 0.4);
+  const r = makeRngFixed();
+  const plain = calcDamage(b, { ...a, rage: false }, 100, r).amount;
+  assert.equal(calcDamage(b, a, 100, makeRngFixed()).amount, Math.max(1, Math.round(plain * 0.4)) || 1);
+  a.hp = 100;
+  applySkill(ctx, a, { name: '回復', kind: 'heal', target: 'self', ratio: 0.5 }, a.id);
+  assert.equal(a.hp, 100);
+  a.dots.push({ kind: 'burn', dmg: 100, turns: 1, from: b.id });
+  endOfTurn(ctx);
+  assert.equal(a.hp, 60);
 });

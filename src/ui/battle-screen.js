@@ -336,18 +336,18 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     });
     box.append(el('div', 'd-caption', 'キャラクター状況'), tabs, scroll, spec, close);
     ov.append(box);
-    detail = { ov, id, scroll };
+    detail = { ov, id, scroll, dogView: false };
     fillDetail();
   }
 
   // 詳細の中身(再生が進むたびに今の状態で描き直す。読んでいる位置は保つ)
   function fillDetail() {
     if (!detail || !detail.ov.isConnected) { detail = null; return; }
-    const { id, scroll } = detail;
+    const { id, scroll, dogView } = detail;
     if (scroll.hidden) return;
     const u = getUnit(shown, id);
     // 変わったときだけ描き直す(スクロール中に絵がちらつかないように)
-    const key = JSON.stringify([u.hp, u.mp, u.gauge, u.alive, u.mods, u.dots, u.healBlock, u.guarding, u.countering, u.traitUsed, u.caffeine, u.addicted]);
+    const key = JSON.stringify([dogView, u.hp, u.mp, u.gauge, u.alive, u.mods, u.dots, u.healBlock, u.guarding, u.countering, u.traitUsed, u.caffeine, u.addicted, u.marks, u.dog, u.stay, u.rage]);
     if (key === detail.key) return;
     detail.key = key;
     const bar = (label, cls, v, max) => {
@@ -362,13 +362,23 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     if (u.side !== mySide) nm.append(el('em', null, '相手'));
     nm.append(el('span', null, u.name), el('small', null, `${u.rank}  Lv${u.level ?? 1}  戦闘力 ${powerOfStats(u.charId, u.stats, u.deep)}`));
     who.append(nm, bar('HP', 'hp', u.hp, u.stats.hp), bar('MP', 'mp', u.mp, u.stats.mp), bar('必殺', 'gauge' + (u.gauge >= u.gaugeMax ? ' full' : ''), u.gauge, u.gaugeMax));
+    // アレンの持ち主: ▶ でアレンのページに切り替える(2026-12-25 ユーザー指示)
+    const flip = u.dog && el('button', 'd-flip', dogView ? '◀ ' + u.name : 'アレン ▶');
+    if (flip) flip.addEventListener('click', e => { e.stopPropagation(); detail.dogView = !detail.dogView; fillDetail(); });
+    if (u.dog && dogView) {
+      const keep = scroll.scrollTop;
+      scroll.replaceChildren(...allenDetail(u, bar, flip));
+      scroll.scrollTop = keep;
+      return;
+    }
     head.append(portrait(u, 'face'), who);
+    if (flip) head.append(flip);
 
     const sec = (title, ...rows) => { const d = el('div', 'd-sec'); d.append(el('div', 'd-title', title), ...rows); return d; };
     const stats = el('div', 'd-stats');
     for (const l of statLines(u)) {
       const row = el('div', 'd-stat' + (l.now > l.base ? ' up' : l.now < l.base ? ' down' : ''));
-      const note = l.mods.length ? `(元${l.base} ${l.mods.map(m => `×${m.mult} あと${m.turns}T`).join(' ')})` : '';
+      const note = l.mods.length ? `(元${l.base} ${l.mods.map(m => m.name ? `${m.name}×${m.mult}` : `×${m.mult} あと${m.turns}T`).join(' ')})` : '';
       row.append(el('span', 'k', l.label), el('b', null, String(l.now)), el('small', null, note));
       stats.append(row);
     }
@@ -388,13 +398,17 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     const states = [];
     for (const d of u.dots || []) states.push(`${BALANCE.dots[d.kind]?.name ?? d.kind} あと${d.turns}ターン(ターンの終わりに ${d.dmg} ダメージ${d.kind === 'devour' ? '・かけた相手が回復' : ''})`);
     for (const m of u.mods || []) {
-      const label = statLines(u).find(l => l.key === m.stat)?.label ?? m.stat;
+      const label = statLines(u).find(l => l.key === m.stat)?.label ?? (m.stat === 'gauge' ? '必殺ゲージの上昇量' : m.stat);
       states.push(`${label}×${m.mult} あと${m.turns}ターン`);
     }
     if (u.healBlock > 0) states.push(`回復無効 あと${u.healBlock}ターン`);
+    const timed = (u.marks || []).filter(m => !m.keep), kept = (u.marks || []).length - timed.length;
+    if (timed.length) states.push(`マーキング ×${timed.length} あと${Math.max(...timed.map(m => m.turns))}ターン`);
+    if (kept) states.push(`残り香 ×${kept}`);
     if (skillsOf(u).some(sk => sk.caffeine)) states.push(u.addicted && u.healBlock > 0 ? 'カフェイン中毒' : `カフェイン ${u.caffeine || 0}/${BALANCE.caffeineLimit}`);
     if (u.guarding) states.push('かばう構え(このターン)');
     if (u.countering) states.push('反撃の構え(このターン)');
+    if (u.rage && u.alive) states.push('逆鱗モード 受けるダメージ×0.4・回復無効');
     if (!u.alive) states.push('戦闘不能');
 
     const keep = scroll.scrollTop;
@@ -406,6 +420,25 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
       sec('状態', ...(states.length ? states.map(t => el('div', 'd-row', t)) : [el('div', 'd-row', 'なし')])),
     );
     scroll.scrollTop = keep;
+  }
+
+  // アレンのページ: HP・追撃の強さ・状態
+  function allenDetail(u, bar, flip) {
+    const sec = (title, ...rows) => { const d = el('div', 'd-sec'); d.append(el('div', 'd-title', title), ...rows); return d; };
+    const head = el('div', 'd-head'), who = el('div', 'd-who'), nm = el('div', 'd-name');
+    if (u.side !== mySide) nm.append(el('em', null, '相手'));
+    nm.append(el('span', null, 'アレン'));
+    who.append(nm, bar('HP', 'hp', u.dog.hp, u.dog.max));
+    head.append(portrait(u, 'face', { face: 'allen', src: `assets/chars/${u.charId}.jpg` }), who, flip);
+    const mult = Math.round(BALANCE.dog.stayMult ** (u.stay || 0) * 100) / 100;
+    const atk = Math.round(statLines(u).find(l => l.key === 'atk').now * mult);
+    const stats = el('div', 'd-stats');
+    const row = (k, v, note = '') => { const r = el('div', 'd-stat' + (note ? ' up' : '')); r.append(el('span', 'k', k), el('b', null, String(v)), el('small', null, note)); return r; };
+    stats.append(row('攻撃', atk, mult > 1 ? `(${u.name}の攻撃 ×${mult})` : ''), row('威力', BALANCE.dog.chasePower));
+    const states = [];
+    if (u.dog.alive) states.push(`まて ${u.stay || 0}/${BALANCE.dog.stayMax}`);
+    else states.push('戦闘不能');
+    return [head, sec('ステータス', stats), sec('状態', ...states.map(t => el('div', 'd-row', t)))];
   }
 
   // ---- 演出 ----

@@ -7,7 +7,7 @@ const COLORS = ['#c0392b', '#2e86de', '#27ae60', '#8e44ad', '#d35400', '#16a085'
 const DEFAULT_FACE = { x: 55, y: 17 };
 // 顔の中心(画像の幅・高さに対する %)。2026-12-14 絵を見て決めた(全員同じ位置だと顔が外れるキャラがいた)
 const FACES = {
-  'matsumura-ssr-dog': [58, 19],
+  'matsumura-ssr-dog': [58, 19], 'matsumura-ssr-dog-rage': [55, 34], 'allen': [72, 42],   // 逆鱗の絵・アレン(普通の絵の右下の犬)
   'kazuma-sr': [58, 14], 'kazuma-ssr': [59, 15], 'kinpara-sr': [60, 21], 'kinpara-ssr': [53, 23],
   'matsumura-sr': [59, 15], 'matsumura-ssr': [62, 14], 'nakata-sr': [64, 17], 'nakata-ssr': [44, 17],
   'naoto-sr': [59, 21], 'naoto-ssr': [61, 15], 'naoto-ssr-bd': [57, 21], 'ogata-sr': [47, 18], 'ogata-ssr': [50, 19], 'ogata-ssr-post': [56, 17],
@@ -44,19 +44,21 @@ export const setCostumeSource = fn => { costumeSource = typeof fn === 'function'
 // 絵の場所: バトルの札(side がある)はそのユニットのコスチューム、メニューの画面は自分が使っているコスチューム、無ければ元の絵
 export const portraitSrc = unit => unit.rage ? 'assets/chars/matsumura-ssr-dog-rage.jpg' : (unit.side ? costumeImg(unit.costume, unit.charId) : costumeSource(unit.charId)) || `assets/chars/${unit.charId}.jpg`;
 
-export function portrait(unit, mode = 'bust') {
+// opts.face = 顔の位置のキー(FACES)、opts.src = 絵の場所(アレンは普通の絵から犬を切り抜く)
+export function portrait(unit, mode = 'bust', opts = {}) {
   const box = document.createElement('div');
   box.className = `portrait ${mode}`;
   const pic = document.createElement('div');
   pic.className = 'pic';
   box.append(pic);
 
-  const src = portraitSrc(unit);
+  const src = opts.src ?? portraitSrc(unit);
+  const faceKey = opts.face ?? (unit.rage ? 'matsumura-ssr-dog-rage' : unit.charId);
   const probe = new Image();
   probe.addEventListener('load', () => {
     pic.style.backgroundImage = `url("${src}")`;
     if (mode === 'face') {
-      const f = facePosition(unit.charId);
+      const f = facePosition(faceKey);
       pic.style.backgroundSize = `${FACE_ZOOM * 100}%`;
       pic.style.backgroundPosition = `${f.x.toFixed(1)}% ${f.y.toFixed(1)}%`;
     }
