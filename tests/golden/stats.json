@@ -27291,7 +27291,7 @@
   "rank": "SSR",
   "base": {
    "hp": 650,
-   "mp": 25,
+   "mp": 30,
    "atk": 120,
    "def": 115,
    "spd": 75,
@@ -27299,7 +27299,7 @@
   },
   "caps": {
    "hp": 1300,
-   "mp": 50,
+   "mp": 60,
    "atk": 240,
    "def": 230,
    "spd": 150,
@@ -27307,7 +27307,7 @@
   },
   "max": {
    "hp": 1723,
-   "mp": 66,
+   "mp": 80,
    "atk": 318,
    "def": 305,
    "spd": 199,
@@ -27315,7 +27315,7 @@
   },
   "maxDeep": {
    "hp": 2347,
-   "mp": 90,
+   "mp": 108,
    "atk": 433,
    "def": 415,
    "spd": 271,
@@ -27335,22 +27335,22 @@
     },
     "autoStats": {
      "hp": 650,
-     "mp": 25,
+     "mp": 30,
      "atk": 120,
      "def": 115,
      "spd": 75,
      "foc": 30
     },
-    "autoPower": 1173,
+    "autoPower": 1252,
     "zeroStats": {
      "hp": 650,
-     "mp": 25,
+     "mp": 30,
      "atk": 120,
      "def": 115,
      "spd": 75,
      "foc": 30
     },
-    "zeroPower": 1173
+    "zeroPower": 1252
    },
    {
     "level": 1,
@@ -27365,22 +27365,22 @@
     },
     "autoStats": {
      "hp": 692,
-     "mp": 27,
+     "mp": 32,
      "atk": 128,
      "def": 122,
      "spd": 80,
      "foc": 32
     },
-    "autoPower": 1207,
+    "autoPower": 1286,
     "zeroStats": {
      "hp": 692,
-     "mp": 27,
+     "mp": 32,
      "atk": 128,
      "def": 122,
      "spd": 80,
      "foc": 32
     },
-    "zeroPower": 1207
+    "zeroPower": 1286
    },
    {
     "level": 1,
@@ -27395,22 +27395,22 @@
     },
     "autoStats": {
      "hp": 734,
-     "mp": 28,
+     "mp": 34,
      "atk": 136,
      "def": 130,
      "spd": 85,
      "foc": 34
     },
-    "autoPower": 1241,
+    "autoPower": 1320,
     "zeroStats": {
      "hp": 734,
-     "mp": 28,
+     "mp": 34,
      "atk": 136,
      "def": 130,
      "spd": 85,
      "foc": 34
     },
-    "zeroPower": 1241
+    "zeroPower": 1320
    },
    {
     "level": 1,
@@ -27425,22 +27425,22 @@
     },
     "autoStats": {
      "hp": 777,
-     "mp": 30,
+     "mp": 36,
      "atk": 143,
      "def": 137,
      "spd": 90,
      "foc": 36
     },
-    "autoPower": 1273,
+    "autoPower": 1353,
     "zeroStats": {
      "hp": 777,
-     "mp": 30,
+     "mp": 36,
      "atk": 143,
      "def": 137,
      "spd": 90,
      "foc": 36
     },
-    "zeroPower": 1273
+    "zeroPower": 1353
    },
    {
     "level": 1,
@@ -27455,22 +27455,22 @@
     },
     "autoStats": {
      "hp": 819,
-     "mp": 32,
+     "mp": 38,
      "atk": 151,
      "def": 145,
      "spd": 95,
      "foc": 38
     },
-    "autoPower": 1308,
+    "autoPower": 1387,
     "zeroStats": {
      "hp": 819,
-     "mp": 32,
+     "mp": 38,
      "atk": 151,
      "def": 145,
      "spd": 95,
      "foc": 38
     },
-    "zeroPower": 1308
+    "zeroPower": 1387
    },
    {
     "level": 1,
@@ -27485,22 +27485,22 @@
     },
     "autoStats": {
      "hp": 861,
-     "mp": 33,
+     "mp": 40,
      "atk": 159,
      "def": 152,
      "spd": 99,
      "foc": 40
     },
-    "autoPower": 1341,
+    "autoPower": 1420,
     "zeroStats": {
      "hp": 861,
-     "mp": 33,
+     "mp": 40,
      "atk": 159,
      "def": 152,
      "spd": 99,
      "foc": 40
     },
-    "zeroPower": 1341
+    "zeroPower": 1420
    },
    {
     "level": 2,
@@ -27515,22 +27515,22 @@
     },
     "autoStats": {
      "hp": 674,
-     "mp": 25,
+     "mp": 30,
      "atk": 120,
      "def": 115,
      "spd": 75,
      "foc": 30
     },
-    "autoPower": 1182,
+    "autoPower": 1261,
     "zeroStats": {
      "hp": 650,
-     "mp": 25,
+     "mp": 30,
      "atk": 120,
      "def": 115,
      "spd": 75,
      "foc": 30
     },
-    "zeroPower": 1173
+    "zeroPower": 1252
    },
    {
     "level": 2,
@@ -27545,22 +27545,22 @@
     },
     "autoStats": {
      "hp": 718,
-     "mp": 27,
+     "mp": 32,
      "atk": 128,
      "def": 122,
      "spd": 80,
      "foc": 32
     },
-    "autoPower": 1216,
+    "autoPower": 1295,
     "zeroStats": {
      "hp": 692,
-     "mp": 27,
+     "mp": 32,
      "atk": 128,
      "def": 122,
      "spd": 80,
      "foc": 32
     },
-    "zeroPower": 1207
+    "zeroPower": 1286
    },
    {
     "level": 2,
@@ -27575,22 +27575,22 @@
     },
     "autoStats": {
      "hp": 762,
-     "mp": 28,
+     "mp": 34,
      "atk": 136,
      "def": 130,
      "spd": 85,
      "foc": 34
     },
-    "autoPower": 1251,
+    "autoPower": 1330,
     "zeroStats": {
      "hp": 734,
-     "mp": 28,
+     "mp": 34,
      "atk": 136,
      "def": 130,
      "spd": 85,
      "foc": 34
     },
-    "zeroPower": 1241
+    "zeroPower": 1320
    },
    {
     "level": 2,
@@ -27605,22 +27605,22 @@
     },
     "autoStats": {
      "hp": 805,
-     "mp": 30,
+     "mp": 36,
      "atk": 143,
      "def": 137,
      "spd": 90,
      "foc": 36
     },
-    "autoPower": 1283,
+    "autoPower": 1362,
     "zeroStats": {
      "hp": 777,
-     "mp": 30,
+     "mp": 36,
      "atk": 143,
      "def": 137,
      "spd": 90,
      "foc": 36
     },
-    "zeroPower": 1273
+    "zeroPower": 1353
    },
    {
     "level": 2,
@@ -27635,22 +27635,22 @@
     },
     "autoStats": {
      "hp": 849,
-     "mp": 32,
+     "mp": 38,
      "atk": 151,
      "def": 145,
      "spd": 95,
      "foc": 38
     },
-    "autoPower": 1318,
+    "autoPower": 1397,
     "zeroStats": {
      "hp": 819,
-     "mp": 32,
+     "mp": 38,
      "atk": 151,
      "def": 145,
      "spd": 95,
      "foc": 38
     },
-    "zeroPower": 1308
+    "zeroPower": 1387
    },
    {
     "level": 2,
@@ -27665,22 +27665,22 @@
     },
     "autoStats": {
      "hp": 893,
-     "mp": 33,
+     "mp": 40,
      "atk": 159,
      "def": 152,
      "spd": 99,
      "foc": 40
     },
-    "autoPower": 1353,
+    "autoPower": 1432,
     "zeroStats": {
      "hp": 861,
-     "mp": 33,
+     "mp": 40,
      "atk": 159,
      "def": 152,
      "spd": 99,
      "foc": 40
     },
-    "zeroPower": 1341
+    "zeroPower": 1420
    },
    {
     "level": 10,
@@ -27695,22 +27695,22 @@
     },
     "autoStats": {
      "hp": 722,
-     "mp": 25,
+     "mp": 30,
      "atk": 136,
      "def": 123,
      "spd": 79,
      "foc": 38
     },
-    "autoPower": 1234,
+    "autoPower": 1313,
     "zeroStats": {
      "hp": 650,
-     "mp": 25,
+     "mp": 30,
      "atk": 120,
      "def": 115,
      "spd": 75,
      "foc": 30
     },
-    "zeroPower": 1173
+    "zeroPower": 1252
    },
    {
     "level": 10,
@@ -27725,22 +27725,22 @@
     },
     "autoStats": {
      "hp": 769,
-     "mp": 27,
+     "mp": 32,
      "atk": 145,
      "def": 131,
      "spd": 84,
      "foc": 40
     },
-    "autoPower": 1272,
+    "autoPower": 1351,
     "zeroStats": {
      "hp": 692,
-     "mp": 27,
+     "mp": 32,
      "atk": 128,
      "def": 122,
      "spd": 80,
      "foc": 32
     },
-    "zeroPower": 1207
+    "zeroPower": 1286
    },
    {
     "level": 10,
@@ -27755,22 +27755,22 @@
     },
     "autoStats": {
      "hp": 816,
-     "mp": 28,
+     "mp": 34,
      "atk": 154,
      "def": 139,
      "spd": 89,
      "foc": 43
     },
-    "autoPower": 1310,
+    "autoPower": 1390,
     "zeroStats": {
      "hp": 734,
-     "mp": 28,
+     "mp": 34,
      "atk": 136,
      "def": 130,
      "spd": 85,
      "foc": 34
     },
-    "zeroPower": 1241
+    "zeroPower": 1320
    },
    {
     "level": 10,
@@ -27785,22 +27785,22 @@
     },
     "autoStats": {
      "hp": 863,
-     "mp": 30,
+     "mp": 36,
      "atk": 163,
      "def": 147,
      "spd": 94,
      "foc": 45
     },
-    "autoPower": 1348,
+    "autoPower": 1427,
     "zeroStats": {
      "hp": 777,
-     "mp": 30,
+     "mp": 36,
      "atk": 143,
      "def": 137,
      "spd": 90,
      "foc": 36
     },
-    "zeroPower": 1273
+    "zeroPower": 1353
    },
    {
     "level": 10,
@@ -27815,22 +27815,22 @@
     },
     "autoStats": {
      "hp": 910,
-     "mp": 32,
+     "mp": 38,
      "atk": 171,
      "def": 155,
      "spd": 100,
      "foc": 48
     },
-    "autoPower": 1385,
+    "autoPower": 1464,
     "zeroStats": {
      "hp": 819,
-     "mp": 32,
+     "mp": 38,
      "atk": 151,
      "def": 145,
      "spd": 95,
      "foc": 38
     },
-    "zeroPower": 1308
+    "zeroPower": 1387
    },
    {
     "level": 10,
@@ -27845,22 +27845,22 @@
     },
     "autoStats": {
      "hp": 957,
-     "mp": 33,
+     "mp": 40,
      "atk": 180,
      "def": 163,
      "spd": 105,
      "foc": 50
     },
-    "autoPower": 1422,
+    "autoPower": 1502,
     "zeroStats": {
      "hp": 861,
-     "mp": 33,
+     "mp": 40,
      "atk": 159,
      "def": 152,
      "spd": 99,
      "foc": 40
     },
-    "zeroPower": 1341
+    "zeroPower": 1420
    },
    {
     "level": 25,
@@ -27875,22 +27875,22 @@
     },
     "autoStats": {
      "hp": 794,
-     "mp": 25,
+     "mp": 30,
      "atk": 168,
      "def": 139,
      "spd": 87,
      "foc": 54
     },
-    "autoPower": 1332,
+    "autoPower": 1411,
     "zeroStats": {
      "hp": 650,
-     "mp": 25,
+     "mp": 30,
      "atk": 120,
      "def": 115,
      "spd": 75,
      "foc": 30
     },
-    "zeroPower": 1173
+    "zeroPower": 1252
    },
    {
     "level": 25,
@@ -27905,22 +27905,22 @@
     },
     "autoStats": {
      "hp": 846,
-     "mp": 27,
+     "mp": 32,
      "atk": 179,
      "def": 148,
      "spd": 93,
      "foc": 58
     },
-    "autoPower": 1377,
+    "autoPower": 1456,
     "zeroStats": {
      "hp": 692,
-     "mp": 27,
+     "mp": 32,
      "atk": 128,
      "def": 122,
      "spd": 80,
      "foc": 32
     },
-    "zeroPower": 1207
+    "zeroPower": 1286
    },
    {
     "level": 25,
@@ -27935,22 +27935,22 @@
     },
     "autoStats": {
      "hp": 897,
-     "mp": 28,
+     "mp": 34,
      "atk": 190,
      "def": 157,
      "spd": 98,
      "foc": 61
     },
-    "autoPower": 1420,
+    "autoPower": 1499,
     "zeroStats": {
      "hp": 734,
-     "mp": 28,
+     "mp": 34,
      "atk": 136,
      "def": 130,
      "spd": 85,
      "foc": 34
     },
-    "zeroPower": 1241
+    "zeroPower": 1320
    },
    {
     "level": 25,
@@ -27965,22 +27965,22 @@
     },
     "autoStats": {
      "hp": 949,
-     "mp": 30,
+     "mp": 36,
      "atk": 201,
      "def": 166,
      "spd": 104,
      "foc": 65
     },
-    "autoPower": 1465,
+    "autoPower": 1544,
     "zeroStats": {
      "hp": 777,
-     "mp": 30,
+     "mp": 36,
      "atk": 143,
      "def": 137,
      "spd": 90,
      "foc": 36
     },
-    "zeroPower": 1273
+    "zeroPower": 1353
    },
    {
     "level": 25,
@@ -27995,22 +27995,22 @@
     },
     "autoStats": {
      "hp": 1000,
-     "mp": 32,
+     "mp": 38,
      "atk": 212,
      "def": 175,
      "spd": 110,
      "foc": 68
     },
-    "autoPower": 1508,
+    "autoPower": 1587,
     "zeroStats": {
      "hp": 819,
-     "mp": 32,
+     "mp": 38,
      "atk": 151,
      "def": 145,
      "spd": 95,
      "foc": 38
     },
-    "zeroPower": 1308
+    "zeroPower": 1387
    },
    {
     "level": 25,
@@ -28025,22 +28025,22 @@
     },
     "autoStats": {
      "hp": 1052,
-     "mp": 33,
+     "mp": 40,
      "atk": 223,
      "def": 184,
      "spd": 115,
      "foc": 72
     },
-    "autoPower": 1553,
+    "autoPower": 1632,
     "zeroStats": {
      "hp": 861,
-     "mp": 33,
+     "mp": 40,
      "atk": 159,
      "def": 152,
      "spd": 99,
      "foc": 40
     },
-    "zeroPower": 1341
+    "zeroPower": 1420
    },
    {
     "level": 49,
@@ -28055,22 +28055,22 @@
     },
     "autoStats": {
      "hp": 962,
-     "mp": 25,
+     "mp": 30,
      "atk": 224,
      "def": 167,
      "spd": 99,
      "foc": 60
     },
-    "autoPower": 1502,
+    "autoPower": 1581,
     "zeroStats": {
      "hp": 650,
-     "mp": 25,
+     "mp": 30,
      "atk": 120,
      "def": 115,
      "spd": 75,
      "foc": 30
     },
-    "zeroPower": 1173
+    "zeroPower": 1252
    },
    {
     "level": 49,
@@ -28085,22 +28085,22 @@
     },
     "autoStats": {
      "hp": 1025,
-     "mp": 27,
+     "mp": 32,
      "atk": 239,
      "def": 178,
      "spd": 105,
      "foc": 64
     },
-    "autoPower": 1558,
+    "autoPower": 1637,
     "zeroStats": {
      "hp": 692,
-     "mp": 27,
+     "mp": 32,
      "atk": 128,
      "def": 122,
      "spd": 80,
      "foc": 32
     },
-    "zeroPower": 1207
+    "zeroPower": 1286
    },
    {
     "level": 49,
@@ -28115,22 +28115,22 @@
     },
     "autoStats": {
      "hp": 1087,
-     "mp": 28,
+     "mp": 34,
      "atk": 253,
      "def": 189,
      "spd": 112,
      "foc": 68
     },
-    "autoPower": 1612,
+    "autoPower": 1691,
     "zeroStats": {
      "hp": 734,
-     "mp": 28,
+     "mp": 34,
      "atk": 136,
      "def": 130,
      "spd": 85,
      "foc": 34
     },
-    "zeroPower": 1241
+    "zeroPower": 1320
    },
    {
     "level": 49,
@@ -28145,22 +28145,22 @@
     },
     "autoStats": {
      "hp": 1150,
-     "mp": 30,
+     "mp": 36,
      "atk": 268,
      "def": 200,
      "spd": 118,
      "foc": 72
     },
-    "autoPower": 1668,
+    "autoPower": 1747,
     "zeroStats": {
      "hp": 777,
-     "mp": 30,
+     "mp": 36,
      "atk": 143,
      "def": 137,
      "spd": 90,
      "foc": 36
     },
-    "zeroPower": 1273
+    "zeroPower": 1353
    },
    {
     "level": 49,
@@ -28175,22 +28175,22 @@
     },
     "autoStats": {
      "hp": 1212,
-     "mp": 32,
+     "mp": 38,
      "atk": 282,
      "def": 210,
      "spd": 125,
      "foc": 76
     },
-    "autoPower": 1722,
+    "autoPower": 1801,
     "zeroStats": {
      "hp": 819,
-     "mp": 32,
+     "mp": 38,
      "atk": 151,
      "def": 145,
      "spd": 95,
      "foc": 38
     },
-    "zeroPower": 1308
+    "zeroPower": 1387
    },
    {
     "level": 49,
@@ -28205,22 +28205,22 @@
     },
     "autoStats": {
      "hp": 1275,
-     "mp": 33,
+     "mp": 40,
      "atk": 297,
      "def": 221,
      "spd": 131,
      "foc": 80
     },
-    "autoPower": 1778,
+    "autoPower": 1857,
     "zeroStats": {
      "hp": 861,
-     "mp": 33,
+     "mp": 40,
      "atk": 159,
      "def": 152,
      "spd": 99,
      "foc": 40
     },
-    "zeroPower": 1341
+    "zeroPower": 1420
    },
    {
     "level": 50,
@@ -28235,22 +28235,22 @@
     },
     "autoStats": {
      "hp": 978,
-     "mp": 25,
+     "mp": 30,
      "atk": 224,
      "def": 167,
      "spd": 101,
      "foc": 60
     },
-    "autoPower": 1508,
+    "autoPower": 1587,
     "zeroStats": {
      "hp": 650,
-     "mp": 25,
+     "mp": 30,
      "atk": 120,
      "def": 115,
      "spd": 75,
      "foc": 30
     },
-    "zeroPower": 1173
+    "zeroPower": 1252
    },
    {
     "level": 50,
@@ -28265,22 +28265,22 @@
     },
     "autoStats": {
      "hp": 1042,
-     "mp": 27,
+     "mp": 32,
      "atk": 239,
      "def": 178,
      "spd": 108,
      "foc": 64
     },
-    "autoPower": 1564,
+    "autoPower": 1643,
     "zeroStats": {
      "hp": 692,
-     "mp": 27,
+     "mp": 32,
      "atk": 128,
      "def": 122,
      "spd": 80,
      "foc": 32
     },
-    "zeroPower": 1207
+    "zeroPower": 1286
    },
    {
     "level": 50,
@@ -28295,22 +28295,22 @@
     },
     "autoStats": {
      "hp": 1105,
-     "mp": 28,
+     "mp": 34,
      "atk": 253,
      "def": 189,
      "spd": 114,
      "foc": 68
     },
-    "autoPower": 1619,
+    "autoPower": 1698,
     "zeroStats": {
      "hp": 734,
-     "mp": 28,
+     "mp": 34,
      "atk": 136,
      "def": 130,
      "spd": 85,
      "foc": 34
     },
-    "zeroPower": 1241
+    "zeroPower": 1320
    },
    {
     "level": 50,
@@ -28325,22 +28325,22 @@
     },
     "autoStats": {
      "hp": 1169,
-     "mp": 30,
+     "mp": 36,
      "atk": 268,
      "def": 200,
      "spd": 121,
      "foc": 72
     },
-    "autoPower": 1675,
+    "autoPower": 1754,
     "zeroStats": {
      "hp": 777,
-     "mp": 30,
+     "mp": 36,
      "atk": 143,
      "def": 137,
      "spd": 90,
      "foc": 36
     },
-    "zeroPower": 1273
+    "zeroPower": 1353
    },
    {
     "level": 50,
@@ -28355,22 +28355,22 @@
     },
     "autoStats": {
      "hp": 1232,
-     "mp": 32,
+     "mp": 38,
      "atk": 282,
      "def": 210,
      "spd": 127,
      "foc": 76
     },
-    "autoPower": 1729,
+    "autoPower": 1808,
     "zeroStats": {
      "hp": 819,
-     "mp": 32,
+     "mp": 38,
      "atk": 151,
      "def": 145,
      "spd": 95,
      "foc": 38
     },
-    "zeroPower": 1308
+    "zeroPower": 1387
    },
    {
     "level": 50,
@@ -28385,27 +28385,27 @@
     },
     "autoStats": {
      "hp": 1296,
-     "mp": 33,
+     "mp": 40,
      "atk": 297,
      "def": 221,
      "spd": 134,
      "foc": 80
     },
-    "autoPower": 1786,
+    "autoPower": 1865,
     "zeroStats": {
      "hp": 861,
-     "mp": 33,
+     "mp": 40,
      "atk": 159,
      "def": 152,
      "spd": 99,
      "foc": 40
     },
-    "zeroPower": 1341
+    "zeroPower": 1420
    }
   ],
   "over": {
    "hp": 650,
-   "mp": 25,
+   "mp": 30,
    "atk": 120,
    "def": 115,
    "spd": 75,
@@ -28414,15 +28414,15 @@
   "deep": {
    "stats": {
     "hp": 747,
-    "mp": 28,
+    "mp": 34,
     "atk": 148,
     "def": 130,
     "spd": 85,
     "foc": 34
    },
-   "power": 1335
+   "power": 1414
   },
-  "basePower": 1173
+  "basePower": 1252
  },
  "naoto-ssr-bd": {
   "rank": "SSR",

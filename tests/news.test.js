@@ -116,11 +116,13 @@ test('お知らせ: その次はセーブのクラウド化(新機能)、声の�
 });
 
 test('お知らせ: おがたのお知らせが先頭', () => {
-  assert.equal(NEWS[0].id, '2026-12-24-op-name');
-  assert.equal(NEWS[0].cat, 'fix');
-  assert.equal(NEWS[1].id, '2026-12-24-ogata-post');
-  assert.equal(NEWS[1].date, '2026-12-24');
-  assert.equal(NEWS[1].cat, 'event');
-  assert.equal(NEWS[2].id, '2026-12-23-opening');
-  assert.equal(NEWS[2].cat, 'feature');
+  assert.equal(NEWS[0].id, '2026-12-24-ogata-up');
+  assert.equal(NEWS[0].cat, 'change');
+  assert.equal(NEWS[1].id, '2026-12-24-op-name');
+  assert.equal(NEWS[1].cat, 'fix');
+  assert.equal(NEWS[2].id, '2026-12-24-ogata-post');
+  assert.equal(NEWS[2].date, '2026-12-24');
+  assert.equal(NEWS[2].cat, 'event');
+  assert.equal(NEWS[3].id, '2026-12-23-opening');
+  assert.equal(NEWS[3].cat, 'feature');
 });

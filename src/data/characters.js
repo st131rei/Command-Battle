@@ -229,10 +229,10 @@ for (const c of REAL) CHARACTERS[c.id] = { ...c, trait2: PERK[c.friend], role: R
 const limited = (evId, variant, role, c) => ({ ...c, id: `${c.id}-${evId}`, variant, limited: evId, trait2: PERK[c.friend], role, voice: `${c.friend}-${evId}` });
 const lottery = odds => ({ name: '年賀くじ', kind: 'lottery', target: 'allyAll', mp: 0, odds });
 const LIMITED = [
-  { ...limited('post', '郵便屋さん', 'attack', char('ogata', 'おがた', 'SSR', b(650, 50, 120, 115, 75, 30), 120, 'redeliver', [
+  { ...limited('post', '郵便屋さん', 'attack', char('ogata', 'おがた', 'SSR', b(650, 60, 120, 115, 75, 30), 120, 'redeliver', [
     atk('郵便バイク', 120, 'enemy', 0, [buff('郵便バイク', 'self', 'atk', 1.2)]),
-    { name: '時間指定便', kind: 'parcel', target: 'enemy', mp: 15, powers: { 1: 150, 2: 200, 3: 300 } },
-    { name: '受取拒否', kind: 'refuse', target: 'enemy', mp: 15, ratio: 0.3 },
+    { name: '時間指定便', kind: 'parcel', target: 'enemy', mp: 15, powers: { 1: 200, 2: 280, 3: 400 } },
+    { name: '受取拒否', kind: 'refuse', target: 'enemy', mp: 15, ratio: 0.5 },
     combo(atk('年賀状、全員分!', 160, 'enemyAll', 0, [lottery([0.1, 0.3, 0.6])]), 'お年玉で全員2等以上', lottery([0.1, 0.9, 0])),
   ])), voice: 'ogata', spec: [
     { h: '荷物が届くタイミング', p: [
@@ -241,7 +241,7 @@ const LIMITED = [
       'かばう・反撃・アンカーは無効。被弾と撃破のゲージは通常どおり増える。宛先が倒れると荷物は消え、おがたが倒れると再配達で残りがすべて届く。',
     ] },
     { h: '受取拒否で返すもの', p: [
-      'このターンに技を使うまでに攻撃で受けた合計の30%。アンカーで最後に動くと45%。防御・乱数・会心は無効。サドンデス・深層の補正・ダメージ軽減はかけ直さない。かばう・反撃は有効。',
+      'このターンに技を使うまでに攻撃で受けた合計の50%。アンカーで最後に動くと75%。防御・乱数・会心は無効。サドンデス・深層の補正・ダメージ軽減はかけ直さない。かばう・反撃は有効。',
       '弱体・回復無効・継続ダメージは残りターンのまま必ず移す。毒無効の敵には毒は移らず消える。食撃で回復するのはおがたになる。',
     ] },
     { h: '年賀くじの確率', p: [
