@@ -55,7 +55,7 @@ export function describeSkill(sk) {
   const t = TARGET_LABEL[sk.target] ?? '';
   let s;
   switch (sk.kind) {
-    case 'stay': s = 'アレンの追撃を1.2倍にする。3回まで重ねがけ可能。この効果はアレンが戦闘不能になるまで永続する'; break;
+    case 'stay': s = 'アレンの追撃を1.5倍にする。3回まで重ねがけ可能。この効果はアレンが戦闘不能になるまで永続する'; break;
     case 'mpDrain': s = t + 'のMPを必ず' + sk.amount + '減らす'; break;
     case 'parcel': s = t + 'に荷物を送る。' + Object.entries(sk.powers).map(([n, power]) => `${n}ターン後は威力${power}`).join('、'); break;
     case 'refuse': s = `${t}にこのターンに受けた攻撃ダメージの${pct(sk.ratio)}を返し、弱体・回復無効・継続ダメージを移す`; break;

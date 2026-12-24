@@ -72,11 +72,11 @@ test('印は独立に期限切れ。付けた攻撃では以前の印だけ追�
   use(0);
   endOfTurn(ctx);
   use(0);
-  assert.deepEqual(b.marks.map(m => m.turns), [1, 2]);
+  assert.deepEqual(b.marks.map(m => m.turns), [4, 5]);
   assert.equal(events('chase').length, 1);
   applySkill(ctx, a, attack, b.id);
   assert.equal(events('chase').length, 3);
-  endOfTurn(ctx);
+  for (let k = 0; k < 4; k++) endOfTurn(ctx);
   assert.equal(b.marks.length, 1);
   endOfTurn(ctx);
   assert.equal(b.marks.length, 0);
@@ -100,7 +100,7 @@ test('まての倍率だけ追撃に乗り、3回で上限', () => {
   use(1);
   use(1);
   use(0, { mult: 1.5 });
-  assert.equal(events('damage').at(-1).amount, calcDamage(a, b, 100, ctx.rng, { mult: 1.44 }).amount);
+  assert.equal(events('damage').at(-1).amount, calcDamage(a, b, 100, ctx.rng, { mult: 2.25 }).amount);
   use(1);
   assert.equal(canUseSkill(a, 1), false);
 });
@@ -120,11 +120,11 @@ test('遠吠えのMP減少は確定、弱体は確率', () => {
   b.mp = 3;
   ctx.rng = () => 0.99;
   use(2);
-  assert.deepEqual(ctx.state.units.slice(1).map(t => t.mp), [0, 8]);
+  assert.deepEqual(ctx.state.units.slice(1).map(t => t.mp), [0, 5]);
   assert.equal(b.mods.length, 0);
   ctx.rng = () => 0;
   use(2);
-  assert.equal(b.mods[0].mult, 0.85);
+  assert.equal(b.mods[0].mult, 0.7);
 });
 
 test('ゴールデンタイムの会心は次の打撃から各敵を追撃', () => {
