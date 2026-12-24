@@ -8,6 +8,28 @@ import { getUnit } from '../src/battle/state.js';
 import { CHARACTERS } from '../src/data/characters.js';
 import { battle } from './helpers.js';
 
+test('状態マークは能力と向きごとに最長ターンと重複数を表示する', () => {
+  assert.deepEqual(iconsOf({ mods: [
+    { stat: 'atk', mult: 1.2, turns: 2 }, { stat: 'atk', mult: .8, turns: 3 },
+    { stat: 'atk', mult: 1.1, turns: 1 }, { stat: 'def', mult: 1.1, turns: 1 },
+    { stat: 'atk', mult: .9, turns: 4 },
+  ] }), [
+    { label: '攻', arrow: '▲2', sub: '×2', cls: 'up' },
+    { label: '攻', arrow: '▼4', sub: '×2', cls: 'down' },
+    { label: '防', arrow: '▲1', sub: '', cls: 'up' },
+  ]);
+});
+
+test('マーキングと残り香は別の丸に数を表示する', () => {
+  const marks = [{ turns: 1 }, { keep: true }, { turns: 3 }];
+  assert.deepEqual(iconsOf({ marks }), [
+    { label: '🐾', arrow: '3', sub: '×2', cls: 'mark' },
+    { label: '🐾', arrow: '香', sub: '×1', cls: 'mark' },
+  ]);
+  assert.deepEqual(iconsOf({ marks, alive: false }), []);
+});
+
+
 // 継続ダメージまわりの調整の説明・記録・演出・CPU(docs/superpowers/specs/2026-12-16-anti-dot-balance-design.md)
 const C = CHARACTERS;
 

@@ -40,12 +40,29 @@ export function badgesOf(unit) {
 const DOT_ICON = { poison: '毒', bruise: '打', shock: '電', devour: '食', burn: '炎' };
 export function iconsOf(unit) {
   if (unit.alive === false) return [];
-  const out = (unit.mods || []).map(m => ({ label: STAT_SHORT[m.stat] || m.stat, arrow: m.mult > 1 ? '▲' : '▼', sub: m.turns ?? '', cls: m.mult > 1 ? 'up' : 'down' }));
+  const groups = new Map();
+  for (const m of unit.mods || []) {
+    const up = m.mult > 1;
+    const key = m.stat + ':' + up;
+    if (!groups.has(key)) groups.set(key, { stat: m.stat, up, turns: '', n: 0 });
+    const group = groups.get(key);
+    group.n++;
+    if (m.turns != null) group.turns = Math.max(group.turns, m.turns);
+  }
+  const out = Array.from(groups.values(), ({ stat, up, turns, n }) => ({
+    label: STAT_SHORT[stat] || stat, arrow: (up ? '▲' : '▼') + turns,
+    sub: n > 1 ? `×${n}` : '', cls: up ? 'up' : 'down',
+  }));
   const count = {};
   for (const d of unit.dots || []) count[d.kind] = (count[d.kind] || 0) + 1;
   for (const [kind, n] of Object.entries(count)) out.push({ label: DOT_ICON[kind] || '毒', arrow: '', sub: n > 1 ? `×${n}` : '', cls: `dot ${kind}` });
   if (unit.healBlock > 0) out.push({ label: '癒', arrow: '✕', sub: unit.healBlock, cls: 'block' });
   if (unit.caffeine > 0) out.push({ label: 'カ', arrow: '', sub: `${unit.caffeine}/${BALANCE.caffeineLimit}`, cls: 'caffeine' });
+  const marks = unit.marks ?? [];
+  const timed = marks.filter(m => !m.keep);
+  const kept = marks.length - timed.length;
+  if (timed.length) out.push({ label: '🐾', arrow: String(Math.max(...timed.map(m => m.turns))), sub: `×${timed.length}`, cls: 'mark' });
+  if (kept) out.push({ label: '🐾', arrow: '香', sub: `×${kept}`, cls: 'mark' });
   return out;
 }
 // 4つまで表示。それより多いときは page(2秒ごとに +1)で4つずつ切り替える

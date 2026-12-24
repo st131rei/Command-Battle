@@ -70,7 +70,6 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     info.append(nm, el('div', 'pick' + (mine ? '' : ' none')), el('div', 'num hp-num'), el('div', 'bar hp'), el('div', 'num mp-num'), el('div', 'bar mp'), el('div', 'bar gauge'));
     for (const b of info.querySelectorAll('.bar')) b.append(el('i'));
     card.append(el('div', 'parcels'), portrait(u, 'face'), info, el('div', 'icons'));
-    card.append(el('span', 'dog-marks'));
     if (u.dog) {
       const dog = el('button', 'allen', '🐕 アレン');
       dog.append(el('i'));
@@ -122,13 +121,6 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
           if (heroId === u.id) heroPic.replaceChildren(portrait(u, 'bust'));
         }
       }
-      const marks = u.marks ?? [];
-      const timed = marks.filter(m => !m.keep);
-      const kept = marks.length - timed.length;
-      c.querySelector('.dog-marks').textContent = [
-        timed.length && `🐾${timed.length} ${Math.max(...timed.map(m => m.turns))}T`,
-        kept && `🐾${kept} 残り香`,
-      ].filter(Boolean).join(' ');
       c.querySelector('.parcels').textContent = u.alive ? (shown.parcels ?? [])
         .filter(p => p.to === u.id).map(p => '📦' + (p.due - shown.turn)).join(' ') : '';
       const w = (v, max) => `${Math.max(0, Math.min(100, (100 * v) / max))}%`;
