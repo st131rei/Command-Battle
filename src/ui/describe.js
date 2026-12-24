@@ -20,6 +20,8 @@ export function skillSummary(sk) {
   const t = TARGET_LABEL[sk.target] ?? '';
   let s;
   switch (sk.kind) {
+    case 'stay': s = 'アレンの追撃×1.2・3回まで'; break;
+    case 'mpDrain': s = t + '・MP−' + sk.amount; break;
     case 'parcel': s = t + '・1〜3ターン後に攻撃'; break;
     case 'refuse': s = t + '・被ダメージの' + pct(sk.ratio) + 'と弱体を返す'; break;
     case 'lottery': s = '味方全体・年賀くじ'; break;
@@ -40,6 +42,10 @@ export function skillSummary(sk) {
     case 'extendDots': s = `${t}・継続ダメージ+${sk.amount}T`; break;
     default: s = t;
   }
+  if (sk.mark) s += '・マーキング';
+  if (sk.markOnCrit) s += '×' + sk.hits + '・会心でマーキング';
+  if (sk.keepsake) s += '・形見ごとに×1.2';
+  if (sk.selfCost) s += '・最大HPの' + pct(sk.selfCost) + 'を失う';
   const extra = [...new Set((sk.also || []).map(alsoLabel).filter(Boolean))];
   return extra.length ? `${s} ${extra.map(x => '+' + x).join(' ')}` : s;
 }
@@ -49,6 +55,8 @@ export function describeSkill(sk) {
   const t = TARGET_LABEL[sk.target] ?? '';
   let s;
   switch (sk.kind) {
+    case 'stay': s = 'アレンの追撃を1.2倍にする。3回まで重なり、最後まで続く'; break;
+    case 'mpDrain': s = t + 'のMPを必ず' + sk.amount + '減らす'; break;
     case 'parcel': s = t + 'に荷物を送る。' + Object.entries(sk.powers).map(([n, power]) => `${n}ターン後は威力${power}`).join('、'); break;
     case 'refuse': s = `${t}にこのターンに受けた攻撃ダメージの${pct(sk.ratio)}を返し、弱体・回復無効・継続ダメージを移す`; break;
     case 'lottery': s = '味方全員が年賀くじを引く。1等は必殺ゲージ満タン、2等は2ターン攻撃1.3倍、3等は最大HPの15%回復'; break;
@@ -58,7 +66,12 @@ export function describeSkill(sk) {
     case 'revive': s = t + 'を最大HPの' + pct(sk.ratio) + 'で蘇生する'; break;
     case 'heal': s = `${t}のHPを最大の${pct(sk.ratio)}回復${sk.cure ? 'し、継続ダメージを治す' : ''}${sk.soften ? 'し、毒・やけどの効果量を半減する(重ねがけ不可)' : ''}`; break;
     case 'buff': s = sk.name === '郵便バイク' ? `${sk.turns}ターン、自分の攻撃を${sk.mult}倍にする` : `${t}の${MOD_LABEL[sk.stat]}を${sk.mult}倍にする(${sk.turns}ターン)`; break;
-    case 'debuff': s = `${t}の${MOD_LABEL[sk.stat]}を${sk.mult}倍にする(${sk.turns}ターン・${sk.sure ? '必ず効く' : chanceNote(sk.chance)})`; break;
+    case 'debuff':
+      if (sk.name === '遠吠え' || sk.name === '咆哮') {
+        s = `${chanceNote(sk.chance)}で${sk.turns}ターン、${t}の${MOD_LABEL[sk.stat]}を${sk.mult}倍にする`;
+        break;
+      }
+      s = `${t}の${MOD_LABEL[sk.stat]}を${sk.mult}倍にする(${sk.turns}ターン・${sk.sure ? '必ず効く' : chanceNote(sk.chance)})`; break;
     case 'poison': {
       const d = BALANCE.dots[sk.dot || 'poison'];
       const extra = sk.dot === 'devour' ? '。与えたぶん自分が回復' : '';
@@ -75,6 +88,10 @@ export function describeSkill(sk) {
     case 'extendDots': s = `${t}の継続ダメージを${sk.amount}ターン長く続かせる`; break;
     default: s = t;
   }
+  if (sk.mark) s += '。' + BALANCE.dog.markTurns + 'ターンのマーキングを付ける';
+  if (sk.markOnCrit) s += 'を' + sk.hits + '回。会心のたびに' + sk.markOnCrit + 'ターンのマーキングを付ける';
+  if (sk.keepsake) s += '。相手の形見1つにつき威力が1.2倍になる';
+  if (sk.selfCost) s += '。攻撃後に最大HPの' + pct(sk.selfCost) + 'を失う。これで倒れることもある';
   const caffeine = sk.caffeine ? [`${BALANCE.caffeineLimit}回使うとカフェイン中毒(自分が${BALANCE.caffeineBlockTurns}ターン回復無効。中毒のあいだに使うと中毒が${BALANCE.caffeineExtend}ターン延びる)`] : [];
   return [s, ...(sk.also || []).map(describeSkill), ...caffeine].join('。');
 }
@@ -84,6 +101,7 @@ export const comboText = sk => (sk?.combo ? `連携ボーナス: ${sk.combo.text
 
 export function traitInfo(trait) {
   switch (trait) {
+    case 'loyalDog': return { name: '忠犬', text: 'アレンが生きていれば一度だけHP30%で復活する' };
     case 'redeliver': return { name: '再配達', text: '倒れたとき、まだ届いていない荷物がその場ですべて届く' };
     case 'reviveOnce': return { name: '一度だけ復活', text: `一度だけ、倒れてもHP${pct(BALANCE.reviveRatio)}で立ち上がる` };
     case 'poisonImmune': return { name: '毒無効', text: '毒にならない' };

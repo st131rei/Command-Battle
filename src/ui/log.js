@@ -50,6 +50,15 @@ export function formatEvent(e, state, mySide) {
   };
   const line = (text, kind) => ({ text, kind });
   switch (e.type) {
+    case 'dogDamage': return line(`${e.crit ? '会心! ' : ''}アレンに ${e.amount} ダメージ`, e.crit ? 'crit' : 'damage');
+    case 'dogHeal': return line(`アレンのHPが ${e.amount} 回復`, 'good');
+    case 'dogFaint': return line(e.follow ? 'アレンがまつむらの後を追った' : 'アレンが倒れた!', 'damage');
+    case 'chase': return line('アレンの追撃!', 'action');
+    case 'mark': return line(`${n(e.unit)}にマーキング 🐾${e.count}`, 'info');
+    case 'stay': return line(`アレンはまて! 追撃強化 ${e.count}回目`, 'good');
+    case 'rage': return line(n(e.unit) + 'が逆鱗モードに突入!', 'action');
+    case 'keepsake': return line(`マーキング${e.count}個がアレンの形見になった`, 'info');
+    case 'selfDamage': return line(`${n(e.unit)}は反動でHPを${e.amount}失った`, 'damage');
     case 'parcel': return line(`${n(e.target)}へ発送！ ${e.delay}ターン後に到着`, 'info');
     case 'deliver': return line(`${n(e.target)}に荷物が届いた！`, 'info');
     case 'refuse': return line(`${n(e.actor)}が${n(e.target)}に${e.amount}ダメージを返した`, 'info');
@@ -80,7 +89,7 @@ export function formatEvent(e, state, mySide) {
       return BALANCE.dots[e.status] ? line(`${n(e.unit)}は${dotName(e.status)}になった`, 'bad') : null;
     case 'healBlocked': return line(`${n(e.unit)}は回復できない`, 'info');
     case 'noEffect': return line('しかし何も起きなかった', 'info');
-    case 'mp': return e.gain ? line(`${n(e.unit)}の MP が回復した`, 'good') : null;
+    case 'mp': return e.drain != null ? line(`${n(e.unit)}のMPが${e.drain}減った`, 'info') : e.gain ? line(`${n(e.unit)}の MP が回復した`, 'good') : null;
     case 'dot': return line(`${n(e.unit)}は${dotName(e.kind)}で ${e.amount} ダメージ`, 'bad');
     case 'cover': return line(`${n(e.guard)}が${n(e.for)}をかばった`, 'info');
     case 'counter': return line(`${n(e.unit)}の反撃!`, 'action');
@@ -89,6 +98,7 @@ export function formatEvent(e, state, mySide) {
     case 'combo': return line(`${e.side === mySide ? '' : '相手の'}連携!`, 'combo');
     case 'comboBonus': return line(`${n(e.unit)}の連携ボーナス: ${e.text}`, 'friendship');
     case 'trait': {
+      if (e.trait === 'loyalDog') return line(`忠犬アレンの力で${n(e.unit)}がHP${e.hp}で復活!`, 'trait');
       if (e.trait === 'transfer') {
         const what = e.removed === 'healBlock' ? '回復無効' : `${STAT_NAMES[e.removed.stat] || e.removed.stat}ダウン`;
         return line(`${n(e.unit)}の特性:乗り換え上手 ${what}を解いた`, 'trait');

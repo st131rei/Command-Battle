@@ -25,6 +25,7 @@ const TRAITS = ['redeliver', 'reviveOnce', 'poisonImmune', 'counterChance', 'reg
 
 // [{ id, title, blocks: [{ h, p: [...] }] }]
 export function rulebook() {
+  const trainer = CHARACTERS['matsumura-ssr-dog'];
   const B = BALANCE, d = B.dots;
   const sud = n => B.suddenFirst + B.suddenStep * n;
   return [
@@ -76,6 +77,7 @@ export function rulebook() {
         '技の追加効果は、かばって受けた相手にかかる。'] },
     ] },
     { id: 'status', title: '状態変化', blocks: [
+      ...(trainer.unreleased ? [] : trainer.spec),
       { h: '強化・弱体', p: ['ステータスを決まったターンの間、何倍かにする。札の上の丸いマークに出る(赤は良い変化、青は悪い変化)。キャラを長押しすると、残りターンなどの詳しい状況が見られる。',
         '同じ種類を重ねると、倍率が掛け算で重なる(重ねがけの上限なし)。それぞれ自分の残りターンで切れる。'] },
       { h: '効きやすさ', p: [`弱体や継続ダメージの技には「効く確率」がある。実際の確率 = 技の確率 + (自分の集中 − 相手の集中) ÷ ${1 / B.statusChanceFocus}。`,

@@ -126,6 +126,32 @@ export function buildTimeline(events, state, mySide, speed = 1) {
     if (e.type === 'counter') lastActor = e.unit;
     switch (e.type) {
       case 'parcel':
+      case 'dogDamage': case 'dogHeal': case 'dogFaint': {
+        const faint = e.type === 'dogFaint';
+        const dog = { ...u(e.owner).dog, hp: faint ? 0 : e.hp };
+        if (faint) dog.alive = false;
+        push(e, BEAT_MS.hit, { patch: [set(e.owner, { dog })], voice: faint ? voice(e.owner, 'allen-faint') : null });
+        break;
+      }
+      case 'mark':
+        push(e, BEAT_MS.info, { patch: [set(e.unit, { marks: [...(u(e.unit).marks ?? []), { owner: e.owner, turns: e.turns }] })] });
+        break;
+      case 'keepsake':
+        push(e, BEAT_MS.info, { patch: work.units.filter(t => t.marks?.some(m => m.owner === e.owner))
+          .map(t => set(t.id, { marks: t.marks.map(m => m.owner === e.owner ? { ...m, keep: true } : m) })) });
+        break;
+      case 'chase':
+        push(e, BEAT_MS.info, { voice: voice(e.owner, 'allen-chase') });
+        break;
+      case 'stay':
+        push(e, BEAT_MS.info, { patch: [set(e.unit, { stay: e.count })] });
+        break;
+      case 'rage':
+        push(e, BEAT_MS.hit, { patch: [set(e.unit, { rage: true })], voice: voice(e.unit, 'rage') });
+        break;
+      case 'selfDamage':
+        push(e, BEAT_MS.hit, { patch: [set(e.unit, { hp: e.hp })], fx: [{ type: 'number', unit: e.unit, amount: e.amount, kind: 'damage' }] });
+        break;
       case 'deliver':
         push(e, BEAT_MS.info, { parcel: e });
         break;
@@ -158,7 +184,8 @@ export function buildTimeline(events, state, mySide, speed = 1) {
           push(e, BEAT_MS.lunge, {
             fx: [{ type: 'lunge', unit: e.actor }],
             patch: e.mp == null ? [] : [set(e.actor, { mp: e.mp })],
-            voice: alt(e.actor, 'attack'),
+            voice: u(e.actor).rage ? voice(e.actor, 'rage-attack')
+              : u(e.actor).dog && e.skillIndex === 2 ? voice(e.actor, 'allen-howl') : alt(e.actor, 'attack'),
           });
         }
         break;
@@ -229,7 +256,8 @@ export function buildTimeline(events, state, mySide, speed = 1) {
         beats.push({ ms: 0, line: null, fx: [], patch: [set(e.unit, { gauge: e.value })], voice: null, se: null, waitVoice: false });
         break;
       case 'mp':   // MP 回復。ターンの終わりの回復は表示だけ更新、技(相乗効果)の回復は1行出す
-        if (e.gain) push(e, BEAT_MS.info, { patch: [set(e.unit, { mp: e.mp })], se: 'se-heal' });
+        if (e.drain != null) push(e, BEAT_MS.info, { patch: [set(e.unit, { mp: e.mp })] });
+        else if (e.gain) push(e, BEAT_MS.info, { patch: [set(e.unit, { mp: e.mp })], se: 'se-heal' });
         else beats.push({ ms: 0, line: null, fx: [], patch: [set(e.unit, { mp: e.mp })], voice: null, se: null, waitVoice: false });
         break;
       case 'comboBonus':

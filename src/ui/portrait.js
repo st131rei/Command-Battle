@@ -7,6 +7,7 @@ const COLORS = ['#c0392b', '#2e86de', '#27ae60', '#8e44ad', '#d35400', '#16a085'
 const DEFAULT_FACE = { x: 55, y: 17 };
 // 顔の中心(画像の幅・高さに対する %)。2026-12-14 絵を見て決めた(全員同じ位置だと顔が外れるキャラがいた)
 const FACES = {
+  'matsumura-ssr-dog': [58, 19],
   'kazuma-sr': [58, 14], 'kazuma-ssr': [59, 15], 'kinpara-sr': [60, 21], 'kinpara-ssr': [53, 23],
   'matsumura-sr': [59, 15], 'matsumura-ssr': [62, 14], 'nakata-sr': [64, 17], 'nakata-ssr': [44, 17],
   'naoto-sr': [59, 21], 'naoto-ssr': [61, 15], 'naoto-ssr-bd': [57, 21], 'ogata-sr': [47, 18], 'ogata-ssr': [50, 19], 'ogata-ssr-post': [56, 17],
@@ -41,7 +42,7 @@ let costumeSource = () => '';
 export const setCostumeSource = fn => { costumeSource = typeof fn === 'function' ? fn : () => ''; };
 
 // 絵の場所: バトルの札(side がある)はそのユニットのコスチューム、メニューの画面は自分が使っているコスチューム、無ければ元の絵
-export const portraitSrc = unit => (unit.side ? costumeImg(unit.costume, unit.charId) : costumeSource(unit.charId)) || `assets/chars/${unit.charId}.jpg`;
+export const portraitSrc = unit => unit.rage ? 'assets/chars/matsumura-ssr-dog-rage.jpg' : (unit.side ? costumeImg(unit.costume, unit.charId) : costumeSource(unit.charId)) || `assets/chars/${unit.charId}.jpg`;
 
 export function portrait(unit, mode = 'bust') {
   const box = document.createElement('div');

@@ -346,3 +346,16 @@ button[aria-busy=true]::after {
 .post-delay button { width: 4.2cqw; height: 8cqh; font-size: 2cqw; }
 .parcels:empty { display: none; }
 .parcels { position: absolute; top: 0; left: 0; z-index: 3; background: #101526eb; color: #ffd24a; font-weight: 900; font-size: 1.6cqw; border-radius: .5cqw; padding: 0 .4cqw; pointer-events: none; }
+
+.unit .allen, .unit .dog-marks {
+  position: absolute; z-index: 5; left: .5cqw; border-radius: .6cqw;
+  background: #172038f5; color: white; font-size: max(9px, 1.22cqw); font-weight: 800;
+  white-space: nowrap; line-height: 1.4; padding: .15cqw .3cqw;
+}
+.unit .allen { bottom: .5cqw; width: 36%; border: 1px solid #bed6ff; overflow: hidden; }
+.unit .allen:disabled { opacity: 1 !important; pointer-events: none; }
+.unit .allen:enabled { outline: .3cqw solid #ffe279; background: #714215; min-height: 6.5cqh; }
+.unit .allen.fallen { filter: grayscale(1); color: #aaa; }
+.unit .allen i { display: block; height: .55cqw; background: #66efa1; transform-origin: left; }
+.unit .dog-marks { top: -1.45cqw; color: #fff; background: #704219; pointer-events: none; }
+.unit .dog-marks:empty { display: none; }

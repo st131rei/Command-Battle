@@ -3,6 +3,7 @@ import { detailTabs } from './char-detail.js';
 import { getUnit, skillsOf } from '../battle/state.js';
 import { voiceOf } from '../data/characters.js';
 import { smallActive } from '../battle/commands.js';
+import { dogId, dogOwner } from '../battle/dog.js';
 import { buildTimeline, iconsOf, iconPage, scheduleBeat } from './timeline.js';
 import { portrait } from './portrait.js';
 import { BALANCE } from '../data/balance.js';
@@ -69,6 +70,14 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     info.append(nm, el('div', 'pick' + (mine ? '' : ' none')), el('div', 'num hp-num'), el('div', 'bar hp'), el('div', 'num mp-num'), el('div', 'bar mp'), el('div', 'bar gauge'));
     for (const b of info.querySelectorAll('.bar')) b.append(el('i'));
     card.append(el('div', 'parcels'), portrait(u, 'face'), info, el('div', 'icons'));
+    card.append(el('span', 'dog-marks'));
+    if (u.dog) {
+      const dog = el('button', 'allen', '🐕 アレン');
+      dog.append(el('i'));
+      dog.addEventListener('pointerdown', e => e.stopPropagation());
+      dog.addEventListener('click', e => { e.stopPropagation(); onTap(dogId(u)); });
+      card.append(dog);
+    }
     bindPress(card, () => onTap(u.id), () => showDetail(u.id));
     (mine ? allies : enemies).append(card);
     cards[u.id] = card;
@@ -92,7 +101,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   }
 
   // ---- 描画 ----
-  const unitName = id => getUnit(shown, id)?.name ?? '?';
+  const unitName = id => dogOwner(shown, id) ? 'アレン' : getUnit(shown, id)?.name ?? '?';
 
   function drawUnits() {
     const cur = phase === 'pick' ? currentUnit(picker) : null;
@@ -101,6 +110,25 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     const beckon = !!cur && !!parcelSkillOf(shown, picker, cur);   // 時間指定便: ターン数のあとに敵を選ぶとわかるよう、選べる札を光らせる
     for (const u of shown.units) {
       const c = cards[u.id];
+      if (u.dog) {
+        const dog = c.querySelector('.allen');
+        dog.disabled = !targets.includes(dogId(u));
+        dog.classList.toggle('fallen', !u.dog.alive);
+        dog.querySelector('i').style.transform = `scaleX(${u.dog.hp / u.dog.max})`;
+        dog.title = `アレン HP ${u.dog.hp}/${u.dog.max}`;
+        if (u.rage && !c.classList.contains('rage')) {
+          c.classList.add('rage');
+          c.querySelector('.portrait').replaceWith(portrait(u, 'face'));
+          if (heroId === u.id) heroPic.replaceChildren(portrait(u, 'bust'));
+        }
+      }
+      const marks = u.marks ?? [];
+      const timed = marks.filter(m => !m.keep);
+      const kept = marks.length - timed.length;
+      c.querySelector('.dog-marks').textContent = [
+        timed.length && `🐾${timed.length} ${Math.max(...timed.map(m => m.turns))}T`,
+        kept && `🐾${kept} 形見`,
+      ].filter(Boolean).join(' ');
       c.querySelector('.parcels').textContent = u.alive ? (shown.parcels ?? [])
         .filter(p => p.to === u.id).map(p => '📦' + (p.due - shown.turn)).join(' ') : '';
       const w = (v, max) => `${Math.max(0, Math.min(100, (100 * v) / max))}%`;

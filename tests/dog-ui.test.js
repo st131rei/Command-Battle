@@ -1,0 +1,38 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { battle } from './helpers.js';
+import { CHARACTERS } from '../src/data/characters.js';
+import { describeSkill } from '../src/ui/describe.js';
+import { specLines } from '../src/ui/spec-lines.js';
+import { createPicker, chooseSkill, targetOptions, tapUnit } from '../src/ui/picker.js';
+import { formatEvent } from '../src/ui/log.js';
+import { buildTimeline } from '../src/ui/timeline.js';
+
+const charId = 'matsumura-ssr-dog';
+const state = () => battle([{}], [{}, { charId }]);
+test('アレンと逆鱗の技の説明', () => {
+  const c = CHARACTERS[charId];
+  assert.match(describeSkill(c.skills[1]), /アレン.*追撃/);
+  assert.match(describeSkill(c.skills[2]), /MP.*7/);
+  assert.doesNotMatch(describeSkill(c.skills[2]), /[（(]/);
+  assert.match(describeSkill(c.rageSkills[3]), /最大HP.*20%/);
+});
+test('仕様に逆鱗の4技', () => {
+  for (const sk of CHARACTERS[charId].rageSkills) assert.ok(specLines(charId).some(r => r.h === sk.name));
+});
+test('単体攻撃で生存中のアレンを選べる', () => {
+  const s = state(), p = chooseSkill(s, createPicker(s, 'A'), 0);
+  assert.equal(tapUnit(s, p, 'B1:dog').picks.A0.target, 'B1:dog');
+  s.units.at(-1).dog.alive = false;
+  assert.ok(!targetOptions(s, p).includes('B1:dog'));
+});
+test('アレンのログと声', () => {
+  const owner = 'B1';
+  const events = [{ type: 'action', actor: owner, skillIndex: 2, name: '遠吠え' },
+    { type: 'chase', owner }, { type: 'dogFaint', owner }, { type: 'rage', unit: owner },
+    { type: 'action', actor: owner, skillIndex: 0, name: '怒りの掌底' }];
+  assert.equal(formatEvent(events[1], state(), 'A').text, 'アレンの追撃!');
+  assert.match(formatEvent(events[2], state(), 'A').text, /アレンが倒れた/);
+  assert.deepEqual(buildTimeline(events, state(), 'A').map(b => b.voice?.cue),
+    ['allen-howl', 'allen-chase', 'allen-faint', 'rage', 'rage-attack']);
+});

@@ -3,7 +3,7 @@ import { describeSkill, TARGET_LABEL } from './describe.js';
 
 export function specLines(charId) {
   const c = CHARACTERS[charId];
-  const rows = c.skills.map((sk, i) => {
+  const rows = skills => skills.map((sk, i) => {
     const cost = i === 3 ? '必殺ゲージ ' + c.gaugeMax : 'MP ' + sk.mp;
     const p = [[TARGET_LABEL[sk.target], sk.power && '威力 ' + sk.power, cost].filter(Boolean).join(' ・ ')];
     const { also, ...main } = sk;
@@ -16,5 +16,7 @@ export function specLines(charId) {
     }
     return { h: sk.name, p };
   });
-  return rows.concat(c.spec ?? []);
+  const normal = rows(c.skills);
+  if (c.rageSkills) normal.push({ h: '逆鱗モードの技', p: ['アレンが倒れると次の4つに切り替わる。'] }, ...rows(c.rageSkills));
+  return normal.concat(c.spec ?? []);
 }

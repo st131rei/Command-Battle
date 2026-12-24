@@ -1,3 +1,4 @@
+import { canTargetDog, dogAlive, dogId } from '../battle/dog.js';
 import { getUnit, downAllies, aliveUnits, enemySide, skillsOf, canUseSkill } from '../battle/state.js';
 import { smallActive } from '../battle/commands.js';
 
@@ -86,7 +87,7 @@ export function skillOptions(state, p) {
 
 const needsTarget = skill => skill.target === 'enemy' || skill.target === 'ally' || skill.target === 'allyDown';
 const kindOf = skill => (skill.target === 'enemy' ? 'enemy' : 'ally');
-const candidates = (state, side, skill) => (skill.target === 'allyDown' ? downAllies(state, side) : aliveUnits(state, skill.target === 'enemy' ? enemySide(side) : side)).map(u => u.id);
+const candidates = (state, side, skill) => (skill.target === 'allyDown' ? downAllies(state, side) : aliveUnits(state, skill.target === 'enemy' ? enemySide(side) : side)).flatMap(u => canTargetDog(skill) && dogAlive(u) ? [u.id, dogId(u)] : [u.id]);
 
 // 次に選ぶキャラ: 順番どおり次のキャラ(選び済みでも)。最後のキャラの後は先頭からの未選択、全員済みなら order.length
 function nextIndex(order, picks, from) {
