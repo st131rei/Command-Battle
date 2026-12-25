@@ -1,6 +1,6 @@
 // 調整用の数値。遊んでみて直すときはここだけ触る
 export const BALANCE = {
-  dog: { hpRatio: 0.6, chasePower: 100, stayMult: 1.3, stayMax: 3, rageStat: 1.5, keepsakeMult: 1.2, rageTake: 0.4, markTurns: 5, fetchPower: 100 },
+  dog: { hpRatio: 0.6, chasePower: 80, stayMult: 1.3, stayMax: 3, rageStat: 1.5, keepsakeMult: 1.2, rageTake: 0.4, markTurns: 3, fetchPower: 100 },
   damageScale: 0.5,          // 生ダメージ = power/100 × atk × 100/(100+def) × damageScale
   varianceMin: 0.9,          // 乱数幅 0.9〜1.0
   critMultiplier: 1.5,

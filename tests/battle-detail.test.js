@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { battle } from './helpers.js';
 import { stateLines, allenStats, applyParcelBeat } from '../src/ui/battle-detail.js';
+import { statLines } from '../src/ui/describe.js';
 
 const first = s => s.units[0];
 
@@ -40,6 +41,16 @@ test('詳細のアレン: まての数だけ攻撃が上がる', () => {
   assert.equal(up.atk, Math.round(base.atk * 1.69));
   u.dog.alive = false;
   assert.deepEqual(allenStats(u).states, ['戦闘不能']);
+});
+
+test('詳細のアレン: ステータスを全部出す(攻撃・防御・速さ・集中は持ち主と同じ、攻撃だけまての倍率)', () => {
+  const s = battle([{ charId: 'matsumura-ssr-dog' }]), u = first(s);
+  u.stay = 1;
+  const { lines } = allenStats(u);
+  assert.deepEqual(lines.map(l => l.label), ['攻撃', '防御', '速さ', '集中']);
+  const own = Object.fromEntries(statLines(u).map(l => [l.key, l.now]));
+  assert.equal(lines[0].now, Math.round(own.atk * 1.3));
+  assert.deepEqual(lines.slice(1).map(l => l.now), [own.def, own.spd, own.foc]);
 });
 
 test('荷物の表示: 出すと増え、届くと消え、宛先が倒れると全部消える', () => {

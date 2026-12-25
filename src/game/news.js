@@ -5,6 +5,11 @@ export const NEWS_CATS = { feature: '新機能', event: '開催情報', fix: '�
 export const newsOf = (news, cat) => (cat === 'all' ? news : news.filter(n => n.cat === cat));
 
 export const NEWS = [
+  { id: '2026-12-26-matsumura-mark', date: '2026-12-26', cat: 'change', title: 'まつむら〈ドッグトレーナー〉のマーキングと追撃を変えました', body: [
+    'マーキングが続くターン: 5→3。',
+    'アレンの追撃の威力: 100→80。',
+    'バトルの詳細のアレンのページに、攻撃・防御・速さ・集中をすべて出すようにしました。',
+  ] },
   { id: '2026-12-25-layout', date: '2026-12-25', cat: 'fix', title: '画面の表示のずれを直しました', body: [
     'バトルの入口で、合計戦闘力の数字だけが次の行に落ちていたのを直しました。',
     '小さい画面で、フレンド一覧の状態の字がボタンに重なっていたのと、ホームのセリフが右の札に重なっていたのを直しました。',

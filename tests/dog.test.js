@@ -74,11 +74,11 @@ test('印は独立に期限切れ。付けた攻撃では以前の印だけ追�
   use(0);
   endOfTurn(ctx);
   use(0);
-  assert.deepEqual(b.marks.map(m => m.turns), [4, 5]);
+  assert.deepEqual(b.marks.map(m => m.turns), [2, 3]);   // マーキングは3ターン(2026-12-26)
   assert.equal(events('chase').length, 1);
   applySkill(ctx, a, attack, b.id);
   assert.equal(events('chase').length, 3);
-  for (let k = 0; k < 4; k++) endOfTurn(ctx);
+  for (let k = 0; k < 2; k++) endOfTurn(ctx);
   assert.equal(b.marks.length, 1);
   endOfTurn(ctx);
   assert.equal(b.marks.length, 0);
@@ -98,10 +98,10 @@ test('追加・反撃・再攻撃・追撃・かばう・相手の印では追�
 
 test('まての倍率だけ追撃に乗り、3回で上限', () => {
   const { a, b, ctx, use, events } = setup();
-  use(0);
   for (let k = 0; k < 2; k++) { use(1); endOfTurn(ctx); endOfTurn(ctx); }
+  use(0);   // マーキングは3ターンなので、まてのあとに付ける
   use(0, { mult: 1.5 });
-  assert.equal(events('damage').at(-1).amount, calcDamage(a, b, 100, ctx.rng, { mult: 1.69 }).amount);
+  assert.equal(events('damage').at(-1).amount, calcDamage(a, b, 80, ctx.rng, { mult: 1.69 }).amount);   // 追撃は威力80(2026-12-26)
 });
 
 test('まての次のターンだけ技2が取ってこい!、3回重ねたら取ってこい!だけ', () => {
@@ -119,7 +119,7 @@ test('まての次のターンだけ技2が取ってこい!、3回重ねたら�
   assert.equal(skillsOf(a)[1].mp, 20);
 });
 
-test('取ってこい!: まつむら150とアレン100(まての倍率)の2ヒット、5ターンのマーキング', () => {
+test('取ってこい!: まつむら150とアレン100(まての倍率)の2ヒット、3ターンのマーキング', () => {
   const { a, b, ctx, use, events } = setup();
   use(1); endOfTurn(ctx);
   ctx.events.length = 0;
@@ -130,7 +130,7 @@ test('取ってこい!: まつむら150とアレン100(まての倍率)の2ヒ�
   assert.equal(events('fetch').length, 1);
   assert.equal(dmg[1].amount, calcDamage(a, b, 100, ctx.rng, { mult: 1.3 }).amount);
   assert.equal(events('chase').length, 0);
-  assert.deepEqual(b.marks.map(m => m.turns), [5]);
+  assert.deepEqual(b.marks.map(m => m.turns), [3]);
 });
 
 test('追撃で倒したら中断し、持ち主に撃破ゲージ', () => {

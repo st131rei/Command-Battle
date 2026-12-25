@@ -32,8 +32,11 @@ export function stateLines(u) {
 // アレンの攻撃(持ち主の今の攻撃 × まての倍率)と状態
 export function allenStats(u) {
   const mult = Math.round(BALANCE.dog.stayMult ** (u.stay || 0) * 100) / 100;
-  const atk = Math.round(statLines(u).find(l => l.key === 'atk').now * mult);
-  return { atk, mult, states: [u.dog.alive ? `まて ${u.stay || 0}/${BALANCE.dog.stayMax}` : '戦闘不能'] };
+  const own = statLines(u);
+  const atk = Math.round(own.find(l => l.key === 'atk').now * mult);
+  // ステータスを全部出す(2026-12-26 ユーザー指示)。アレンは持ち主の防御・速さ・集中で戦う
+  const lines = own.map(l => ({ key: l.key, label: l.label, now: l.key === 'atk' ? atk : l.now }));
+  return { atk, mult, lines, states: [u.dog.alive ? `まて ${u.stay || 0}/${BALANCE.dog.stayMax}` : '戦闘不能'] };
 }
 
 // 再生中の荷物の表示(エンジンと同じ動き)。届けた荷物を消し、宛先が倒れたらその宛先の荷物も消す
@@ -111,10 +114,13 @@ function allenNodes(u, mySide, flip) {
   const head = el('div', 'd-head'), who = el('div', 'd-who');
   who.append(nameBox(u, mySide, 'アレン'), bar('HP', 'hp', u.dog.hp, u.dog.max));
   head.append(portrait(u, 'face', { face: 'allen', src: `assets/chars/${u.charId}.jpg` }), who, flip);
-  const { atk, mult, states } = allenStats(u);
+  const { mult, lines, states } = allenStats(u);
   const stats = el('div', 'd-stats');
-  const r = el('div', 'd-stat' + (mult > 1 ? ' up' : ''));
-  r.append(el('span', 'k', '攻撃'), el('b', null, String(atk)), el('small', null, mult > 1 ? `(${u.name}の攻撃 ×${mult})` : ''));
-  stats.append(r);
+  for (const l of lines) {
+    const up = l.key === 'atk' && mult > 1;
+    const r = el('div', 'd-stat' + (up ? ' up' : ''));
+    r.append(el('span', 'k', l.label), el('b', null, String(l.now)), el('small', null, up ? `(まて ×${mult})` : ''));
+    stats.append(r);
+  }
   return [head, sec('ステータス', stats), sec('状態', ...rows(states))];
 }
