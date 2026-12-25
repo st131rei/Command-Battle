@@ -86,6 +86,17 @@ test('スモールの2回目に選んだかばう(なかた SSR)も誰よりも�
   assert.equal(r.events.filter(e => e.type === 'damage' && e.target === 'A0').length, 3);
 });
 
+test('スモールの1回目にかばう(なかた SSR)を選んでも、2回目は自分の番に動く(2026-12-26 不具合)', () => {
+  const s = battle([{ charId: 'nakata-ssr', stats: { spd: 1, hp: 99999 } }, tough, tough], [{ stats: { spd: 999 } }, {}, {}]);
+  const r = resolveTurn(s, { A0: { skill: 1, second: { skill: 0, target: 'B1' } }, A1: { skill: 0, target: 'B1' }, A2: { skill: 0, target: 'B1' }, B0: { skill: 0, target: 'A1' }, B1: { skill: 0, target: 'A1' }, B2: { skill: 0, target: 'A1' } }, mid);
+  const acts = r.events.filter(e => e.type === 'action');
+  assert.equal(acts[0].actor, 'A0');
+  assert.equal(acts[0].name, 'かばう');
+  assert.equal(acts[1].actor, 'B0');   // 2回目のタックルは先に動かない
+  assert.equal(acts.at(-1).actor, 'A0');   // 素早さ1なので最後
+  assert.equal(acts.at(-1).name, 'ショルダータックル');
+});
+
 test('カフェインチャージ: 選んだ敵をやけど3ターン(必ず)、味方全体の攻撃1.2倍', () => {
   const s = battle([{ charId: 'nakata-ssr' }, {}, {}], [{ stats: { foc: 999 } }, {}, {}]);
   applySkill(ctxOf(s, () => 0.99), getUnit(s, 'A0'), CHARACTERS['nakata-ssr'].skills[2], 'B0');

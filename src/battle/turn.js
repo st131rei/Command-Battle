@@ -153,7 +153,7 @@ function announceLate(ctx) {
   }
 }
 
-// 動く順の並べ替え。order は actionOrder の結果。{ steps: [{ id, onlySecond? }], earlySecond: 2回目だけ最初に動くキャラ }
+// 動く順の並べ替え。order は actionOrder の結果。{ steps: [{ id, onlySecond? }], earlySecond: 2回目だけ最初に動くキャラ, lateSecond: 1回目だけ最初に動くキャラ }
 // スモールの2回目に「誰よりも先に動く」技(かばう SSR)を選んだら、2回目だけ最初に動く(1回目は自分の番)
 // 動く順: 最初に動く組(1回目が最初に動く技のキャラと、2回目だけ最初に動くキャラを素早さ順)→ 残りの順番
 function actionSteps(state, norm, order) {
@@ -163,8 +163,18 @@ function actionSteps(state, norm, order) {
     .map((id, i) => ({ id, i, spd: effectiveStat(getUnit(state, id), 'spd') }))
     .sort((a, b) => b.spd - a.spd || a.i - b.i)
     .map(({ id }) => ({ id, onlySecond: earlySecond.has(id) }));
-  const steps = [...front, ...order.filter(id => !firstOf(id, norm[id])).map(id => ({ id }))];
-  return { steps, earlySecond };
+  // 1回目が最初に動く技(かばう)で、2回目がふつうの技なら、2回目は自分の番に動く(2026-12-26 不具合: 2回目も最初に動いていた)
+  const lateSecond = new Set(order.filter(id => norm[id].second && firstOf(id, norm[id]) && !firstOf(id, norm[id].second)));
+  // order ではかばうで先頭にいるので、2回目は素早さの順の位置に入れ直す(最後に動く組より前)
+  const rest = order.filter(id => !firstOf(id, norm[id])).map(id => ({ id }));
+  const spd = id => effectiveStat(getUnit(state, id), 'spd');
+  const lastBand = id => { const c = norm[id]; return !!c.anchor || !!skillsOf(getUnit(state, id))[c.skill]?.last; };
+  for (const id of lateSecond) {
+    const at = rest.findIndex(r => lastBand(r.id) || spd(r.id) < spd(id));
+    rest.splice(at < 0 ? rest.length : at, 0, { id, onlySecond: true });
+  }
+  const steps = [...front, ...rest];
+  return { steps, earlySecond, lateSecond };
 }
 
 export function resolveTurn(input, commands, rng) {
@@ -193,7 +203,7 @@ export function resolveTurn(input, commands, rng) {
     if (cmd.skill === 3) fireSpecial(ctx, id, cmd, fired, count, extraMult);
     else act(ctx, id, cmd, extraMult === 1 ? {} : { mult: extraMult });
   };
-  const { steps, earlySecond } = actionSteps(state, norm, order);
+  const { steps, earlySecond, lateSecond } = actionSteps(state, norm, order);
   turnLoop:
   for (const { id, onlySecond } of steps) {
     const u = getUnit(state, id);
@@ -220,7 +230,7 @@ export function resolveTurn(input, commands, rng) {
         if (checkWinner(ctx)) break;
       }
     }
-    if (c.second && u.alive && !earlySecond.has(id)) {
+    if (c.second && u.alive && !earlySecond.has(id) && !lateSecond.has(id)) {
       announceTrait(ctx, u, 'small');
       runCmd(id, c.second);
       if (checkWinner(ctx)) break;
