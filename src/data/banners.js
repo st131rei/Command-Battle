@@ -8,5 +8,6 @@ export const SPECIAL_BANNERS = [{
   start: jst(2026, 12, 24), end: jst(2027, 1, 1),
 }, {
   id: 'pu-matsumura', name: 'まつむらピックアップガチャ', pickup: 'matsumura-ssr-dog',
+  ssrRate: 0.02,   // SSR 2%、その半分(1%)がまつむら(2026-12-25 ユーザー指示)
   start: jst(2026, 12, 24), end: jst(2027, 1, 1),
 }];

@@ -71,3 +71,14 @@ test('クラウドの自動採用と選択で受取印と演出の印を保ち�
     assert.equal(adopted.awakenStones[id], undefined);
   }
 });
+
+test('まつむら〈ドッグトレーナー〉を全員に配る(12/25 から、一度だけ)', () => {
+  const start = Date.parse('2026-12-25T00:00:00+09:00');
+  const id = 'dog-matsumura-2026';
+  const s0 = newSave();
+  assert.equal(pendingGifts(s0, start - 1).some(g => g.id === id), false);
+  assert.ok(pendingGifts(s0, start).some(g => g.id === id));
+  const { save } = claimGifts(s0, [id], start);
+  assert.deepEqual(save.roster['matsumura-ssr-dog'], newOwned());
+  assert.deepEqual(claimGifts(save, [id], start + 1).received, []);
+});

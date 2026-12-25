@@ -65,7 +65,7 @@ function showRates(b) {
     body.replaceChildren(el('div', 'gd-h', 'ガチャ概要'), ...lines.map(t => el('p', 'gd-p', '・' + t)));
   };
   const rates = () => {
-    const t = rateTable(b.pickup, b.srPickup, b.srShare);
+    const t = rateTable(b.pickup, b.srPickup, b.srShare, b.ssrRate);
     const head = (title, x) => {
       const d = el('div', 'gd-sum');
       d.append(el('span', null, `SSR ${pct(x.SSR)}`), el('span', null, `SR ${pct(x.SR)}`), ...(x.candy ? [el('span', null, `飴 ${pct(x.candy)}`)] : []));
@@ -164,7 +164,7 @@ export function openGacha({ getSave, setSave, audio, canEdit = () => true, goTea
     const before = cur.pickup;
     drawBanner();
     if (cur.pickup !== before) { closeResults(); toast('ガチャが入れ替わりました。確かめてから、もう一度押してください'); return; }   // 切り替わった: 新しいガチャを見てから引き直してもらう
-    const r = pull(getSave(), times, Math.random, { pickup: cur.pickup, srPickup: cur.srPickup, srShare: cur.srShare });
+    const r = pull(getSave(), times, Math.random, { pickup: cur.pickup, srPickup: cur.srPickup, srShare: cur.srShare, ssrRate: cur.ssrRate });
     if (!r.results) return;
     // 限定ガチャはイベントのミッション(限定ガチャを引く)に数える
     const ev = cur.ev ? eventOf(cur.ev) : null;

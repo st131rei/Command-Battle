@@ -163,3 +163,19 @@ test('提供割合: 10回引くはウルスラパックの分を含める', () =
     assert.ok(Math.abs(x.chars.reduce((a, c) => a + c.rate, 0) - x.SSR - x.SR) < 1e-9);
   }
 });
+
+// まつむらピックアップは SSR 2%、その半分がまつむら(2026-12-25 ユーザー指示)
+import { SPECIAL_BANNERS } from '../src/data/banners.js';
+test('まつむらピックアップガチャ: SSR 2%、まつむら 1%', () => {
+  const b = SPECIAL_BANNERS.find(x => x.id === 'pu-matsumura');
+  assert.equal(b.ssrRate, 0.02);
+  const t = rateTable(b.pickup, null, 0, b.ssrRate).normal;
+  assert.ok(Math.abs(t.SSR - 2) < 1e-9);
+  assert.ok(Math.abs(t.chars.find(c => c.id === 'matsumura-ssr-dog').rate - 1) < 1e-9);
+  assert.ok(Math.abs(t.chars.filter(c => CHARACTERS[c.id].rank === 'SSR').reduce((a, c) => a + c.rate, 0) - 2) < 1e-9);
+  // 0.025 は 3% なら SSR だが、2% では SSR でない
+  const seq = [0.025, 0.5]; let i = 0;
+  assert.notEqual(rollOne(() => seq[i++], { pickup: b.pickup, ssrRate: b.ssrRate }).charId, 'matsumura-ssr-dog');
+  i = 0; const s2 = [0.019, 0.1];
+  assert.equal(rollOne(() => s2[i++], { pickup: b.pickup, ssrRate: b.ssrRate }).charId, 'matsumura-ssr-dog');
+});

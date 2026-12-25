@@ -18,4 +18,13 @@ export const GIFTS = [
     },
     text: 'おがた SSR〈郵便屋さん〉をお届けします!',
   },
+  {
+    id: 'dog-matsumura-2026', char: 'matsumura-ssr-dog', title: 'まつむらとアレンがやって来た',
+    start: jst(2026, 12, 25),
+    celebrate: {
+      title: 'まつむらとアレンがやって来た!',
+      after: 'まつむらSSR【ドッグトレーナー】を獲得しました！プレゼントBOXをご確認ください。',
+    },
+    text: 'まつむら SSR〈ドッグトレーナー〉と相棒のアレンをプレゼント！',
+  },
 ];

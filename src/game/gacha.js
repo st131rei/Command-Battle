@@ -44,9 +44,10 @@ function regularBanners(now) {
 
 // 1回分。opts.pickup: ピックアップの SSR / opts.sure: SR 以上確定(10回引くの10回目)
 // opts.srPickup・srShare: SR が出たとき srShare の割合でこの SR(限定ガチャ)。限定キャラは恒常の一覧に無いので、外れたら恒常から
-export function rollOne(rng, { pickup = null, sure = false, srPickup = null, srShare = 0, ssr = false } = {}) {
+// opts.ssrRate: このガチャの SSR の確率(無ければ RATES.SSR。まつむらピックアップは 2%。2026-12-25)
+export function rollOne(rng, { pickup = null, sure = false, srPickup = null, srShare = 0, ssr = false, ssrRate = RATES.SSR } = {}) {
   const r = rng();
-  const rank = ssr ? 'SSR' : sure ? (r < RATES.SSR ? 'SSR' : 'SR') : r < RATES.SSR ? 'SSR' : r < RATES.SSR + RATES.SR ? 'SR' : null;
+  const rank = ssr ? 'SSR' : sure ? (r < ssrRate ? 'SSR' : 'SR') : r < ssrRate ? 'SSR' : r < ssrRate + RATES.SR ? 'SR' : null;
   if (!rank) return { kind: 'candy', count: 1 + Math.min(9, Math.floor(rng() * 10)) };
   let ids = ofRank(rank);
   const ok = id => !!id && Object.hasOwn(CHARACTERS, id) && !CHARACTERS[id].hidden;   // 知らない・隠しのキャラは出さない
@@ -62,17 +63,17 @@ export function rollOne(rng, { pickup = null, sure = false, srPickup = null, srS
 
 // 提供割合(%)。normal は1回引く、ten は10回引くの1〜9回目、tenth は10回引くの10回目
 // 10回引くは PACK_RATE でウルスラパック(すべて SSR)になるので、その分を混ぜた割合にする(2026-12-23)
-export function rateTable(pickup = null, srPickup = null, srShare = 0) {
+export function rateTable(pickup = null, srPickup = null, srShare = 0, ssrRate = RATES.SSR) {
   const table = sure => {
     // 限定のピックアップは恒常の一覧に無いので先頭に足す
     const ssr = pickup && !ofRank('SSR').includes(pickup) ? [pickup, ...ofRank('SSR')] : ofRank('SSR');
     const sr = srPickup ? [srPickup, ...ofRank('SR')] : ofRank('SR');
-    const pSSR = RATES.SSR, pSR = sure ? 1 - RATES.SSR : RATES.SR;
-    const ssrRate = id => (pickup ? (id === pickup ? pSSR * PICKUP_SHARE : pSSR * (1 - PICKUP_SHARE) / (ssr.length - 1)) : pSSR / ssr.length);
+    const pSSR = ssrRate, pSR = sure ? 1 - ssrRate : RATES.SR;
+    const ssrOf = id => (pickup ? (id === pickup ? pSSR * PICKUP_SHARE : pSSR * (1 - PICKUP_SHARE) / (ssr.length - 1)) : pSSR / ssr.length);
     const srRate = id => (srPickup ? (id === srPickup ? pSR * srShare : pSR * (1 - srShare) / (sr.length - 1)) : pSR / sr.length);
     return {
       SSR: pSSR * 100, SR: pSR * 100, candy: sure ? 0 : (1 - pSSR - pSR) * 100,
-      chars: [...ssr.map(id => ({ id, rate: ssrRate(id) * 100 })), ...sr.map(id => ({ id, rate: srRate(id) * 100 }))],
+      chars: [...ssr.map(id => ({ id, rate: ssrOf(id) * 100 })), ...sr.map(id => ({ id, rate: srRate(id) * 100 }))],
     };
   };
   // ウルスラパックの分を混ぜる: SSR のキャラは SSR の中の割合で PACK_RATE ぶん上がる
@@ -87,7 +88,7 @@ export function rateTable(pickup = null, srPickup = null, srShare = 0) {
   return { normal, ten: withPack(normal), tenth: withPack(table(true)) };
 }
 
-export function pull(save, times, rng, { pickup = null, srPickup = null, srShare = 0 } = {}) {
+export function pull(save, times, rng, { pickup = null, srPickup = null, srShare = 0, ssrRate = RATES.SSR } = {}) {
   if (times !== 1 && times !== 10) return { save, results: null, error: 'times' };
   if (save.stones < times * PULL_COST) return { save, results: null, error: 'stones' };
   const roster = { ...save.roster };
@@ -96,7 +97,7 @@ export function pull(save, times, rng, { pickup = null, srPickup = null, srShare
   const results = [];
   const pack = times === 10 && rng() < PACK_RATE;   // ウルスラパック: 10枚すべて SSR(ピックアップの割合はふだんどおり)
   for (let i = 0; i < times; i++) {
-    const r = rollOne(rng, { pickup, srPickup, srShare, sure: times === 10 && i === 9, ssr: pack });   // 10回引くの10回目は SR 以上確定
+    const r = rollOne(rng, { pickup, srPickup, srShare, ssrRate, sure: times === 10 && i === 9, ssr: pack });   // 10回引くの10回目は SR 以上確定
     if (r.kind === 'candy') { candy += r.count; results.push(r); continue; }
     const own = roster[r.charId];
     if (!own) {
