@@ -141,13 +141,13 @@ test('ピックアップは3日ごとに次の SSR へ。期限は3日目の 23:
   assert.equal(banners(new Date(2026, 11, 14).getTime() + 27 * 86400000)[0].pickup, pickupOrder()[0]);   // 9人で一巡
 });
 
-test('ウルスラパック: 10回引くの 1% で10枚すべて SSR', () => {
-  assert.equal(PACK_RATE, 0.01);
-  const r = pull(newSave(), 10, seq(0.005, 0.5));
+test('ウルスラパック: 10回引くの 0.5% で10枚すべて SSR', () => {
+  assert.equal(PACK_RATE, 0.005);   // 2026-12-26 1% から 0.5% に
+  const r = pull(newSave(), 10, seq(0.004, 0.5));
   assert.equal(r.pack, true);
   assert.equal(r.results.length, 10);
   assert.ok(r.results.every(x => x.kind !== 'candy' && CHARACTERS[x.charId].rank === 'SSR'));
-  const miss = pull(newSave(), 10, seq(0.01, 0.5));
+  const miss = pull(newSave(), 10, seq(0.005, 0.5));
   assert.equal(miss.pack, undefined);
   assert.equal(pull(newSave(), 1, seq(0.005, 0.5)).pack, undefined);   // 1回引くには無い
 });
@@ -155,9 +155,9 @@ test('ウルスラパック: 10回引くの 1% で10枚すべて SSR', () => {
 test('提供割合: 10回引くはウルスラパックの分を含める', () => {
   const t = rateTable();
   assert.ok(Math.abs(t.normal.SSR - 3) < 1e-9);
-  assert.ok(Math.abs(t.ten.SSR - (1 + 0.99 * 3)) < 1e-9);          // 3.97%
-  assert.ok(Math.abs(t.tenth.SSR - (1 + 0.99 * 3)) < 1e-9);
-  assert.ok(Math.abs(t.tenth.SR - 0.99 * 97) < 1e-9);
+  assert.ok(Math.abs(t.ten.SSR - (0.5 + 0.995 * 3)) < 1e-9);          // 3.485%
+  assert.ok(Math.abs(t.tenth.SSR - (0.5 + 0.995 * 3)) < 1e-9);
+  assert.ok(Math.abs(t.tenth.SR - 0.995 * 97) < 1e-9);
   for (const x of [t.normal, t.ten, t.tenth]) {
     assert.ok(Math.abs(x.SSR + x.SR + x.candy - 100) < 1e-9);
     assert.ok(Math.abs(x.chars.reduce((a, c) => a + c.rate, 0) - x.SSR - x.SR) < 1e-9);

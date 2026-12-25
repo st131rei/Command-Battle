@@ -8,7 +8,7 @@ import { EVENTS } from '../data/events.js';
 // ガチャ: 抽選と重複の処理(DOM に触れない)
 export const RATES = { SSR: 0.03, SR: 0.10 };
 // 10回引くの 1% は、10枚すべて SSR の「ウルスラパック」(2026-12-23 ユーザーの指示)
-export const PACK_RATE = 0.01;
+export const PACK_RATE = 0.005;   // 2026-12-26 ユーザー指示で 1% から 0.5% に
 export { MAX_AWAKEN };
 
 // 恒常の(限定でない)キャラだけ。限定キャラは限定ガチャでだけ出る(2026-12-16)
