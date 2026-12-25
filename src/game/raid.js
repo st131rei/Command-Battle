@@ -1,5 +1,6 @@
 import { DAY } from '../data/events.js';
-import { evSave, putEv } from './event.js';
+import { CHARACTERS } from '../data/characters.js';
+import { evSave, putEv, medalsFor } from './event.js';
 
 // みんなで倒すレイドボス(2026-12-25)の計算。DOM・通信に触れない
 // 設計: docs/superpowers/specs/2026-12-25-dog-raid-design.md
@@ -13,6 +14,31 @@ export function raidBoss(ev, total) {
     rest -= full;
     lv++;
   }
+}
+
+// 挑戦の相手: [ボス(Lv の HP、始まりは残り HP), 子分2匹]。子分は ev.minions から重ならないように選ぶ
+export function raidFoes(ev, lv, left, rng) {
+  const full = Math.round(ev.raid.hp * ev.raid.grow ** (lv - 1));
+  const boss = { charId: ev.boss, stats: { ...CHARACTERS[ev.boss].base, hp: full }, level: lv, hp: Math.max(1, Math.min(full, left)) };
+  const pool = [...ev.minions], picked = [];
+  for (let i = 0; i < 2 && pool.length; i++) picked.push(pool.splice(Math.min(pool.length - 1, Math.floor(rng() * pool.length)), 1)[0]);
+  return [boss, ...picked.map(id => ({ charId: id, stats: { ...CHARACTERS[id].base } }))];
+}
+
+// 1回の挑戦の精算。数えるのはボスへのダメージだけ。倒したら startHp(残り HP)ぶん
+// ボスにダメージ 0 なら数えない(すぐ降参の連打でミッションを取れないように)
+export function settleSharedRaid(save, ev, state, startHp, ids) {
+  const b = state.units.find(u => u.side === 'B' && u.charId === ev.boss);
+  const killed = !!b && !b.alive;
+  const damage = killed ? startHp : Math.max(0, startHp - (b?.hp ?? startHp));
+  const medals = medalsFor(save, ev, { damage, killed, ids });
+  if (damage <= 0) return { save, damage: 0, killed: false, medals };
+  const st = evSave(save, ev);
+  const next = { ...st, attempts: st.attempts + 1, damage: st.damage + damage, medals: st.medals + medals.total,
+    kills: st.kills + (killed ? 1 : 0),
+    withLimited: st.withLimited + ((ids || []).some(id => Object.hasOwn(ev.boost, id)) ? 1 : 0),
+    raidDamage: st.raidDamage + damage, pendingDamage: st.pendingDamage + damage };
+  return { save: putEv(save, ev, next), damage, killed, medals };
 }
 
 // 順位 = 自分より多くダメージを与えた人の数 + 1。ダメージ 0 は参加していないので 0

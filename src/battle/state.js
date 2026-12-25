@@ -39,7 +39,9 @@ export function createBattle(teamA, teamB, opts = {}) {
   return { turn: 1, units, winner: null,
     ...(units.some(u => skillsOf(u).some(s => s.kind === 'parcel')) ? { parcels: [] } : {}),
     ...(Number.isInteger(opts.lastTurn) && opts.lastTurn > 0 ? { lastTurn: opts.lastTurn } : {}),
-    ...(opts.raid ? { raid: true } : {}) };
+    ...(opts.raid ? { raid: true } : {}),
+    // みんなで倒すレイド(2026-12-25): 子分(ボスでない B 側)を全員倒すと、ボスの受けるダメージ ×exposedTake
+    ...(opts.raid && opts.exposedTake > 0 ? { exposedTake: opts.exposedTake } : {}) };
 }
 
 export const getUnit = (state, id) => state.units.find(u => u.id === id);

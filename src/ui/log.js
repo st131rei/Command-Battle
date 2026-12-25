@@ -80,6 +80,7 @@ export function formatEvent(e, state, mySide) {
     case 'judge': return line(judgeText(e, mySide), 'combo');
     case 'timeUp': return line('時間切れ！', 'combo');
     case 'faint': return line(`${n(e.unit)}は倒れた`, 'bad');
+    case 'exposed': return line('ボスの守りが崩れた!', 'combo');
     case 'mod': {
       const up = e.mult > 1;
       return line(`${n(e.unit)}の${STAT_NAMES[e.stat] || e.stat}が${up ? '上がった' : '下がった'}`, up ? 'good' : 'bad');

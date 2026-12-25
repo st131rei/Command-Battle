@@ -22,4 +22,5 @@ export function calcDamage(attacker, defender, power, rng, opts = {}) {
 }
 
 // 受けるダメージの倍率(攻撃・継続ダメージ)。逆鱗モードは0.4倍(2026-12-25)。逆鱗の必殺で失うHPは含めない
-export const damageTaken = unit => (unit.trait === 'blessing' ? BALANCE.blessingTake : 1) * (unit.rage ? BALANCE.dog.rageTake : 1);
+export const damageTaken = unit => (unit.trait === 'blessing' ? BALANCE.blessingTake : 1) * (unit.rage ? BALANCE.dog.rageTake : 1)
+  * (unit.exposed ? unit.exposedTake : 1);   // レイドのボスの無防備(2026-12-25)

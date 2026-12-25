@@ -1,5 +1,6 @@
 import { canTargetDog, dogOwner, addMark, chase, fetchHit, dogStrike, dogFaint, healDog, hitDog } from './dog.js';
 import { BALANCE } from '../data/balance.js';
+import { CHARACTERS } from '../data/characters.js';
 import { pick } from './rng.js';
 import { getUnit, downAllies, aliveUnits, enemySide } from './state.js';
 import { damageTaken, calcDamage, effectiveStat } from './damage.js';
@@ -25,11 +26,25 @@ function applyHpLoss(ctx, unit, amount) {
   if (unit.dog?.alive) dogFaint(ctx, unit, true);
   ctx.events.push({ type: 'faint', unit: unit.id });
   const { state } = ctx;
+  if (state.exposedTake) exposeBoss(ctx, unit);
   if (state.parcels?.length) {
     state.parcels = state.parcels.filter(p => p.to !== unit.id);
     if (unit.trait === 'redeliver') deliverParcels(ctx, p => p.from === unit.id);
   }
   return true;
+}
+
+// レイド: 子分が全員倒れたら、ボスが無防備(受けるダメージ ×exposedTake。そのバトルの終わりまで)
+function exposeBoss(ctx, fallen) {
+  const { state } = ctx;
+  if (fallen.side !== 'B') return;
+  const foes = state.units.filter(u => u.side === 'B');
+  const boss = foes.find(u => CHARACTERS[u.charId]?.boss);
+  const minions = foes.filter(u => u !== boss);
+  if (!boss || !boss.alive || boss.exposed || !minions.length || minions.some(u => u.alive)) return;
+  boss.exposed = true;
+  boss.exposedTake = state.exposedTake;
+  ctx.events.push({ type: 'exposed', unit: boss.id });
 }
 
 // 再配達が連鎖することがあるので、残っている荷物から1個ずつ取り出す

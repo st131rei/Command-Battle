@@ -14,6 +14,8 @@ import { addResult, sendInvite, watchInvite, dropInvite } from '../net/firebase.
 import { pairId, winnerUid, INVITE_MS } from '../game/friends.js';
 import { aliveUnits } from '../battle/state.js';
 import { settleRaidBattle, eventState, evSave, bossFighter, bossHpLeft } from '../game/event.js';
+import { raidBoss, raidFoes, settleSharedRaid } from '../game/raid.js';
+import { makeRng } from '../battle/rng.js';
 import { openModal } from './modal.js';
 import { activeTeam, fightersOf, onlineFightersOf, randomTeam } from '../game/teams.js';
 import { $ } from './dom.js';
@@ -175,12 +177,14 @@ export function createMatch(ctx) {
   }
 
   // 強敵戦: 自分の編成で、強敵の残り HP から最大 maxTurns ターン。途中で閉じたら何も入らない(対戦中の印は付けない)
-  function startRaid(ev) {
+  // total: みんなで倒すレイド(ev.kind === 'raid')のときの、全員の合計ダメージ(サーバーから読んだ値)
+  function startRaid(ev, total) {
     if (!canEdit()) return;
     const e = eventState(Date.now());
     if (!e || e.phase !== 'open' || e.ev.id !== ev.id) return nav.current().id === 'battle' ? nav.back() : nav.replace('event');
     const mine = myFighters();
     if (!mine || busyElsewhere()) return;
+    if (ev.kind === 'raid') return startSharedRaid(ev, mine, total);
     const lv = evSave(getSave(), ev).boss.lv, startHp = bossHpLeft(getSave(), ev);
     const boss = { ...bossFighter(ev, lv), hp: startHp };
     const ids = mine.map(f => f.charId);
@@ -196,6 +200,26 @@ export function createMatch(ctx) {
       state, smart: 1, leaveLabel: 'イベントにもどる', retry: () => startRaid(ev), retryLabel: 'もう一度挑む',
       surrenderText: '挑戦をやめますか？ ここまでのダメージは強敵に残ります',
       onEnd: settleRaid, onSurrender: settleRaid,
+    });
+  }
+
+  // みんなで倒すレイド(2026-12-25): ボス+子分2匹。数えるのはボスへのダメージだけ。子分を2匹倒すとボスが無防備
+  function startSharedRaid(ev, mine, total) {
+    const { lv, left } = raidBoss(ev, Math.max(0, total || 0));
+    const foes = raidFoes(ev, lv, left, makeRng((Date.now() >>> 0) ^ 0x5eed));
+    const ids = mine.map(f => f.charId);
+    const state = createBattle(mine, foes, { lastTurn: ev.maxTurns, raid: true, exposedTake: ev.raid.exposedTake });
+    const settle = st => {
+      const { damage, killed, medals, save } = settleSharedRaid(getSave(), ev, st, left, ids);
+      if (damage && !setSave(save).ok) return '';
+      ctx.onRaidDamage?.(ev);   // サーバーへ送る(Task 6)
+      return [`ボスに与えたダメージ ${damage.toLocaleString('ja-JP')}`, `${ev.medal.name} +${medals.total}${medals.bonusPct ? `(特効 +${medals.bonusPct}%)` : ''}`,
+        ...(killed ? ['撃破！'] : [])].join('・');
+    };
+    runCpuBattle({
+      state, smart: 1, leaveLabel: 'イベントにもどる', retry: () => ctx.retryRaid?.(ev), retryLabel: 'もう一度挑む',
+      surrenderText: '挑戦をやめますか？ ここまでのボスへのダメージは数えます',
+      onEnd: settle, onSurrender: settle,
     });
   }
 

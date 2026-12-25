@@ -308,6 +308,9 @@ export function buildTimeline(events, state, mySide, speed = 1) {
         push(e, BEAT_MS.banner, { fx: [{ type: 'banner', text: '判定！', sub }], se: 'se-cutin' });
         break;
       }
+      case 'exposed':   // レイド: 子分を2匹倒すとボスが無防備(2026-12-25)
+        push(e, BEAT_MS.banner, { patch: [set(e.unit, { exposed: true })], fx: [{ type: 'banner', text: 'ボスの守りが崩れた!', sub: '受けるダメージ1.5倍' }], se: 'se-cutin' });
+        break;
       case 'timeUp':   // 強敵戦の時間切れ(2026-12-16)
         push(e, BEAT_MS.banner, { fx: [{ type: 'banner', text: '時間切れ！', sub: '' }], se: 'se-cutin' });
         break;
