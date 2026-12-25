@@ -3,7 +3,11 @@ import { rankOf, MODES } from '../game/profile.js';
 import { titleText } from '../game/shop.js';
 import { flushRaid, nextSend } from '../game/raid-sync.js';
 import { evSave } from '../game/event.js';
-import { toast } from './modal.js';
+import { toast, openModal } from './modal.js';
+import { CHARACTERS } from '../data/characters.js';
+import { profileBadge } from './profile-screen.js';
+import { friendButton } from '../game/friend-button.js';
+import { el } from './dom.js';
 
 // 人に見せるプロフィール(アイコン・一言・ランク・勝敗・称号)。フレンドとレイドのランキングで使う
 export const pubOf = s => ({ icon: s.profile.icon, comment: s.profile.comment, rank: rankOf(s.playerExp).rank,
@@ -48,4 +52,35 @@ export async function challengeRaid({ getSave, startRaid }, ev) {
   const r = await fetchRaid(ev);
   if (!r) { toast('通信できないので挑戦できません'); return; }
   startRaid(ev, r.total + evSave(getSave(), ev).pendingDamage);
+}
+
+// ランキングの行を長押し: その人のプロフィールと、フレンド申請のボタン
+// p: { uid, name, pub, code }(raidTop の行)。goFriends(): フレンドの画面を開く(自分のプロフィールがまだ無いとき)
+export async function showRaidProfile(p, { goFriends }) {
+  const pub = p.pub || {};
+  const icon = typeof pub.icon === 'string' && Object.hasOwn(CHARACTERS, pub.icon) && !CHARACTERS[pub.icon].hidden ? pub.icon : '';
+  const badge = profileBadge({ name: p.name, icon }, Number.isInteger(pub.rank) ? pub.rank : 1, typeof pub.title === 'string' ? pub.title.slice(0, 12) : '');
+  const comment = typeof pub.comment === 'string' && pub.comment ? '「' + pub.comment.slice(0, 20) + '」' : '一言は未設定';
+  let info = null;
+  try {
+    const myUid = await fb.currentUid();
+    const [myProfile, mine, requests] = await Promise.all([fb.getProfile(myUid).catch(() => null), fb.friendIds(), fb.requests()]);
+    const had = mine.find(f => f.uid === p.uid);
+    const friends = had ? [{ uid: p.uid, mutual: await fb.isMutual(p.uid).catch(() => false) }] : [];
+    info = { myUid, myProfile, friends, requests };
+  } catch { /* 読めなければボタンを出さない */ }
+  const btn = info ? friendButton({ uid: p.uid, code: p.code }, info) : { action: 'none', label: '' };
+  const actions = [{ label: 'もどる' }];
+  if (btn.label) {
+    actions.push({ label: btn.label, primary: true, disabled: btn.disabled, onClick: async () => {
+      if (btn.action === 'goFriends') { goFriends(); return; }
+      try {
+        if (btn.action === 'accept') { await fb.acceptRequest(p.uid); toast('フレンドになりました'); return; }
+        if (await fb.lookupCode(p.code) !== p.uid) { toast('この人には申請できません'); return; }
+        await fb.addFriend(p.uid, p.code, info.myProfile.name);
+        toast('申請しました');
+      } catch { toast('申請できませんでした'); }
+    } });
+  }
+  openModal({ title: p.name || '名前なし', body: [badge, el('p', null, comment)], actions });
 }

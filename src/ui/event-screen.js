@@ -8,6 +8,7 @@ import { $, el, amountEl } from './dom.js';
 import { raidBoss, commonStatus, claimCommon, rankRows, rankOf } from '../game/raid.js';
 import { itemsText } from '../game/tickets.js';
 import { fetchRaid, fetchRanking } from './raid-net.js';
+import { onLongPress } from './char-detail.js';
 
 // イベント画面(2026-12-16): 強敵の残り HP・挑む・ミッション・交換所
 // now: 時刻を返す関数。onChallenge(ev): 強敵戦を始める。onExchange(): ショップの交換所タブを開く
@@ -185,7 +186,7 @@ function drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canCh
       list.replaceChildren(...rows.map(x => {
         const d = el('div', 'ev-rrow' + (x.me ? ' is-me' : '') + (x.rank <= 3 ? ` top${x.rank}` : ''));
         d.append(el('b', 'ev-rno', `${x.rank}位`), el('span', 'ev-rname', x.name), el('span', 'ev-rdmg', x.damage.toLocaleString('ja-JP')));
-        if (onHold && !x.me) holdable(d, () => onHold(r.top.find(p => p.uid === x.uid)));
+        if (onHold && !x.me) onLongPress(d, () => onHold(r.top.find(p => p.uid === x.uid)));
         return d;
       }));
       if (!rows.length) list.append(el('p', 'note', 'まだだれも挑戦していません'));
@@ -193,15 +194,6 @@ function drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canCh
       mineLine.textContent = myRank ? `あなた ${myRank}位・${r.mine.toLocaleString('ja-JP')}` : 'あなたはまだ挑戦していません';
     });
   }
-}
-
-// 長押し(0.5秒)で fn
-function holdable(node, fn) {
-  let t = null;
-  const stop = () => { clearTimeout(t); t = null; };
-  node.addEventListener('pointerdown', () => { stop(); t = setTimeout(() => { t = null; fn(); }, 500); });
-  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) node.addEventListener(ev, stop);
-  node.addEventListener('contextmenu', e => e.preventDefault());
 }
 
 // ショップの「交換所」タブ(イベント開催中と、その後の延長期間だけ)
