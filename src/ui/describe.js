@@ -107,7 +107,7 @@ export function traitInfo(trait) {
   switch (trait) {
     case 'loyalDog': return { name: '忠犬', text: 'まつむらが倒れたとき、アレンが戦闘不能でなければ、1度だけ最大HPの30%で復活させる' };
     // 逆鱗モードの特性(2026-12-25)。中身は BALANCE.dog の rageStat・rageTake と、回復しない決まり
-    case 'fury': return { name: '怒髪天', text: `HP・MPを含む全ステータスが${BALANCE.dog.rageStat}倍。受けるダメージは継続ダメージも含めて${BALANCE.dog.rageTake}倍。HPは回復しない` };
+    case 'fury': return { name: '怒髪天', text: `HP・MPを含む全ステータスが${BALANCE.dog.rageStat}倍。受けるダメージが${BALANCE.dog.rageTake}倍（継続被ダメ含む）。HP回復無効` };
     case 'redeliver': return { name: '再配達', text: '倒れたとき、まだ届いていない荷物がその場ですべて届く' };
     case 'reviveOnce': return { name: '一度だけ復活', text: `一度だけ、倒れてもHP${pct(BALANCE.reviveRatio)}で立ち上がる` };
     case 'poisonImmune': return { name: '毒無効', text: '毒にならない' };
