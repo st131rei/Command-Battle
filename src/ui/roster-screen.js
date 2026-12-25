@@ -44,7 +44,7 @@ export function openRoster({ getSave, setSave, audio, onDeep = null, start = nul
       info.append(el('span', `rk ${c.rank.toLowerCase()}`, c.rank), el('b', null, c.name), ...(c.limited ? [el('small', 'ltd', '限定')] : []), el('small', null, `Lv${levelOf(own.exp).level}${own.awaken ? `・覚醒${own.awaken}` : ''}`), el('small', 'pw', `戦闘力 ${powerOf(id, own)}`));
       b.append(pic, info, el('span', `cs-role r-${c.role}`, ROLE_NAMES[c.role] ?? ''));
       b.onclick = () => { audio?.playSe('se-tap'); current = id; render(); };
-      onLongPress(b, () => showCharDetail(id, getSave().roster[id]));
+      onLongPress(b, () => showCharDetail(id, getSave().roster[id], { wardrobe: growCtx }));
       grid.append(b);
     }
     $('roster').replaceChildren(head, grid);
@@ -64,7 +64,7 @@ export function openRoster({ getSave, setSave, audio, onDeep = null, start = nul
     const rage = rageOn && !!c.rageSkills;
     pic.append(portrait({ ...unitOf(current), rage }, 'bust'));
     const id0 = current;
-    onLongPress(pic, () => showCharDetail(id0, getSave().roster[id0]));
+    onLongPress(pic, () => showCharDetail(id0, getSave().roster[id0], { wardrobe: growCtx }));
     const name = el('div', 'cs-name');
     name.append(el('span', `cs-rank ${c.rank.toLowerCase()}`, c.rank), el('span', `cs-role r-${c.role}`, ROLE_NAMES[c.role] ?? ''), el('b', null, displayName(c)));
     const nav = (dir, cls, label) => {

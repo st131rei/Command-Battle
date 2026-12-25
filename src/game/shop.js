@@ -65,6 +65,13 @@ export function equipCostume(save, charId, id) {
   if (id) costume[charId] = id; else delete costume[charId];
   return { ...save, cosmetics: { ...cur, equip: { ...cur.equip, costume } } };
 }
+// キャラの詳細の着せ替え(2026-12-26): そのカードのコスチュームを持っていれば [元の絵, …持っているもの]。無ければ []
+export function costumeChoices(save, charId) {
+  const cur = cosmeticsOf(save), worn = cur.equip.costume?.[charId] || '';
+  const mine = cur.owned.filter(id => okCostume(id, charId));
+  if (!mine.length) return [];
+  return [{ id: '', name: '元の絵', on: !worn }, ...mine.map(id => ({ id, name: COSMETICS[id].name, on: worn === id }))];
+}
 // そのキャラに使っているコスチュームの絵の場所。無ければ ''
 export const costumeOf = (save, charId) => { const id = cosmeticsOf(save).equip.costume?.[charId]; return id ? COSMETICS[id].img || '' : ''; };
 

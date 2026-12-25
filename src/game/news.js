@@ -5,6 +5,7 @@ export const NEWS_CATS = { feature: '新機能', event: '開催情報', fix: '�
 export const newsOf = (news, cat) => (cat === 'all' ? news : news.filter(n => n.cat === cat));
 
 export const NEWS = [
+  { id: '2026-12-26-wardrobe', date: '2026-12-26', cat: 'change', title: 'キャラの詳細で着せ替えできるようにしました', body: ['キャラを長押しして開く詳細の画面で、絵の下のボタンからコスチュームを着せ替えられます。そのキャラのコスチュームを持っているときに出ます。'] },
   { id: '2026-12-26-matsumura-fetch', date: '2026-12-26', cat: 'change', title: 'まつむら〈ドッグトレーナー〉の取ってこい!・追撃・忠犬を変えました', body: [
     '取ってこい!: マーキングを付けてから、まつむらが威力150で攻撃する1ヒットの技にしました。付けたマーキングでも追撃します。',
     '追撃は、マーキングのある敵全員に同時に入るようにしました。',

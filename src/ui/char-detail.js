@@ -8,6 +8,7 @@ import { icon } from './icons.js';
 import { specLines } from './spec-lines.js';
 import { el } from './dom.js';
 import { openLevel, openAwaken, openPoints, growMarks } from './grow-pop.js';
+import { costumeChoices, equipCostume } from '../game/shop.js';
 
 // ガチャ・キャラ・編成の画面で使うキャラ詳細(長押しで開く)。バトル中の詳細とは別(こちらは px で組む)
 export const LONG_PRESS_MS = 450;
@@ -60,6 +61,25 @@ export function showCharDetail(charId, own = null, opts = {}) {
       b.setAttribute('aria-pressed', String(rage));
       b.onclick = () => { rage = !rage; fill(); };
       pic.append(b);
+    }
+    // 着せ替え(2026-12-26): 自分のカードで、そのカードのコスチュームを持っていれば絵の下に並べる。押すとすぐ着替える
+    const ward = opts.wardrobe ?? grow;
+    const looks = ward && !opts.max && own ? costumeChoices(ward.getSave(), charId) : [];
+    if (looks.length) {
+      const row = el('div', 'cd-choices cd-looks');
+      for (const k of looks) {
+        const b = el('button', 'cd-choice' + (k.on ? ' on' : ''), k.name);
+        b.setAttribute('aria-pressed', String(k.on));
+        b.onclick = () => {
+          if (k.on) return;
+          ward.audio?.playSe?.('se-tap');
+          ward.setSave(equipCostume(ward.getSave(), charId, k.id));
+          fill();
+          ward.onChange?.();
+        };
+        row.append(b);
+      }
+      pic.append(row);
     }
     const main = el('div', 'cd-main');
     const h = el('h3');

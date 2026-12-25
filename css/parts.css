@@ -58,6 +58,9 @@
 /* 逆鱗モードの顔と技に切り替える(逆鱗のあるキャラの詳細・一覧) */
 .cd-pic { position: relative; }
 .n-btn.rage-tg { position: absolute; top: 6px; right: 6px; z-index: 2; min-height: 28px; padding: 2px 12px; font-size: 12px; }
+/* 着せ替え(2026-12-26): 絵の下に元の絵と持っているコスチューム */
+.cd-pic .cd-looks { position: absolute; left: 4px; right: 4px; bottom: 4px; z-index: 2; margin: 0; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.cd-pic .cd-looks .cd-choice { padding: 3px 10px; background: rgba(26, 33, 66, .88); }
 .cd-main { flex: 1; min-width: 0; overflow-y: auto; font-size: var(--fs-sub); line-height: 1.4; padding-right: 4px; }
 .cd-main h3 { margin: 0 0 4px; font-size: var(--fs-h); }
 .cd-main h3 small { font-size: 12px; color: var(--c-currency); white-space: pre; }

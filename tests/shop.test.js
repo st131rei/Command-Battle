@@ -158,3 +158,15 @@ test('レビュー: イベントで手に入れた見た目は、持っていれ
   assert.deepEqual(shelfItems(s, 'title').slice(0, shopItems('title').length), shopItems('title'));
   assert.equal(titleText(equipCosmetic(s, 'title', 't-w1-breaker')), COSMETICS['t-w1-breaker'].text);
 });
+
+// キャラの詳細で着せ替え(2026-12-26): そのカードのコスチュームを持っていれば「元の絵」と並べる
+import { costumeChoices } from '../src/game/shop.js';
+test('着せ替えの選択肢: 持っていなければ空、持っていれば元の絵と並べ、使っているものに印', () => {
+  let s = newSave();
+  assert.deepEqual(costumeChoices(s, 'sugai-ssr'), []);
+  s = { ...s, cosmetics: { owned: ['c-sugai-ssr-suit', 'c-ogata-ssr-jockey'], equip: {} } };
+  assert.deepEqual(costumeChoices(s, 'sugai-ssr'), [{ id: '', name: '元の絵', on: true }, { id: 'c-sugai-ssr-suit', name: '勝負スーツ', on: false }]);
+  s = equipCostume(s, 'sugai-ssr', 'c-sugai-ssr-suit');
+  assert.deepEqual(costumeChoices(s, 'sugai-ssr').map(c => c.on), [false, true]);
+  assert.deepEqual(costumeChoices(s, 'naoto-ssr'), []);
+});
