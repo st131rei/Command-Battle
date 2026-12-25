@@ -2,3 +2,4 @@
 .superpowers/
 node_modules/
 /ui-check/
+__pycache__/

@@ -164,6 +164,33 @@ STATE = """() => ({
     title: document.querySelector('#topbar-title').innerText
 })"""
 
+# 文字のはみ出しを探す(2026-12-25)。省略記号(…)で切ると決めた所と、スクロールする箱の中は数えない
+OVERFLOW = """() => {
+    const out = [], vw = innerWidth, vh = innerHeight;
+    const scrolls = e => { for (let p = e.parentElement; p; p = p.parentElement) {
+        const s = getComputedStyle(p); if (/(auto|scroll)/.test(s.overflowX + s.overflowY)) return true; } return false; };
+    for (const e of document.querySelectorAll('body *')) {
+        if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+        if (!e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
+        const cs = getComputedStyle(e), r = e.getBoundingClientRect();
+        if (!r.width || !r.height) continue;
+        const name = (e.id ? '#' + e.id : e.tagName.toLowerCase()) + [...e.classList].map(c => '.' + c).join('');
+        const text = e.textContent.trim().slice(0, 30);
+        const add = (kind, px) => out.push({ kind, name, text, px: Math.round(px) });
+        if (cs.textOverflow !== 'ellipsis' && !/visible|auto|scroll/.test(cs.overflowX) && e.scrollWidth > e.clientWidth + 1) add('clip-x', e.scrollWidth - e.clientWidth);
+        if (cs.overflowY === 'hidden' && cs.webkitLineClamp === 'none' && e.scrollHeight > e.clientHeight + 2) add('clip-y', e.scrollHeight - e.clientHeight);
+        const off = Math.max(r.right - vw, r.bottom - vh, -r.left, -r.top);
+        if (off > 1 && !scrolls(e)) add('offscreen', off);
+        const parent = e.parentElement, pr = parent?.getBoundingClientRect();
+        if (pr && cs.position !== 'absolute' && getComputedStyle(parent).overflowX === 'visible') {
+            const poke = Math.max(r.right - pr.right, pr.left - r.left);
+            if (poke > 2) add('poke', poke);
+        }
+    }
+    return out;
+}"""
+PROBE_SIZES = [(568, 320)]   # 撮らずに、はみ出しだけ調べる寸法(小さい端末)
+
 
 def act(page, step, url):
     page.evaluate("stepClock()")  # pass the 350ms guard without sleeping
@@ -199,7 +226,7 @@ def act(page, step, url):
             page.wait_for_function("document.querySelector('#credits-text').textContent !== '読み込み中…'")
 
 
-def capture(page, folder, name):
+def capture(page, folder, name, found):
     for w, h in SIZES:
         page.set_viewport_size(dict(width=w, height=h))
         page.mouse.move(0, 0)
@@ -217,6 +244,11 @@ def capture(page, folder, name):
             await new Promise(requestAnimationFrame);
         }""")
         page.screenshot(path=folder / f"{name}-{w}x{h}.png", animations="disabled")
+        found[f"{name}-{w}x{h}"] = page.evaluate(OVERFLOW)
+    for w, h in PROBE_SIZES:
+        page.set_viewport_size(dict(width=w, height=h))
+        page.evaluate("async () => { await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame); }")
+        found[f"{name}-{w}x{h}"] = page.evaluate(OVERFLOW)
     page.set_viewport_size(dict(width=844, height=390))
 
 
@@ -227,7 +259,7 @@ def run(browser, folder, url):
                             service_workers="block", locale="ja-JP", timezone_id="Asia/Tokyo")
     page.set_default_timeout(15000)
     page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(url) else r.abort())
-    errors, nav, seen = [], [], set()
+    errors, nav, seen, overflow = [], [], set(), {}
     page.on("console", lambda m: errors.append(m.text.replace(url, "/")) if m.type == "error" else None)
     page.on("pageerror", lambda e: errors.append(str(e).replace(url, "/")))
     page.add_init_script(script=INIT.replace("SAVE_JSON", json.dumps(SAVE)))
@@ -247,7 +279,7 @@ def run(browser, folder, url):
                     page.wait_for_selector(dict(detail=".cd-overlay", confirm=".confirmation",
                                                 result="#gacha-result-ov", **{"result-open": "#gacha-result-ov .gr-foot"}, friend=".n-modal-box", unfriend=".confirmation")[name])
                 if name not in seen:
-                    capture(page, shots, name)
+                    capture(page, shots, name, overflow)
                     seen.add(name)
                 nav.append(dict(route=route, step=step, **state, errors=errors.copy()))
                 errors.clear()
@@ -258,7 +290,12 @@ def run(browser, folder, url):
     if seen != expected:
         raise ValueError(expected ^ seen)
     (folder / "nav.json").write_text(json.dumps(nav, ensure_ascii=False, indent=2), encoding="utf8")
+    overflow = {k: v for k, v in overflow.items() if v}
+    (folder / "overflow.json").write_text(json.dumps(overflow, ensure_ascii=False, indent=1), encoding="utf8")
     print(len(ROUTES), "routes,", len(nav), "steps,", len(seen)*3, "shots")
+    for shot, items in overflow.items():
+        for i in items:
+            print("overflow", shot, i["kind"], i["name"], i["text"], f'{i["px"]}px')
 
 
 PIXELS = """async pair => {
