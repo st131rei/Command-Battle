@@ -6,6 +6,7 @@ import { createBootFlow, mountOpening, OPENING_ORDER, CUT_MS } from './ui/openin
 import { loadSync, canPreviewHome, canChangeSave } from './game/sync.js';
 import { CHARACTERS, displayName } from './data/characters.js';
 import { claimGifts, pendingGifts, nextCelebration, markGiftSeen } from './game/gifts.js';
+import { itemsText } from './game/tickets.js';
 import { loadSave, SAVE_VERSION, SAVE_KEY } from './game/save.js';
 import { powerOfStats } from './game/power.js';
 import { createFriends } from './ui/friends-screen.js';
@@ -341,18 +342,19 @@ $('btn-gifts').onclick = function openBox() {
     drawGifts();
     if (pendingGifts(save).length) openBox();
     toast(result.received.map(({ gift, stone }) => stone ? '覚醒石を1個受け取りました'
-      : displayName(CHARACTERS[gift.char]) + 'を受け取りました').join('　'));
+      : gift.char ? displayName(CHARACTERS[gift.char]) + 'を受け取りました' : itemsText(gift.items) + 'を受け取りました').join('　'));
   }
   if (!gifts.length) body.textContent = 'プレゼントはありません';
   for (const gift of gifts) {
-    const ch = CHARACTERS[gift.char];
+    const ch = gift.char ? CHARACTERS[gift.char] : null;
     const row = el('div', 'gift-row');
     const info = el('div');
-    info.append(el('strong', null, displayName(ch)), el('div', null, gift.text));
+    // 品物のプレゼント(レイドの順位の報酬など。2026-12-25): 題と中身
+    info.append(el('strong', null, ch ? displayName(ch) : gift.title), el('div', null, ch ? gift.text : itemsText(gift.items)));
     const button = el('button', 'n-btn primary', '受け取る');
     button.disabled = disabled;
     button.onclick = () => receive([gift]);
-    row.append(portrait({ ...ch, charId: ch.id }), info, button);
+    row.append(ch ? portrait({ ...ch, charId: ch.id }) : (() => { const d = el('div', 'gift-item'); d.append(icon('gift')); return d; })(), info, button);
     body.append(row);
   }
   const actions = [{ label: '閉じる' }];

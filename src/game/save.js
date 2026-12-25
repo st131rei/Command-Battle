@@ -47,6 +47,12 @@ function normalizeOwned(o) {
 
 // 欠けた項目・おかしな値を初期値で埋める。知らない項目やキャラは消さない
 // (新しい版のデータを古い版のページが読んで書き戻しても、育成やキャラが消えないように)
+// プレゼントBOXに積む品物(2026-12-25 レイドの順位の報酬など)。数は0以上の整数
+const ITEM_KEYS = ['stones', 'drops', 'someday', 'ssrTicket'];
+export const normalizeItems = raw => Object.fromEntries(ITEM_KEYS.map(k => [k, intIn(isObj(raw) ? raw[k] : 0, 0, Number.MAX_SAFE_INTEGER, 0)]));
+const normalizeBoxGifts = raw => (Array.isArray(raw) ? raw : [])
+  .filter(g => isObj(g) && typeof g.id === 'string' && g.id && typeof g.title === 'string')
+  .map(g => ({ id: g.id, title: g.title.slice(0, 40), items: normalizeItems(g.items) }));
 const uniqueIds = ids => [...new Set(Array.isArray(ids) ? ids.filter(id => typeof id === 'string') : [])];
 
 export function normalize(raw) {
@@ -91,6 +97,9 @@ export function normalize(raw) {
     awakenStones,
     ...('gifts' in raw ? { gifts: uniqueIds(raw.gifts) } : {}),
     ...('giftsSeen' in raw ? { giftsSeen: uniqueIds(raw.giftsSeen) } : {}),
+    ...('boxGifts' in raw ? { boxGifts: normalizeBoxGifts(raw.boxGifts) } : {}),
+    // チケット(2026-12-25): someday = いつかのチケット、ssr = SSR確定交換チケット
+    ...('tickets' in raw ? { tickets: { someday: intIn(raw.tickets?.someday, 0, Number.MAX_SAFE_INTEGER, 0), ssr: intIn(raw.tickets?.ssr, 0, Number.MAX_SAFE_INTEGER, 0) } } : {}),
     shards: intIn(raw.shards, 0, Number.MAX_SAFE_INTEGER, 0),
     awakenRefunded: true,
     ...normalizeProfile(raw),   // プロフィール・プレイヤーランク・勝敗(2026-12-14)

@@ -1,8 +1,10 @@
 import { GIFTS } from '../data/gifts.js';
 import { grantCharacter } from './save.js';
+import { addItems } from './tickets.js';
 
+// GIFTS(決まったプレゼント)と、セーブに積んだ品物のプレゼント(save.boxGifts。レイドの順位の報酬など)
 export function pendingGifts(save, now = Date.now()) {
-  return GIFTS.filter(g => (g.start == null || now >= g.start) && !save.gifts?.includes(g.id));
+  return [...GIFTS, ...(save.boxGifts ?? [])].filter(g => (g.start == null || now >= g.start) && !save.gifts?.includes(g.id));
 }
 
 export function nextCelebration(save, now = Date.now()) {
@@ -18,10 +20,13 @@ export function claimGifts(save, ids, now = Date.now()) {
   const received = [];
   for (const gift of pendingGifts(save, now)) {
     if (!ids.includes(gift.id)) continue;
-    received.push({ gift, stone: !!save.roster[gift.char] });
+    received.push({ gift, stone: !!gift.char && !!save.roster[gift.char] });
+    if (gift.char) save = grantCharacter(save, gift.char);
+    if (gift.items) save = addItems(save, gift.items);
     save = {
-      ...grantCharacter(save, gift.char),
+      ...save,
       gifts: [...(save.gifts ?? []), gift.id],
+      ...(save.boxGifts ? { boxGifts: save.boxGifts.filter(g => g.id !== gift.id) } : {}),
     };
   }
   return { save, received };
