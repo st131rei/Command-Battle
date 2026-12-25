@@ -1,5 +1,5 @@
 import { CHARACTERS } from '../data/characters.js';
-import { STAT_KEYS, GROWTH, levelOf, pointsLeft, statsOf, feedCandy, candyToMax, assign, resetPoints, capOf, autoAssign } from '../game/growth.js';
+import { STAT_KEYS, STAT_NAMES, GROWTH, levelOf, pointsLeft, statsOf, feedCandy, candyToMax, assign, resetPoints, capOf, autoAssign } from '../game/growth.js';
 import { MAX_AWAKEN, SHARD_PRICE, awakenTo, exchange, stonesOf, stonesSpent, stonesNeeded } from '../game/awaken.js';
 import { powerOf } from '../game/power.js';
 import { awakenStone } from './icons.js';
@@ -8,7 +8,6 @@ import { el, coin } from './dom.js';
 
 // 育成のポップアップ(Lv強化・覚醒・ステータス)。キャラクター強化の画面と、編成・バトル前の長押しの詳細で使う(2026-12-18)
 // ctx: { getSave, setSave, audio, onChange }。onChange はセーブが変わったとき・ポップアップを閉じたときに呼ぶ(下の画面を描き直す)
-const LABEL = { hp: 'HP', mp: 'MP', atk: '攻撃', def: '防御', spd: '素早さ', foc: '集中' };
 
 // 押している間くり返す(最初は 400ms 待ち、だんだん速く)。click は使わない。
 // fn が false を返す(もう変わらない)・指を離す(画面のどこでも)・描き直しで、くり返しを止める
@@ -64,7 +63,7 @@ export function openPoints(id, { getSave, setSave, audio, onChange = () => {} })
     holdRepeat(plus, () => step(k, 1));
     rows.push({ k, minus, plus, val, sub });
     const nm = el('span', 'cs-pt-name');
-    nm.append(el('span', null, LABEL[k]), sub);
+    nm.append(el('span', null, STAT_NAMES[k]), sub);
     r.append(nm, val, minus, plus);
     grid.append(r);
   }

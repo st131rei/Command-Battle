@@ -1,6 +1,6 @@
 import { CHARACTERS, ROLE_NAMES, displayName } from '../data/characters.js';
 import { DEEP } from '../data/deep.js';
-import { STAT_KEYS, GROWTH, levelOf, statsOf } from '../game/growth.js';
+import { STAT_KEYS, STAT_NAMES, GROWTH, levelOf, statsOf } from '../game/growth.js';
 import { openPoints as openPointsPop, openLevel as openLevelPop, openAwaken as openAwakenPop, growMarks, stopHold } from './grow-pop.js';
 import { deepOf } from '../game/deep.js';
 import { portrait } from './portrait.js';
@@ -14,7 +14,6 @@ import { $, el } from './dom.js';
 
 // キャラクター強化(2026-12-15 UI 段階②): キャラの一覧 → 詳細(左に絵・レア度・属性、右に Lv・覚醒・深層・ステータス・技と特性)。
 // Lv アップと覚醒はポップアップ
-const LABEL = { hp: 'HP', mp: 'MP', atk: '攻撃', def: '防御', spd: '素早さ', foc: '集中' };
 const unitOf = id => ({ ...CHARACTERS[id], charId: id });
 
 export function openRoster({ getSave, setSave, audio, onDeep = null, start = null, goGacha = null }) {
@@ -93,7 +92,7 @@ export function openRoster({ getSave, setSave, audio, onDeep = null, start = nul
       tg.append(b, el('small', null, deepOn ? '深層解放の効果込み' : 'フレンド戦での強さ'));
       table.append(tg);
     }
-    table.append(row('戦闘力', powerOf(current, view), 'pw'), ...STAT_KEYS.map(k => row(LABEL[k], st[k])));
+    table.append(row('戦闘力', powerOf(current, view), 'pw'), ...STAT_KEYS.map(k => row(STAT_NAMES[k], st[k])));
 
     // 技と特性のアイコン(押すと説明)
     const kit = el('div', 'cs-kit n-frame');

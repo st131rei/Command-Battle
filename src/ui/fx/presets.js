@@ -1,6 +1,7 @@
 // 演出の設定値(2026-12-19)。設計: docs/fx/2026-12-18-fx-design.md 4.5
 // 時間は ms(論理時間。倍速なら速く進む)、大きさは CSS px(演出を出す舞台の px)。DOM に触らない
 // 演出プレビュー画面で変えた値は、この形のまま書き出せる
+import { isObj } from '../../data/is.js';
 
 // 色は役割で持つ(キャラ・技ごとに上書きできる)。値に役割の名前を書くと、その色になる
 export const ROLE_COLORS = { attack: '#ff6a3d', heal: '#3ddc84', buff: '#ffc83d', debuff: '#9b6bff', crit: '#fff2a8', combo: '#3ff0ff', cover: '#7fd8ff' };
@@ -65,7 +66,6 @@ export const PRESETS = {
   awaken: { ms: 2400, dim: 0.7, pillar: { ms: 900, width: 120, color: 'buff' }, burst: { count: 80, speed: 640, size: 4, life: 1100, gravity: 160, color: 'buff' }, flash: { alpha: 0.6, ms: 180, color: '#ffffff' } },
 };
 
-const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
 function merge(a, b) {
   const out = { ...a };
   for (const [k, v] of Object.entries(b || {})) out[k] = isObj(v) && isObj(a?.[k]) ? merge(a[k], v) : (isObj(v) ? merge({}, v) : v);

@@ -1,10 +1,10 @@
 import { COSMETICS } from '../data/cosmetics.js';
+import { isObj } from '../data/is.js';
 
 // ショップ(2026-12-16): 見た目を飴で買う・使う(DOM に触れない)。勝敗に関わる値には触らない
 // save.cosmetics = { owned: [id...], equip: { title, bg, mat } }。古いセーブには項目が無い(読むときに整える)
 export const EQUIP_KINDS = ['title', 'bg', 'mat'];
 export const COSTUME_KIND = 'costume';
-const isObj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const known = id => typeof id === 'string' && Object.hasOwn(COSMETICS, id);
 const okCostume = (id, charId) => known(id) && COSMETICS[id].kind === COSTUME_KIND && COSMETICS[id].charId === charId;
 

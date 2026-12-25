@@ -1,4 +1,5 @@
 import { CHARACTERS } from '../data/characters.js';
+import { isObj } from '../data/is.js';
 
 // プロフィールとプレイヤーランク(2026-12-14 ユーザーの指示)
 // ランク: バトルの経験値で上がる。だんだん上がりにくい。最大 50。上がるたびに石 100
@@ -21,7 +22,6 @@ export function rankOf(exp) {
 const intIn = (v, def = 0) => (Number.isInteger(v) && v >= 0 ? v : def);
 const rec = r => ({ win: intIn(r?.win), lose: intIn(r?.lose), draw: intIn(r?.draw) });
 const str = (v, max) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
-const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
 
 // セーブに足す項目を整える(古いセーブはランク1・記録なしから)
 export function normalizeProfile(raw) {

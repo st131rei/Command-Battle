@@ -1,3 +1,4 @@
+import { isNum } from './is.js';
 export const TRAITS = ['reviveOnce', 'poisonImmune', 'counterChance', 'regen', 'tough', 'blessing', 'cleanse', 'prepared', 'transfer', 'redeliver', 'loyalDog'];
 const TRAITS2 = ['anchor', 'holyLight', 'small', 'mpRegen'];
 const DOTS = ['poison', 'bruise', 'shock', 'devour', 'burn'];
@@ -7,7 +8,6 @@ const STATS = ['hp', 'mp', 'atk', 'def', 'spd', 'foc'];
 const MOD_STATS = ['atk', 'def', 'spd', 'foc'];
 const BUFF_STATS = [...MOD_STATS, 'gauge'];   // gauge: 必殺ゲージの上昇量(強化だけ)
 
-const isNum = x => typeof x === 'number' && Number.isFinite(x);
 
 function checkSkill(s, where, errs, nested = false) {
   if (!s || typeof s !== 'object') { errs.push(`${where}: 技がない`); return; }

@@ -1,4 +1,5 @@
 // 通信の決めごと: メッセージの形・部屋コード・招待リンク(PeerJS には触れない)
+import { isObj, isNum } from '../data/is.js';
 export const PROTOCOL = 8;   // 2: 継続ダメージ・MP回復・特性2 / 3: 回復無効化・身代わり・相乗効果・勝敗の報酬 / 4: 降参(2026-12-13) / 5: サドンデス・20ターンの判定(2026-12-13) / 6: 連携ボーナス(友情技の廃止)・スモールの2回目の先制(2026-12-15) / 7: 継続ダメージまわりの調整・触媒・死ぬ気でかばう・予習済み・乗り換え上手(2026-12-16) / 8: 限定キャラ(2026-12-16)
 export const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -28,8 +29,6 @@ export function parseInvite(hash) {
   return { room: normalizeCode(p.get('room')), app: p.get('app') || '', key: p.get('key') || '' };
 }
 
-const isObj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
-const isNum = x => typeof x === 'number' && Number.isFinite(x);
 const isFighter = f => isObj(f) && typeof f.charId === 'string' && isObj(f.stats);
 
 export function validMessage(m) {

@@ -7,6 +7,7 @@ import { normalizeCosmetics } from './shop.js';
 import { normalizeTower } from './tower.js';
 import { normalizeEvents } from './event.js';
 import { normalizeLoginBonus } from './login-bonus.js';
+import { isObj } from '../data/is.js';
 
 // セーブデータ: 形・端末への保存・書き出し/読み込み(DOM に触れない)
 export const SAVE_KEY = 'cb-save2';   // 2026-12-13 仮キャラのデータを消すため cb-save から変更
@@ -17,7 +18,6 @@ const PREFIX = 'CB1:';
 
 export const newSave = () => ({ v: 1, stones: START_STONES, candy: 0, drops: 0, roster: {}, teams: [], mpRefunded: true, awakenStones: {}, shards: 0, awakenRefunded: true, ...normalizeProfile({}) });
 
-const isObj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const intIn = (x, lo, hi, dflt) => (Number.isInteger(x) && x >= lo && x <= hi ? x : dflt);
 const clampInt = (x, lo, hi, dflt) => (Number.isInteger(x) ? Math.min(hi, Math.max(lo, x)) : dflt);
 

@@ -1,6 +1,6 @@
 import { deepEffects } from '../game/deep.js';
 import { CHARACTERS, displayName } from '../data/characters.js';
-import { levelOf, statsOf, STAT_KEYS, maxStatsOf, GROWTH } from '../game/growth.js';
+import { levelOf, statsOf, STAT_KEYS, STAT_NAMES, maxStatsOf, GROWTH } from '../game/growth.js';
 import { describeSkill, traitInfo, comboText } from './describe.js';
 import { powerOfStats } from '../game/power.js';
 import { portrait } from './portrait.js';
@@ -10,7 +10,6 @@ import { el } from './dom.js';
 import { openLevel, openAwaken, openPoints, growMarks } from './grow-pop.js';
 
 // ガチャ・キャラ・編成の画面で使うキャラ詳細(長押しで開く)。バトル中の詳細とは別(こちらは px で組む)
-const LABEL = { hp: 'HP', mp: 'MP', atk: '攻撃', def: '防御', spd: '素早さ', foc: '集中' };
 export const LONG_PRESS_MS = 450;
 
 // 長押しで onLong。長押しのあとに来る click は止める(選択などが動かないように)
@@ -62,7 +61,7 @@ export function showCharDetail(charId, own = null, opts = {}) {
     const power = el('div', 'cd-power');
     power.append(el('span', null, opts.max ? '戦闘力(理論値)' : '戦闘力'), el('b', null, String(powerOfStats(charId, st, own && !opts.max ? deepEffects(own) : null))));
     const stats = el('div', 'cd-stats');
-    for (const k of STAT_KEYS) { const r = el('div'); r.append(el('span', null, LABEL[k]), el('b', null, String(st[k]))); stats.append(r); }
+    for (const k of STAT_KEYS) { const r = el('div'); r.append(el('span', null, STAT_NAMES[k]), el('b', null, String(st[k]))); stats.append(r); }
     const sec = (title, rows) => { const d = el('div', 'cd-sec'); d.append(el('div', 'cd-title', title), ...rows); return d; };
     const traits = [c.trait, c.trait2].map(traitInfo).filter(Boolean).map(t => el('div', 'cd-row', `${t.name}: ${t.text}`));
     const skills = c.skills.map((sk, i) => {

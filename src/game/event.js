@@ -2,10 +2,10 @@ import { EVENTS, DAY } from '../data/events.js';
 import { CHARACTERS } from '../data/characters.js';
 import { addStone, grantCharacter } from './save.js';
 import { grantCosmetic } from './shop.js';
+import { isObj } from '../data/is.js';
 
 // イベント(2026-12-16): 期間・強敵・メダル・ミッション・交換所の計算(DOM に触れない。now はミリ秒を引数で受ける)
 // save.events = { [evId]: { medals, boss: { lv, hp|null }, attempts, damage, kills, withLimited, gachaPulls, claimed, bought, firstKills } }
-const isObj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const nat = (x, d = 0) => (Number.isInteger(x) && x >= 0 ? x : d);
 
 export const eventOf = id => EVENTS.find(e => e.id === id) || null;
