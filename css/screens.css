@@ -1088,6 +1088,7 @@
 .dp-rank { padding: 2px 8px; border: 1px solid var(--c-line); font-size: var(--fs-sub); }
 .dp-rank.R { color: #8fd0ff; border-color: #8fd0ff; } .dp-rank.SR { color: #ffcc4d; border-color: #ffcc4d; } .dp-rank.SSR { color: var(--c-notice); border-color: var(--c-notice); }
 .dp-cost { display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-sub); }
+.dp-cost .nw { white-space: nowrap; }
 .dp-warn { color: #ff8fa3; }
 .dp-btns { display: flex; gap: var(--gap); margin-top: auto; }
 .dp-btns .n-btn { flex: 1; min-height: var(--btn-h); }

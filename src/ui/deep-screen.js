@@ -91,8 +91,12 @@ export function openDeep({ getSave, setSave, audio, canEdit = () => true, charId
     const need = el('div', 'dp-sec', '必要なもの');
     const cost = el('div', 'dp-cost');
     const drops = save.drops || 0, candy = save.candy || 0;
-    if (!tile) cost.append(amountEl('span', null, `深層の雫 ${unlockCost(slot)}　深層の雫 ${drops} → 深層の雫 ${Math.max(0, drops - unlockCost(slot))}`));
-    else cost.append(amountEl('span', null, `引き直し 1回: 飴 ${rerollCost(slot)}個　手持ち 飴 ${candy}`));
+    // 狭い画面で数だけが次の行に落ちないよう、「いくら」と「手持ち」をそれぞれ1かたまりにする
+    const parts = tile ? [`引き直し 1回: 飴 ${rerollCost(slot)}個`, `手持ち 飴 ${candy}`]
+      : [`深層の雫 ${unlockCost(slot)}`, `深層の雫 ${drops} → 深層の雫 ${Math.max(0, drops - unlockCost(slot))}`];
+    const line = el('span');
+    line.append(amountEl('span', 'nw', parts[0]), '　', amountEl('span', 'nw', parts[1]));
+    cost.append(line);
     const btns = el('div', 'dp-btns');
     if (!tile) {
       const u = el('button', 'n-btn primary', '解放する');
