@@ -105,7 +105,7 @@ export const comboText = sk => (sk?.combo ? `連携ボーナス: ${sk.combo.text
 
 export function traitInfo(trait) {
   switch (trait) {
-    case 'loyalDog': return { name: '忠犬', text: 'まつむらが倒れたとき、アレンが戦闘不能でなければ、1度だけ最大HPの30%で復活させる' };
+    case 'loyalDog': return { name: '忠犬', text: 'まつむらが倒れたとき、アレンが戦闘不能でなければ、代わりにアレンが戦闘不能になり、まつむらを最大HPの30%で復活させる' };
     // 逆鱗モードの特性(2026-12-25)。中身は BALANCE.dog の rageStat・rageTake と、回復しない決まり
     case 'fury': return { name: '怒髪天', text: `HP・MPを含む全ステータスが${BALANCE.dog.rageStat}倍。受けるダメージが${BALANCE.dog.rageTake}倍（継続被ダメ含む）。HP回復無効` };
     case 'redeliver': return { name: '再配達', text: '倒れたとき、まだ届いていない荷物がその場ですべて届く' };

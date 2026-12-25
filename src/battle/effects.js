@@ -23,7 +23,11 @@ function applyHpLoss(ctx, unit, amount) {
   if (ctx.state.exposedTake) unit.lost = (unit.lost || 0) + Math.min(unit.hp, amount);
   unit.hp = Math.max(0, unit.hp - amount);
   if (unit.hp > 0) return false;
-  if (tryRevive(ctx, unit)) return false;
+  if (tryRevive(ctx, unit)) {
+    // 忠犬(2026-12-26 ユーザー指示): 代わりにアレンが戦闘不能になる(まつむらは逆鱗モードへ)
+    if (unit.trait === 'loyalDog' && unit.dog?.alive) dogFaint(ctx, unit, false);
+    return false;
+  }
   unit.alive = false;
   if (unit.dog?.alive) dogFaint(ctx, unit, true);
   ctx.events.push({ type: 'faint', unit: unit.id });

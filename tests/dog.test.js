@@ -5,6 +5,7 @@ import { applySkill, endOfTurn } from '../src/battle/effects.js';
 import { calcDamage, effectiveStat, damageTaken } from '../src/battle/damage.js';
 const makeRngFixed = () => () => 0.5;
 import { resolveTurn } from '../src/battle/turn.js';
+import { BALANCE } from '../src/data/balance.js';
 import { resolveTarget } from '../src/battle/commands.js';
 
 const trainer = { charId: 'matsumura-ssr-dog', stats: { hp: 540, mp: 30, atk: 120, def: 95, spd: 95, foc: 60 } };
@@ -49,16 +50,19 @@ test('全体回復だけアレンにも効き、持ち主の回復無効は無�
   }
 });
 
-test('忠犬は一度だけ。次は後を追う', () => {
+test('忠犬: まつむらが先に倒れたら、代わりにアレンが戦闘不能になり、まつむらが30%で復活して逆鱗(2026-12-26)', () => {
   const { a, b, ctx, events } = setup();
   const kill = () => applySkill(ctx, b, { ...attack, power: 9999 }, a.id);
   kill();
-  assert.equal(a.hp, 162);
+  assert.ok(a.alive);
+  assert.equal(a.dog.alive, false);
+  assert.equal(events('dogFaint')[0].follow, false);
+  assert.equal(a.rage, true);
+  assert.equal(a.hp, Math.round(162 * BALANCE.dog.rageStat));
+  const order = ctx.events.filter(e => ['trait', 'dogFaint', 'rage'].includes(e.type)).map(e => e.type);
+  assert.deepEqual(order, ['trait', 'dogFaint', 'rage']);
   kill();
   assert.equal(a.alive, false);
-  assert.equal(a.dog.alive, false);
-  assert.equal(events('dogFaint')[0].follow, true);
-  assert.equal(a.rage, false);
 });
 
 test('アレンが倒れていると忠犬は発動しない', () => {

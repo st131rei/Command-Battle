@@ -101,7 +101,7 @@ export function formatEvent(e, state, mySide) {
     case 'combo': return line(`${e.side === mySide ? '' : '相手の'}連携!`, 'combo');
     case 'comboBonus': return line(`${n(e.unit)}の連携ボーナス: ${e.text}`, 'friendship');
     case 'trait': {
-      if (e.trait === 'loyalDog') return line(`忠犬アレンの力で${n(e.unit)}がHP${e.hp}で復活!`, 'trait');
+      if (e.trait === 'loyalDog') return line(`忠犬アレンが身代わりに! ${n(e.unit)}がHP${e.hp}で復活!`, 'trait');
       if (e.trait === 'transfer') {
         const what = e.removed === 'healBlock' ? '回復無効' : `${STAT_NAMES[e.removed.stat] || e.removed.stat}ダウン`;
         return line(`${n(e.unit)}の特性:乗り換え上手 ${what}を解いた`, 'trait');
