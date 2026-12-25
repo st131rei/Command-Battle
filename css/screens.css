@@ -280,7 +280,7 @@
 .event-tag { background:var(--c-notice); color:var(--c-on-accent); font-size:12px; padding:3px 8px; border-radius:var(--radius); margin-right:8px; }
 #home-event small { display:block; margin-top:3px; font-size:var(--fs-sub); color:var(--c-text-sub); }
 #home .h-bubble p { font-size:var(--fs-body); }
-#home .h-bubble { left: 2%; width: auto; max-width: min(46%,400px,calc(100% - 298px)); padding: 7px 12px; background: rgba(11,18,38,.88); border-radius: var(--radius); pointer-events: none; }
+#home .h-bubble { left: 2%; width: auto; max-width: min(46%,400px,calc(98% - 306px)); /* 左の 2% と右の札(幅290px+余白)にすき間 8px を残す */ padding: 7px 12px; background: rgba(11,18,38,.88); border-radius: var(--radius); pointer-events: none; }
 #home-team .empty-slot { border:1px solid var(--c-line); background:var(--c-bg); }
 @media (max-height:350px),(max-width:350px) {
   .home-actions { bottom:6px; gap:5px; right:6px; }
@@ -447,7 +447,7 @@
 #app #gacha .gs-btn { min-width:0; width:100%; padding:4px; font-size:var(--fs-btn); min-height:var(--btn-h-primary) !important; }
 #app #gacha .gs-info button { padding:4px; font-size:var(--fs-body); }
 #app #gacha .gs-banner { font-size:var(--fs-h); padding:2px 8px; letter-spacing:normal; }
-#app #gacha .gs-char { font-size:var(--fs-h); flex-wrap:wrap; }
+#app #gacha .gs-char { font-size:var(--fs-h); flex-wrap:wrap; text-shadow:0 1px 3px #000,0 0 8px #000; } /* 狭い画面では名前が絵に重なるので、明るい絵の上でも読めるように */
 #gacha .gacha-results { grid-template-columns:repeat(5,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); }
 #gacha .gacha-results.one { grid-template-columns:minmax(0,180px); grid-template-rows:minmax(0,1fr); }
 #gacha .gacha-card:not(.candy) { display:flex; flex-direction:column; justify-content:flex-end; padding:0; }
