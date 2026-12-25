@@ -72,6 +72,12 @@ export function openShop({ getSave, setSave, audio, tab = null, extraTabs = [] }
       }
     }
     $('shop').replaceChildren(side, box);
+    // 狭い画面ではタブの列がスクロールする。選んでいるタブ(交換所から開いたときなど)が隠れないように
+    const on = list.querySelector('.on');
+    if (on) {
+      const r = on.getBoundingClientRect(), lr = list.getBoundingClientRect();
+      if (r.bottom > lr.bottom) list.scrollTop += r.bottom - lr.bottom;
+    }
   }
 
   render();
