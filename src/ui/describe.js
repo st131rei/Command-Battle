@@ -6,7 +6,7 @@ export const TARGET_LABEL = { enemy: '敵1体', enemyAll: '敵全体', allyDown:
 const STAT_LABEL = { atk: '攻撃', def: '防御', spd: '速さ', foc: '集中' };
 // 強化・弱体の項目名(必殺ゲージの上昇量を含む)
 const MOD_LABEL = { ...STAT_LABEL, gauge: '必殺ゲージの上昇量' };
-const ALSO_LABEL = { lottery: '年賀くじ', dispel: '強化解除', attack: '攻撃', heal: '回復', buff: '強化', debuff: '弱体', poison: '毒', gauge: 'ゲージ', guard: 'かばう', counter: '反撃', mp: 'MP', healBlock: '回復無効', catalyst: '触媒', extendDots: '劇薬' };
+const ALSO_LABEL = { lottery: '年賀くじ', dispel: '強化解除', attack: '攻撃', heal: '回復', buff: '強化', debuff: '弱体', poison: '毒', gauge: 'ゲージ', guard: 'かばう', counter: '反撃', mp: 'MP', healBlock: '回復無効', mpDrain: 'MP減少', catalyst: '触媒', extendDots: '劇薬' };
 // 継続ダメージの名前(毒・打撲・電気・食撃・やけど)
 export const dotName = kind => BALANCE.dots[kind || 'poison']?.name ?? '毒';
 const alsoLabel = a => (a.kind === 'poison' ? dotName(a.dot) : ALSO_LABEL[a.kind]);
