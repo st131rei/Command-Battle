@@ -11,15 +11,13 @@ const trainer = { charId: 'matsumura-ssr-dog', stats: { hp: 540, mp: 30, atk: 12
 const foe = { charId: 'p1-sr', stats: { ...trainer.stats, hp: 5000 } };
 const attack = { kind: 'attack', target: 'enemy', power: 100 };
 const mate = { charId: 'p1-sr', stats: { ...trainer.stats } };
-function setup(right = [foe], left = [trainer]) {
-  const state = createBattle(left, right);
-  const a = state.units[0];
-  const b = state.units.find(u => u.side === 'B');
-  const ally = state.units[1].side === 'A' ? state.units[1] : null;
+function setup(right = [foe]) {
+  const state = createBattle([trainer], right);
+  const [a, b] = state.units;
   const ctx = { state, events: [], rng: () => 0.5 };
   const events = type => ctx.events.filter(e => e.type === type);
   const use = (i, opts) => applySkill(ctx, a, skillsOf(a)[i], b.id, opts);
-  return { a, b, ally, ctx, events, use };
+  return { a, b, ctx, events, use };
 }
 
 test('アレンの初期HPと通常キャラの状態', () => {
@@ -71,16 +69,15 @@ test('アレンが倒れていると忠犬は発動しない', () => {
   assert.equal(a.alive, false);
 });
 
-test('印は独立に期限切れ。まつむら本人の攻撃では追撃せず、味方の攻撃で印の数だけ追撃', () => {
-  const { a, b, ally, ctx, use, events } = setup([foe], [trainer, mate]);
+test('印は独立に期限切れ。付けた攻撃では以前の印だけ追撃', () => {
+  const { a, b, ctx, use, events } = setup();
   use(0);
   endOfTurn(ctx);
   use(0);
   assert.deepEqual(b.marks.map(m => m.turns), [4, 5]);
+  assert.equal(events('chase').length, 1);
   applySkill(ctx, a, attack, b.id);
-  assert.equal(events('chase').length, 0);
-  applySkill(ctx, ally, attack, b.id);
-  assert.equal(events('chase').length, 2);
+  assert.equal(events('chase').length, 3);
   for (let k = 0; k < 4; k++) endOfTurn(ctx);
   assert.equal(b.marks.length, 1);
   endOfTurn(ctx);
@@ -100,10 +97,10 @@ test('追加・反撃・再攻撃・追撃・かばう・相手の印では追�
 });
 
 test('まての倍率だけ追撃に乗り、3回で上限', () => {
-  const { a, b, ally, ctx, use, events } = setup([foe], [trainer, mate]);
+  const { a, b, ctx, use, events } = setup();
   use(0);
   for (let k = 0; k < 2; k++) { use(1); endOfTurn(ctx); endOfTurn(ctx); }
-  applySkill(ctx, ally, attack, b.id, { mult: 1.5 });
+  use(0, { mult: 1.5 });
   assert.equal(events('damage').at(-1).amount, calcDamage(a, b, 100, ctx.rng, { mult: 1.69 }).amount);
 });
 
@@ -137,12 +134,12 @@ test('取ってこい!: まつむら150とアレン100(まての倍率)の2ヒ�
 });
 
 test('追撃で倒したら中断し、持ち主に撃破ゲージ', () => {
-  const { a, b, ally, ctx, use, events } = setup([foe], [trainer, mate]);
+  const { a, b, ctx, use, events } = setup();
   use(0);
   use(0);
   b.hp = 2;
-  applySkill(ctx, ally, { ...attack, power: 1 }, b.id);
-  assert.equal(events('chase').length, 1);
+  applySkill(ctx, a, { ...attack, power: 1 }, b.id);
+  assert.equal(events('chase').length, 2);
   assert.equal(a.gauge, 15);
 });
 
@@ -158,13 +155,33 @@ test('遠吠えのMP減少は確定、弱体は確率', () => {
   assert.equal(b.mods[0].mult, 0.7);
 });
 
-test('ゴールデンタイム: アレンの3ヒット。会心のたびにマーキング、追撃は起きない', () => {
+test('ゴールデンタイム: アレンの3ヒット。会心のたびにマーキング、必殺技での追撃は1回だけ', () => {
   const { ctx, use, events } = setup([foe, foe]);
   ctx.rng = () => 0;
-  use(3);
+  use(3, { ult: true });
   assert.equal(events('mark').length, 6);
-  assert.equal(events('chase').length, 0);
-  assert.equal(events('damage').length, 6);
+  assert.equal(events('chase').length, 1);
+  assert.equal(events('damage').length, 7);
+});
+
+test('ほかの味方の必殺技でも追撃は1回だけ。必殺技でなければ印の数だけ', () => {
+  const state = createBattle([trainer, mate], [foe]);
+  const [a, ally, b] = state.units;
+  const ctx = { state, events: [], rng: () => 0.5 };
+  b.marks = [{ owner: a.id, turns: 5 }, { owner: a.id, turns: 5 }];
+  const multi = { ...attack, hits: 3 };
+  applySkill(ctx, ally, multi, b.id, { ult: true });
+  assert.equal(ctx.events.filter(e => e.type === 'chase').length, 1);
+  applySkill(ctx, ally, multi, b.id);
+  assert.equal(ctx.events.filter(e => e.type === 'chase').length, 7);
+});
+
+test('ターンの中で撃つ必殺技も追撃は1回だけ', () => {
+  const state = createBattle([trainer], [foe, foe]);
+  for (const u of state.units) u.gauge = u.gaugeMax;
+  for (const u of state.units.slice(1)) u.marks = [{ owner: 'A0', turns: 5 }, { owner: 'A0', turns: 5 }];
+  const r = resolveTurn(state, { A0: { skill: 3 } }, () => 0.5);
+  assert.equal(r.events.filter(e => e.type === 'chase').length, 1);
 });
 
 test('ゴールデンタイムはまての倍率が乗り、かばう・反撃は起きない', () => {

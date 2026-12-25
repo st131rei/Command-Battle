@@ -141,7 +141,9 @@ function healUnit(ctx, unit, amount) {
 // 技の種類ごとの効果(t: 実際に受ける相手。hit: ダメージの倍率など。opts: applySkill に渡されたもの)
 function skillDamage(ctx, actor, t, skill, hit) {
   if (skill.dogHit) {   // アレンの攻撃(ゴールデンタイム): 会心のたびにマーキング
-    const { crit } = dogStrike(ctx, actor, t, skill.power);
+    const { killed, crit } = dogStrike(ctx, actor, t, skill.power);
+    if (killed) return;
+    chase(ctx, actor, t, hit.chaseBudget);
     if (t.alive && crit && skill.markOnCrit) addMark(ctx, actor, t, skill.markOnCrit);
     return;
   }
@@ -151,7 +153,7 @@ function skillDamage(ctx, actor, t, skill, hit) {
   }
   const { killed, crit } = dealDamage(ctx, actor, t, skill.power, hit);
   if (killed || hit.isExtra || hit.isCounter || hit.isRepeat || hit.isChase) return;
-  if (!hit.covered) chase(ctx, actor, t);
+  if (!hit.covered) chase(ctx, actor, t, hit.chaseBudget);
   if (skill.fetch && t.alive) fetchHit(ctx, actor, t);
   if (t.alive && (skill.mark || (crit && skill.markOnCrit))) {
     addMark(ctx, actor, t, skill.markOnCrit ?? BALANCE.dog.markTurns);
@@ -324,6 +326,7 @@ function applyHit(ctx, actor, skill, targetId, opts) {
 }
 
 export function applySkill(ctx, actor, skill, targetId, opts = {}) {
+  if (opts.ult && !opts.chaseBudget) opts = { ...opts, chaseBudget: { left: 1 } };   // 必殺技での追撃は1回まで
   let hitId;
   for (let i = 0; i < (skill.hits ?? 1) && actor.alive; i++) {
     hitId = applyHit(ctx, actor, skill, targetId, opts);

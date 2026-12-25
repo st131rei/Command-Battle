@@ -60,15 +60,17 @@ export function addMark(ctx, owner, t, turns) {
   ctx.events.push({ type: 'mark', unit: t.id, owner: owner.id, count, turns });
 }
 
-export function chase(ctx, actor, t) {
+// budget: 必殺技のときだけ { left: 1 }。必殺技1回での追撃は合わせて1回まで(2026-12-25 ユーザー指示)
+export function chase(ctx, actor, t, budget) {
   if (!t.marks?.length) return;
   for (const owner of ctx.state.units) {
-    // まつむら本人とアレンの攻撃では追撃しない(2026-12-25 ユーザー指示)
-    if (owner.id === actor.id || owner.side !== actor.side || !dogAlive(owner)) continue;
+    if (owner.side !== actor.side || !dogAlive(owner)) continue;
     const mult = BALANCE.dog.stayMult ** owner.stay * lateMultiplier(ctx.state.turn);
     for (const mark of t.marks) {
       if (!t.alive) return;
       if (mark.owner !== owner.id) continue;
+      if (budget && budget.left <= 0) return;
+      if (budget) budget.left -= 1;
       ctx.events.push({ type: 'chase', owner: owner.id, target: t.id });
       const { amount, crit } = calcDamage(owner, t, BALANCE.dog.chasePower, ctx.rng, { mult });
       applyDamage(ctx, owner, t, amount, crit);
@@ -76,7 +78,7 @@ export function chase(ctx, actor, t) {
   }
 }
 
-// アレンの攻撃: まつむらの攻撃 × まての倍率。かばう・反撃・追撃は起きない
+// アレンの攻撃: まつむらの攻撃 × まての倍率。かばう・反撃は起きない
 export function dogStrike(ctx, owner, t, power) {
   const mult = BALANCE.dog.stayMult ** owner.stay * lateMultiplier(ctx.state.turn);
   const { amount, crit } = calcDamage(owner, t, power, ctx.rng, { mult });

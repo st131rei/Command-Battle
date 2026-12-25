@@ -62,7 +62,7 @@ function act(ctx, id, cmd, opts = {}) {
     u.gauge = 0;
     events.push({ type: 'gauge', unit: id, value: 0 });
   }
-  applySkill(ctx, u, skill, target, { ...opts, delay: cmd.delay });
+  applySkill(ctx, u, skill, target, { ...opts, delay: cmd.delay, ult: skillIndex === 3 });
   if (skill.caffeine && u.alive) caffeine(ctx, u);
   // 特性「聖なる光」: 攻撃の技(必殺技を除く)のあと、確率で同じ技をもう1回(MP なし・行動ゲージなし)
   const attacks = skill.kind === 'attack' || (skill.kind === 'poison' && skill.power > 0);   // 威力のある毒の技も攻撃
