@@ -10,13 +10,16 @@ import { resolveTarget } from '../src/battle/commands.js';
 const trainer = { charId: 'matsumura-ssr-dog', stats: { hp: 540, mp: 30, atk: 120, def: 95, spd: 95, foc: 60 } };
 const foe = { charId: 'p1-sr', stats: { ...trainer.stats, hp: 5000 } };
 const attack = { kind: 'attack', target: 'enemy', power: 100 };
-function setup(right = [foe]) {
-  const state = createBattle([trainer], right);
-  const [a, b] = state.units;
+const mate = { charId: 'p1-sr', stats: { ...trainer.stats } };
+function setup(right = [foe], left = [trainer]) {
+  const state = createBattle(left, right);
+  const a = state.units[0];
+  const b = state.units.find(u => u.side === 'B');
+  const ally = state.units[1].side === 'A' ? state.units[1] : null;
   const ctx = { state, events: [], rng: () => 0.5 };
   const events = type => ctx.events.filter(e => e.type === type);
   const use = (i, opts) => applySkill(ctx, a, skillsOf(a)[i], b.id, opts);
-  return { a, b, ctx, events, use };
+  return { a, b, ally, ctx, events, use };
 }
 
 test('アレンの初期HPと通常キャラの状態', () => {
@@ -68,15 +71,16 @@ test('アレンが倒れていると忠犬は発動しない', () => {
   assert.equal(a.alive, false);
 });
 
-test('印は独立に期限切れ。付けた攻撃では以前の印だけ追撃', () => {
-  const { a, b, ctx, use, events } = setup();
+test('印は独立に期限切れ。まつむら本人の攻撃では追撃せず、味方の攻撃で印の数だけ追撃', () => {
+  const { a, b, ally, ctx, use, events } = setup([foe], [trainer, mate]);
   use(0);
   endOfTurn(ctx);
   use(0);
   assert.deepEqual(b.marks.map(m => m.turns), [4, 5]);
-  assert.equal(events('chase').length, 1);
   applySkill(ctx, a, attack, b.id);
-  assert.equal(events('chase').length, 3);
+  assert.equal(events('chase').length, 0);
+  applySkill(ctx, ally, attack, b.id);
+  assert.equal(events('chase').length, 2);
   for (let k = 0; k < 4; k++) endOfTurn(ctx);
   assert.equal(b.marks.length, 1);
   endOfTurn(ctx);
@@ -96,10 +100,10 @@ test('追加・反撃・再攻撃・追撃・かばう・相手の印では追�
 });
 
 test('まての倍率だけ追撃に乗り、3回で上限', () => {
-  const { a, b, ctx, use, events } = setup();
+  const { a, b, ally, ctx, use, events } = setup([foe], [trainer, mate]);
   use(0);
   for (let k = 0; k < 2; k++) { use(1); endOfTurn(ctx); endOfTurn(ctx); }
-  use(0, { mult: 1.5 });
+  applySkill(ctx, ally, attack, b.id, { mult: 1.5 });
   assert.equal(events('damage').at(-1).amount, calcDamage(a, b, 100, ctx.rng, { mult: 1.69 }).amount);
 });
 
@@ -133,12 +137,12 @@ test('取ってこい!: まつむら150とアレン100(まての倍率)の2ヒ�
 });
 
 test('追撃で倒したら中断し、持ち主に撃破ゲージ', () => {
-  const { a, b, ctx, use, events } = setup();
+  const { a, b, ally, ctx, use, events } = setup([foe], [trainer, mate]);
   use(0);
   use(0);
   b.hp = 2;
-  applySkill(ctx, a, { ...attack, power: 1 }, b.id);
-  assert.equal(events('chase').length, 2);
+  applySkill(ctx, ally, { ...attack, power: 1 }, b.id);
+  assert.equal(events('chase').length, 1);
   assert.equal(a.gauge, 15);
 });
 
@@ -154,13 +158,35 @@ test('遠吠えのMP減少は確定、弱体は確率', () => {
   assert.equal(b.mods[0].mult, 0.7);
 });
 
-test('ゴールデンタイムの会心は次の打撃から各敵を追撃', () => {
+test('ゴールデンタイム: アレンの3ヒット。会心のたびにマーキング、追撃は起きない', () => {
   const { ctx, use, events } = setup([foe, foe]);
   ctx.rng = () => 0;
   use(3);
   assert.equal(events('mark').length, 6);
-  assert.equal(events('chase').length, 6);
-  assert.equal(events('damage').length, 12);
+  assert.equal(events('chase').length, 0);
+  assert.equal(events('damage').length, 6);
+});
+
+test('ゴールデンタイムはまての倍率が乗り、かばう・反撃は起きない', () => {
+  const { a, b, ctx, use, events } = setup([foe, { ...foe }]);
+  use(1); endOfTurn(ctx); endOfTurn(ctx);
+  const [b0, b1] = ctx.state.units.filter(u => u.side === 'B');
+  b1.guarding = true; b1.guardWide = true;
+  b0.countering = true;
+  ctx.events.length = 0;
+  use(3);
+  assert.equal(events('cover').length, 0);
+  assert.equal(events('counter').length, 0);
+  assert.equal(events('damage').filter(e => e.target === b0.id).length, 3);
+  assert.equal(events('damage')[0].amount, calcDamage(a, b, 60, ctx.rng, { mult: 1.3 }).amount);
+});
+
+test('ゴールデンタイムはアレンがいないと使えない', () => {
+  const { a } = setup();
+  a.gauge = a.gaugeMax;
+  assert.equal(canUseSkill(a, 3), true);
+  a.dog.alive = false;
+  assert.equal(canUseSkill(a, 3), false);
 });
 
 test('連携で会心の印が7ターンになる', () => {

@@ -45,6 +45,7 @@ export function skillSummary(sk) {
   if (sk.fetch) s += '・アレン' + BALANCE.dog.fetchPower;
   if (sk.mark) s += '・マーキング';
   if (sk.markOnCrit) s += '×' + sk.hits + '・会心でマーキング';
+  if (sk.dogHit) s = 'アレン・' + s;
   if (sk.keepsake) s += '・残り香ごとに×1.2';
   if (sk.selfCost) s += '・最大HPの' + pct(sk.selfCost) + 'を失う';
   const extra = [...new Set((sk.also || []).map(alsoLabel).filter(Boolean))];
@@ -92,6 +93,7 @@ export function describeSkill(sk) {
   if (sk.fetch) s += '。続けてアレンが威力' + BALANCE.dog.fetchPower + 'で攻撃';
   if (sk.mark) s += '。' + BALANCE.dog.markTurns + 'ターンのマーキングを付ける';
   if (sk.markOnCrit) s += 'を' + sk.hits + '回。会心のたびに' + sk.markOnCrit + 'ターンのマーキングを付ける';
+  if (sk.dogHit) s = 'アレンが' + s;
   if (sk.keepsake) s += '。相手の残り香1つにつき威力が1.2倍になる';
   if (sk.selfCost) s += '。攻撃後に最大HPの' + pct(sk.selfCost) + 'を失う。これで倒れることもある';
   const caffeine = sk.caffeine ? [`${BALANCE.caffeineLimit}回使うとカフェイン中毒(自分が${BALANCE.caffeineBlockTurns}ターン回復無効。中毒のあいだに使うと中毒が${BALANCE.caffeineExtend}ターン延びる)`] : [];

@@ -63,7 +63,8 @@ export function addMark(ctx, owner, t, turns) {
 export function chase(ctx, actor, t) {
   if (!t.marks?.length) return;
   for (const owner of ctx.state.units) {
-    if (owner.side !== actor.side || !dogAlive(owner)) continue;
+    // まつむら本人とアレンの攻撃では追撃しない(2026-12-25 ユーザー指示)
+    if (owner.id === actor.id || owner.side !== actor.side || !dogAlive(owner)) continue;
     const mult = BALANCE.dog.stayMult ** owner.stay * lateMultiplier(ctx.state.turn);
     for (const mark of t.marks) {
       if (!t.alive) return;
@@ -75,11 +76,16 @@ export function chase(ctx, actor, t) {
   }
 }
 
-// 取ってこい! の2ヒット目: アレンの攻撃(まつむらの攻撃 × まての倍率。かばう・反撃は効かない)
+// アレンの攻撃: まつむらの攻撃 × まての倍率。かばう・反撃・追撃は起きない
+export function dogStrike(ctx, owner, t, power) {
+  const mult = BALANCE.dog.stayMult ** owner.stay * lateMultiplier(ctx.state.turn);
+  const { amount, crit } = calcDamage(owner, t, power, ctx.rng, { mult });
+  return { killed: applyDamage(ctx, owner, t, amount, crit), crit };
+}
+
+// 取ってこい! の2ヒット目
 export function fetchHit(ctx, owner, t) {
   if (!dogAlive(owner)) return;
-  const mult = BALANCE.dog.stayMult ** owner.stay * lateMultiplier(ctx.state.turn);
   ctx.events.push({ type: 'fetch', owner: owner.id, target: t.id });
-  const { amount, crit } = calcDamage(owner, t, BALANCE.dog.fetchPower, ctx.rng, { mult });
-  applyDamage(ctx, owner, t, amount, crit);
+  dogStrike(ctx, owner, t, BALANCE.dog.fetchPower);
 }

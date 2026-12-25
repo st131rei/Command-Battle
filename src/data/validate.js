@@ -34,7 +34,7 @@ function checkSkill(s, where, errs, nested = false) {
   if (s.kind === 'healBlock' && !(Number.isInteger(s.turns) && s.turns > 0)) errs.push(`${where}: turns が不正`);
   if (s.kind === 'extendDots' && !(Number.isInteger(s.amount) && s.amount > 0)) errs.push(`${where}: amount が不正`);
   if (s.kind === 'poison' && s.turns !== undefined && !(Number.isInteger(s.turns) && s.turns > 0)) errs.push(`${where}: turns が不正`);
-  for (const f of ['mark', 'needsDog', 'keepsake', 'sure', 'first', 'last']) if (s[f] !== undefined && typeof s[f] !== 'boolean') errs.push(`${where}: ${f} が不正`);
+  for (const f of ['mark', 'dogHit', 'needsDog', 'keepsake', 'sure', 'first', 'last']) if (s[f] !== undefined && typeof s[f] !== 'boolean') errs.push(`${where}: ${f} が不正`);
   if (s.takeMult !== undefined && !(isNum(s.takeMult) && s.takeMult > 0)) errs.push(`${where}: takeMult が不正`);
   if ((s.kind === 'revive') !== (s.target === 'allyDown')) errs.push(`${where}: revive の対象が不正`);
   if (['heal', 'revive'].includes(s.kind) && !(isNum(s.ratio) && s.ratio > 0 && s.ratio <= 1)) errs.push(`${where}: ratio が不正`);

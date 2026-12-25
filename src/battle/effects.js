@@ -1,4 +1,4 @@
-import { canTargetDog, dogOwner, addMark, chase, fetchHit, dogFaint, healDog, hitDog } from './dog.js';
+import { canTargetDog, dogOwner, addMark, chase, fetchHit, dogStrike, dogFaint, healDog, hitDog } from './dog.js';
 import { BALANCE } from '../data/balance.js';
 import { pick } from './rng.js';
 import { getUnit, downAllies, aliveUnits, enemySide } from './state.js';
@@ -140,6 +140,11 @@ function healUnit(ctx, unit, amount) {
 
 // 技の種類ごとの効果(t: 実際に受ける相手。hit: ダメージの倍率など。opts: applySkill に渡されたもの)
 function skillDamage(ctx, actor, t, skill, hit) {
+  if (skill.dogHit) {   // アレンの攻撃(ゴールデンタイム): 会心のたびにマーキング
+    const { crit } = dogStrike(ctx, actor, t, skill.power);
+    if (t.alive && crit && skill.markOnCrit) addMark(ctx, actor, t, skill.markOnCrit);
+    return;
+  }
   if (skill.keepsake) {
     const n = t.marks?.filter(m => m.keep && m.owner === actor.id).length ?? 0;
     hit.mult = (hit.mult ?? 1) * BALANCE.dog.keepsakeMult ** n;
@@ -202,7 +207,7 @@ const EFFECTS = {
   },
   attack(ctx, actor, t, skill, hit, opts) {
     skillDamage(ctx, actor, t, skill, hit);
-    maybeCounter(ctx, actor, t, skill, opts);
+    if (!skill.dogHit) maybeCounter(ctx, actor, t, skill, opts);
   },
   // 継続ダメージ(毒・打撲・電気・食撃・やけど)。skill.dot が種類(省略時は毒)
   poison(ctx, actor, t, skill, hit, opts) {
@@ -304,7 +309,7 @@ function applyHit(ctx, actor, skill, targetId, opts) {
   let hitId = targetId;   // 単体技で実際に当たった相手(かばわれたらかばったキャラ)
   for (const t0 of targetsOf(ctx, actor, skill, targetId)) {
     if ((!t0.alive && skill.target !== 'allyDown') || !actor.alive) continue;
-    const t = skill.target === 'enemyAll' ? wideCover(ctx, skill, t0, !opts.isExtra) : opts.noCover ? t0 : coverTarget(ctx, actor, skill, t0);
+    const t = skill.dogHit ? t0 : skill.target === 'enemyAll' ? wideCover(ctx, skill, t0, !opts.isExtra) : opts.noCover ? t0 : coverTarget(ctx, actor, skill, t0);
     if (skill.target === 'enemy' || skill.target === 'ally') hitId = t.id;
     // かばった相手が受けるダメージの倍率(かばう SSR は 1.3、死ぬ気でかばうは 1.2)
     const takeMult = t !== t0 ? t.guardMult : 1;
