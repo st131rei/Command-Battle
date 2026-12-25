@@ -23,7 +23,7 @@ export function stateLines(u) {
   if (skillsOf(u).some(sk => sk.caffeine)) states.push(u.addicted && u.healBlock > 0 ? 'カフェイン中毒' : `カフェイン ${u.caffeine || 0}/${BALANCE.caffeineLimit}`);
   if (u.guarding) states.push('かばう構え(このターン)');
   if (u.countering) states.push('反撃の構え(このターン)');
-  if (u.rage && u.alive) states.push('逆鱗モード 全ステータス×1.5・受けるダメージ×0.4・回復無効');
+  if (u.rage && u.alive) states.push('逆鱗モード');
   if (!u.alive) states.push('戦闘不能');
   return states;
 }
@@ -87,7 +87,7 @@ function unitNodes(u, mySide, flip) {
     row.append(el('span', 'k', l.label), el('b', null, String(l.now)), el('small', null, note));
     stats.append(row);
   }
-  const traits = [u.trait, u.trait2].map(traitInfo).filter(Boolean)
+  const traits = [u.rage ? CHARACTERS[u.charId]?.rageTrait ?? u.trait : u.trait, u.trait2].map(traitInfo).filter(Boolean)
     .map(tr => `${tr.name}: ${tr.text}${tr.name === '一度だけ復活' && u.traitUsed ? '(使用済み)' : ''}`);
   const skillRow = (sk, i) => {
     const row = el('div', 'd-skill' + (i === 3 ? ' sp' : ''));

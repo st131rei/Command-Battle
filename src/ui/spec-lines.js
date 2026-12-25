@@ -21,7 +21,7 @@ export function specLines(charId) {
   });
   const spec = (c.spec ?? []).map(({ at, ...r }) => ({ at, r }));
   const pick = at => spec.filter(x => x.at === at).map(x => x.r);
-  const traits = [c.trait, c.trait2].map(traitInfo).filter(Boolean).map(t => ({ h: '特性 ' + t.name, p: [t.text] }));
+  const traits = [c.trait, c.rageTrait, c.trait2].map(traitInfo).filter(Boolean).map(t => ({ h: '特性 ' + t.name, p: [t.text] }));
   return [
     ...pick('concept'),
     ...(c.fetchSkill ? rows([null, c.fetchSkill]).slice(1) : []),

@@ -118,7 +118,7 @@ export function openRoster({ getSave, setSave, audio, onDeep = null, start = nul
       skRow.append(b);
     });
     const trRow = el('div', 'cs-icons tr');
-    for (const t of [c.trait, c.trait2].map(traitInfo).filter(Boolean)) {
+    for (const t of [rage ? c.rageTrait : c.trait, c.trait2].map(traitInfo).filter(Boolean)) {
       const b = el('button', 'cs-ic tr');
       b.setAttribute('aria-label', t.name);
       b.append(icon('trait'), el('small', null, t.name));

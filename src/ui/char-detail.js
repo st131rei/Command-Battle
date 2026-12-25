@@ -70,7 +70,7 @@ export function showCharDetail(charId, own = null, opts = {}) {
     const stats = el('div', 'cd-stats');
     for (const k of STAT_KEYS) { const r = el('div'); r.append(el('span', null, STAT_NAMES[k]), el('b', null, String(st[k]))); stats.append(r); }
     const sec = (title, rows) => { const d = el('div', 'cd-sec'); d.append(el('div', 'cd-title', title), ...rows); return d; };
-    const traits = [c.trait, c.trait2].map(traitInfo).filter(Boolean).map(t => el('div', 'cd-row', `${t.name}: ${t.text}`));
+    const traits = [rage ? c.rageTrait : c.trait, c.trait2].map(traitInfo).filter(Boolean).map(t => el('div', 'cd-row', `${t.name}: ${t.text}`));
     const skills = (rage ? c.rageSkills : c.skills).map((sk, i) => {
       const r = el('div', 'cd-skill' + (i === 3 ? ' sp' : ''));
       const top = el('div', 'cd-sk-top');
