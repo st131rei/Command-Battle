@@ -10,6 +10,7 @@ export default {
     // みんなで倒すレイド: 送れていないダメージがあれば送る(2026-12-25)
     const e = eventState(Date.now());
     if (e?.ev.kind === 'raid' && ctx.canEdit()) sendRaid({ getSave, setSave, ev: e.ev }).catch(() => {});
+    ctx.claimRankGifts?.();
     drawEventScreen({ getSave, setSave, audio,
       onChallenge: ev => (ev.kind === 'raid' ? challengeRaid({ getSave, startRaid }, ev) : startRaid(ev)), onExchange: () => nav.go('shop', { tab: 'exchange' }),
       onHold: p => showRaidProfile(p, { goFriends: () => nav.go('friends') }),

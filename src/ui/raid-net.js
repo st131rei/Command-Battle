@@ -3,6 +3,8 @@ import { rankOf, MODES } from '../game/profile.js';
 import { titleText } from '../game/shop.js';
 import { flushRaid, nextSend } from '../game/raid-sync.js';
 import { evSave } from '../game/event.js';
+import { EVENTS } from '../data/events.js';
+import { rankFinalAt, rankOf as rankFrom, rankGift } from '../game/raid.js';
 import { toast, openModal } from './modal.js';
 import { CHARACTERS } from '../data/characters.js';
 import { profileBadge } from './profile-screen.js';
@@ -83,4 +85,18 @@ export async function showRaidProfile(p, { goFriends }) {
     } });
   }
   openModal({ title: p.name || '名前なし', body: [badge, el('p', null, comment)], actions });
+}
+
+// 順位の報酬: 順位が決まったあと、まだ受け取っていなければ自分の順位を読んで BOX に積む(起動時に呼ぶ)
+export async function claimRankGifts({ getSave, setSave, canEdit, onGift }, now = Date.now()) {
+  for (const ev of EVENTS) {
+    if (ev.kind !== 'raid' || !Number.isFinite(ev.start) || now < rankFinalAt(ev) || evSave(getSave(), ev).rankClaimed) continue;
+    try {
+      const mine = await fb.raidMine(ev.id);
+      const rank = rankFrom(mine?.damage || 0, mine?.damage > 0 ? await fb.raidHigher(ev.id, mine.damage) : 0);
+      if (!canEdit()) return;
+      const next = rankGift(getSave(), ev, rank, now);
+      if (next !== getSave() && setSave(next).ok && rank) onGift?.();
+    } catch { /* 読めなければ次の起動で */ }
+  }
 }

@@ -78,3 +78,19 @@ test('rankRows: 同じダメージは同じ順位、名前が空なら「名前�
     { uid: 'd', rank: 4, name: 'D', damage: 100, me: false },
   ]);
 });
+
+import { rankGift } from '../src/game/raid.js';
+import { pendingGifts } from '../src/game/gifts.js';
+test('rankGift: 確定前は何もしない。1位は表どおりの品物がBOXへ、二重に入らない。0位は印だけ', () => {
+  const s0 = withDamage(100);
+  const at = rankFinalAt(EV);
+  assert.equal(rankGift(s0, EV, 1, at - 1), s0);
+  const s1 = rankGift(s0, EV, 1, at);
+  assert.deepEqual(s1.boxGifts, [{ id: 'rank-dog1', title: 'ランキングの報酬(1位)', items: { someday: 1, ssrTicket: 1, drops: 3, stones: 500 } }]);
+  assert.equal(evSave(s1, EV).rankClaimed, true);
+  assert.ok(pendingGifts(s1, at).some(g => g.id === 'rank-dog1'));
+  assert.equal(rankGift(s1, EV, 1, at), s1);
+  const z = rankGift(withDamage(0), EV, 0, at);
+  assert.equal(evSave(z, EV).rankClaimed, true);
+  assert.equal(z.boxGifts, undefined);
+});

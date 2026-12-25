@@ -75,3 +75,14 @@ export function rankRows(top, myUid) {
     name: p.name || '名前なし', damage: p.damage, me: p.uid === myUid,
   })).map((r, i, all) => ({ ...r, rank: r.rank ?? all.slice(0, i).reverse().find(x => x.rank != null).rank }));
 }
+
+// 順位の報酬をプレゼントBOXに積む(順位が決まったあと1回だけ)。rank 0(参加なし)は受け取った印だけ
+export function rankGift(save, ev, rank, now) {
+  const st = evSave(save, ev);
+  if (now < rankFinalAt(ev) || st.rankClaimed) return save;
+  const s = putEv(save, ev, { ...st, rankClaimed: true });
+  const items = rankReward(ev, rank);
+  if (!items) return s;
+  const gift = { id: `rank-${ev.id}`, title: `ランキングの報酬(${rank}位)`, items };
+  return { ...s, boxGifts: [...(s.boxGifts ?? []).filter(g => g.id !== gift.id), gift] };
+}
