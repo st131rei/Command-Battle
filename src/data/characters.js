@@ -243,7 +243,7 @@ const LIMITED = [
     rageSkills: [
       atk('怒りの掌底', 130),
       { ...atk('リベンジ', 200, 'enemy', 15), keepsake: true },
-      { ...debuff('咆哮', 'enemyAll', 'atk', 0.85, 0.7, 15), also: [debuff('咆哮', 'enemyAll', 'def', 0.85, 0.7)] },
+      { ...buff('咆哮', 'self', 'atk', 1.2, 15), also: [debuff('咆哮', 'enemyAll', 'atk', 0.8, 0.7)] },   // 2026-12-25 ユーザー指示
       atk('逆鱗', 400),
     ],
     // 仕様のタブ(2026-12-25 並べ方): at 'concept' = 最初に出す仕組み、'rage' = 逆鱗モードの説明(逆鱗の技の前)、無し = 最後の細かい決まり
