@@ -18,6 +18,7 @@ const unitOf = id => ({ ...CHARACTERS[id], charId: id });
 
 export function openRoster({ getSave, setSave, audio, onDeep = null, start = null, goGacha = null }) {
   let current = start && getSave().roster[start] ? start : null;   // null = 一覧
+  let rageOn = false;   // 逆鱗モードの顔と技で見る(逆鱗のあるキャラだけ。2026-12-25)
   let deepOn = true;   // ステータス欄: 深層解放の効果を入れて見るか(ON/OFF で見比べる。2026-12-17)
   const change = next => { if (next !== getSave()) { if (!setSave(next).ok) return false; audio?.playSe('se-tap'); } render(); };
 
@@ -60,7 +61,8 @@ export function openRoster({ getSave, setSave, audio, onDeep = null, start = nul
     // 左: 絵・レア度・属性・名前・前後
     const left = el('div', 'cs-left');
     const pic = el('div', 'cs-big');
-    pic.append(portrait(unitOf(current), 'bust'));
+    const rage = rageOn && !!c.rageSkills;
+    pic.append(portrait({ ...unitOf(current), rage }, 'bust'));
     const id0 = current;
     onLongPress(pic, () => showCharDetail(id0, getSave().roster[id0]));
     const name = el('div', 'cs-name');
@@ -74,6 +76,12 @@ export function openRoster({ getSave, setSave, audio, onDeep = null, start = nul
       return b;
     };
     left.append(pic, name, nav(-1, 'prev', '前のキャラ'), nav(1, 'next', '次のキャラ'));
+    if (c.rageSkills) {
+      const b = el('button', 'n-btn rage-tg' + (rage ? ' on' : ''), '逆鱗');
+      b.setAttribute('aria-pressed', String(rage));
+      b.onclick = () => { audio?.playSe('se-tap'); rageOn = !rageOn; render(); };
+      left.append(b);
+    }
 
     // 右上: Lv・覚醒・深層
     const top = el('div', 'cs-top');
@@ -97,7 +105,7 @@ export function openRoster({ getSave, setSave, audio, onDeep = null, start = nul
     // 技と特性のアイコン(押すと説明)
     const kit = el('div', 'cs-kit n-frame');
     const skRow = el('div', 'cs-icons');
-    c.skills.forEach((sk, i) => {
+    (rage ? c.rageSkills : c.skills).forEach((sk, i) => {
       const b = el('button', `cs-ic${i === 3 ? ' sp' : ''}`);
       b.setAttribute('aria-label', sk.name);
       b.append(icon(skillIcon(sk)), el('small', null, i === 3 ? '必殺' : sk.mp ? `MP${sk.mp}` : 'MP0'));
@@ -117,7 +125,7 @@ export function openRoster({ getSave, setSave, audio, onDeep = null, start = nul
       b.onclick = () => openModal({ title: `特性: ${t.name}`, body: el('p', null, t.text), actions: [{ label: '閉じる', primary: true }] });
       trRow.append(b);
     }
-    kit.append(el('div', 'cs-kit-t', '技'), skRow, el('div', 'cs-kit-t', '特性'), trRow);
+    kit.append(el('div', 'cs-kit-t', rage ? '逆鱗モードの技' : '技'), skRow, el('div', 'cs-kit-t', '特性'), trRow);
 
     // 下: 覚醒石と大きいボタン(飴は上の帯に出ているので出さない)
     const foot = el('div', 'cs-foot');

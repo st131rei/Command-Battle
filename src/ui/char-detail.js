@@ -41,6 +41,7 @@ export function showCharDetail(charId, own = null, opts = {}) {
   const ov = el('div', 'cd-overlay');
   const box = el('div', 'cd-box');
   const grow = opts.grow && !opts.max ? opts.grow : null;
+  let rage = false;   // 逆鱗モードの顔と技で見る(逆鱗のあるキャラだけ。2026-12-25)
   const fill = () => {
     if (grow) {
       own = grow.getSave().roster[charId];
@@ -53,7 +54,13 @@ export function showCharDetail(charId, own = null, opts = {}) {
   const build = own => {
     const st = opts.max ? maxStatsOf(charId) : own ? statsOf(charId, own) : { ...c.base };
     const pic = el('div', 'cd-pic');
-    pic.append(portrait({ ...c, charId }, 'bust'));
+    pic.append(portrait({ ...c, charId, rage }, 'bust'));
+    if (c.rageSkills) {
+      const b = el('button', 'n-btn rage-tg' + (rage ? ' on' : ''), '逆鱗');
+      b.setAttribute('aria-pressed', String(rage));
+      b.onclick = () => { rage = !rage; fill(); };
+      pic.append(b);
+    }
     const main = el('div', 'cd-main');
     const h = el('h3');
     h.append(el('span', 'rk ' + c.rank.toLowerCase(), c.rank + ' '), document.createTextNode(displayName(c)),
@@ -64,7 +71,7 @@ export function showCharDetail(charId, own = null, opts = {}) {
     for (const k of STAT_KEYS) { const r = el('div'); r.append(el('span', null, STAT_NAMES[k]), el('b', null, String(st[k]))); stats.append(r); }
     const sec = (title, rows) => { const d = el('div', 'cd-sec'); d.append(el('div', 'cd-title', title), ...rows); return d; };
     const traits = [c.trait, c.trait2].map(traitInfo).filter(Boolean).map(t => el('div', 'cd-row', `${t.name}: ${t.text}`));
-    const skills = c.skills.map((sk, i) => {
+    const skills = (rage ? c.rageSkills : c.skills).map((sk, i) => {
       const r = el('div', 'cd-skill' + (i === 3 ? ' sp' : ''));
       const top = el('div', 'cd-sk-top');
       top.append(el('b', null, (i === 3 ? '必殺 ' : '') + sk.name), el('span', null, i === 3 ? `ゲージ ${c.gaugeMax}` : sk.mp ? `MP ${sk.mp}` : 'MP 0'));
@@ -97,7 +104,7 @@ export function showCharDetail(charId, own = null, opts = {}) {
       row.append(act('Lv強化', openLevel, mk.levelOff, mk.level), act('覚醒', openAwaken, mk.awakenOff, mk.awaken), act('ステータス', openPoints, false, mk.points));
       growRow.push(row);
     }
-    main.append(...(opts.title ? [el('div', 'cd-head', opts.title)] : []), ...(pick.childElementCount ? [pick] : []), h, power, stats, ...growRow, ...note, sec('特性', traits.length ? traits : [el('div', 'cd-row', 'なし')]), sec('技', skills),
+    main.append(...(opts.title ? [el('div', 'cd-head', opts.title)] : []), ...(pick.childElementCount ? [pick] : []), h, power, stats, ...growRow, ...note, sec('特性', traits.length ? traits : [el('div', 'cd-row', 'なし')]), sec(rage ? '逆鱗モードの技' : '技', skills),
       sec('連携ボーナス', bonus.length ? bonus : [el('div', 'cd-row', 'なし')]));
     const close = el('button', 'n-iconbtn cd-x');
     close.setAttribute('aria-label', '閉じる');

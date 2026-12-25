@@ -2,6 +2,7 @@
 // 文の組み立て(stateLines・allenStats・applyParcelBeat)は DOM を使わないので Node でテストできる
 import { powerOfStats } from '../game/power.js';
 import { skillsOf } from '../battle/state.js';
+import { CHARACTERS } from '../data/characters.js';
 import { portrait } from './portrait.js';
 import { BALANCE } from '../data/balance.js';
 import { describeSkill, comboText, traitInfo, statLines } from './describe.js';
@@ -88,7 +89,7 @@ function unitNodes(u, mySide, flip) {
   }
   const traits = [u.trait, u.trait2].map(traitInfo).filter(Boolean)
     .map(tr => `${tr.name}: ${tr.text}${tr.name === '一度だけ復活' && u.traitUsed ? '(使用済み)' : ''}`);
-  const skillRows = skillsOf(u).map((sk, i) => {
+  const skillRow = (sk, i) => {
     const row = el('div', 'd-skill' + (i === 3 ? ' sp' : ''));
     const cost = i === 3 ? 'ゲージMAXで使える' : sk.mp ? `MP ${sk.mp}` : 'MP 0';
     const top = el('div', 'd-sk-top');
@@ -97,8 +98,11 @@ function unitNodes(u, mySide, flip) {
     // 必殺技の連携ボーナス(仲間と同じターンに必殺技を撃つと付く。2026-12-18)
     if (i === 3 && comboText(sk)) row.append(el('div', 'd-sk-combo', comboText(sk)));
     return row;
-  });
-  return [head, sec('ステータス', stats), sec('特性', ...rows(traits)), sec('技', ...skillRows), sec('状態', ...rows(stateLines(u)))];
+  };
+  // 逆鱗モードに入る前は、逆鱗の技も見られるように出す(2026-12-25)
+  const rageSkills = !u.rage && CHARACTERS[u.charId]?.rageSkills;
+  const rage = rageSkills ? [sec('逆鱗モードの技', ...rageSkills.map(skillRow))] : [];
+  return [head, sec('ステータス', stats), sec('特性', ...rows(traits)), sec('技', ...skillsOf(u).map(skillRow)), ...rage, sec('状態', ...rows(stateLines(u)))];
 }
 
 // アレンのページ: HP・追撃の強さ・状態
