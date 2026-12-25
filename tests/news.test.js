@@ -115,18 +115,59 @@ test('お知らせ: その次はセーブのクラウド化(新機能)、声の�
   assert.equal(N[4].id, '2026-12-16-shopprice');
 });
 
-test('お知らせ: おがたのお知らせが先頭', () => {
-  assert.equal(NEWS[0].id, '2026-12-25-online-speed');
-  assert.equal(NEWS[1].id, '2026-12-24-matsumura-dog');
-  assert.equal(NEWS[1].cat, 'event');
-  assert.equal(NEWS[2].id, '2026-12-24-icons');
-  assert.equal(NEWS[3].id, '2026-12-24-caffeine');
-  assert.equal(NEWS[3].cat, 'change');
-  assert.equal(NEWS[4].id, '2026-12-24-sugai-w1-up');
-  assert.equal(NEWS[5].id, '2026-12-24-ogata-up');
-  assert.equal(NEWS[6].id, '2026-12-24-op-name');
-  assert.equal(NEWS[7].id, '2026-12-24-ogata-post');
-  assert.equal(NEWS[7].cat, 'event');
-  assert.equal(NEWS[8].id, '2026-12-23-opening');
-  assert.equal(NEWS[8].cat, 'feature');
+// 本番に出したお知らせ(2026-12-24g の時点)。未読は「最後に読んだ id より上」で数えるので、出したものの順は変えず、
+// 新しいお知らせは必ず一番上に足す。足すときにこのテストを書き直す必要はない(2026-12-25: 足すたびに先頭の並びを書き直していたのをやめた)
+const PUBLISHED = [
+  '2026-12-24-ogata-post',
+  '2026-12-23-opening',
+  '2026-12-23-gacha-reveal',
+  '2026-12-23-deep-look',
+  '2026-12-23-ltd-tag',
+  '2026-12-21-friend-title',
+  '2026-12-21-login-bonus',
+  '2026-12-20-candy-exchange',
+  '2026-12-20-shop-tabs',
+  '2026-12-20-bd-gacha',
+  '2026-12-20-bd-naoto',
+  '2026-12-20-google',
+  '2026-12-20-feedback',
+  '2026-12-20-friends',
+  '2026-12-20-badge',
+  '2026-12-20-tempo',
+  '2026-12-20-event-w1',
+  '2026-12-19-boot',
+  '2026-12-19-fix',
+  '2026-12-19-fx',
+  '2026-12-19-ui',
+  '2026-12-19-tempo',
+  '2026-12-18-text',
+  '2026-12-18-cpu-fixed',
+  '2026-12-18-quickgrow',
+  '2026-12-18-tower',
+  '2026-12-18-deepstat',
+  '2026-12-18-offline',
+  '2026-12-18-shoptabs',
+  '2026-12-18-combodetail',
+  '2026-12-18-googlebtn',
+  '2026-12-18-cloudsave',
+  '2026-12-17-voice',
+  '2026-12-17-artfix',
+  '2026-12-17-title',
+  '2026-12-16-shopprice',
+  '2026-12-16-shop',
+  '2026-12-16-balance',
+  '2026-12-16-ui',
+  '2026-12-15-upgrade',
+  '2026-12-15-menu',
+  '2026-12-15-friendfix',
+  '2026-12-15-ui',
+  '2026-12-15-combo',
+  '2026-12-15-small',
+  '2026-12-14-friends',
+];
+test('お知らせ: 本番に出したものは順を変えず、新しいものは一番上だけに足す', () => {
+  const tail = NEWS.slice(NEWS.length - PUBLISHED.length).map(n => n.id);
+  assert.deepEqual(tail, PUBLISHED);
+  const added = NEWS.slice(0, NEWS.length - PUBLISHED.length);
+  for (const n of added) assert.ok(n.date >= '2026-12-24', n.id);
 });
