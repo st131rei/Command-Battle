@@ -1,3 +1,4 @@
+import { CHARACTERS } from '../data/characters.js';
 import { dogAlive, dogOwner } from './dog.js';
 import { getUnit, aliveUnits, skillsOf } from './state.js';
 import { normalizeCommands, actionOrder, resolveTarget } from './commands.js';
@@ -14,7 +15,14 @@ function checkWinner(ctx) {
   const { state } = ctx;
   if (state.winner) return true;
   const a = aliveUnits(state, 'A').length, b = aliveUnits(state, 'B').length;
-  if (a && b) return false;
+  // みんなで倒すレイド: ボスを倒したら、子分が残っていても A の勝ち(2026-12-25 レビュー)
+  const bossDown = !!state.exposedTake && state.units.some(u => u.side === 'B' && !u.alive && CHARACTERS[u.charId]?.boss);
+  if (a && b && !bossDown) return false;
+  if (bossDown) {
+    state.winner = 'A';
+    ctx.events.push({ type: 'end', winner: state.winner });
+    return true;
+  }
   // 強敵戦: 強敵を倒したら、味方が同時に全滅していても A の勝ち(撃破を取りこぼさない。2026-12-16 レビュー)
   state.winner = !a && !b ? (state.raid ? 'A' : 'draw') : a ? 'A' : 'B';
   ctx.events.push({ type: 'end', winner: state.winner });

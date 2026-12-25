@@ -186,9 +186,10 @@ export async function addResult(pair, { winner }) {
 // ---- みんなで倒すレイド(2026-12-25) ----
 // raids/{evId}/players/{uid} = { name, damage, at, pub, code }。damage は自分の累計(ルールで増えるだけ)
 const raidPlayers = (F, db, evId) => F.collection(db, 'raids', evId, 'players');
-export async function raidAdd(evId, { name, pub, code }, delta) {
+// seq: 送った回数(1, 2, 3…)。ルールで1つずつしか進められないので、同じ分を二重に足せない
+export async function raidAdd(evId, { name, pub, code }, delta, seq) {
   const { F, db, uid } = await me();
-  const data = { name, damage: F.increment(delta), at: F.serverTimestamp() };
+  const data = { name, damage: F.increment(delta), seq, at: F.serverTimestamp() };
   if (pub) data.pub = pub;
   if (code) data.code = code;
   await F.setDoc(F.doc(raidPlayers(F, db, evId), uid), data, { merge: true });
@@ -211,7 +212,13 @@ export async function raidHigher(evId, damage) {
 export async function raidMine(evId) {
   const { F, db, uid } = await me();
   const s = await F.getDoc(F.doc(raidPlayers(F, db, evId), uid));
-  return s.exists() ? { damage: s.data().damage || 0, at: s.data().at?.toMillis?.() ?? 0 } : null;
+  return s.exists() ? { damage: s.data().damage || 0, seq: s.data().seq || 0, at: s.data().at?.toMillis?.() ?? 0 } : null;
+}
+// 順位が決まったか: raids/{evId} の final(終わったあと、ズルの記録を消してからコンソールで true にする)
+export async function raidFinal(evId) {
+  const { F, db } = await load();
+  const s = await F.getDoc(F.doc(db, 'raids', evId));
+  return s.exists() && s.data().final === true;
 }
 
 // ---- 対戦の申し込み ----

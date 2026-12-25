@@ -103,7 +103,7 @@ function drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canCh
   const { ev, phase, ends } = e, save = getSave(), st = evSave(save, ev);
   const boss = CHARACTERS[ev.boss];
   const redraw = () => drawEvent({ getSave, setSave, audio, now, onChallenge, onExchange, canChallenge, onHold });
-  let total = null;   // サーバーの合計 + まだ送れていない自分の分
+  let total = null;   // サーバーの合計(表示の残り HP には、まだ送れていない自分の分も足す)
 
   const pic = el('div', 'ev-boss');
   pic.append(portrait({ ...boss, charId: ev.boss }, 'bust'));
@@ -148,8 +148,8 @@ function drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canCh
   fetchRaid(ev).then(r => {
     if (!box.contains(num)) return;
     if (!r) { num.textContent = '読み込めませんでした'; return; }
-    total = r.total + evSave(getSave(), ev).pendingDamage;
-    const { lv, full, left } = raidBoss(ev, total);
+    total = r.total;   // みんなの報酬はサーバーで足された分だけで見る
+    const { lv, full, left } = raidBoss(ev, total + evSave(getSave(), ev).pendingDamage);
     name.textContent = `${boss.variant} ${boss.name}  Lv${lv}`;
     fill.style.width = `${Math.max(1, (100 * left) / full)}%`;
     num.textContent = `みんなで削った残りHP ${left.toLocaleString('ja-JP')} / ${full.toLocaleString('ja-JP')}`;

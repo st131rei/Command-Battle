@@ -30,7 +30,9 @@ export function raidFoes(ev, lv, left, rng) {
 export function settleSharedRaid(save, ev, state, startHp, ids) {
   const b = state.units.find(u => u.side === 'B' && u.charId === ev.boss);
   const killed = !!b && !b.alive;
-  const damage = killed ? startHp : Math.max(0, startHp - (b?.hp ?? startHp));
+  // 実際に削った量(回復で戻った分も数える)。倒したら少なくとも残り HP ぶん
+  const lost = b?.lost ?? Math.max(0, startHp - (b?.hp ?? startHp));
+  const damage = killed ? Math.max(startHp, lost) : lost;
   const medals = medalsFor(save, ev, { damage, killed, ids });
   if (damage <= 0) return { save, damage: 0, killed: false, medals };
   const st = evSave(save, ev);

@@ -24,19 +24,29 @@ async function raidProfile(save) {
 }
 
 // まだ送れていないダメージを送る。30秒あける決まりなので、待つときは後でもう一度
-let timer = null;
-export async function sendRaid({ getSave, setSave, ev }) {
+let timer = null, sending = Promise.resolve();
+// 送っている最中に合計を読むと、自分の分を二重に数えて見えるので、読むのは送り終わってから(2026-12-25 レビュー)
+export function sendRaid(args) {
+  const p = sending.then(() => sendOnce(args), () => sendOnce(args));
+  sending = p.catch(() => {});
+  return p;
+}
+async function sendOnce({ getSave, setSave, ev }) {
   clearTimeout(timer);
   const r = await flushRaid({ getSave, setSave, fb, ev, profile: await raidProfile(getSave()).catch(() => null) ?? { name: 'ななし' } });
   const st = evSave(getSave(), ev);
-  if (r === 'wait' || (r === 'sent' && st.pendingDamage > 0)) {
-    timer = setTimeout(() => sendRaid({ getSave, setSave, ev }), nextSend(st, Date.now(), ev).wait + 1000);
+  // 待つとき・残りがあるときは間をあけて続きを、失敗したときは1分後にもう一度(2026-12-25 レビュー)
+  if (r === 'wait' || (r === 'sent' && (st.pendingDamage > 0 || st.inflight))) {
+    timer = setTimeout(() => sendRaid({ getSave, setSave, ev }).catch(() => {}), nextSend(st, Date.now(), ev).wait + 1000);
+  } else if (r === 'error') {
+    timer = setTimeout(() => sendRaid({ getSave, setSave, ev }).catch(() => {}), 60 * 1000);
   }
   return r;
 }
 
 // 全員の合計ダメージを読む。読めなければ null
 export async function fetchRaid(ev) {
+  await sending;
   try { return { total: await fb.raidTotal(ev.id) }; } catch { return null; }
 }
 
@@ -92,6 +102,8 @@ export async function claimRankGifts({ getSave, setSave, canEdit, onGift }, now 
   for (const ev of EVENTS) {
     if (ev.kind !== 'raid' || !Number.isFinite(ev.start) || now < rankFinalAt(ev) || evSave(getSave(), ev).rankClaimed) continue;
     try {
+      // 順位が決まったかはサーバーの印で見る(端末の時計を進めても途中の順位で受け取れないように。2026-12-25 レビュー)
+      if (!await fb.raidFinal(ev.id)) continue;
       const mine = await fb.raidMine(ev.id);
       const rank = rankFrom(mine?.damage || 0, mine?.damage > 0 ? await fb.raidHigher(ev.id, mine.damage) : 0);
       if (!canEdit()) return;

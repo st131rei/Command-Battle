@@ -19,6 +19,8 @@ export function addGauge(ctx, unit, amount) {
 
 // HP を減らし、0 になったら戦闘不能にする。倒したら true
 function applyHpLoss(ctx, unit, amount) {
+  // みんなで倒すレイド: 実際に削った量を数える(回復で HP が戻っても、与えたダメージは消えない。2026-12-25 レビュー)
+  if (ctx.state.exposedTake) unit.lost = (unit.lost || 0) + Math.min(unit.hp, amount);
   unit.hp = Math.max(0, unit.hp - amount);
   if (unit.hp > 0) return false;
   if (tryRevive(ctx, unit)) return false;

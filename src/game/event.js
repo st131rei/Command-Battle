@@ -46,6 +46,10 @@ function normalizeOne(raw) {
     raidDamage: nat(r.raidDamage), pendingDamage: nat(r.pendingDamage),
     commonClaimed: Array.isArray(r.commonClaimed) ? [...new Set(r.commonClaimed.filter(x => Number.isInteger(x) && x >= 1))] : [],
     rankClaimed: r.rankClaimed === true, lastSent: nat(r.lastSent),
+    // 送った回数(サーバーの seq と同じ)と、送っている途中の分(二重に足さないため)
+    sentSeq: nat(r.sentSeq),
+    inflight: isObj(r.inflight) && Number.isInteger(r.inflight.seq) && r.inflight.seq >= 1 && Number.isInteger(r.inflight.delta) && r.inflight.delta >= 1
+      ? { seq: r.inflight.seq, delta: r.inflight.delta } : null,
   };
 }
 // 知っているイベントは整え、知らないイベント(新しい版のもの)はそのまま残す

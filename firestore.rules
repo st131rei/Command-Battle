@@ -54,20 +54,26 @@ service cloud.firestore {
       return ev == 'dog1' && request.time.toMillis() >= 0 && request.time.toMillis() < 0;
     }
     function validRaid(d) {
-      return d.keys().hasOnly(['name', 'damage', 'at', 'pub', 'code'])
+      return d.keys().hasOnly(['name', 'damage', 'seq', 'at', 'pub', 'code'])
         && str(d.name, 12) && d.name.size() > 0
-        && d.damage is int && d.at == request.time
+        && d.damage is int && d.seq is int && d.at == request.time
         && (!('pub' in d) || validPub(d.pub))
         && (!('code' in d) || get(/databases/$(database)/documents/codes/$(d.code)).data.uid == me());
+    }
+    match /raids/{ev} {
+      allow read: if signedIn();
+      allow write: if false;
     }
     match /raids/{ev}/players/{uid} {
       allow read: if signedIn();
       allow create: if signedIn() && me() == uid && raidOpen(ev) && validRaid(request.resource.data)
+        && request.resource.data.seq == 1
         && request.resource.data.damage > 0 && request.resource.data.damage <= 25000;
       allow update: if signedIn() && me() == uid && raidOpen(ev) && validRaid(request.resource.data)
+        && request.resource.data.seq == resource.data.seq + 1
         && request.resource.data.damage > resource.data.damage
         && request.resource.data.damage - resource.data.damage <= 25000
-        && request.time > resource.data.at + duration.value(30, 's');
+        && request.time >= resource.data.at + duration.value(30, 's');
       allow delete: if false;
     }
 

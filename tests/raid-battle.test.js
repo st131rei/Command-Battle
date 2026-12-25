@@ -100,3 +100,19 @@ test('settleSharedRaid: まつむら〈ドッグトレーナー〉がいると�
   assert.equal(plain.total, 100);
   assert.equal(boosted.total, 150);
 });
+
+import { resolveTurn } from '../src/battle/turn.js';
+test('レビュー: ボスを倒したら、子分が残っていてもその挑戦は勝ちで終わる', () => {
+  const { state, ctx, a, boss } = setup();
+  boss.hp = 1;
+  const r = resolveTurn(state, { [a.id]: { skill: 0, target: boss.id } }, () => 0.5);
+  assert.equal(r.state.winner, 'A');
+});
+test('レビュー: ポメの回復でボスのHPが戻っても、与えたダメージは消えない', () => {
+  const s = setup();
+  applyDamage(s.ctx, s.a, s.boss, 1000);
+  s.boss.hp += 1000;   // 回復で元に戻った
+  s.state.winner = 'B';
+  const r = settleSharedRaid(newSave(), EV, s.state, EV.raid.hp, ids);
+  assert.equal(r.damage, 1000);
+});
