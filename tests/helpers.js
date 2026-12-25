@@ -1,11 +1,13 @@
-// テスト用のユニットを作る(実行時ユニットの形。Task 1 のプランを参照)
+// テスト用のユニットを作る。createBattle が作るユニットと同じ項目を持つ(2026-12-25: 古い形の element・status が残り、
+// dots・healBlock・deep などが無かったのをそろえた。tests/helpers.test.js が項目の一致を確かめる)
 export function unit(over = {}) {
   const stats = { hp: 400, mp: 50, atk: 100, def: 100, spd: 50, foc: 0, ...(over.stats || {}) };
   return {
-    id: 'A0', side: 'A', charId: 'test', element: 'fire',
+    id: 'A0', side: 'A', charId: 'test', friend: 'test', name: 'テスト', rank: 'SR', level: 1,
     hp: stats.hp, mp: stats.mp, gauge: 0, gaugeMax: 100,
-    mods: [], status: { poison: 0 }, guarding: false, countering: false,
-    traitUsed: false, alive: true,
+    mods: [], dots: [], healBlock: 0, caffeine: 0, guarding: false, guardMult: 1, guardWide: false, countering: false,
+    trait: null, trait2: null, traitUsed: false, alive: true,
+    deep: { dmgUp: 0, dmgDown: 0, crit: 0, mpStart: 0, gauge: 0 },
     ...over, stats,
   };
 }
