@@ -408,7 +408,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     if (skillsOf(u).some(sk => sk.caffeine)) states.push(u.addicted && u.healBlock > 0 ? 'カフェイン中毒' : `カフェイン ${u.caffeine || 0}/${BALANCE.caffeineLimit}`);
     if (u.guarding) states.push('かばう構え(このターン)');
     if (u.countering) states.push('反撃の構え(このターン)');
-    if (u.rage && u.alive) states.push('逆鱗モード 受けるダメージ×0.4・回復無効');
+    if (u.rage && u.alive) states.push('逆鱗モード 全ステータス×1.5・受けるダメージ×0.4');
     if (!u.alive) states.push('戦闘不能');
 
     const keep = scroll.scrollTop;

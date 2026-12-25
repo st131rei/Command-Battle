@@ -16,6 +16,10 @@ export function dogFaint(ctx, owner, follow) {
 
 export function enterRage(ctx, owner) {
   owner.rage = true;
+  const k = BALANCE.dog.rageStat;
+  owner.stats = { ...owner.stats, hp: Math.round(owner.stats.hp * k), mp: Math.round(owner.stats.mp * k) };
+  owner.hp = Math.round(owner.hp * k);
+  owner.mp = Math.round(owner.mp * k);
   let count = 0;
   for (const t of ctx.state.units) {
     for (const m of t.marks ?? []) {

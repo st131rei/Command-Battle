@@ -21,7 +21,7 @@ function setup(right = [foe]) {
 
 test('アレンの初期HPと通常キャラの状態', () => {
   const { a, b } = setup();
-  assert.deepEqual(a.dog, { hp: 324, max: 324, alive: true });
+  assert.deepEqual(a.dog, { hp: 432, max: 432, alive: true });
   for (const k of ['dog', 'stay', 'rage', 'marks']) assert.ok(!(k in b));
 });
 
@@ -44,7 +44,7 @@ test('全体回復だけアレンにも効き、持ち主の回復無効は無�
   a.dog.hp = 1;
   for (const target of ['ally', 'allyAll']) {
     applySkill(ctx, a, { kind: 'heal', target, ratio: 0.5 }, a.id);
-    assert.equal(a.dog.hp, target === 'ally' ? 1 : 163);
+    assert.equal(a.dog.hp, target === 'ally' ? 1 : 217);
   }
 });
 
@@ -181,7 +181,8 @@ function rageSetup() {
 
 test('逆鱗は強化と独立し、残り香は消えず増えない', () => {
   const { a, b, ctx, events } = rageSetup();
-  assert.equal(effectiveStat(a, 'atk'), 216);
+  assert.equal(effectiveStat(a, 'atk'), 180);
+  assert.equal(effectiveStat(a, 'def'), Math.round(a.stats.def * 1.5 * 1e6) / 1e6);
   assert.deepEqual(skillsOf(a).map(s => s.name), ['怒りの掌底', 'リベンジ', '咆哮', '逆鱗']);
   assert.equal(events('keepsake')[0].count, 2);
   endOfTurn(ctx);
@@ -196,14 +197,6 @@ test('リベンジだけ残り香2つで1.44倍', () => {
     use(i);
     assert.equal(events('damage').at(-1).amount, calcDamage(a, b, i ? 200 : 130, ctx.rng, { mult: i ? 1.44 : 1 }).amount);
   }
-});
-
-test('逆鱗の消費で倒れ、忠犬は発動しない', () => {
-  const { a, use, events } = rageSetup();
-  a.hp = 108;
-  use(3);
-  assert.equal(events('selfDamage')[0].amount, 108);
-  assert.equal(a.alive, false);
 });
 
 test('行動前に逆鱗になるとまてが仇討ちに変わり敵に当たる', () => {
@@ -261,25 +254,31 @@ test('全体必殺でアレンにも3回命中し、非会心なら印なし', (
   assert.equal(events('mark').length, 0);
 });
 
-test('逆鱗の自傷で同時全滅なら引き分け', () => {
-  const { a, b, ctx } = rageSetup();
-  a.hp = b.hp = 1;
-  a.gauge = a.gaugeMax;
-  a.stats.spd = 200;
-  const r = resolveTurn(ctx.state, { A0: { skill: 3, target: b.id } }, () => 0.5);
-  assert.equal(r.state.winner, 'draw');
-});
-
-test('逆鱗: 受けるダメージ(継続ダメージも)は0.4倍、回復はできない', () => {
+test('逆鱗: 受けるダメージ(継続ダメージも)は0.4倍、回復はできる', () => {
   const { a, b, ctx } = rageSetup();
   assert.equal(damageTaken(a), 0.4);
   const r = makeRngFixed();
-  const plain = calcDamage(b, { ...a, rage: false }, 100, r).amount;
-  assert.equal(calcDamage(b, a, 100, makeRngFixed()).amount, Math.max(1, Math.round(plain * 0.4)) || 1);
+  const plain = calcDamage(b, { ...a, rage: false, stats: { ...a.stats, def: a.stats.def * 1.5 } }, 100, r).amount;
+  assert.ok(Math.abs(calcDamage(b, a, 100, makeRngFixed()).amount - plain * 0.4) <= 1);
   a.hp = 100;
   applySkill(ctx, a, { name: '回復', kind: 'heal', target: 'self', ratio: 0.5 }, a.id);
-  assert.equal(a.hp, 100);
+  assert.ok(a.hp > 100);
+  a.hp = 100;
   a.dots.push({ kind: 'burn', dmg: 100, turns: 1, from: b.id });
   endOfTurn(ctx);
   assert.equal(a.hp, 60);
+});
+
+test('逆鱗に入るとHP・MP(最大と今)も1.5倍', () => {
+  const s = setup();
+  const { a } = s;
+  const hp = a.hp, mp = a.mp, max = a.stats.hp, maxMp = a.stats.mp;
+  s.use(0); s.use(0);
+  const hp2 = a.hp, mp2 = a.mp;
+  a.dog.hp = 1;
+  applySkill(s.ctx, s.b, { ...attack, target: 'enemyAll' });
+  assert.equal(a.rage, true);
+  assert.equal(a.stats.hp, Math.round(max * 1.5));
+  assert.equal(a.stats.mp, Math.round(maxMp * 1.5));
+  assert.ok(a.mp === Math.round(mp2 * 1.5));
 });

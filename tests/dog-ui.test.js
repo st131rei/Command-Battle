@@ -15,7 +15,7 @@ test('アレンと逆鱗の技の説明', () => {
   assert.match(describeSkill(c.skills[1]), /アレンの攻撃.*取ってこい!/);
   assert.match(describeSkill(c.skills[2]), /MP.*7/);
   assert.doesNotMatch(describeSkill(c.skills[2]), /[（(]/);
-  assert.match(describeSkill(c.rageSkills[3]), /最大HP.*20%/);
+  assert.doesNotMatch(describeSkill(c.rageSkills[3]), /最大HP/);
 });
 test('仕様に逆鱗の4技', () => {
   for (const sk of CHARACTERS[charId].rageSkills) assert.ok(specLines(charId).some(r => r.h.replace('必殺 ', '') === sk.name));

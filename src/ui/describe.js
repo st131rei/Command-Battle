@@ -126,7 +126,7 @@ export function statLines(unit) {
   return Object.entries(STAT_LABEL).map(([key, label]) => ({
     key, label, base: unit.stats[key], now: Math.round(effectiveStat(unit, key)),
     mods: [
-      ...(unit.rage && key === 'atk' ? [{ name: '逆鱗', mult: BALANCE.dog.rageAtk }] : []),
+      ...(unit.rage ? [{ name: '逆鱗', mult: BALANCE.dog.rageStat }] : []),
       ...(unit.mods || []).filter(m => m.stat === key).map(m => ({ mult: m.mult, turns: m.turns })),
     ],
   }));
