@@ -23,14 +23,14 @@ const restart = (node, cls) => { node.classList.remove(cls); void node.offsetWid
 
 // バトル画面。shown は表示の基準、picker は自分の選択。
 // 再生中(play)は、canSkip(練習)ならタップで今のキャラの行動を飛ばす。オンライン対戦は飛ばさない
-export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = null, settings = { speed: 1, muted: false }, onSettings = () => {}, canSkip = true, resultNote = () => '', onSurrender = null, surrenderText = '降参しますか？ 負けになります', leaveLabel = 'もどる', onRetry = null, retryLabel = 'もう一度戦う' }) {
+export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = null, settings = { speed: 1, muted: false }, onSettings = () => {}, canSkip = true, canSpeed = true, resultNote = () => '', onSurrender = null, surrenderText = '降参しますか？ 負けになります', leaveLabel = 'もどる', onRetry = null, retryLabel = 'もう一度戦う' }) {
   let shown = state;
   let picker = createPicker(state, mySide);
   let phase = 'pick';               // pick | wait | play | over
   let beats = [], cancelBeat = null, resolved = null, onPlaybackEnd = null;
   let detail = null;                // 開いている長押しの詳細 { ov, id, scroll }。進行に合わせて中身を描き直す
   let afterLong = false;            // 長押しが成立した後、次に指を置くまでの click では再生を飛ばさない
-  let opts = { ...settings };
+  let opts = { ...settings, ...(canSpeed ? {} : { speed: 1 }) };   // オンライン対戦は等倍だけ
   let heroId = null, heroEnemy = false;
   let lastSelect = null;
   const history = [];
@@ -42,7 +42,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   const speedBtn = el('button', 'chip'), logBtn = el('button', 'chip', 'ログ'), muteBtn = el('button', 'chip');
   const giveUpBtn = el('button', 'chip give-up', '降参');
   const chips = el('div', 'chips');
-  chips.append(speedBtn, logBtn, muteBtn);
+  chips.append(...(canSpeed ? [speedBtn] : []), logBtn, muteBtn);
   if (onSurrender) chips.append(giveUpBtn);
   top.append(turnEl, timerEl, chips);
 
@@ -600,7 +600,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     },
     currentCommands() { return phase === 'pick' ? commandsOf(picker) : {}; },
     setRemaining(ms) { timerEl.textContent = phase === 'pick' || phase === 'wait' ? fmtTime(ms) : ''; },
-    setSettings(s) { opts = { ...s }; clock.setSpeed(opts.speed); drawControls(); },
+    setSettings(s) { opts = { ...s, ...(canSpeed ? {} : { speed: 1 }) }; clock.setSpeed(opts.speed); drawControls(); },
     destroy() { stopFx(); destroyed = true; audio?.stopVoice?.(); clearInterval(iconTimer); cancelBeat?.(); cancelBeat = null; root.removeEventListener('click', onSkipTap, true); root.removeEventListener('pointerdown', onPointerDown, true); root.classList.remove('playing'); root.replaceChildren(); },
   };
 }

@@ -128,7 +128,8 @@ export function startOnline(mode, { onBattle, team, turn, audio, getSettings, on
     onBattle();
     audio.playBgm('bgm-battle');
     screen = mountBattle($('battle'), {
-      state, mySide: side, onSubmit, audio, settings: getSettings(), onSettings,
+      state, mySide: side, onSubmit, audio, settings: getSettings(), onSettings: s => onSettings({ ...s, speed: getSettings().speed }),   // 2倍速は使えない。ふだんの速さの設定は残す
+      canSpeed: false,
       onLeave: goHome,
       resultNote: () => resultNote,
       onSurrender: surrender,
