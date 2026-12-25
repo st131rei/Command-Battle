@@ -7,7 +7,7 @@ import { loadSync, canPreviewHome, canChangeSave } from './game/sync.js';
 import { CHARACTERS, displayName } from './data/characters.js';
 import { claimGifts, pendingGifts, nextCelebration, markGiftSeen } from './game/gifts.js';
 import { itemsText } from './game/tickets.js';
-import { sendRaid } from './ui/raid-net.js';
+import { sendRaid, challengeRaid } from './ui/raid-net.js';
 import { loadSave, SAVE_VERSION, SAVE_KEY } from './game/save.js';
 import { powerOfStats } from './game/power.js';
 import { createFriends } from './ui/friends-screen.js';
@@ -170,6 +170,7 @@ const myTotal = () => (myFighters() || []).reduce((a, f) => a + powerOfStats(f.c
 ctx.myFighters = myFighters;
 // みんなで倒すレイド: 挑戦のあと、ボスへのダメージをサーバーへ送る(2026-12-25)
 ctx.onRaidDamage = ev => { sendRaid({ getSave, setSave, ev }).catch(() => {}); };
+ctx.retryRaid = ev => challengeRaid({ getSave, startRaid: ctx.startRaid }, ev);
 const match = createMatch(ctx);
 const { startPractice, startTower, startRaid, openCpuBattle, loadTurn, saveTurn, openInvite, settleStale } = match;
 Object.assign(ctx, { myTotal, startPractice, startTower, startRaid, openCpuBattle, loadTurn, saveTurn });

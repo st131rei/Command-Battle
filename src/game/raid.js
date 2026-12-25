@@ -66,3 +66,12 @@ export function claimCommon(save, ev, total, lv) {
   const s = putEv(save, ev, { ...st, commonClaimed: [...st.commonClaimed, lv] });
   return { ...s, stones: s.stones + (c.stones || 0), drops: (s.drops || 0) + (c.drops || 0) };
 }
+
+// ランキングの行。top はダメージの多い順。同じダメージは同じ順位
+export function rankRows(top, myUid) {
+  return top.map((p, i) => ({
+    uid: p.uid,
+    rank: i > 0 && top[i - 1].damage === p.damage ? null : i + 1,
+    name: p.name || '名前なし', damage: p.damage, me: p.uid === myUid,
+  })).map((r, i, all) => ({ ...r, rank: r.rank ?? all.slice(0, i).reverse().find(x => x.rank != null).rank }));
+}

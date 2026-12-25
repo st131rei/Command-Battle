@@ -67,3 +67,14 @@ test('レイドの進み具合はセーブで整えられる', () => {
   const n = normalizeEvents({ dog1: { raidDamage: -5, pendingDamage: 1.5, commonClaimed: [1, 'x', 1], rankClaimed: 'yes', lastSent: 'a' } }).dog1;
   assert.deepEqual([n.raidDamage, n.pendingDamage, n.commonClaimed, n.rankClaimed, n.lastSent], [0, 0, [1], false, 0]);
 });
+
+import { rankRows } from '../src/game/raid.js';
+test('rankRows: 同じダメージは同じ順位、名前が空なら「名前なし」、自分の行に me', () => {
+  const top = [{ uid: 'a', name: 'A', damage: 900 }, { uid: 'b', name: '', damage: 500 }, { uid: 'c', name: 'C', damage: 500 }, { uid: 'd', name: 'D', damage: 100 }];
+  assert.deepEqual(rankRows(top, 'c'), [
+    { uid: 'a', rank: 1, name: 'A', damage: 900, me: false },
+    { uid: 'b', rank: 2, name: '名前なし', damage: 500, me: false },
+    { uid: 'c', rank: 2, name: 'C', damage: 500, me: true },
+    { uid: 'd', rank: 4, name: 'D', damage: 100, me: false },
+  ]);
+});

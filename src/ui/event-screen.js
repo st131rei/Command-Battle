@@ -5,13 +5,16 @@ import { eventState, evSave, bossFighter, bossHpLeft, visibleMissions, claimMiss
 import { portrait } from './portrait.js';
 import { openModal } from './modal.js';
 import { $, el, amountEl } from './dom.js';
+import { raidBoss, commonStatus, claimCommon, rankRows, rankOf } from '../game/raid.js';
+import { itemsText } from '../game/tickets.js';
+import { fetchRaid, fetchRanking } from './raid-net.js';
 
 // イベント画面(2026-12-16): 強敵の残り HP・挑む・ミッション・交換所
 // now: 時刻を返す関数。onChallenge(ev): 強敵戦を始める。onExchange(): ショップの交換所タブを開く
 export const fmtLeft = ms => { const h = Math.max(0, Math.floor(ms / 3600000)); return h >= 24 ? `残り ${Math.floor(h / 24)}日 ${h % 24}時間` : `残り ${h}時間 ${Math.max(0, Math.floor(ms / 60000) % 60)}分`; };
 const rewardText = r => [r.medals ? `メダル ${r.medals}` : '', r.stones ? `星片 ${r.stones}` : '', r.cosmetic ? `称号「${COSMETICS[r.cosmetic]?.name}」` : ''].filter(Boolean).join('・');
 
-export function drawEvent({ getSave, setSave, audio, now = () => Date.now(), onChallenge, onExchange, canChallenge = () => '' }) {
+export function drawEvent({ getSave, setSave, audio, now = () => Date.now(), onChallenge, onExchange, canChallenge = () => '', onHold = null }) {
   const box = $('event');
   const e = eventState(now());
   if (!e) {
@@ -23,6 +26,7 @@ export function drawEvent({ getSave, setSave, audio, now = () => Date.now(), onC
     box.replaceChildren(pic, bubble);
     return;
   }
+  if (e.ev.kind === 'raid') return drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canChallenge, onHold }, e);
   const { ev, phase, ends } = e, save = getSave(), st = evSave(save, ev);
   const lv = st.boss.lv, full = bossFighter(ev, lv).stats.hp, left = bossHpLeft(save, ev);
   const boss = CHARACTERS[ev.boss];
@@ -62,7 +66,12 @@ export function drawEvent({ getSave, setSave, audio, now = () => Date.now(), onC
   panel.append(details, row);
   box.replaceChildren(pic, panel);
 
-  function openMissions() {
+  const openMissions = () => missionsModal({ getSave, setSave, audio, ev, redraw });
+  function redraw() { drawEvent({ getSave, setSave, audio, now, onChallenge, onExchange, canChallenge, onHold }); }
+}
+
+function missionsModal({ getSave, setSave, audio, ev, redraw }) {
+  {
     const list = el('div', 'ev-missions');
     const handle = openModal({ title: 'ミッション', body: list, actions: [
       { label: 'まとめて受け取る', primary: true, onClick: () => { const r = claimAll(getSave(), ev); if (r.count) { if (!setSave(r.save).ok) return false; audio?.playSe('se-buff'); } fill(); return false; } },
@@ -84,7 +93,115 @@ export function drawEvent({ getSave, setSave, audio, now = () => Date.now(), onC
     }
     fill();
   }
-  function redraw() { drawEvent({ getSave, setSave, audio, now, onChallenge, onExchange, canChallenge }); }
+}
+
+// みんなで倒すレイド(2026-12-25): 全員で削る残り HP・みんなの報酬・ランキング
+// onChallenge(ev, total): 挑む。onHold(row): ランキングの行の長押し(プロフィール)
+function drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canChallenge, onHold }, e) {
+  const box = $('event');
+  const { ev, phase, ends } = e, save = getSave(), st = evSave(save, ev);
+  const boss = CHARACTERS[ev.boss];
+  const redraw = () => drawEvent({ getSave, setSave, audio, now, onChallenge, onExchange, canChallenge, onHold });
+  let total = null;   // サーバーの合計 + まだ送れていない自分の分
+
+  const pic = el('div', 'ev-boss');
+  pic.append(portrait({ ...boss, charId: ev.boss }, 'bust'));
+  const hp = el('div', 'ev-hp');
+  const name = el('div', 'ev-bname', `${boss.variant} ${boss.name}`);
+  const bar = el('div', 'ev-bar'), fill = el('i');
+  bar.append(fill);
+  const num = el('div', 'ev-hpnum', '読み込み中…');
+  hp.append(name, bar, num);
+  pic.append(hp);
+
+  const panel = el('div', 'ev-panel n-frame');
+  const details = el('div', 'ev-details');
+  details.append(el('div', 'ev-title', ev.name), el('div', 'ev-until', phase === 'open' ? fmtLeft(ends - now()) : `イベントは終了しました。交換所は ${fmtLeft(ends - now())}`));
+  if (phase === 'open') details.append(el('p', 'ev-desc', ev.desc));
+  details.append(amountEl('div', 'ev-medals', `${ev.medal.name} ${st.medals.toLocaleString('ja-JP')}`));
+  const boost = Object.entries(ev.boost).map(([id, b]) => `${displayName(CHARACTERS[id])} +${Math.round(b * 100)}%`).join('・');
+  if (phase === 'open') details.append(el('small', 'ev-boost', `メダル特効: ${boost}`));
+  const row = el('div', 'ev-btns');
+  if (phase === 'open') {
+    const go = el('button', 'n-btn primary ev-go', 'ボスに挑む');
+    const why = canChallenge();
+    if (why) { go.disabled = true; details.append(el('small', 'ev-why', why)); }
+    go.onclick = () => { audio?.playSe('se-decide'); onChallenge(ev); };
+    row.append(go);
+  }
+  const ready = visibleMissions(save, ev).filter(m => m.done).length;
+  const ms = el('button', 'n-btn', 'ミッション');
+  if (ready) ms.append(el('span', 'n-badge', String(ready)));
+  ms.onclick = () => { audio?.playSe('se-tap'); missionsModal({ getSave, setSave, audio, ev, redraw }); };
+  const cm = el('button', 'n-btn', 'みんなの報酬');
+  cm.onclick = () => { audio?.playSe('se-tap'); commonModal(); };
+  const rk = el('button', 'n-btn', 'ランキング');
+  rk.onclick = () => { audio?.playSe('se-tap'); rankingModal(); };
+  const ex = el('button', 'n-btn', '交換所');
+  ex.onclick = () => { audio?.playSe('se-tap'); onExchange(); };
+  row.append(ms, cm, rk, ex);
+  details.append(el('small', 'ev-stat', `挑戦 ${st.attempts}回・ボスへの累計ダメージ ${st.raidDamage.toLocaleString('ja-JP')}`));
+  panel.append(details, row);
+  box.replaceChildren(pic, panel);
+
+  fetchRaid(ev).then(r => {
+    if (!box.contains(num)) return;
+    if (!r) { num.textContent = '読み込めませんでした'; return; }
+    total = r.total + evSave(getSave(), ev).pendingDamage;
+    const { lv, full, left } = raidBoss(ev, total);
+    name.textContent = `${boss.variant} ${boss.name}  Lv${lv}`;
+    fill.style.width = `${Math.max(1, (100 * left) / full)}%`;
+    num.textContent = `みんなで削った残りHP ${left.toLocaleString('ja-JP')} / ${full.toLocaleString('ja-JP')}`;
+    const n = commonStatus(getSave(), ev, total).filter(c => c.done && !c.claimed).length;
+    if (n) cm.append(el('span', 'n-badge', String(n)));
+  });
+
+  function commonModal() {
+    const list = el('div', 'ev-missions');
+    openModal({ title: 'みんなの報酬', body: list, actions: [{ label: '閉じる' }], onClose: () => redraw() });
+    function draw() {
+      if (total == null) { list.textContent = '読み込めませんでした'; return; }
+      list.replaceChildren(...commonStatus(getSave(), ev, total).map(c => {
+        const r = el('div', 'ev-m' + (c.done ? ' is-done' : ''));
+        r.append(el('span', 'ev-mt', `Lv${c.lv} を倒す`), el('small', null, ''), amountEl('span', 'ev-mr', itemsText(c)));
+        const b = el('button', 'n-btn', c.claimed ? '受け取り済み' : '受け取る');
+        b.disabled = !c.done || c.claimed;
+        b.onclick = () => { if (!setSave(claimCommon(getSave(), ev, total, c.lv)).ok) return; audio?.playSe('se-buff'); draw(); };
+        r.append(b);
+        return r;
+      }));
+    }
+    draw();
+  }
+
+  function rankingModal() {
+    const body = el('div', 'ev-rankbox'), list = el('div', 'ev-rank'), mineLine = el('div', 'ev-rmine');
+    list.textContent = '読み込み中…';
+    body.append(list, mineLine);
+    openModal({ title: 'ダメージランキング', body, actions: [{ label: '閉じる' }] });
+    fetchRanking(ev, 10).then(r => {
+      if (!r) { list.textContent = '読み込めませんでした'; return; }
+      const rows = rankRows(r.top, r.uid);
+      list.replaceChildren(...rows.map(x => {
+        const d = el('div', 'ev-rrow' + (x.me ? ' is-me' : '') + (x.rank <= 3 ? ` top${x.rank}` : ''));
+        d.append(el('b', 'ev-rno', `${x.rank}位`), el('span', 'ev-rname', x.name), el('span', 'ev-rdmg', x.damage.toLocaleString('ja-JP')));
+        if (onHold && !x.me) holdable(d, () => onHold(r.top.find(p => p.uid === x.uid)));
+        return d;
+      }));
+      if (!rows.length) list.append(el('p', 'note', 'まだだれも挑戦していません'));
+      const myRank = rankOf(r.mine, r.higher);
+      mineLine.textContent = myRank ? `あなた ${myRank}位・${r.mine.toLocaleString('ja-JP')}` : 'あなたはまだ挑戦していません';
+    });
+  }
+}
+
+// 長押し(0.5秒)で fn
+function holdable(node, fn) {
+  let t = null;
+  const stop = () => { clearTimeout(t); t = null; };
+  node.addEventListener('pointerdown', () => { stop(); t = setTimeout(() => { t = null; fn(); }, 500); });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) node.addEventListener(ev, stop);
+  node.addEventListener('contextmenu', e => e.preventDefault());
 }
 
 // ショップの「交換所」タブ(イベント開催中と、その後の延長期間だけ)
