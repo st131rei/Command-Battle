@@ -5,6 +5,7 @@ export const NEWS_CATS = { feature: '新機能', event: '開催情報', fix: '�
 export const newsOf = (news, cat) => (cat === 'all' ? news : news.filter(n => n.cat === cat));
 
 export const NEWS = [
+  { id: '2026-12-25-online-speed', date: '2026-12-25', cat: 'change', title: 'オンライン対戦は等倍で再生するようにしました', body: ['オンライン対戦では2倍速を使えなくしました。CPU戦などの速さの設定はそのまま残ります。'] },
   { id: '2026-12-24-matsumura-dog', date: '2026-12-24', cat: 'event', title: 'まつむら SSR〈ドッグトレーナー〉が登場！', body: [
     '12月31日まで「まつむらピックアップガチャ」で、まつむら SSR〈ドッグトレーナー〉をピックアップします。',
     '相棒のゴールデンレトリバー「アレン」と一緒に戦います。アレンにも HP があり、敵はアレンを狙えます。',
