@@ -15,6 +15,8 @@ const FACES = {
   'yamaguchi-sr': [57, 22], 'yamaguchi-ssr': [50, 20],
   // 限定キャラ(2026-12-16): 絵が来るまで元のキャラと同じ位置。絵を置いたら見て直す
   'sugai-ssr-w1': [61, 15], 'kinpara-sr-w1': [60, 21],
+  // レイド dog1 の犬(2026-12-25)
+  'boss-dog1': [56, 20], 'dog-chihuahua': [50, 28], 'dog-shiba': [46, 20], 'dog-dachs': [52, 17], 'dog-pome': [55, 24],
 };
 const FACE_ZOOM = 2.2;    // 顔アイコンは幅の 2.2 倍に拡大(2.5 だと顎が切れた)
 const ASPECT = 1.5;              // 絵は 2:3(縦長)
