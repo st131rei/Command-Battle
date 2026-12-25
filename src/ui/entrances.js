@@ -73,7 +73,7 @@ export function bindEntrances(ctx) {
   function showTeam(card) {
     const ids = activeTeam(getSave());
     const status = card.querySelector('small');
-    status.textContent = ids ? `合計戦闘力 ${myTotal()}` : '編成なし';
+    status.replaceChildren(el('span', 'a-total', ids ? `合計戦闘力 ${myTotal()}` : '編成なし'));   // 数字だけが次の行へ落ちないように1かたまりにする
     const box = card.id === 'up-teams' ? card.querySelector('.a-pic') : status;
     if (box !== status) box.replaceChildren();
     if (ids) box.prepend(...faces(ids));

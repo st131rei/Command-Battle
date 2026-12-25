@@ -723,11 +723,11 @@
 .fr-req span, .fr-pend span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fr-row { height: 56px; box-sizing: border-box; padding: 0 var(--gap); background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius); }
 #friends .fr-row button { font-size: var(--fs-sub); }
-#friends .fr-head { flex: 1; min-width: 0; height: 100%; padding: 0; border: none; display: flex; align-items: center; gap: var(--gap); text-align: left; }
+#friends .fr-head { flex: 1; min-width: 0; overflow: hidden; height: 100%; padding: 0; border: none; display: flex; align-items: center; gap: var(--gap); text-align: left; }
 .fr-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .fr-dot, .fr-on, .fr-cm { color: var(--c-text-sub); font-size: 12px; }
 .online .fr-dot, .online .fr-on { color: #4adf7a; }
-.fr-head .pf-badge { flex: none; width: clamp(160px, 34%, 240px); background: transparent; border: none; padding: 0; }
+.fr-head .pf-badge { flex: 0 1 auto; min-width: 72px; width: clamp(160px, 34%, 240px); background: transparent; border: none; padding: 0; }
 .fr-head .pf-bt { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--gap); min-width: 0; }
 .fr-head .pf-bt b, .fr-head .pf-bt .pf-title { grid-column: 1 / -1; }
 .fr-head .pf-bt b { font-size: var(--fs-body); }
@@ -899,6 +899,8 @@
 #arena .n-badge { top:5px; right:5px; z-index:2; font-size:var(--fs-sub); }
 #app #arena .a-card .a-text { background:linear-gradient(transparent,#060d20db 42%,#060d20fa); padding-top:24px; }
 #app .a-card .a-text small { display:flex; align-items:center; gap:4px; font-size:var(--fs-sub); color:white; }
+#arena-cpu small { flex-wrap:wrap; }
+.a-text small .a-total { white-space:nowrap; }
 #arena small .portrait { width:clamp(24px,4vw,36px); aspect-ratio:1; border:1px solid #ffffff80; border-radius:50%; overflow:hidden; }
 #up-teams .a-pic { display:flex; align-items:center; gap:3px; bottom:36%; padding:4px; }
 #up-teams .portrait { flex:1; min-width:0; height:auto; aspect-ratio:1; border-radius:50%; overflow:hidden; border:1px solid var(--c-line); }
@@ -1405,6 +1407,7 @@
 /* 覚醒石変換: 枠は中身の高さに合わせる */
 .st-grid { flex: 0 1 auto; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: var(--gap); align-content: start; padding: 8px; }
 #stones .st-grid { flex:1; grid-template-columns:repeat(auto-fill,minmax(152px,1fr)); }
+#stones .st-grid > .empty { grid-column:1 / -1; color:var(--c-text-sub); }
 #stones .st-foot { gap:var(--gap); flex-wrap:wrap; display:grid; grid-template-columns:auto auto 1fr auto; }
 #stones .st-go { min-width:0; background:var(--c-danger) !important; color:white !important; padding:4px 8px; }
 #stones .st-n { right:0; }
