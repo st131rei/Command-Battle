@@ -40,4 +40,40 @@ export const EVENTS = [{
     { id: 'x-shards', kind: 'shards', amount: 10, price: 50, limit: 10 },
     { id: 'x-candy', kind: 'candy', amount: 1, price: 1, limit: Infinity },
   ],
+}, {
+  // みんなで倒すレイドボス(2026-12-25)。設計: docs/superpowers/specs/2026-12-25-dog-raid-design.md
+  // 全員のボスへのダメージの合計で1体を削る。サーバーは Firestore の raids/dog1/players/{uid}
+  id: 'dog1', kind: 'raid', name: 'みんなで倒せ!ドン・バーナード', start: null,   // 開始日は作り終えてから決める
+  days: 7, shopDays: 3,
+  desc: '巨大わんこが町にあらわれた。みんなの力を合わせて削り切れ！',
+  boss: 'boss-dog1', minions: ['dog-chihuahua', 'dog-shiba', 'dog-dachs', 'dog-pome'], maxTurns: 10,
+  // hp: Lv1 の HP、grow: Lv ごとの HP の伸び、maxPerWrite: 1回に送れるダメージ、exposedTake: 子分を2匹倒したあとのボスの受けるダメージ
+  raid: { hp: 200000, grow: 1.3, maxPerWrite: 50000, exposedTake: 1.5 },
+  medal: { name: 'ほねメダル', per: 50, killBonus: 30 },
+  boost: { 'matsumura-ssr-dog': 0.5 }, boostPerAwaken: 0.05,
+  missions: [
+    ...[[1, 30], [3, 50], [5, 80], [10, 100], [20, 150], [30, 150], [50, 200]].map(([g, m]) => ({ id: `try-${g}`, kind: 'attempts', goal: g, reward: { medals: m } })),
+    ...[[10000, 50, 0], [30000, 80, 0], [50000, 100, 100], [100000, 200, 100], [200000, 300, 200]].map(([g, m, s]) => ({ id: `dmg-${g}`, kind: 'damage', goal: g, reward: { medals: m, ...(s ? { stones: s } : {}) } })),
+    { id: 'ltd-1', kind: 'withLimited', goal: 1, reward: { medals: 50 } },
+    { id: 'ltd-10', kind: 'withLimited', goal: 10, reward: { medals: 100 } },
+  ],
+  exchange: [
+    { id: 'x-matsumura', kind: 'char', target: 'matsumura-ssr-dog', price: 3000, limit: 1 },
+    { id: 'x-matsumura-stone', kind: 'stone', target: 'matsumura-ssr-dog', price: 800, limit: 3 },
+    { id: 'x-drops', kind: 'drops', amount: 1, price: 300, limit: 3 },
+    { id: 'x-stones', kind: 'stones', amount: 100, price: 40, limit: 20 },
+    { id: 'x-shards', kind: 'shards', amount: 10, price: 50, limit: 10 },
+    { id: 'x-candy', kind: 'candy', amount: 1, price: 1, limit: Infinity },
+  ],
+  // 順位の報酬(upTo 位まで)。someday = いつかのチケット、ssrTicket = SSR確定交換チケット、drops = 深層の雫
+  rankRewards: [
+    { upTo: 1, someday: 1, ssrTicket: 1, drops: 3, stones: 500 },
+    { upTo: 2, someday: 1, ssrTicket: 1, drops: 2, stones: 400 },
+    { upTo: 3, someday: 1, ssrTicket: 1, drops: 2, stones: 300 },
+    { upTo: 5, someday: 1, drops: 1, stones: 200 },
+    { upTo: 10, someday: 1, stones: 150 },
+    { upTo: Infinity, someday: 1, stones: 100 },
+  ],
+  // みんなの報酬: ボスが Lv まで倒されたら、参加した人(ダメージ1以上)が受け取れる
+  commonRewards: Array.from({ length: 10 }, (_, i) => ((i + 1) % 5 ? { lv: i + 1, stones: 100 } : { lv: i + 1, stones: 300, drops: 1 })),
 }];

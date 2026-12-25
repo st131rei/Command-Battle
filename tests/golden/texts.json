@@ -659,6 +659,116 @@
     "describe": "敵全体に威力130の攻撃。敵全体を打撲にする(2ターン、毎ターンかけた人の攻撃×0.4のダメージ・重ねがけできる・基本確率50%)",
     "combo": null
    }
+  ],
+  "boss-dog1": [
+   {
+    "summary": "敵1体・威力110",
+    "describe": "敵1体に威力110の攻撃",
+    "combo": null
+   },
+   {
+    "summary": "敵全体・威力60",
+    "describe": "敵全体に威力60の攻撃",
+    "combo": null
+   },
+   {
+    "summary": "自分・防御×1.3",
+    "describe": "自分の防御を1.3倍にする(2ターン)",
+    "combo": null
+   },
+   {
+    "summary": "敵全体・威力130 +弱体",
+    "describe": "敵全体に威力130の攻撃。敵全体の速さを0.8倍にする(2ターン・基本確率70%)",
+    "combo": null
+   }
+  ],
+  "dog-chihuahua": [
+   {
+    "summary": "敵1体・威力90",
+    "describe": "敵1体に威力90の攻撃",
+    "combo": null
+   },
+   {
+    "summary": "敵1体・攻撃×0.8・70%",
+    "describe": "敵1体の攻撃を0.8倍にする(2ターン・基本確率70%)",
+    "combo": null
+   },
+   {
+    "summary": "敵全体・威力70",
+    "describe": "敵全体に威力70の攻撃",
+    "combo": null
+   },
+   {
+    "summary": "敵1体・威力180",
+    "describe": "敵1体に威力180の攻撃",
+    "combo": null
+   }
+  ],
+  "dog-shiba": [
+   {
+    "summary": "敵1体・威力100",
+    "describe": "敵1体に威力100の攻撃",
+    "combo": null
+   },
+   {
+    "summary": "自分・防御×1.3",
+    "describe": "自分の防御を1.3倍にする(2ターン)",
+    "combo": null
+   },
+   {
+    "summary": "敵全体・威力70",
+    "describe": "敵全体に威力70の攻撃",
+    "combo": null
+   },
+   {
+    "summary": "敵1体・威力200",
+    "describe": "敵1体に威力200の攻撃",
+    "combo": null
+   }
+  ],
+  "dog-dachs": [
+   {
+    "summary": "敵1体・威力90",
+    "describe": "敵1体に威力90の攻撃",
+    "combo": null
+   },
+   {
+    "summary": "味方を全体攻撃からもかばう",
+    "describe": "このターン、他の味方への単体攻撃と全体攻撃(毒などの技も)を代わりに受ける",
+    "combo": null
+   },
+   {
+    "summary": "味方全体・攻撃×1.2",
+    "describe": "味方全体の攻撃を1.2倍にする(2ターン)",
+    "combo": null
+   },
+   {
+    "summary": "敵1体・威力180",
+    "describe": "敵1体に威力180の攻撃",
+    "combo": null
+   }
+  ],
+  "dog-pome": [
+   {
+    "summary": "敵1体・威力80",
+    "describe": "敵1体に威力80の攻撃",
+    "combo": null
+   },
+   {
+    "summary": "味方全体・HP11%回復",
+    "describe": "味方全体のHPを最大の11%回復",
+    "combo": null
+   },
+   {
+    "summary": "味方全体・防御×1.2",
+    "describe": "味方全体の防御を1.2倍にする(2ターン)",
+    "combo": null
+   },
+   {
+    "summary": "敵全体・威力160",
+    "describe": "敵全体に威力160の攻撃",
+    "combo": null
+   }
   ]
  },
  "traits": {

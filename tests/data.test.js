@@ -12,7 +12,7 @@ test('仮キャラのデータに問題がない', () => {
 });
 
 test('仮キャラ(テスト用・hidden)は3人 × SR/SSR の6体', () => {
-  const list = Object.values(CHARACTERS).filter(c => c.hidden && !c.boss);
+  const list = Object.values(CHARACTERS).filter(c => c.hidden && !c.boss && !c.enemy);
   assert.equal(list.length, 6);
   for (const f of ['p1', 'p2', 'p3']) {
     assert.deepEqual(list.filter(c => c.friend === f).map(c => c.rank).sort(), ['SR', 'SSR']);
@@ -75,7 +75,7 @@ test('SSR は同じ友人の SR より base の合計が高く、SR は支援技
 });
 
 test('仮キャラの素早さは6体すべて異なる(行動順のテストが前提にしている)', () => {
-  const spds = Object.values(CHARACTERS).filter(c => c.hidden && !c.boss).map(c => c.base.spd);
+  const spds = Object.values(CHARACTERS).filter(c => c.hidden && !c.boss && !c.enemy).map(c => c.base.spd);
   assert.equal(new Set(spds).size, spds.length);
 });
 

@@ -222,3 +222,36 @@ test('受取済みと交換上限の品だけを隠す', () => {
   assert.deepEqual(items.map(x => x.id), EV.exchange.slice(1).map(x => x.id));
   assert.equal(items.find(x => x.kind === 'candy').left, Infinity);
 });
+
+// ---- みんなで倒すレイドボス dog1(2026-12-25) ----
+import { validateData } from '../src/data/validate.js';
+import { banners } from '../src/game/gacha.js';
+test('dog1: 7日+3日、未開催、ボスと子分4種、報酬の表が設計どおり', () => {
+  const ev = EVENTS.find(e => e.id === 'dog1');
+  assert.ok(ev);
+  assert.equal(ev.kind, 'raid');
+  assert.equal(ev.start, null);
+  assert.deepEqual([ev.days, ev.shopDays, ev.maxTurns], [7, 3, 10]);
+  assert.equal(eventState(Date.now())?.ev.id === 'dog1', false);
+  assert.ok(CHARACTERS[ev.boss]?.hidden && CHARACTERS[ev.boss].boss);
+  assert.deepEqual(ev.minions, ['dog-chihuahua', 'dog-shiba', 'dog-dachs', 'dog-pome']);
+  for (const id of ev.minions) assert.ok(CHARACTERS[id]?.hidden, id);
+  assert.equal(ev.raid.exposedTake, 1.5);
+  assert.deepEqual(ev.rankRewards, [
+    { upTo: 1, someday: 1, ssrTicket: 1, drops: 3, stones: 500 },
+    { upTo: 2, someday: 1, ssrTicket: 1, drops: 2, stones: 400 },
+    { upTo: 3, someday: 1, ssrTicket: 1, drops: 2, stones: 300 },
+    { upTo: 5, someday: 1, drops: 1, stones: 200 },
+    { upTo: 10, someday: 1, stones: 150 },
+    { upTo: Infinity, someday: 1, stones: 100 },
+  ]);
+  assert.deepEqual(ev.commonRewards, Array.from({ length: 10 }, (_, i) => (i + 1) % 5 ? { lv: i + 1, stones: 100 } : { lv: i + 1, stones: 300, drops: 1 }));
+  assert.deepEqual(ev.boost, { 'matsumura-ssr-dog': 0.5 });
+  assert.deepEqual(validateData(CHARACTERS), []);
+});
+test('dog1 の開催中もガチャの一覧が壊れない(限定ガチャは出さない)', () => {
+  const ev = { ...EVENTS.find(e => e.id === 'dog1'), start: jst(2027, 1, 10) };
+  const list = banners(jst(2027, 1, 11), [ev]);
+  assert.ok(list.length > 0);
+  assert.ok(!list.some(b => b.id === 'limited'));
+});

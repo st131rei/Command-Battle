@@ -24,7 +24,7 @@ export const pickupOrder = () => ofRank('SSR');
 // イベント開催中は、限定ガチャ(限定 SSR・限定 SR の確率アップ)を一番左に出す(2026-12-16)
 export function banners(now = Date.now(), events = EVENTS) {
   const e = eventState(now, events);
-  const limited = e?.phase === 'open' ? [{ id: 'limited', name: '限定ガチャ', pickup: e.ev.limited.ssr, srPickup: e.ev.limited.sr, srShare: e.ev.gacha.srShare,
+  const limited = e?.phase === 'open' && e.ev.limited ? [{ id: 'limited', name: '限定ガチャ', pickup: e.ev.limited.ssr, srPickup: e.ev.limited.sr, srShare: e.ev.gacha.srShare,
     main: e.ev.limited.ssr, until: new Date(e.ends - 60 * 1000), ev: e.ev.id }] : [];
   const special = SPECIAL_BANNERS
     .filter(b => b.start <= now && now < b.end)
