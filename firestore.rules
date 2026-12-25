@@ -63,10 +63,10 @@ service cloud.firestore {
     match /raids/{ev}/players/{uid} {
       allow read: if signedIn();
       allow create: if signedIn() && me() == uid && raidOpen(ev) && validRaid(request.resource.data)
-        && request.resource.data.damage > 0 && request.resource.data.damage <= 50000;
+        && request.resource.data.damage > 0 && request.resource.data.damage <= 25000;
       allow update: if signedIn() && me() == uid && raidOpen(ev) && validRaid(request.resource.data)
         && request.resource.data.damage > resource.data.damage
-        && request.resource.data.damage - resource.data.damage <= 50000
+        && request.resource.data.damage - resource.data.damage <= 25000
         && request.time > resource.data.at + duration.value(30, 's');
       allow delete: if false;
     }

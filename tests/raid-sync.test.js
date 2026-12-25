@@ -17,7 +17,7 @@ function env(pending, lastSent = 0, fail = false) {
 
 test('nextSend: 送る量は maxPerWrite まで、30秒たっていなければ待つ', () => {
   assert.deepEqual(nextSend({ pendingDamage: 100, lastSent: 0 }, NOW, EV), { delta: 100, wait: 0 });
-  assert.deepEqual(nextSend({ pendingDamage: 80000, lastSent: 0 }, NOW, EV), { delta: 50000, wait: 0 });
+  assert.deepEqual(nextSend({ pendingDamage: 80000, lastSent: 0 }, NOW, EV), { delta: EV.raid.maxPerWrite, wait: 0 });
   assert.deepEqual(nextSend({ pendingDamage: 100, lastSent: NOW - 10000 }, NOW, EV), { delta: 100, wait: 20000 });
   assert.deepEqual(nextSend({ pendingDamage: 0, lastSent: 0 }, NOW, EV), { delta: 0, wait: 0 });
 });
@@ -33,7 +33,7 @@ test('flushRaid: 送れたら pending が減り、lastSent を記録', async () 
 test('flushRaid: maxPerWrite を超える分は残る', async () => {
   const e = env(80000);
   assert.equal(await flushRaid({ ...e, now: NOW }), 'sent');
-  assert.equal(e.st().pendingDamage, 30000);
+  assert.equal(e.st().pendingDamage, 80000 - EV.raid.maxPerWrite);
 });
 
 test('flushRaid: 失敗したら pending はそのまま error', async () => {
