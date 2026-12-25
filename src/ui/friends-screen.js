@@ -1,9 +1,8 @@
 import { openModal } from './modal.js';
 import * as fb from '../net/firebase.js';
+import { pubOf } from './raid-net.js';
 import { CHARACTERS } from '../data/characters.js';
-import { rankOf, MODES } from '../game/profile.js';
 import { profileBadge } from './profile-screen.js';
-import { titleText } from '../game/shop.js';
 import { makeFriendCode, normalizeFriendCode, formatCode, cleanName, isOnline, lastSeenText, friendOrder, lastActive, inviteFresh, HEARTBEAT_MS, LIST_REFRESH_MS, NAME_MAX } from '../game/friends.js';
 import { $, el } from './dom.js';
 
@@ -36,7 +35,7 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
     const s = getSave();
     // プロフィール(アイコン・一言・ランク・勝敗)もフレンドに見せる
     // 称号(2026-12-17)。Firestore のルールに title を足して公開済み
-    const pub = { icon: s.profile.icon, comment: s.profile.comment, rank: rankOf(s.playerExp).rank, records: Object.fromEntries(MODES.map(m => [m, s.records[m]])), title: titleText(s) };
+    const pub = pubOf(s);
     const now = Date.now();
     const data = { seen: now, last: now, pub };   // last は閉じても残す(最終ログイン)
     if (s.profile.name && s.profile.name !== profile.name) { data.name = s.profile.name; profile = { ...profile, name: s.profile.name }; }

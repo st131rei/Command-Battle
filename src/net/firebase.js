@@ -183,6 +183,37 @@ export async function addResult(pair, { winner }) {
   await F.addDoc(F.collection(db, 'pairs', pair, 'results'), { mode: 'rt', winner, by: uid, at: Date.now() });
 }
 
+// ---- みんなで倒すレイド(2026-12-25) ----
+// raids/{evId}/players/{uid} = { name, damage, at, pub, code }。damage は自分の累計(ルールで増えるだけ)
+const raidPlayers = (F, db, evId) => F.collection(db, 'raids', evId, 'players');
+export async function raidAdd(evId, { name, pub, code }, delta) {
+  const { F, db, uid } = await me();
+  const data = { name, damage: F.increment(delta), at: F.serverTimestamp() };
+  if (pub) data.pub = pub;
+  if (code) data.code = code;
+  await F.setDoc(F.doc(raidPlayers(F, db, evId), uid), data, { merge: true });
+}
+export async function raidTotal(evId) {
+  const { F, db } = await load();
+  const s = await F.getAggregateFromServer(raidPlayers(F, db, evId), { t: F.sum('damage') });
+  return Number(s.data().t) || 0;
+}
+export async function raidTop(evId, n) {
+  const { F, db } = await load();
+  const s = await F.getDocs(F.query(raidPlayers(F, db, evId), F.orderBy('damage', 'desc'), F.limit(n)));
+  return s.docs.map(d => ({ uid: d.id, name: d.data().name, damage: d.data().damage, pub: d.data().pub || {}, code: d.data().code || '' }));
+}
+export async function raidHigher(evId, damage) {
+  const { F, db } = await load();
+  const s = await F.getCountFromServer(F.query(raidPlayers(F, db, evId), F.where('damage', '>', damage)));
+  return s.data().count;
+}
+export async function raidMine(evId) {
+  const { F, db, uid } = await me();
+  const s = await F.getDoc(F.doc(raidPlayers(F, db, evId), uid));
+  return s.exists() ? { damage: s.data().damage || 0, at: s.data().at?.toMillis?.() ?? 0 } : null;
+}
+
 // ---- 対戦の申し込み ----
 // turn: 部屋を作った人の通信(TURN)の設定。受けた人もこれでつなぐ(申し込みは2人にしか読めない)
 export async function sendInvite({ to, room, turn = {} }) {

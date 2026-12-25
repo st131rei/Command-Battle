@@ -39,12 +39,36 @@ service cloud.firestore {
         && (!('defense' in d) || d.defense == null || (d.defense is map && d.defense.keys().hasOnly(['fighters', 'power'])
             && d.defense.fighters is list && d.defense.fighters.size() == 3 && d.defense.power is number
             && validFighter(d.defense.fighters[0]) && validFighter(d.defense.fighters[1]) && validFighter(d.defense.fighters[2])))
-        && (!('pub' in d) || (d.pub is map && d.pub.keys().hasOnly(['icon', 'comment', 'rank', 'records', 'title'])
-            && (!('comment' in d.pub) || str(d.pub.comment, 20))
-            && (!('title' in d.pub) || str(d.pub.title, 12))
-            && (!('icon' in d.pub) || str(d.pub.icon, 32))
-            && (!('rank' in d.pub) || d.pub.rank is int)
-            && (!('records' in d.pub) || validRecords(d.pub.records))));
+        && (!('pub' in d) || validPub(d.pub));
+    }
+    function validPub(p) {
+      return p is map && p.keys().hasOnly(['icon', 'comment', 'rank', 'records', 'title'])
+        && (!('comment' in p) || str(p.comment, 20))
+        && (!('title' in p) || str(p.title, 12))
+        && (!('icon' in p) || str(p.icon, 32))
+        && (!('rank' in p) || p.rank is int)
+        && (!('records' in p) || validRecords(p.records));
+    }
+
+    function raidOpen(ev) {
+      return ev == 'dog1' && request.time.toMillis() >= 0 && request.time.toMillis() < 0;
+    }
+    function validRaid(d) {
+      return d.keys().hasOnly(['name', 'damage', 'at', 'pub', 'code'])
+        && str(d.name, 12) && d.name.size() > 0
+        && d.damage is int && d.at == request.time
+        && (!('pub' in d) || validPub(d.pub))
+        && (!('code' in d) || get(/databases/$(database)/documents/codes/$(d.code)).data.uid == me());
+    }
+    match /raids/{ev}/players/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && me() == uid && raidOpen(ev) && validRaid(request.resource.data)
+        && request.resource.data.damage > 0 && request.resource.data.damage <= 50000;
+      allow update: if signedIn() && me() == uid && raidOpen(ev) && validRaid(request.resource.data)
+        && request.resource.data.damage > resource.data.damage
+        && request.resource.data.damage - resource.data.damage <= 50000
+        && request.time > resource.data.at + duration.value(30, 's');
+      allow delete: if false;
     }
 
     match /users/{uid} {
