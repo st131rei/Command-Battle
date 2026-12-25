@@ -27,6 +27,7 @@ export function formatGroup(g, state, mySide) {
       const crit = g.some(e => e.crit);
       return line(`${crit ? '会心! ' : ''}${who}に ${g.map(e => e.amount).join('・')} ダメージ`, crit ? 'crit' : 'damage');
     }
+    case 'mark': return line(`${who}にマーキング 🐾`, 'info');
     case 'heal': return line(`${who}の HP が回復`, 'good');
     case 'cure': return line(`${who}の継続ダメージが治った`, 'good');
     case 'soften': return line(`${who}の毒・やけどの効果量が半減した`, 'good');

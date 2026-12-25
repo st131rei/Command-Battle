@@ -117,8 +117,9 @@ export function buildTimeline(events, state, mySide, speed = 1) {
       if (t === 'soften') { fx.push({ type: 'aura', unit: e.unit, dir: 'up' }); patch.push(set(e.unit, { dots: e.dots })); }
       if (t === 'mod') { fx.push({ type: 'aura', unit: e.unit, dir: e.mult > 1 ? 'up' : 'down' }); patch.push(modPatch(e)); }
       if (t === 'status') { fx.push({ type: 'aura', unit: e.unit, dir: 'down' }); patch.push(statusPatch(e)); }
+      if (t === 'mark') patch.push(set(e.unit, { marks: [...(u(e.unit).marks ?? []), { owner: e.owner, turns: e.turns }] }));
     }
-    const se = t === 'damage' ? (g.some(e => e.crit) || inSpecial ? 'se-hit-strong' : 'se-hit')
+    const se = t === 'mark' ? null : t === 'damage' ? (g.some(e => e.crit) || inSpecial ? 'se-hit-strong' : 'se-hit')
       : t === 'heal' || t === 'cure' || t === 'soften' ? 'se-heal' : t === 'mod' && e0.mult > 1 ? 'se-buff' : 'se-debuff';
     beats.push({
       ms: Math.round((t === 'damage' || t === 'heal' ? BEAT_MS.hit : BEAT_MS.info) / speed),
@@ -157,7 +158,9 @@ export function buildTimeline(events, state, mySide, speed = 1) {
           .map(t => set(t.id, { marks: t.marks.map(m => m.owner === e.owner ? { ...m, keep: true } : m) })) });
         break;
       case 'chase': case 'fetch':
-        push(e, BEAT_MS.info, { voice: voice(e.owner, 'allen-chase') });
+        // 同時の追撃(続けて並んだ追撃の知らせ)は1コマにまとめる。ダメージは次のまとめたコマで全員同時に
+        if (e.type === 'chase' && beats.at(-1)?.chase) break;
+        push(e, BEAT_MS.info, { voice: voice(e.owner, 'allen-chase'), chase: e.type === 'chase' });
         break;
       case 'stay':
         push(e, BEAT_MS.info, { patch: [set(e.unit, { stay: e.count })] });
@@ -324,7 +327,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
 }
 
 // まとめられる種類と、まとめたコマの後ろに回してよい種類
-const GROUPABLE = new Set(['damage', 'heal', 'cure', 'soften', 'mod', 'status']);
+const GROUPABLE = new Set(['damage', 'heal', 'cure', 'soften', 'mod', 'status', 'mark']);
 const DEFERRABLE = new Set(['faint', 'gauge', 'trait', 'retarget']);
 const targetOf = e => (e.type === 'damage' ? e.target : e.unit);
 const sameKind = (a, b) => a.type === b.type && (a.type !== 'mod' || (a.stat === b.stat && (a.mult > 1) === (b.mult > 1)))

@@ -60,15 +60,25 @@ export function addMark(ctx, owner, t, turns) {
   ctx.events.push({ type: 'mark', unit: t.id, owner: owner.id, count, turns });
 }
 
-export function chase(ctx, actor, t) {
-  if (!t.marks?.length) return;
-  for (const owner of ctx.state.units) {
-    if (owner.side !== actor.side || !dogAlive(owner)) continue;
-    const mult = BALANCE.dog.stayMult ** owner.stay * lateMultiplier(ctx.state.turn);
-    for (const mark of t.marks) {
-      if (!t.alive) return;
-      if (mark.owner !== owner.id) continue;
-      ctx.events.push({ type: 'chase', owner: owner.id, target: t.id });
+export const chase = (ctx, actor, t) => chaseAll(ctx, actor, [t]);
+
+// まとめて追撃(2026-12-26 ユーザー指示): マーキングのある敵全員に1回目を同時に入れ、2つ目のマーキングがある敵には続けて2回目…
+// 1回ごとに、追撃の知らせを全員ぶん出してから、ダメージを入れる。targets に同じ敵が何度あれば、その回数ぶん
+export function chaseAll(ctx, actor, targets) {
+  const owners = ctx.state.units.filter(o => o.side === actor.side && dogAlive(o));
+  const queue = new Map();   // 敵 → 追撃する持ち主の列
+  for (const t of targets) {
+    if (!t.marks?.length) continue;
+    const list = queue.get(t) ?? [];
+    for (const owner of owners) for (const m of t.marks) if (m.owner === owner.id) list.push(owner);
+    if (list.length) queue.set(t, list);
+  }
+  for (let k = 0; ; k++) {
+    const round = [...queue].filter(([t, list]) => t.alive && list[k] && dogAlive(list[k])).map(([t, list]) => [t, list[k]]);
+    if (!round.length) return;
+    for (const [t, owner] of round) ctx.events.push({ type: 'chase', owner: owner.id, target: t.id });
+    for (const [t, owner] of round) {
+      const mult = BALANCE.dog.stayMult ** owner.stay * lateMultiplier(ctx.state.turn);
       const { amount, crit } = calcDamage(owner, t, BALANCE.dog.chasePower, ctx.rng, { mult });
       applyDamage(ctx, owner, t, amount, crit);
     }
@@ -82,9 +92,3 @@ export function dogStrike(ctx, owner, t, power) {
   return { killed: applyDamage(ctx, owner, t, amount, crit), crit };
 }
 
-// 取ってこい! の2ヒット目
-export function fetchHit(ctx, owner, t) {
-  if (!dogAlive(owner)) return;
-  ctx.events.push({ type: 'fetch', owner: owner.id, target: t.id });
-  dogStrike(ctx, owner, t, BALANCE.dog.fetchPower);
-}

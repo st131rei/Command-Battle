@@ -119,17 +119,14 @@ test('まての次のターンだけ技2が取ってこい!、3回重ねたら�
   assert.equal(skillsOf(a)[1].mp, 20);
 });
 
-test('取ってこい!: まつむら150とアレン100(まての倍率)の2ヒット、3ターンのマーキング', () => {
+test('取ってこい!: 先にマーキングを付け、まつむらの威力150の1ヒット。付けたマーキングでも追撃(2026-12-26)', () => {
   const { a, b, ctx, use, events } = setup();
   use(1); endOfTurn(ctx);
   ctx.events.length = 0;
   use(1);
-  const dmg = events('damage');
-  assert.equal(dmg.length, 2);
-  assert.equal(dmg[0].amount, calcDamage(a, b, 150, ctx.rng).amount);
-  assert.equal(events('fetch').length, 1);
-  assert.equal(dmg[1].amount, calcDamage(a, b, 100, ctx.rng, { mult: 1.3 }).amount);
-  assert.equal(events('chase').length, 0);
+  assert.deepEqual(ctx.events.filter(e => ['mark', 'damage', 'chase'].includes(e.type)).map(e => e.type), ['mark', 'damage', 'chase', 'damage']);
+  assert.equal(events('damage')[0].amount, calcDamage(a, b, 150, ctx.rng).amount);
+  assert.equal(events('fetch').length, 0);
   assert.deepEqual(b.marks.map(m => m.turns), [3]);
 });
 
@@ -166,6 +163,14 @@ test('ゴールデンタイム: アレンの3ヒットのあと、敵ごとに�
   assert.ok(ctx.events.slice(0, firstChase).filter(e => e.type === 'damage').length === 6);
 });
 
+test('ゴールデンタイム: 1ヒットごとに全員へのダメージのあとで、会心の敵にマーキング(2026-12-26)', () => {
+  const { ctx, use } = setup([foe, foe]);
+  ctx.rng = () => 0;
+  use(3, { ult: true });
+  const seq = ctx.events.filter(e => ['damage', 'mark'].includes(e.type)).slice(0, 4).map(e => e.type + ':' + (e.target ?? e.unit));
+  assert.deepEqual(seq, ['damage:B0', 'damage:B1', 'mark:B0', 'mark:B1']);
+});
+
 test('ほかの味方の必殺技も当て終わってからまとめて印の数だけ。必殺技でなければヒットごとに印の数だけ', () => {
   const state = createBattle([trainer, mate], [foe]);
   const [a, ally, b] = state.units;
@@ -185,8 +190,20 @@ test('全体攻撃は全員に当ててから、まとめて追撃', () => {
   const ctx = { state, events: [], rng: () => 0.5 };
   for (const t of [b0, b1]) t.marks = [{ owner: a.id, turns: 5 }];
   applySkill(ctx, ally, { ...attack, target: 'enemyAll' });
-  assert.deepEqual(ctx.events.filter(e => ['damage', 'chase'].includes(e.type)).map(e => e.type),
-    ['damage', 'damage', 'chase', 'damage', 'chase', 'damage']);
+  // 追撃も敵全員に同時に(2026-12-26): 追撃の知らせを全員ぶん出してから、ダメージをまとめて
+  assert.deepEqual(ctx.events.filter(e => ['damage', 'chase'].includes(e.type)).map(e => e.type + ':' + (e.target ?? '')),
+    ['damage:B0', 'damage:B1', 'chase:B0', 'chase:B1', 'damage:B0', 'damage:B1']);
+});
+
+test('追撃の同時: マーキングが2つの敵には、1回目を全員に入れてから2回目', () => {
+  const state = createBattle([trainer, mate], [foe, foe]);
+  const [a, ally, b0, b1] = state.units;
+  const ctx = { state, events: [], rng: () => 0.5 };
+  b0.marks = [{ owner: a.id, turns: 3 }, { owner: a.id, turns: 3 }];
+  b1.marks = [{ owner: a.id, turns: 3 }];
+  applySkill(ctx, ally, { ...attack, target: 'enemyAll' });
+  assert.deepEqual(ctx.events.filter(e => ['damage', 'chase'].includes(e.type)).map(e => e.type + ':' + e.target),
+    ['damage:B0', 'damage:B1', 'chase:B0', 'chase:B1', 'damage:B0', 'damage:B1', 'chase:B0', 'damage:B0']);
 });
 
 test('ターンの中で撃つ必殺技も、当て終わってから敵ごとに印の数だけ追撃', () => {

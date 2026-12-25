@@ -36,6 +36,23 @@ test('アレンのログと声', () => {
   assert.deepEqual(buildTimeline(events, state(), 'A').map(b => b.voice?.cue),
     ['allen-howl', 'allen-chase', 'allen-faint', 'rage', 'rage-attack1']);
 });
+test('同時の追撃は「アレンの追撃!」を1コマにして、ダメージを全員同時に見せる', () => {
+  const s = battle([{ charId: 'matsumura-ssr-dog' }], [{}, {}]);
+  const events = [{ type: 'chase', owner: 'A0', target: 'B0' }, { type: 'chase', owner: 'A0', target: 'B1' },
+    { type: 'damage', actor: 'A0', target: 'B0', amount: 10, hp: 90 }, { type: 'damage', actor: 'A0', target: 'B1', amount: 12, hp: 88 }];
+  const beats = buildTimeline(events, s, 'A');
+  assert.equal(beats.length, 2);
+  assert.equal(beats[0].voice?.cue, 'allen-chase');
+  assert.deepEqual(beats[1].patch.map(p => p.unit), ['B0', 'B1']);
+});
+test('同時のマーキングは1コマにまとめる', () => {
+  const s = battle([{ charId: 'matsumura-ssr-dog' }], [{}, {}]);
+  const events = [{ type: 'mark', unit: 'B0', owner: 'A0', count: 1, turns: 3 }, { type: 'mark', unit: 'B1', owner: 'A0', count: 1, turns: 3 }];
+  const beats = buildTimeline(events, s, 'A');
+  assert.equal(beats.length, 1);
+  assert.deepEqual(beats[0].patch.map(p => [p.unit, p.set.marks.length]), [['B0', 1], ['B1', 1]]);
+  assert.match(beats[0].line.text, /マーキング/);
+});
 test('時間指定便の発送も演出が作れる(アレンの処理に巻き込まない)', () => {
   const s = battle([{ charId: 'ogata-ssr-post' }], [{}]);
   const beats = buildTimeline([{ type: 'parcel', actor: 'A0', target: 'B0', delay: 2, due: 3 }], s, 'A');

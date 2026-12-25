@@ -42,7 +42,7 @@ export function skillSummary(sk) {
     case 'extendDots': s = `${t}・継続ダメージ+${sk.amount}T`; break;
     default: s = t;
   }
-  if (sk.fetch) s += '・アレン' + BALANCE.dog.fetchPower;
+  if (sk.markFirst) s = 'マーキング・' + s;
   if (sk.mark) s += '・マーキング';
   if (sk.markOnCrit) s += '×' + sk.hits + '・会心でマーキング';
   if (sk.dogHit) s = 'アレン・' + s;
@@ -90,7 +90,7 @@ export function describeSkill(sk) {
     case 'extendDots': s = `${t}の継続ダメージを${sk.amount}ターン長く続かせる`; break;
     default: s = t;
   }
-  if (sk.fetch) s += '。続けてアレンが威力' + BALANCE.dog.fetchPower + 'で攻撃';
+  if (sk.markFirst) s = BALANCE.dog.markTurns + 'ターンのマーキングを付けてから、' + s;
   if (sk.mark) s += '。' + BALANCE.dog.markTurns + 'ターンのマーキングを付ける';
   if (sk.markOnCrit) s += 'を' + sk.hits + '回。会心のたびに' + sk.markOnCrit + 'ターンのマーキングを付ける';
   if (sk.dogHit) s = 'アレンが' + s;
