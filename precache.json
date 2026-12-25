@@ -59,6 +59,7 @@
   "./src/ui/account-screen.js?v=20261225m",
   "./src/ui/ambient.js?v=20261225m",
   "./src/ui/audio.js?v=20261225m",
+  "./src/ui/battle-detail.js?v=20261225m",
   "./src/ui/battle-screen.js?v=20261225m",
   "./src/ui/char-detail.js?v=20261225m",
   "./src/ui/deep-look.js?v=20261225m",

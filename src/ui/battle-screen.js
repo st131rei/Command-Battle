@@ -1,4 +1,3 @@
-import { powerOfStats } from '../game/power.js';
 import { detailTabs } from './char-detail.js';
 import { getUnit, skillsOf } from '../battle/state.js';
 import { voiceOf } from '../data/characters.js';
@@ -7,7 +6,8 @@ import { dogId, dogOwner } from '../battle/dog.js';
 import { buildTimeline, iconsOf, iconPage, scheduleBeat } from './timeline.js';
 import { portrait } from './portrait.js';
 import { BALANCE } from '../data/balance.js';
-import { skillSummary, describeSkill, comboText, traitInfo, statLines } from './describe.js';
+import { skillSummary } from './describe.js';
+import { detailNodes, applyParcelBeat } from './battle-detail.js';
 import {
   setDelay, parcelSkillOf, delayOf, createPicker, currentUnit, skillOptions, chooseSkill, targetOptions, suggestedTarget, tapUnit, toggleAnchor, toggleStage, isSecondStage, isComplete, commandsOf,
 } from './picker.js';
@@ -350,95 +350,12 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     const key = JSON.stringify([dogView, u.hp, u.mp, u.gauge, u.alive, u.mods, u.dots, u.healBlock, u.guarding, u.countering, u.traitUsed, u.caffeine, u.addicted, u.marks, u.dog, u.stay, u.rage]);
     if (key === detail.key) return;
     detail.key = key;
-    const bar = (label, cls, v, max) => {
-      const row = el('div', 'd-bar');
-      const b = el('div', 'bar ' + cls); const i = el('i'); i.style.width = `${Math.max(0, Math.min(100, (100 * v) / max))}%`; b.append(i);
-      row.append(el('span', 'k', label), b, el('span', 'v', `${v}/${max}`));
-      return row;
-    };
-    const head = el('div', 'd-head');
-    const who = el('div', 'd-who');
-    const nm = el('div', 'd-name');
-    if (u.side !== mySide) nm.append(el('em', null, '相手'));
-    nm.append(el('span', null, u.name), el('small', null, `${u.rank}  Lv${u.level ?? 1}  戦闘力 ${powerOfStats(u.charId, u.stats, u.deep)}`));
-    who.append(nm, bar('HP', 'hp', u.hp, u.stats.hp), bar('MP', 'mp', u.mp, u.stats.mp), bar('必殺', 'gauge' + (u.gauge >= u.gaugeMax ? ' full' : ''), u.gauge, u.gaugeMax));
     // アレンの持ち主: ▶ でアレンのページに切り替える(2026-12-25 ユーザー指示)
     const flip = u.dog && el('button', 'd-flip', dogView ? '◀ ' + u.name : 'アレン ▶');
     if (flip) flip.addEventListener('click', e => { e.stopPropagation(); detail.dogView = !detail.dogView; fillDetail(); });
-    if (u.dog && dogView) {
-      const keep = scroll.scrollTop;
-      scroll.replaceChildren(...allenDetail(u, bar, flip));
-      scroll.scrollTop = keep;
-      return;
-    }
-    head.append(portrait(u, 'face'), who);
-    if (flip) head.append(flip);
-
-    const sec = (title, ...rows) => { const d = el('div', 'd-sec'); d.append(el('div', 'd-title', title), ...rows); return d; };
-    const stats = el('div', 'd-stats');
-    for (const l of statLines(u)) {
-      const row = el('div', 'd-stat' + (l.now > l.base ? ' up' : l.now < l.base ? ' down' : ''));
-      const note = l.mods.length ? `(元${l.base} ${l.mods.map(m => m.name ? `${m.name}×${m.mult}` : `×${m.mult} あと${m.turns}T`).join(' ')})` : '';
-      row.append(el('span', 'k', l.label), el('b', null, String(l.now)), el('small', null, note));
-      stats.append(row);
-    }
-    const traits = [u.trait, u.trait2].map(traitInfo).filter(Boolean)
-      .map(tr => el('div', 'd-row', `${tr.name}: ${tr.text}${tr.name === '一度だけ復活' && u.traitUsed ? '(使用済み)' : ''}`));
-    const trait = traits.length ? traits : [el('div', 'd-row', 'なし')];
-    const skillRows = skillsOf(u).map((sk, i) => {
-      const row = el('div', 'd-skill' + (i === 3 ? ' sp' : ''));
-      const cost = i === 3 ? 'ゲージMAXで使える' : sk.mp ? `MP ${sk.mp}` : 'MP 0';
-      const top = el('div', 'd-sk-top');
-      top.append(el('b', null, (i === 3 ? '必殺 ' : '') + sk.name), el('span', 'cost', cost));
-      row.append(top, el('div', 'd-sk-text', describeSkill(sk)));
-      // 必殺技の連携ボーナス(仲間と同じターンに必殺技を撃つと付く。2026-12-18)
-      if (i === 3 && comboText(sk)) row.append(el('div', 'd-sk-combo', `${comboText(sk)}`));
-      return row;
-    });
-    const states = [];
-    for (const d of u.dots || []) states.push(`${BALANCE.dots[d.kind]?.name ?? d.kind} あと${d.turns}ターン(ターンの終わりに ${d.dmg} ダメージ${d.kind === 'devour' ? '・かけた相手が回復' : ''})`);
-    for (const m of u.mods || []) {
-      const label = statLines(u).find(l => l.key === m.stat)?.label ?? (m.stat === 'gauge' ? '必殺ゲージの上昇量' : m.stat);
-      states.push(`${label}×${m.mult} あと${m.turns}ターン`);
-    }
-    if (u.healBlock > 0) states.push(`回復無効 あと${u.healBlock}ターン`);
-    const timed = (u.marks || []).filter(m => !m.keep), kept = (u.marks || []).length - timed.length;
-    if (timed.length) states.push(`マーキング ×${timed.length} あと${Math.max(...timed.map(m => m.turns))}ターン`);
-    if (kept) states.push(`残り香 ×${kept}`);
-    if (skillsOf(u).some(sk => sk.caffeine)) states.push(u.addicted && u.healBlock > 0 ? 'カフェイン中毒' : `カフェイン ${u.caffeine || 0}/${BALANCE.caffeineLimit}`);
-    if (u.guarding) states.push('かばう構え(このターン)');
-    if (u.countering) states.push('反撃の構え(このターン)');
-    if (u.rage && u.alive) states.push('逆鱗モード 全ステータス×1.5・受けるダメージ×0.4');
-    if (!u.alive) states.push('戦闘不能');
-
     const keep = scroll.scrollTop;
-    scroll.replaceChildren(
-      head,
-      sec('ステータス', stats),
-      sec('特性', ...trait),
-      sec('技', ...skillRows),
-      sec('状態', ...(states.length ? states.map(t => el('div', 'd-row', t)) : [el('div', 'd-row', 'なし')])),
-    );
+    scroll.replaceChildren(...detailNodes(u, { mySide, dogView, flip }));
     scroll.scrollTop = keep;
-  }
-
-  // アレンのページ: HP・追撃の強さ・状態
-  function allenDetail(u, bar, flip) {
-    const sec = (title, ...rows) => { const d = el('div', 'd-sec'); d.append(el('div', 'd-title', title), ...rows); return d; };
-    const head = el('div', 'd-head'), who = el('div', 'd-who'), nm = el('div', 'd-name');
-    if (u.side !== mySide) nm.append(el('em', null, '相手'));
-    nm.append(el('span', null, 'アレン'));
-    who.append(nm, bar('HP', 'hp', u.dog.hp, u.dog.max));
-    head.append(portrait(u, 'face', { face: 'allen', src: `assets/chars/${u.charId}.jpg` }), who, flip);
-    const mult = Math.round(BALANCE.dog.stayMult ** (u.stay || 0) * 100) / 100;
-    const atk = Math.round(statLines(u).find(l => l.key === 'atk').now * mult);
-    const stats = el('div', 'd-stats');
-    const row = (k, v, note = '') => { const r = el('div', 'd-stat' + (note ? ' up' : '')); r.append(el('span', 'k', k), el('b', null, String(v)), el('small', null, note)); return r; };
-    stats.append(row('攻撃', atk, mult > 1 ? `(${u.name}の攻撃 ×${mult})` : ''));
-    const states = [];
-    if (u.dog.alive) states.push(`まて ${u.stay || 0}/${BALANCE.dog.stayMax}`);
-    else states.push('戦闘不能');
-    return [head, sec('ステータス', stats), sec('状態', ...states.map(t => el('div', 'd-row', t)))];
   }
 
   // ---- 演出 ----
@@ -470,19 +387,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   function applyBeat(b, withFx) {
     if (b.line) { history.push(...(b.history || [b.line])); setLine(b.line.text, b.line.kind); }   // まとめたコマは履歴に1人ずつ
     const before = new Map();
-    if (b.parcel) {
-      const { type, actor, target, due } = b.parcel;
-      const list = shown.parcels ??= [];
-      if (type === 'parcel') list.push({ from: actor, to: target, due });
-      else {
-        // 再配達ではターンの途中で届くので、期日が今のターンのものがなければ同じ宛先の一番早い荷物を消す
-        let i = list.findIndex(p => p.from === actor && p.to === target && p.due === shown.turn);
-        if (i < 0) i = list.findIndex(p => p.from === actor && p.to === target);
-        if (i >= 0) list.splice(i, 1);
-      }
-    }
-    // 宛先が倒れたら、その宛先の荷物は消える(エンジンと同じ。あとで蘇っても戻らない)
-    for (const p of b.patch) if (p.set.alive === false && shown.parcels?.length) shown.parcels = shown.parcels.filter(x => x.to !== p.unit);
+    applyParcelBeat(shown, b);
     for (const p of b.patch) if (withFx && p.set.hp != null) {
       const u = getUnit(shown, p.unit);
       before.set(p.unit, { from: u.hp / u.stats.hp, to: p.set.hp / u.stats.hp });

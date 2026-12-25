@@ -17,7 +17,9 @@ export function amounts(text) {
   const parts = [];
   let pos = 0;
   for (const m of text.matchAll(/(星片|飴|聖晶|深層の雫|(?:ウィンター)?メダル) ([+×]?)([\d,]+(?:\.\d+)?)(?![%\d])/g)) {
-    parts.push(text.slice(pos, m.index), coin(m[1], Number(m[3].replaceAll(',', '')), m[2]));
+    const between = text.slice(pos, m.index);
+    // 絵どうしの間の「・」は絵の横で汚れのように見えるので、すき間にする
+    parts.push(between === '・' && pos ? '\u3000' : between, coin(m[1], Number(m[3].replaceAll(',', '')), m[2]));
     pos = m.index + m[0].length;
   }
   parts.push(text.slice(pos));

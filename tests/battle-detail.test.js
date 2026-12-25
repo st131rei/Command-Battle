@@ -1,0 +1,59 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { battle } from './helpers.js';
+import { stateLines, allenStats, applyParcelBeat } from '../src/ui/battle-detail.js';
+
+const first = s => s.units[0];
+
+test('詳細の状態: 何もなければ空、倒れていれば戦闘不能', () => {
+  const s = battle();
+  assert.deepEqual(stateLines(first(s)), []);
+  first(s).alive = false;
+  assert.deepEqual(stateLines(first(s)), ['戦闘不能']);
+});
+
+test('詳細の状態: 継続ダメージ・強化・回復無効・マーキング・構え', () => {
+  const s = battle(), u = first(s);
+  u.dots = [{ kind: 'poison', turns: 2, dmg: 30 }];
+  u.mods = [{ stat: 'atk', mult: 1.3, turns: 3 }, { stat: 'gauge', mult: 2, turns: 1 }];
+  u.healBlock = 2;
+  u.marks = [{ turns: 4 }, { turns: 2 }, { keep: true }];
+  u.guarding = true;
+  const lines = stateLines(u);
+  assert.match(lines[0], /あと2ターン\(ターンの終わりに 30 ダメージ\)/);
+  assert.equal(lines[1], '攻撃×1.3 あと3ターン');
+  assert.equal(lines[2], '必殺ゲージの上昇量×2 あと1ターン');
+  assert.ok(lines.includes('回復無効 あと2ターン'));
+  assert.ok(lines.includes('マーキング ×2 あと4ターン'));
+  assert.ok(lines.includes('残り香 ×1'));
+  assert.ok(lines.includes('かばう構え(このターン)'));
+});
+
+test('詳細のアレン: まての数だけ攻撃が上がる', () => {
+  const s = battle([{ charId: 'matsumura-ssr-dog' }]), u = first(s);
+  const base = allenStats(u);
+  assert.equal(base.mult, 1);
+  assert.deepEqual(base.states, ['まて 0/3']);
+  u.stay = 2;
+  const up = allenStats(u);
+  assert.equal(up.mult, 1.69);
+  assert.equal(up.atk, Math.round(base.atk * 1.69));
+  u.dog.alive = false;
+  assert.deepEqual(allenStats(u).states, ['戦闘不能']);
+});
+
+test('荷物の表示: 出すと増え、届くと消え、宛先が倒れると全部消える', () => {
+  const shown = { turn: 1, units: [] };
+  applyParcelBeat(shown, { parcel: { type: 'parcel', actor: 'A0', target: 'B0', due: 3 }, patch: [] });
+  applyParcelBeat(shown, { parcel: { type: 'parcel', actor: 'A0', target: 'B0', due: 2 }, patch: [] });
+  applyParcelBeat(shown, { parcel: { type: 'parcel', actor: 'A0', target: 'B1', due: 2 }, patch: [] });
+  assert.equal(shown.parcels.length, 3);
+  shown.turn = 2;
+  applyParcelBeat(shown, { parcel: { type: 'deliver', actor: 'A0', target: 'B0' }, patch: [] });
+  assert.deepEqual(shown.parcels, [{ from: 'A0', to: 'B0', due: 3 }, { from: 'A0', to: 'B1', due: 2 }]);
+  // 再配達: 今のターンが期日の荷物がなければ、同じ宛先の一番早いものを消す
+  applyParcelBeat(shown, { parcel: { type: 'deliver', actor: 'A0', target: 'B0' }, patch: [] });
+  assert.deepEqual(shown.parcels, [{ from: 'A0', to: 'B1', due: 2 }]);
+  applyParcelBeat(shown, { patch: [{ unit: 'B1', set: { alive: false } }] });
+  assert.deepEqual(shown.parcels, []);
+});
