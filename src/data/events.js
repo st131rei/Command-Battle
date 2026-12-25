@@ -44,6 +44,7 @@ export const EVENTS = [{
   // みんなで倒すレイドボス(2026-12-25)。設計: docs/superpowers/specs/2026-12-25-dog-raid-design.md
   // 全員のボスへのダメージの合計で1体を削る。サーバーは Firestore の raids/dog1/players/{uid}
   id: 'dog1', kind: 'raid', name: 'みんなで倒せ!ドン・バーナード', start: null,   // 開始日は作り終えてから決める
+  devStart: jst(2026, 12, 25),   // dev のサイトでだけ、この日から開く(確かめる用。2026-12-25 ユーザー指示。main.js が start に入れる)
   days: 7, shopDays: 3,
   desc: '巨大わんこが町にあらわれた。みんなの力を合わせて削り切れ！',
   boss: 'boss-dog1', minions: ['dog-chihuahua', 'dog-shiba', 'dog-dachs', 'dog-pome'], maxTurns: 10,

@@ -51,7 +51,7 @@ service cloud.firestore {
     }
 
     function raidOpen(ev) {
-      return ev == 'dog1' && request.time.toMillis() >= 0 && request.time.toMillis() < 0;
+      return ev == 'dog1' && request.time.toMillis() >= 1798124400000 && request.time.toMillis() < 1798729200000;
     }
     function validRaid(d) {
       return d.keys().hasOnly(['name', 'damage', 'seq', 'at', 'pub', 'code'])

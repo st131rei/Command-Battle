@@ -8,6 +8,10 @@ import { CHARACTERS, displayName } from './data/characters.js';
 import { claimGifts, pendingGifts, nextCelebration, markGiftSeen } from './game/gifts.js';
 import { itemsText } from './game/tickets.js';
 import { sendRaid, challengeRaid, claimRankGifts } from './ui/raid-net.js';
+import { EVENTS } from './data/events.js';
+import { isDevSite } from './net/firebase-config.js';
+// dev のサイトでは、まだ開始日の無いイベントを devStart から開く(本番では開かない。2026-12-25)
+if (isDevSite(location.hostname)) for (const ev of EVENTS) if (ev.start == null && Number.isFinite(ev.devStart)) ev.start = ev.devStart;
 import { loadSave, SAVE_VERSION, SAVE_KEY } from './game/save.js';
 import { powerOfStats } from './game/power.js';
 import { createFriends } from './ui/friends-screen.js';
