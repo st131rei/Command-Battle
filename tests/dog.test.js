@@ -98,12 +98,38 @@ test('追加・反撃・再攻撃・追撃・かばう・相手の印では追�
 test('まての倍率だけ追撃に乗り、3回で上限', () => {
   const { a, b, ctx, use, events } = setup();
   use(0);
-  use(1);
-  use(1);
+  for (let k = 0; k < 2; k++) { use(1); endOfTurn(ctx); endOfTurn(ctx); }
   use(0, { mult: 1.5 });
   assert.equal(events('damage').at(-1).amount, calcDamage(a, b, 100, ctx.rng, { mult: 1.69 }).amount);
+});
+
+test('まての次のターンだけ技2が取ってこい!、3回重ねたら取ってこい!だけ', () => {
+  const { a, ctx, use } = setup();
+  const slot = () => skillsOf(a)[1].name;
+  assert.equal(slot(), 'まて');
+  use(1); endOfTurn(ctx);
+  assert.equal(slot(), '取ってこい!');
+  endOfTurn(ctx);
+  assert.equal(slot(), 'まて');
+  use(1); endOfTurn(ctx); endOfTurn(ctx);
+  use(1); endOfTurn(ctx); endOfTurn(ctx);
+  assert.equal(a.stay, 3);
+  assert.equal(slot(), '取ってこい!');
+  assert.equal(skillsOf(a)[1].mp, 20);
+});
+
+test('取ってこい!: まつむら150とアレン100(まての倍率)の2ヒット、5ターンのマーキング', () => {
+  const { a, b, ctx, use, events } = setup();
+  use(1); endOfTurn(ctx);
+  ctx.events.length = 0;
   use(1);
-  assert.equal(canUseSkill(a, 1), false);
+  const dmg = events('damage');
+  assert.equal(dmg.length, 2);
+  assert.equal(dmg[0].amount, calcDamage(a, b, 150, ctx.rng).amount);
+  assert.equal(events('fetch').length, 1);
+  assert.equal(dmg[1].amount, calcDamage(a, b, 100, ctx.rng, { mult: 1.3 }).amount);
+  assert.equal(events('chase').length, 0);
+  assert.deepEqual(b.marks.map(m => m.turns), [5]);
 });
 
 test('追撃で倒したら中断し、持ち主に撃破ゲージ', () => {

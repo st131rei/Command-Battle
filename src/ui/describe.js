@@ -20,7 +20,7 @@ export function skillSummary(sk) {
   const t = TARGET_LABEL[sk.target] ?? '';
   let s;
   switch (sk.kind) {
-    case 'stay': s = 'アレンの追撃×1.2・3回まで'; break;
+    case 'stay': s = 'アレンの攻撃×' + BALANCE.dog.stayMult + '・3回まで'; break;
     case 'mpDrain': s = t + '・MP−' + sk.amount; break;
     case 'parcel': s = t + '・1〜3ターン後に攻撃'; break;
     case 'refuse': s = t + '・被ダメージの' + pct(sk.ratio) + 'と弱体を返す'; break;
@@ -42,6 +42,7 @@ export function skillSummary(sk) {
     case 'extendDots': s = `${t}・継続ダメージ+${sk.amount}T`; break;
     default: s = t;
   }
+  if (sk.fetch) s += '・アレン' + BALANCE.dog.fetchPower;
   if (sk.mark) s += '・マーキング';
   if (sk.markOnCrit) s += '×' + sk.hits + '・会心でマーキング';
   if (sk.keepsake) s += '・残り香ごとに×1.2';
@@ -55,7 +56,7 @@ export function describeSkill(sk) {
   const t = TARGET_LABEL[sk.target] ?? '';
   let s;
   switch (sk.kind) {
-    case 'stay': s = 'アレンの追撃を1.3倍にする。3回まで重ねがけ可能。この効果はアレンが戦闘不能になるまで永続する'; break;
+    case 'stay': s = 'アレンの攻撃を' + BALANCE.dog.stayMult + '倍にする。3回まで重ねがけ可能。この効果はアレンが戦闘不能になるまで永続する。使った次のターンは取ってこい!に変わり、3回重ねると取ってこい!だけになる'; break;
     case 'mpDrain': s = t + 'のMPを必ず' + sk.amount + '減らす'; break;
     case 'parcel': s = t + 'に荷物を送る。' + Object.entries(sk.powers).map(([n, power]) => `${n}ターン後は威力${power}`).join('、'); break;
     case 'refuse': s = `${t}にこのターンに受けた攻撃ダメージの${pct(sk.ratio)}を返し、弱体・回復無効・継続ダメージを移す`; break;
@@ -88,6 +89,7 @@ export function describeSkill(sk) {
     case 'extendDots': s = `${t}の継続ダメージを${sk.amount}ターン長く続かせる`; break;
     default: s = t;
   }
+  if (sk.fetch) s += '。続けてアレンが威力' + BALANCE.dog.fetchPower + 'で攻撃';
   if (sk.mark) s += '。' + BALANCE.dog.markTurns + 'ターンのマーキングを付ける';
   if (sk.markOnCrit) s += 'を' + sk.hits + '回。会心のたびに' + sk.markOnCrit + 'ターンのマーキングを付ける';
   if (sk.keepsake) s += '。相手の残り香1つにつき威力が1.2倍になる';

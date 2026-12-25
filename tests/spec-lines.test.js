@@ -10,7 +10,7 @@ test('仕様のタブ: 技は出さず、仕組み → 逆鱗 → 特性 → 細
   }
   assert.deepEqual(specLines('ogata-ssr-post').map(s => s.h),
     ['特性 再配達', '特性 アンカー', '荷物が届くタイミング', '受取拒否で返すもの', '年賀くじの確率']);
-  assert.deepEqual(specLines('matsumura-ssr-dog').map(s => s.h), ['アレン', 'マーキングと追撃', '逆鱗モード',
+  assert.deepEqual(specLines('matsumura-ssr-dog').map(s => s.h), ['アレン', 'マーキングと追撃', '取ってこい!', '逆鱗モード',
     '怒りの掌底', 'リベンジ', '咆哮', '必殺 逆鱗', '特性 忠犬', '特性 アンカー', '追撃が起きない攻撃', 'ゴールデンタイムのマーキング']);
-  assert.match(specLines('matsumura-ssr-dog')[4].p.join(''), /威力 200.*MP 15/);
+  assert.match(specLines('matsumura-ssr-dog')[5].p.join(''), /威力 200.*MP 15/);
 });

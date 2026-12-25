@@ -10,7 +10,7 @@ function makeUnit(f, side, i) {
   const t = CHARACTERS[f.charId];
   const max = t.dog && Math.ceil(f.stats.hp * BALANCE.dog.hpRatio);
   return {
-    ...(t.dog ? { dog: { hp: max, max, alive: true }, stay: 0, rage: false } : {}),
+    ...(t.dog ? { dog: { hp: max, max, alive: true }, stay: 0, fetch: 0, rage: false } : {}),
     id: side + i, side, charId: f.charId, friend: t.friend, name: t.name, rank: t.rank,
     level: Number.isInteger(f.level) && f.level >= 1 ? f.level : 1,
     trait: t.trait, trait2: t.trait2 ?? null,
@@ -45,7 +45,13 @@ export function createBattle(teamA, teamB, opts = {}) {
 export const getUnit = (state, id) => state.units.find(u => u.id === id);
 export const aliveUnits = (state, side) => state.units.filter(u => u.side === side && u.alive);
 export const enemySide = side => (side === 'A' ? 'B' : 'A');
-export const skillsOf = unit => CHARACTERS[unit.charId][unit.rage ? 'rageSkills' : 'skills'];
+// 技の一覧。逆鱗なら逆鱗の技。まてを使った次のターンと、まてを3回重ねた後は、技2が取ってこい!(2026-12-25)
+export function skillsOf(unit) {
+  const c = CHARACTERS[unit.charId];
+  if (unit.rage) return c.rageSkills;
+  if (c.fetchSkill && (unit.fetch > 0 || unit.stay >= BALANCE.dog.stayMax)) return c.skills.map((s, i) => (i === 1 ? c.fetchSkill : s));
+  return c.skills;
+}
 
 export const downAllies = (state, side) => state.units.filter(u => u.side === side && !u.alive);
 

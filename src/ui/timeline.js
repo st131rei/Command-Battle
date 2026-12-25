@@ -156,7 +156,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
         push(e, BEAT_MS.info, { patch: work.units.filter(t => t.marks?.some(m => m.owner === e.owner))
           .map(t => set(t.id, { marks: t.marks.map(m => m.owner === e.owner ? { ...m, keep: true } : m) })) });
         break;
-      case 'chase':
+      case 'chase': case 'fetch':
         push(e, BEAT_MS.info, { voice: voice(e.owner, 'allen-chase') });
         break;
       case 'stay':
@@ -203,7 +203,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
             patch: e.mp == null ? [] : [set(e.actor, { mp: e.mp })],
             voice: u(e.actor).rage ? alt(e.actor, 'rage-attack')
               : u(e.actor).dog && e.skillIndex === 2 ? voice(e.actor, 'allen-howl')
-              : u(e.actor).dog && e.skillIndex === 1 ? voice(e.actor, 'heal') : alt(e.actor, 'attack'),   // まて: 「よし、まてだ。いい子だぞ。」
+              : u(e.actor).dog && e.name === 'まて' ? voice(e.actor, 'heal') : alt(e.actor, 'attack'),   // まて: 「よし、まてだ。いい子だぞ。」
           });
         }
         break;

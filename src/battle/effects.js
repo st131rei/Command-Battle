@@ -1,4 +1,4 @@
-import { canTargetDog, dogOwner, addMark, chase, dogFaint, healDog, hitDog } from './dog.js';
+import { canTargetDog, dogOwner, addMark, chase, fetchHit, dogFaint, healDog, hitDog } from './dog.js';
 import { BALANCE } from '../data/balance.js';
 import { pick } from './rng.js';
 import { getUnit, downAllies, aliveUnits, enemySide } from './state.js';
@@ -147,6 +147,7 @@ function skillDamage(ctx, actor, t, skill, hit) {
   const { killed, crit } = dealDamage(ctx, actor, t, skill.power, hit);
   if (killed || hit.isExtra || hit.isCounter || hit.isRepeat || hit.isChase) return;
   if (!hit.covered) chase(ctx, actor, t);
+  if (skill.fetch && t.alive) fetchHit(ctx, actor, t);
   if (t.alive && (skill.mark || (crit && skill.markOnCrit))) {
     addMark(ctx, actor, t, skill.markOnCrit ?? BALANCE.dog.markTurns);
   }
@@ -155,6 +156,7 @@ function skillDamage(ctx, actor, t, skill, hit) {
 const EFFECTS = {
   stay(ctx, actor) {
     actor.stay += 1;
+    actor.fetch = 2;   // このターンの終わりに1へ。次のターンだけ技2が取ってこい!
     ctx.events.push({ type: 'stay', unit: actor.id, count: actor.stay });
   },
   mpDrain(ctx, actor, t, skill) {
@@ -372,6 +374,7 @@ export function endOfTurn(ctx) {
     if (u.marks) u.marks = u.marks.filter(m => m.keep || --m.turns > 0);
     u.mods = u.mods.map(m => ({ ...m, turns: m.turns - 1 })).filter(m => m.turns > 0);
     if (u.healBlock > 0) u.healBlock -= 1;
+    if (u.fetch > 0) u.fetch -= 1;
     u.guarding = false;
     u.guardMult = 1;
     u.guardWide = false;

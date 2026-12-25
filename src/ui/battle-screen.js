@@ -434,7 +434,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     const atk = Math.round(statLines(u).find(l => l.key === 'atk').now * mult);
     const stats = el('div', 'd-stats');
     const row = (k, v, note = '') => { const r = el('div', 'd-stat' + (note ? ' up' : '')); r.append(el('span', 'k', k), el('b', null, String(v)), el('small', null, note)); return r; };
-    stats.append(row('攻撃', atk, mult > 1 ? `(${u.name}の攻撃 ×${mult})` : ''), row('威力', BALANCE.dog.chasePower));
+    stats.append(row('攻撃', atk, mult > 1 ? `(${u.name}の攻撃 ×${mult})` : ''));
     const states = [];
     if (u.dog.alive) states.push(`まて ${u.stay || 0}/${BALANCE.dog.stayMax}`);
     else states.push('戦闘不能');

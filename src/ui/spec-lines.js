@@ -6,6 +6,7 @@ import { describeSkill, TARGET_LABEL, traitInfo } from './describe.js';
 export function specLines(charId) {
   const c = CHARACTERS[charId];
   const rows = skills => skills.map((sk, i) => {
+    if (!sk) return null;
     const cost = i === 3 ? '必殺ゲージ ' + c.gaugeMax : 'MP ' + sk.mp;
     const p = [[TARGET_LABEL[sk.target], sk.power && '威力 ' + sk.power, cost].filter(Boolean).join(' ・ ')];
     const { also, ...main } = sk;
@@ -23,6 +24,7 @@ export function specLines(charId) {
   const traits = [c.trait, c.trait2].map(traitInfo).filter(Boolean).map(t => ({ h: '特性 ' + t.name, p: [t.text] }));
   return [
     ...pick('concept'),
+    ...(c.fetchSkill ? rows([null, c.fetchSkill]).slice(1) : []),
     ...(c.rageSkills ? [...pick('rage'), ...rows(c.rageSkills)] : []),
     ...traits,
     ...pick(undefined),

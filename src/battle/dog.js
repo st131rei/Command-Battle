@@ -70,3 +70,12 @@ export function chase(ctx, actor, t) {
     }
   }
 }
+
+// 取ってこい! の2ヒット目: アレンの攻撃(まつむらの攻撃 × まての倍率。かばう・反撃は効かない)
+export function fetchHit(ctx, owner, t) {
+  if (!dogAlive(owner)) return;
+  const mult = BALANCE.dog.stayMult ** owner.stay * lateMultiplier(ctx.state.turn);
+  ctx.events.push({ type: 'fetch', owner: owner.id, target: t.id });
+  const { amount, crit } = calcDamage(owner, t, BALANCE.dog.fetchPower, ctx.rng, { mult });
+  applyDamage(ctx, owner, t, amount, crit);
+}

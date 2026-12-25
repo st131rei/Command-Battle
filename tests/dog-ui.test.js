@@ -12,7 +12,7 @@ const charId = 'matsumura-ssr-dog';
 const state = () => battle([{}], [{}, { charId }]);
 test('アレンと逆鱗の技の説明', () => {
   const c = CHARACTERS[charId];
-  assert.match(describeSkill(c.skills[1]), /アレン.*追撃/);
+  assert.match(describeSkill(c.skills[1]), /アレンの攻撃.*取ってこい!/);
   assert.match(describeSkill(c.skills[2]), /MP.*7/);
   assert.doesNotMatch(describeSkill(c.skills[2]), /[（(]/);
   assert.match(describeSkill(c.rageSkills[3]), /最大HP.*20%/);
