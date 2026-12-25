@@ -1,0 +1,42 @@
+import { DAY } from '../data/events.js';
+import { evSave, putEv } from './event.js';
+
+// みんなで倒すレイドボス(2026-12-25)の計算。DOM・通信に触れない
+// 設計: docs/superpowers/specs/2026-12-25-dog-raid-design.md
+
+// 全員の合計ダメージ total から、今のボスの Lv・その Lv の最大 HP・残り HP。Lv で伸びるのは HP だけ
+export function raidBoss(ev, total) {
+  let rest = Math.max(0, Math.floor(total) || 0), lv = 1;
+  for (;;) {
+    const full = Math.round(ev.raid.hp * ev.raid.grow ** (lv - 1));
+    if (rest < full) return { lv, full, left: full - rest };
+    rest -= full;
+    lv++;
+  }
+}
+
+// 順位 = 自分より多くダメージを与えた人の数 + 1。ダメージ 0 は参加していないので 0
+export const rankOf = (myDamage, higherCount) => (myDamage > 0 ? higherCount + 1 : 0);
+
+// 順位の報酬。参加していなければ null
+export function rankReward(ev, rank) {
+  if (!(rank >= 1)) return null;
+  const r = ev.rankRewards.find(x => rank <= x.upTo);
+  return { someday: r.someday || 0, ssrTicket: r.ssrTicket || 0, drops: r.drops || 0, stones: r.stones || 0 };
+}
+
+// 順位の報酬が決まる時刻: 開催の終わりの翌日 0:00(終わってからの1日で、ズルの記録を消せるように)
+export const rankFinalAt = ev => ev.start + (ev.days + 1) * DAY;
+
+// みんなの報酬。倒した Lv まで、参加した人(ダメージ1以上)が受け取れる
+export function commonStatus(save, ev, total) {
+  const st = evSave(save, ev), beaten = raidBoss(ev, total).lv - 1;
+  return ev.commonRewards.map(c => ({ ...c, done: st.raidDamage > 0 && beaten >= c.lv, claimed: st.commonClaimed.includes(c.lv) }));
+}
+export function claimCommon(save, ev, total, lv) {
+  const c = commonStatus(save, ev, total).find(x => x.lv === lv);
+  if (!c || !c.done || c.claimed) return save;
+  const st = evSave(save, ev);
+  const s = putEv(save, ev, { ...st, commonClaimed: [...st.commonClaimed, lv] });
+  return { ...s, stones: s.stones + (c.stones || 0), drops: (s.drops || 0) + (c.drops || 0) };
+}

@@ -42,6 +42,10 @@ function normalizeOne(raw) {
     claimed: Array.isArray(r.claimed) ? [...new Set(r.claimed.filter(x => typeof x === 'string'))] : [],
     bought,
     firstKills: Array.isArray(r.firstKills) ? [...new Set(r.firstKills.filter(x => Number.isInteger(x) && x >= 1))] : [],
+    // みんなで倒すレイド(2026-12-25): 自分の累計・まだ送れていない分・受け取ったみんなの報酬の Lv・順位の報酬を受け取ったか・最後に送った時刻
+    raidDamage: nat(r.raidDamage), pendingDamage: nat(r.pendingDamage),
+    commonClaimed: Array.isArray(r.commonClaimed) ? [...new Set(r.commonClaimed.filter(x => Number.isInteger(x) && x >= 1))] : [],
+    rankClaimed: r.rankClaimed === true, lastSent: nat(r.lastSent),
   };
 }
 // 知っているイベントは整え、知らないイベント(新しい版のもの)はそのまま残す
@@ -51,7 +55,7 @@ export function normalizeEvents(raw) {
   return out;
 }
 export const evSave = (save, ev) => normalizeOne(save?.events?.[ev.id] ?? blank());
-const putEv = (save, ev, st) => ({ ...save, events: { ...normalizeEvents(save.events), [ev.id]: st } });
+export const putEv = (save, ev, st) => ({ ...save, events: { ...normalizeEvents(save.events), [ev.id]: st } });
 
 // ---- 強敵 ----
 export function bossFighter(ev, lv) {
