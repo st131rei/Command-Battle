@@ -128,10 +128,10 @@ function addMod(ctx, unit, skill) {
 // 継続ダメージの一覧(表示・イベント用のコピー)
 const dotsOf = unit => unit.dots.map(d => ({ ...d }));
 
-// HP を回復する(最大 HP まで)。倒れていれば何もしない
+// HP を回復する(最大 HP まで)。倒れていれば何もしない。回復無効化と逆鱗モード(2026-12-25)は回復しない
 function healUnit(ctx, unit, amount) {
   if (!unit.alive) return;
-  if (unit.healBlock > 0) { ctx.events.push({ type: 'healBlocked', unit: unit.id }); return; }   // 回復無効化
+  if (unit.healBlock > 0 || unit.rage) { ctx.events.push({ type: 'healBlocked', unit: unit.id }); return; }   // 回復無効化
   const v = Math.min(unit.stats.hp, unit.hp + Math.max(0, Math.round(amount)));
   if (v === unit.hp) return;
   ctx.events.push({ type: 'heal', unit: unit.id, amount: v - unit.hp, hp: v });

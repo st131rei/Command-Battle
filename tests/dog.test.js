@@ -234,6 +234,16 @@ test('逆鱗は強化と独立し、残り香は消えず増えない', () => {
   assert.deepEqual(b.marks.map(m => m.keep), [true, true]);
 });
 
+test('逆鱗モードは回復しない(単体・全体)', () => {
+  const { a, ctx, events } = rageSetup();
+  a.hp = 100;
+  applySkill(ctx, a, { kind: 'heal', target: 'self', ratio: 0.5 }, a.id);
+  applySkill(ctx, a, { kind: 'heal', target: 'allyAll', ratio: 0.5 });
+  assert.equal(a.hp, 100);
+  assert.equal(events('heal').length, 0);
+  assert.equal(events('healBlocked').length, 2);
+});
+
 test('リベンジだけ残り香2つで1.44倍', () => {
   const { a, b, ctx, events, use } = rageSetup();
   for (const i of [1, 0]) {
@@ -297,15 +307,12 @@ test('全体必殺でアレンにも3回命中し、非会心なら印なし', (
   assert.equal(events('mark').length, 0);
 });
 
-test('逆鱗: 受けるダメージ(継続ダメージも)は0.4倍、回復はできる', () => {
+test('逆鱗: 受けるダメージ(継続ダメージも)は0.4倍', () => {
   const { a, b, ctx } = rageSetup();
   assert.equal(damageTaken(a), 0.4);
   const r = makeRngFixed();
   const plain = calcDamage(b, { ...a, rage: false, stats: { ...a.stats, def: a.stats.def * 1.5 } }, 100, r).amount;
   assert.ok(Math.abs(calcDamage(b, a, 100, makeRngFixed()).amount - plain * 0.4) <= 1);
-  a.hp = 100;
-  applySkill(ctx, a, { name: '回復', kind: 'heal', target: 'self', ratio: 0.5 }, a.id);
-  assert.ok(a.hp > 100);
   a.hp = 100;
   a.dots.push({ kind: 'burn', dmg: 100, turns: 1, from: b.id });
   endOfTurn(ctx);

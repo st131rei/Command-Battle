@@ -48,7 +48,8 @@ const hasMod = (x, stat, up) => x.mods.some(m => m.stat === stat && (up ? m.mult
 function thinkFor(state, u, rng) {
   const allies = aliveUnits(state, u.side), foes = aliveUnits(state, enemySide(u.side));
   const weakest = [...foes].sort((a, b) => a.hp - b.hp)[0];
-  const hurt = [...allies].sort((a, b) => hpRate(a) - hpRate(b))[0];
+  const healable = allies.filter(a => !a.rage);   // 逆鱗モードは回復を受けない
+  const hurt = [...(healable.length ? healable : allies)].sort((a, b) => hpRate(a) - hpRate(b))[0];
   // 触媒: 継続ダメージ(1ターン分の合計)が一番多い敵
   const dotSum = x => x.dots.reduce((a, d) => a + d.dmg, 0);
   const soaked = [...foes].sort((a, b) => dotSum(b) - dotSum(a))[0];
@@ -77,7 +78,7 @@ function thinkFor(state, u, rng) {
         return (sk.power || 0) + (fresh ? 70 : 20) * (sk.target === 'enemyAll' ? 0.7 * n : 1);
       }
       case 'heal': {
-        const need = sk.target === 'allyAll' ? allies.filter(a => hpRate(a) < 0.6).length : hpRate(sk.target === 'self' ? u : hurt) < 0.5 ? 1 : 0;
+        const need = sk.target === 'allyAll' ? healable.filter(a => hpRate(a) < 0.6).length : hpRate(sk.target === 'self' ? u : hurt) < 0.5 ? 1 : 0;
         const dots = allies.some(a => a.dots.length) && sk.cure ? 40
           : sk.soften && allies.some(a => a.dots.some(d => BALANCE.softenKinds.includes(d.kind) && !d.halved)) ? 25 : 0;
         return need ? 90 + 40 * need + dots : dots ? 50 : 10;
