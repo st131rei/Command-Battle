@@ -22,7 +22,7 @@ function setup(right = [foe]) {
 
 test('アレンの初期HPと通常キャラの状態', () => {
   const { a, b } = setup();
-  assert.deepEqual(a.dog, { hp: 432, max: 432, alive: true });
+  assert.deepEqual(a.dog, { hp: 324, max: 324, alive: true });
   for (const k of ['dog', 'stay', 'rage', 'marks']) assert.ok(!(k in b));
 });
 
@@ -45,7 +45,7 @@ test('全体回復だけアレンにも効き、持ち主の回復無効は無�
   a.dog.hp = 1;
   for (const target of ['ally', 'allyAll']) {
     applySkill(ctx, a, { kind: 'heal', target, ratio: 0.5 }, a.id);
-    assert.equal(a.dog.hp, target === 'ally' ? 1 : 217);
+    assert.equal(a.dog.hp, target === 'ally' ? 1 : 163);
   }
 });
 
@@ -155,33 +155,46 @@ test('遠吠えのMP減少は確定、弱体は確率', () => {
   assert.equal(b.mods[0].mult, 0.7);
 });
 
-test('ゴールデンタイム: アレンの3ヒット。会心のたびにマーキング、必殺技での追撃は1回だけ', () => {
+test('ゴールデンタイム: アレンの3ヒットのあと、敵ごとにマーキングの数だけまとめて追撃(必殺技の中で付いた分も)', () => {
   const { ctx, use, events } = setup([foe, foe]);
   ctx.rng = () => 0;
   use(3, { ult: true });
   assert.equal(events('mark').length, 6);
-  assert.equal(events('chase').length, 1);
-  assert.equal(events('damage').length, 7);
+  assert.equal(events('chase').length, 6);
+  assert.equal(events('damage').length, 12);
+  const firstChase = ctx.events.findIndex(e => e.type === 'chase');
+  assert.ok(ctx.events.slice(0, firstChase).filter(e => e.type === 'damage').length === 6);
 });
 
-test('ほかの味方の必殺技でも追撃は1回だけ。必殺技でなければ印の数だけ', () => {
+test('ほかの味方の必殺技も当て終わってからまとめて印の数だけ。必殺技でなければヒットごとに印の数だけ', () => {
   const state = createBattle([trainer, mate], [foe]);
   const [a, ally, b] = state.units;
   const ctx = { state, events: [], rng: () => 0.5 };
   b.marks = [{ owner: a.id, turns: 5 }, { owner: a.id, turns: 5 }];
   const multi = { ...attack, hits: 3 };
   applySkill(ctx, ally, multi, b.id, { ult: true });
-  assert.equal(ctx.events.filter(e => e.type === 'chase').length, 1);
+  assert.deepEqual(ctx.events.filter(e => ['damage', 'chase'].includes(e.type)).map(e => e.type),
+    ['damage', 'damage', 'damage', 'chase', 'damage', 'chase', 'damage']);
   applySkill(ctx, ally, multi, b.id);
-  assert.equal(ctx.events.filter(e => e.type === 'chase').length, 7);
+  assert.equal(ctx.events.filter(e => e.type === 'chase').length, 8);
 });
 
-test('ターンの中で撃つ必殺技も追撃は1回だけ', () => {
+test('全体攻撃は全員に当ててから、まとめて追撃', () => {
+  const state = createBattle([trainer, mate], [foe, foe]);
+  const [a, ally, b0, b1] = state.units;
+  const ctx = { state, events: [], rng: () => 0.5 };
+  for (const t of [b0, b1]) t.marks = [{ owner: a.id, turns: 5 }];
+  applySkill(ctx, ally, { ...attack, target: 'enemyAll' });
+  assert.deepEqual(ctx.events.filter(e => ['damage', 'chase'].includes(e.type)).map(e => e.type),
+    ['damage', 'damage', 'chase', 'damage', 'chase', 'damage']);
+});
+
+test('ターンの中で撃つ必殺技も、当て終わってから敵ごとに印の数だけ追撃', () => {
   const state = createBattle([trainer], [foe, foe]);
   for (const u of state.units) u.gauge = u.gaugeMax;
   for (const u of state.units.slice(1)) u.marks = [{ owner: 'A0', turns: 5 }, { owner: 'A0', turns: 5 }];
   const r = resolveTurn(state, { A0: { skill: 3 } }, () => 0.5);
-  assert.equal(r.events.filter(e => e.type === 'chase').length, 1);
+  assert.equal(r.events.filter(e => e.type === 'chase').length, 4);
 });
 
 test('ゴールデンタイムはまての倍率が乗り、かばう・反撃は起きない', () => {

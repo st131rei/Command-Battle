@@ -143,7 +143,8 @@ function skillDamage(ctx, actor, t, skill, hit) {
   if (skill.dogHit) {   // アレンの攻撃(ゴールデンタイム): 会心のたびにマーキング
     const { killed, crit } = dogStrike(ctx, actor, t, skill.power);
     if (killed) return;
-    chase(ctx, actor, t, hit.chaseBudget);
+    if (hit.chaseLater) hit.chaseLater.add(t);
+    else chase(ctx, actor, t);
     if (t.alive && crit && skill.markOnCrit) addMark(ctx, actor, t, skill.markOnCrit);
     return;
   }
@@ -153,7 +154,10 @@ function skillDamage(ctx, actor, t, skill, hit) {
   }
   const { killed, crit } = dealDamage(ctx, actor, t, skill.power, hit);
   if (killed || hit.isExtra || hit.isCounter || hit.isRepeat || hit.isChase) return;
-  if (!hit.covered) chase(ctx, actor, t, hit.chaseBudget);
+  if (!hit.covered) {
+    if (hit.chaseLater) hit.chaseLater.add(t);   // 必殺技・全体攻撃: 当て終わってからまとめて追撃
+    else chase(ctx, actor, t);
+  }
   if (skill.fetch && t.alive) fetchHit(ctx, actor, t);
   if (t.alive && (skill.mark || (crit && skill.markOnCrit))) {
     addMark(ctx, actor, t, skill.markOnCrit ?? BALANCE.dog.markTurns);
@@ -325,12 +329,19 @@ function applyHit(ctx, actor, skill, targetId, opts) {
   return hitId;
 }
 
+// あとでまとめて追撃する相手の列。once: 同じ相手は1回だけ並べる
+const later = once => ({ list: [], add(t) { if (!once || !this.list.includes(t)) this.list.push(t); } });
+
 export function applySkill(ctx, actor, skill, targetId, opts = {}) {
-  if (opts.ult && !opts.chaseBudget) opts = { ...opts, chaseBudget: { left: 1 } };   // 必殺技での追撃は1回まで
+  // 必殺技と全体攻撃(2026-12-25 ユーザー指示): 当てている途中では追撃せず、当て終わってからまとめて追撃する
+  // 必殺技は当たった敵ごとにマーキングの数だけ(ヒット数は数えない)。必殺技でない全体攻撃は当たった回数 × マーキングの数
+  const chaseLater = (opts.ult || skill.target === 'enemyAll') && !opts.chaseLater ? later(opts.ult) : null;
+  if (chaseLater) opts = { ...opts, chaseLater };
   let hitId;
   for (let i = 0; i < (skill.hits ?? 1) && actor.alive; i++) {
     hitId = applyHit(ctx, actor, skill, targetId, opts);
   }
+  for (const t of chaseLater?.list ?? []) if (t.alive) chase(ctx, actor, t);
   if (actor.alive && skill.selfCost) {
     const amount = Math.ceil(actor.stats.hp * skill.selfCost);
     ctx.events.push({ type: 'selfDamage', unit: actor.id, amount, hp: Math.max(0, actor.hp - amount) });

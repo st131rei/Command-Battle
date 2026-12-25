@@ -60,8 +60,7 @@ export function addMark(ctx, owner, t, turns) {
   ctx.events.push({ type: 'mark', unit: t.id, owner: owner.id, count, turns });
 }
 
-// budget: 必殺技のときだけ { left: 1 }。必殺技1回での追撃は合わせて1回まで(2026-12-25 ユーザー指示)
-export function chase(ctx, actor, t, budget) {
+export function chase(ctx, actor, t) {
   if (!t.marks?.length) return;
   for (const owner of ctx.state.units) {
     if (owner.side !== actor.side || !dogAlive(owner)) continue;
@@ -69,8 +68,6 @@ export function chase(ctx, actor, t, budget) {
     for (const mark of t.marks) {
       if (!t.alive) return;
       if (mark.owner !== owner.id) continue;
-      if (budget && budget.left <= 0) return;
-      if (budget) budget.left -= 1;
       ctx.events.push({ type: 'chase', owner: owner.id, target: t.id });
       const { amount, crit } = calcDamage(owner, t, BALANCE.dog.chasePower, ctx.rng, { mult });
       applyDamage(ctx, owner, t, amount, crit);
