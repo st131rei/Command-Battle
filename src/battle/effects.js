@@ -19,10 +19,14 @@ export function addGauge(ctx, unit, amount) {
 }
 
 // HP を減らし、0 になったら戦闘不能にする。倒したら true
-function applyHpLoss(ctx, unit, amount) {
+function loseHp(ctx, unit, amount) {
   // みんなで倒すレイド: 実際に削った量を数える(回復で HP が戻っても、与えたダメージは消えない。2026-12-25 レビュー)
   if (ctx.state.exposedTake) unit.lost = (unit.lost || 0) + Math.min(unit.hp, amount);
   unit.hp = Math.max(0, unit.hp - amount);
+}
+
+function applyHpLoss(ctx, unit, amount) {
+  loseHp(ctx, unit, amount);
   if (unit.hp > 0) return false;
   if (tryRevive(ctx, unit)) {
     // 忠犬(2026-12-26 ユーザー指示): 代わりにアレンが戦闘不能になる(まつむらは逆鱗モードへ)
@@ -421,9 +425,10 @@ export function applySkill(ctx, actor, skill, targetId, opts = {}) {
 }
 
 // 継続ダメージ1つ分を与える(ターンの終わりと触媒で共用)。dotsAfter は表示用の、このあとの一覧
+const dotAmount = (u, d) => Math.max(1, Math.round(d.dmg * (u.trait === 'tough' ? BALANCE.toughRatio : 1) * damageTaken(u)));
+
 function dotTick(ctx, u, d, dotsAfter) {
-  const mult = u.trait === 'tough' ? BALANCE.toughRatio : 1;
-  const amount = Math.max(1, Math.round(d.dmg * mult * damageTaken(u)));
+  const amount = dotAmount(u, d);
   ctx.events.push({ type: 'dot', unit: u.id, kind: d.kind, amount, hp: Math.max(0, u.hp - amount), dots: dotsAfter });
   const dealt = Math.min(u.hp, amount);
   applyHpLoss(ctx, u, amount);
@@ -438,16 +443,28 @@ function dotTick(ctx, u, d, dotsAfter) {
 export function endOfTurn(ctx) {
   const { state } = ctx;
   deliverParcels(ctx, p => p.due === state.turn);
+  // 継続ダメージは全員同時(2026-12-26): 全員の HP を減らしてから倒れる判定、そのあと食撃の回復。A 側から順だと左右で結果が変わる
+  const ticks = [];
   for (const u of state.units) {
     if (u.alive && u.dots.length) {
       const cleanse = aliveUnits(state, u.side).some(x => x.trait === 'cleanse') ? 1 : 0;
       const rest = u.dots.map(d => ({ ...d, turns: d.turns - 1 - cleanse })).filter(d => d.turns > 0);
-      for (const d of u.dots) {
-        if (!u.alive) break;
-        dotTick(ctx, u, d, rest);
-      }
+      for (const d of u.dots) ticks.push({ u, d, rest });
       u.dots = rest;
     }
+  }
+  for (const t of ticks) {
+    const { u, d } = t;
+    const amount = dotAmount(u, d);
+    ctx.events.push({ type: 'dot', unit: u.id, kind: d.kind, amount, hp: Math.max(0, u.hp - amount), dots: t.rest });
+    t.dealt = Math.min(u.hp, amount);
+    loseHp(ctx, u, amount);
+  }
+  for (const u of state.units) if (u.alive && u.hp <= 0) applyHpLoss(ctx, u, 0);
+  for (const { d, dealt } of ticks) {
+    if (d.kind !== 'devour' || !dealt) continue;
+    const from = state.units.find(x => x.id === d.from);
+    if (from) healUnit(ctx, from, dealt);
   }
   for (const u of state.units) {
     if (u.alive) {
