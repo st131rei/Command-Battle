@@ -1,5 +1,5 @@
 import { addSpots, banSkill, clearSpots, spotCount } from './spot.js';
-import { canTargetDog, dogOwner, addMark, chase, chaseAll, dogStrike, dogFaint, healDog, hitDog } from './dog.js';
+import { canTargetDog, dogAlive, dogId, dogOwner, addMark, chase, chaseAll, dogStrike, dogFaint, healDog, hitDog } from './dog.js';
 import { BALANCE } from '../data/balance.js';
 import { CHARACTERS } from '../data/characters.js';
 import { pick } from './rng.js';
@@ -182,10 +182,9 @@ function skillDamage(ctx, actor, t, skill, hit) {
   if (skill.headshot) clearSpots(ctx, t);
   if (skill.spots && !skill.perSpot) addSpots(ctx, t, skill.spots);
   if (killed || hit.isExtra || hit.isCounter || hit.isRepeat || hit.isChase) return;
-  if (!hit.covered) {
-    if (hit.chaseLater) hit.chaseLater.add(t);   // 必殺技・全体攻撃: 当て終わってからまとめて追撃
-    else chase(ctx, actor, t);
-  }
+  // かばわれたら、受けたキャラのマーキングで追撃(2026-12-26 ユーザー指示)
+  if (hit.chaseLater) hit.chaseLater.add(t);   // 必殺技・全体攻撃: 当て終わってからまとめて追撃
+  else chase(ctx, actor, t);
   if (t.alive && (skill.mark || (crit && skill.markOnCrit))) {
     addMark(ctx, actor, t, skill.markOnCrit ?? BALANCE.dog.markTurns);
   }
@@ -335,10 +334,22 @@ const EFFECTS = {
   },
 };
 
+// 死ぬ気でかばうの構えの味方が、アレンへの攻撃を代わりに受ける(2026-12-26 ユーザー指示)。ふつうのかばうはかばわない
+function coverDog(ctx, actor, skill, owner, opts, announce) {
+  const guard = aliveUnits(ctx.state, owner.side).find(u => u.guarding && u.guardWide);
+  if (!guard || !actor.alive) return null;
+  if (announce) ctx.events.push({ type: 'cover', guard: guard.id, for: dogId(owner) });
+  EFFECTS[skill.kind](ctx, actor, guard, skill, { ...opts, covered: true, takeMult: guard.guardMult, pierce: skill.pierce }, opts);
+  return guard;
+}
+
 function applyHit(ctx, actor, skill, targetId, opts) {
   if (!opts.isExtra && canTargetDog(skill)) {
     const owner = dogOwner(ctx.state, targetId);
     if (owner && owner.side !== actor.side) {
+      if (!dogAlive(owner)) return targetId;
+      const guard = coverDog(ctx, actor, skill, owner, opts, true);
+      if (guard) return guard.id;
       hitDog(ctx, actor, owner, skill.power, { ...opts, pierce: skill.pierce });
       return targetId;
     }
@@ -357,7 +368,10 @@ function applyHit(ctx, actor, skill, targetId, opts) {
   for (const t of critMarks ?? []) if (t.alive) addMark(ctx, actor, t, skill.markOnCrit);
   // 追加効果: 本体のあとに、同じ対象指定で順に(アンカーの倍率などは本体だけ)
   if (actor.alive && !opts.isExtra && skill.target === 'enemyAll' && skill.power && ['attack', 'poison'].includes(skill.kind)) {
-    for (const owner of aliveUnits(ctx.state, enemySide(actor.side))) hitDog(ctx, actor, owner, skill.power, { ...opts, pierce: skill.pierce });
+    for (const owner of aliveUnits(ctx.state, enemySide(actor.side))) {
+      if (!dogAlive(owner) || coverDog(ctx, actor, skill, owner, opts, true)) continue;
+      hitDog(ctx, actor, owner, skill.power, { ...opts, pierce: skill.pierce });
+    }
   }
   return hitId;
 }

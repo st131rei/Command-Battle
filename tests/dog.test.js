@@ -88,13 +88,10 @@ test('印は独立に期限切れ。付けた攻撃では以前の印だけ追�
   assert.equal(b.marks.length, 0);
 });
 
-test('追加・反撃・再攻撃・追撃・かばう・相手の印では追撃なし', () => {
+test('追加・反撃・再攻撃・追撃・相手の印では追撃なし', () => {
   const { a, b, ctx, use, events } = setup([foe, trainer]);
   use(0);
   for (const key of ['isExtra', 'isCounter', 'isRepeat', 'isChase']) applySkill(ctx, a, attack, b.id, { [key]: true });
-  b.guarding = true;
-  applySkill(ctx, a, attack, 'B1');
-  b.guarding = false;
   b.marks[0].owner = 'B1';
   applySkill(ctx, a, attack, b.id);
   assert.equal(events('chase').length, 0);
@@ -365,4 +362,39 @@ test('逆鱗に入るとHP・MP(最大と今)も1.5倍', () => {
   assert.equal(a.stats.hp, Math.round(max * 1.5));
   assert.equal(a.stats.mp, Math.round(maxMp * 1.5));
   assert.ok(a.mp === Math.round(mp2 * 1.5));
+});
+
+test('死ぬ気でかばうは、アレンへの単体攻撃と全体攻撃もかばう(ふつうのかばうはかばわない)', () => {
+  const state = createBattle([trainer, mate], [foe]);
+  const [a, g, b] = state.units;
+  const ctx = { state, events: [], rng: () => 0.5 };
+  const wide = { kind: 'guard', target: 'self', takeMult: 1.2, wide: true };
+  applySkill(ctx, g, wide);
+  const hp = g.hp;
+  applySkill(ctx, b, attack, `${a.id}:dog`);
+  assert.equal(a.dog.hp, a.dog.max);
+  assert.ok(g.hp < hp);
+  assert.ok(ctx.events.some(e => e.type === 'cover' && e.guard === g.id && e.for === `${a.id}:dog`));
+  const hp2 = g.hp;
+  applySkill(ctx, b, { ...attack, target: 'enemyAll' });
+  assert.equal(a.dog.hp, a.dog.max);
+  assert.ok(hp2 - g.hp > 0);
+  // ふつうのかばう
+  endOfTurn(ctx);
+  applySkill(ctx, g, { kind: 'guard', target: 'self' });
+  applySkill(ctx, b, attack, `${a.id}:dog`);
+  assert.ok(a.dog.hp < a.dog.max);
+});
+
+test('かばわれた攻撃でも、受けたキャラにマーキングがあれば追撃する', () => {
+  const state = createBattle([trainer], [foe, mate]);
+  const [a, b, g] = state.units;
+  const ctx = { state, events: [], rng: () => 0.5 };
+  applySkill(ctx, g, { kind: 'guard', target: 'self' });
+  applySkill(ctx, a, attack, b.id);
+  assert.equal(ctx.events.filter(e => e.type === 'chase').length, 0);
+  g.marks = [{ owner: a.id, turns: 3 }];
+  applySkill(ctx, a, attack, b.id);
+  assert.ok(ctx.events.some(e => e.type === 'cover' && e.guard === g.id));
+  assert.deepEqual(ctx.events.filter(e => e.type === 'chase').map(e => e.target), [g.id]);
 });

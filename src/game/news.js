@@ -5,6 +5,10 @@ export const NEWS_CATS = { feature: '新機能', event: '開催情報', fix: '�
 export const newsOf = (news, cat) => (cat === 'all' ? news : news.filter(n => n.cat === cat));
 
 export const NEWS = [
+  { id: '2026-12-26-guard-allen', date: '2026-12-26', cat: 'change', title: 'かばうとアレンの追撃を変えました', body: [
+    'おがた〈死ぬ気でかばう〉が、アレンへの攻撃もかばうようにしました。',
+    'まつむら〈ドッグトレーナー〉の攻撃がかばわれたとき、かばったキャラにマーキングがあれば、アレンが追撃するようにしました。',
+  ] },
   { id: '2026-12-26-bd-kinpara', date: '2026-12-26', cat: 'event', title: 'きんぱらの誕生日プレゼント', body: [
     'きんぱらの誕生日を記念して、限定キャラ きんぱら SSR〈非番の自衛官〉を全員にプレゼントします。',
     'ホームのプレゼントBOXから受け取ってください。すでに持っている人には覚醒石を1個お届けします。',

@@ -40,7 +40,7 @@ test('説明: 乾杯・発勁・触媒・死ぬ気でかばう・カフェイン
   assert.equal(skillSummary(C['matsumura-ssr'].skills[1]), '敵1体・威力130・防御無視');
   assert.equal(describeSkill(C['usukura-ssr'].skills[2]), '敵1体に継続ダメージをもう1回与える');
   assert.equal(skillSummary(C['usukura-ssr'].skills[2]), '敵1体・継続ダメージをもう1回');
-  assert.equal(describeSkill(C['ogata-ssr'].skills[1]), 'このターン、他の味方への単体攻撃と全体攻撃(毒などの技も)を代わりに受ける。受けるダメージは1.2倍。この技は誰よりも先に動く');
+  assert.equal(describeSkill(C['ogata-ssr'].skills[1]), 'このターン、他の味方とアレンへの単体攻撃と全体攻撃(毒などの技も)を代わりに受ける。受けるダメージは1.2倍。この技は誰よりも先に動く');
   assert.equal(skillSummary(C['ogata-ssr'].skills[1]), '最初に動いて味方を全体攻撃からもかばう');
   assert.ok(describeSkill(C['nakata-ssr'].skills[2]).endsWith('。3回使うとカフェイン中毒(自分が2ターン回復無効。中毒のあいだに使うと中毒が1ターン延びる)'));
   assert.equal(describeSkill(C['usukura-ssr'].skills[3].combo.also[0]), '敵全体の継続ダメージを1ターン長く続かせる');

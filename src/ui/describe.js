@@ -86,7 +86,7 @@ export function describeSkill(sk) {
       s = sk.power ? `${t}に威力${sk.power}の攻撃。${p}` : `${t}を${p}`;
       break;
     }
-    case 'guard': s = `このターン、他の味方への${sk.wide ? '単体攻撃と全体攻撃' : '単体攻撃'}(毒などの技も)を代わりに受ける${sk.takeMult && sk.takeMult !== 1 ? `。受けるダメージは${sk.takeMult}倍` : ''}${sk.first ? '。この技は誰よりも先に動く' : ''}`; break;
+    case 'guard': s = `このターン、${sk.wide ? '他の味方とアレンへの単体攻撃と全体攻撃' : '他の味方への単体攻撃'}(毒などの技も)を代わりに受ける${sk.takeMult && sk.takeMult !== 1 ? `。受けるダメージは${sk.takeMult}倍` : ''}${sk.first ? '。この技は誰よりも先に動く' : ''}`; break;
     case 'counter': s = `このターン、単体攻撃を受けたら威力${BALANCE.counterPower}で反撃`; break;
     case 'gauge': s = `${t}の必殺ゲージを${sk.amount}増やす`; break;
     case 'mp': s = `${t}のMPを${sk.amount}回復`; break;
