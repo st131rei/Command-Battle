@@ -58,6 +58,7 @@ test('詳細のアレン: 防御は持ち主の弱体・索敵が効かない、
   u.mods.push({ stat: 'def', mult: 0.8, turns: 1 });
   u.spots = [{ turns: 3 }, { turns: 3 }];
   assert.equal(allenStats(u).lines.find(l => l.key === 'def').now, u.stats.def);
+  assert.equal(allenStats(u).lines.find(l => l.key === 'foc').now, u.stats.foc);
 });
 
 test('荷物の表示: 出すと増え、届くと消え、宛先が倒れると全部消える', () => {

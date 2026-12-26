@@ -227,3 +227,15 @@ test('死ぬ気でかばうのキャラが全体攻撃の途中で倒れても�
   assert.equal(ally.hp, ally.stats.hp);
   assert.equal(ally.healBlock, 0);
 });
+
+test('持ち主に付いた索敵は、アレンの攻撃の会心率を下げない', async () => {
+  const { dogStrike } = await import('../src/battle/dog.js');
+  const { BALANCE } = await import('../src/data/balance.js');
+  const team = ['matsumura-ssr-dog', 'ogata-ssr', 'sugai-ssr'].map(charId => ({ charId, stats: CHARACTERS[charId].base }));
+  const state = createBattle(team, team);
+  const [owner, , , t] = state.units;
+  owner.spots = [{ turns: 3 }, { turns: 3 }, { turns: 3 }];
+  const rate = Math.min(BALANCE.critMax, owner.stats.foc * BALANCE.critPerFocus) + (owner.deep?.crit || 0);
+  const ctx = { state, events: [], rng: () => rate * 0.99 };   // 索敵なしの会心率ぎりぎり下(索敵が効くと外れる)
+  assert.equal(dogStrike(ctx, owner, t, 100).crit, true);
+});

@@ -82,16 +82,19 @@ export function chaseAll(ctx, actor, targets) {
     for (const [t, owner] of round) {
       if (!dogAlive(owner) || !t.alive) continue;   // 途中でアレンが倒れたら(再配達など)残りは追撃しない(2026-12-26)
       const mult = BALANCE.dog.stayMult ** owner.stay * lateMultiplier(ctx.state.turn);
-      const { amount, crit } = calcDamage(owner, t, BALANCE.dog.chasePower, ctx.rng, { mult });
+      const { amount, crit } = calcDamage(allenAttacker(owner), t, BALANCE.dog.chasePower, ctx.rng, { mult });
       applyDamage(ctx, owner, t, amount, crit);
     }
   }
 }
 
 // アレンの攻撃: まつむらの攻撃 × まての倍率(アンカーの倍率 extra も乗る)。かばう・反撃は起きない
+// アレンが攻めるときの能力: 持ち主の今の攻撃・集中(強化・弱体は乗る)。持ち主に付いた索敵はアレンには効かない(2026-12-26 ユーザー指示)
+const allenAttacker = owner => ({ ...owner, spots: undefined });
+
 export function dogStrike(ctx, owner, t, power, extra = 1) {
   const mult = extra * BALANCE.dog.stayMult ** owner.stay * lateMultiplier(ctx.state.turn);
-  const { amount, crit } = calcDamage(owner, t, power, ctx.rng, { mult });
+  const { amount, crit } = calcDamage(allenAttacker(owner), t, power, ctx.rng, { mult });
   return { killed: applyDamage(ctx, owner, t, amount, crit), crit };
 }
 
