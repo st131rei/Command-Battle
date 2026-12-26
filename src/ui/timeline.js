@@ -118,9 +118,10 @@ export function buildTimeline(events, state, mySide, speed = 1) {
       if (t === 'soften') { fx.push({ type: 'aura', unit: e.unit, dir: 'up' }); patch.push(set(e.unit, { dots: e.dots })); }
       if (t === 'mod') { fx.push({ type: 'aura', unit: e.unit, dir: e.mult > 1 ? 'up' : 'down' }); patch.push(modPatch(e)); }
       if (t === 'status') { fx.push({ type: 'aura', unit: e.unit, dir: 'down' }); patch.push(statusPatch(e)); }
+      if (t === 'spot') patch.push(set(e.unit, { spots: Array.from({ length: e.count ?? 0 }, () => ({ turns: BALANCE.spot.turns })) }));
       if (t === 'mark') patch.push(set(e.unit, { marks: [...(u(e.unit).marks ?? []), { owner: e.owner, turns: e.turns }] }));
     }
-    const se = t === 'mark' ? null : t === 'damage' ? (g.some(e => e.crit) || inSpecial ? 'se-hit-strong' : 'se-hit')
+    const se = t === 'mark' || t === 'spot' ? null : t === 'damage' ? (g.some(e => e.crit) || inSpecial ? 'se-hit-strong' : 'se-hit')
       : t === 'heal' || t === 'cure' || t === 'soften' ? 'se-heal' : t === 'mod' && e0.mult > 1 ? 'se-buff' : 'se-debuff';
     beats.push({
       ms: Math.round((t === 'damage' || t === 'heal' ? BEAT_MS.hit : BEAT_MS.info) / speed),
@@ -337,7 +338,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
 }
 
 // まとめられる種類と、まとめたコマの後ろに回してよい種類
-const GROUPABLE = new Set(['damage', 'heal', 'cure', 'soften', 'mod', 'status', 'mark']);
+const GROUPABLE = new Set(['damage', 'heal', 'cure', 'soften', 'mod', 'status', 'mark', 'spot']);
 const DEFERRABLE = new Set(['faint', 'gauge', 'trait', 'retarget']);
 const targetOf = e => (e.type === 'damage' ? e.target : e.unit);
 const sameKind = (a, b) => a.type === b.type && (a.type !== 'mod' || (a.stat === b.stat && (a.mult > 1) === (b.mult > 1)))
