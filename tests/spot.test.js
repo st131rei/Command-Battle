@@ -29,7 +29,7 @@ test('索敵の防御倍率、個別の期限と上限更新', () => {
   const c = setup(), { u, t } = c;
   for (const n of [1, 3]) {
     addSpots(c, t, n - spotCount(t));
-    const stats = { ...t.stats, def: t.stats.def * 0.9 ** n };
+    const stats = { ...t.stats, def: t.stats.def * 0.85 ** n };
     assert.deepEqual(calcDamage(u, t, 200, rng), calcDamage(u, { ...t, stats, spots: [] }, 200, rng));
   }
   endOfTurn(c);
@@ -57,6 +57,6 @@ test('BANは最大MP、直近の技で上書きし2ターンで解除', () => {
 test('索敵は画面に出す今の防御にも入る', async () => {
   const { effectiveStat } = await import('../src/battle/damage.js');
   const u = { stats: { def: 100 }, mods: [], spots: [{ turns: 5 }, { turns: 5 }] };
-  assert.equal(Math.round(effectiveStat(u, 'def') * 100), Math.round(100 * 0.9 ** 2 * 100));
-  assert.equal(Math.round(effectiveStat({ stats: { foc: 100 }, mods: [], spots: [{ turns: 5 }] }, 'foc')), 90);
+  assert.equal(Math.round(effectiveStat(u, 'def') * 100), Math.round(100 * 0.85 ** 2 * 100));
+  assert.equal(Math.round(effectiveStat({ stats: { foc: 100 }, mods: [], spots: [{ turns: 5 }] }, 'foc')), 85);
 });
