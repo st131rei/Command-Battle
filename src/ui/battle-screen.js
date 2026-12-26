@@ -69,7 +69,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     nm.append(el('span', null, u.name), el('small', null, `Lv${u.level ?? 1}`));
     info.append(nm, el('div', 'pick' + (mine ? '' : ' none')), el('div', 'num hp-num'), el('div', 'bar hp'), el('div', 'num mp-num'), el('div', 'bar mp'), el('div', 'bar gauge'));
     for (const b of info.querySelectorAll('.bar')) b.append(el('i'));
-    card.append(el('div', 'parcels'), portrait(u, 'face'), info, el('div', 'icons'));
+    card.append(el('div', 'ban-label'), el('div', 'parcels'), portrait(u, 'face'), info, el('div', 'icons'));
     if (u.dog) {
       const dog = el('button', 'allen', '🐕 アレン');
       dog.append(el('i'));
@@ -155,6 +155,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   // 状態マーク: 丸を4つまで。多いときは2秒ごとに次の4つへ(中身が変わったときだけ描き直す)
   let iconTick = 0;
   function drawIcons(card, u) {
+    card.querySelector('.ban-label').textContent = u.ban ? 'BAN ' + u.ban.skill : '';
     const box = card.querySelector('.icons'), all = iconsOf(u), list = iconPage(all, iconTick);
     const key = JSON.stringify(list) + (all.length > list.length ? `/${all.length}` : '');
     if (box.dataset.key === key) return;
@@ -205,6 +206,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
         txt.append(el('span', 'nm', (sp ? '必殺 ' : '') + o.name), el('span', 'sub' + (armed ? ' again' : ''), armed ? 'もう一度タップで決定' : skillSummary(skillsOf(u)[o.index])));
         b.append(txt, el('span', 'cost', cost));
         b.disabled = !o.enabled;
+        if (u.ban?.skill === o.name) b.classList.add('banned');
         const slot = isSecondStage(picker) ? picker.picks[cur]?.second : picker.picks[cur];
         b.classList.toggle('sel', picker.pendingSkill === o.index || (picker.pendingSkill === null && slot?.skill === o.index));
         b.addEventListener('click', () => { audio?.playSe('se-tap'); picker = chooseSkill(shown, picker, o.index); draw(); });

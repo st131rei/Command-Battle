@@ -27,4 +27,13 @@ export const GIFTS = [
     },
     text: 'まつむら SSR〈ドッグトレーナー〉と相棒のアレンをプレゼント！',
   },
+  {
+    id: 'bd-kinpara-2026', char: 'kinpara-ssr-bd', title: 'きんぱらの誕生日プレゼント',
+    start: jst(2026, 12, 26),
+    celebrate: {
+      title: 'きんぱら、Happy Birthday!!',
+      after: 'きんぱらSSR【非番の自衛官】を獲得しました！プレゼントBOXをご確認ください。',
+    },
+    text: 'きんぱらの誕生日を記念して、きんぱら SSR〈非番の自衛官〉をプレゼント！',
+  },
 ];

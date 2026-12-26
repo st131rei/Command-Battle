@@ -48,7 +48,14 @@ export const getUnit = (state, id) => state.units.find(u => u.id === id);
 export const aliveUnits = (state, side) => state.units.filter(u => u.side === side && u.alive);
 export const enemySide = side => (side === 'A' ? 'B' : 'A');
 // 技の一覧。逆鱗なら逆鱗の技。まてを使った次のターンと、まてを3回重ねた後は、技2が取ってこい!(2026-12-25)
+const basic = { name: '通常攻撃', kind: 'attack', target: 'enemy', power: 100, mp: 0 };
 export function skillsOf(unit) {
+  const skills = nativeSkills(unit);
+  if (skills[0].mp > unit.mp || unit.ban?.skill === skills[0].name) return [basic, ...skills.slice(1)];
+  return skills;
+}
+
+export function nativeSkills(unit) {
   const c = CHARACTERS[unit.charId];
   if (unit.rage) return c.rageSkills;
   if (c.fetchSkill && (unit.fetch > 0 || unit.stay >= BALANCE.dog.stayMax)) return c.skills.map((s, i) => (i === 1 ? c.fetchSkill : s));
@@ -59,6 +66,7 @@ export const downAllies = (state, side) => state.units.filter(u => u.side === si
 
 export function canUseSkill(unit, i, state) {
   const skill = skillsOf(unit)[i];
+  if (skill && unit.ban?.skill === skill.name) return false;
   if (skill?.needsDog && !dogAlive(unit)) return false;
   if (skill?.kind === 'stay' && unit.stay >= BALANCE.dog.stayMax) return false;
   if (skill?.target === 'allyDown' && (!state || !downAllies(state, unit.side).length)) return false;

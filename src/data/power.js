@@ -3,6 +3,7 @@
 export const POWER_BASE = 1000;
 // キャラの強さ(Lv1・振りなし。18体の平均が 0)
 export const CHAR_RATING = {
+  "kinpara-ssr-bd": 260, // 自動対戦(2026-12-26、12000試合)で同条件のおがた〈郵便屋さん〉189 に対し 198。表のおがた 252 に合わせた値
   "nakata-sr": -193,
   "nakata-ssr": 313,
   "ogata-sr": -133,

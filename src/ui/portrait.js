@@ -8,7 +8,7 @@ const DEFAULT_FACE = { x: 55, y: 17 };
 // 顔の中心(画像の幅・高さに対する %)。2026-12-14 絵を見て決めた(全員同じ位置だと顔が外れるキャラがいた)
 const FACES = {
   'matsumura-ssr-dog': [58, 19], 'matsumura-ssr-dog-rage': [55, 34], 'allen': [72, 42],   // 逆鱗の絵・アレン(普通の絵の右下の犬)
-  'kazuma-sr': [58, 14], 'kazuma-ssr': [59, 15], 'kinpara-sr': [60, 21], 'kinpara-ssr': [53, 23],
+  'kazuma-sr': [58, 14], 'kazuma-ssr': [59, 15], 'kinpara-sr': [60, 21], 'kinpara-ssr': [53, 23], 'kinpara-ssr-bd': [52, 22],
   'matsumura-sr': [59, 15], 'matsumura-ssr': [62, 14], 'nakata-sr': [64, 17], 'nakata-ssr': [44, 17],
   'naoto-sr': [59, 21], 'naoto-ssr': [61, 15], 'naoto-ssr-bd': [57, 21], 'ogata-sr': [47, 18], 'ogata-ssr': [50, 19], 'ogata-ssr-post': [56, 17],
   'sugai-sr': [59, 22], 'sugai-ssr': [61, 15], 'usukura-sr': [57, 20], 'usukura-ssr': [56, 15],

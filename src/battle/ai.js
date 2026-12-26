@@ -1,3 +1,4 @@
+import { spotCount } from './spot.js';
 import { canTargetDog, dogAlive, dogId } from './dog.js';
 import { BALANCE } from '../data/balance.js';
 import { downAllies, aliveUnits, enemySide, skillsOf, canUseSkill } from './state.js';
@@ -53,7 +54,11 @@ function thinkFor(state, u, rng) {
   // 触媒: 継続ダメージ(1ターン分の合計)が一番多い敵
   const dotSum = x => x.dots.reduce((a, d) => a + d.dmg, 0);
   const soaked = [...foes].sort((a, b) => dotSum(b) - dotSum(a))[0];
+  const spotted = foes.reduce((a, b) => spotCount(a) >= spotCount(b) ? a : b, weakest);
+  const threat = t => t.gauge / t.gaugeMax + Number(skillsOf(t).some(s => s.kind === 'heal')) - Number(!!t.ban);
   const target = sk => {
+    if (sk.headshot) return spotted?.id;
+    if (sk.kind === 'ban') return [...foes].sort((a, b) => threat(b) - threat(a))[0]?.id;
     if (sk.target === 'allyDown') return downAllies(state, u.side)[0]?.id;
     const buffs = buffTargets(state, u, sk);
     if (buffs.length) return buffs[0].id;
@@ -67,6 +72,9 @@ function thinkFor(state, u, rng) {
 
   const value = sk => {
     const n = sk.target === 'enemyAll' ? foes.length : sk.target === 'allyAll' ? allies.length : 1;
+    if (sk.headshot) return spotted && spotCount(spotted) >= 3 ? 300 : 45;
+    if (sk.kind === 'ban') return foes.some(t => threat(t) >= 0.8) ? 190 : 100;
+    if (sk.spots) return n >= 2 ? 150 : 35;
     switch (sk.kind) {
       case 'stealBuffs': case 'dispel': return 135;
       case 'stay': return state.turn <= 3 ? 125 : 40;

@@ -56,6 +56,10 @@ export function formatEvent(e, state, mySide) {
     case 'dogFaint': return line(e.follow ? 'アレンもまつむらと一緒に戦線離脱!' : 'アレンは戦闘不能になった!', 'damage');
     case 'chase': return line('アレンの追撃!', 'action');
     case 'fetch': return line('アレン、取ってこい!', 'action');
+    case 'spot': return line(`${n(e.unit)}に発見 🎯×${e.count}`, 'info');
+    case 'spotClear': return line(`${n(e.unit)}の発見をすべて消費`, 'info');
+    case 'ban': return line(`${n(e.unit)}の${e.skill}を2ターンBAN`, 'info');
+    case 'banned': return line(`${n(e.unit)}の${e.skill}はBANで不発`, 'info');
     case 'mark': return line(`${n(e.unit)}にマーキング 🐾${e.count}`, 'info');
     case 'stay': return line(`アレンはまて! 追撃強化 ${e.count}回目`, 'good');
     case 'rage': return line(n(e.unit) + 'が逆鱗モードに突入!', 'action');

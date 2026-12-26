@@ -362,6 +362,9 @@ button[aria-busy=true]::after {
 }
 .unit .allen { bottom: .5cqw; width: 36%; border: 1px solid #bed6ff; overflow: hidden; }
 .unit .allen:disabled { opacity: 1 !important; pointer-events: none; }
+.unit .ban-label:not(:empty) { position:absolute; bottom:0; left:0; z-index:5; background:#481525; color:#fff; font-weight:bold; font-size:max(1.1cqw,9px); padding:.15cqw .4cqw; pointer-events:none; }
+.ic.spot { background:#ffe3aa; }
+.skill.banned:disabled { filter:grayscale(1); opacity:.5; }
 .unit .allen:enabled { outline: .3cqw solid #ffe279; background: #714215; min-height: 6.5cqh; }
 .unit .allen.fallen { filter: grayscale(1); color: #aaa; }
 .unit .allen i { display: block; height: .55cqw; background: #66efa1; transform-origin: left; }

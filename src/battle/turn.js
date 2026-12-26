@@ -1,6 +1,6 @@
 import { CHARACTERS } from '../data/characters.js';
 import { dogAlive, dogOwner } from './dog.js';
-import { getUnit, aliveUnits, skillsOf } from './state.js';
+import { getUnit, aliveUnits, nativeSkills, skillsOf } from './state.js';
 import { normalizeCommands, actionOrder, resolveTarget } from './commands.js';
 import { effectiveStat } from './damage.js';
 import { applySkill, endOfTurn, addGauge, lateMultiplier } from './effects.js';
@@ -44,6 +44,10 @@ function act(ctx, id, cmd, opts = {}) {
   const { state, events, rng } = ctx;
   const u = getUnit(state, id);
   if (!u.alive) return;
+  if (u.ban && !cmd.basic && u.ban.skill === nativeSkills(u)[cmd.skill].name) {
+    events.push({ type: 'banned', unit: id, skill: u.ban.skill });
+    return;
+  }
   const skillIndex = cmd.skill !== 3 && skillsOf(u)[cmd.skill].mp > u.mp ? 0 : cmd.skill;
   const skill = opts.skill || skillsOf(u)[skillIndex];
   let target = skill.target === 'enemy' || skill.target === 'ally' || skill.target === 'allyDown' ? cmd.target : null;
@@ -64,6 +68,7 @@ function act(ctx, id, cmd, opts = {}) {
       events.push({ type: 'retarget', actor: id, from, to: target });
     }
   }
+  if (ctx.trackSkills && skillIndex !== 3 && skill.name !== '通常攻撃') u.lastSkill = skill.name;
   u.mp -= skillIndex === 3 ? 0 : skill.mp;
   events.push({ type: 'action', actor: id, skillIndex, name: skill.name, mp: u.mp });
   if (skillIndex === 3) {
@@ -180,7 +185,8 @@ function actionSteps(state, norm, order) {
 export function resolveTurn(input, commands, rng) {
   if (input.winner) return { state: input, events: [] };
   const state = structuredClone(input);
-  const ctx = { state, events: [], rng };
+  const trackSkills = state.units.some(u => u.charId === 'kinpara-ssr-bd');
+  const ctx = { state, events: [], rng, trackSkills };
   const lastTurn = lastTurnOf(state);
   for (const u of state.units) if (u.takenThisTurn !== undefined) u.takenThisTurn = 0;
   announceLate(ctx);

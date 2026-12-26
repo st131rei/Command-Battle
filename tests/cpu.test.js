@@ -14,6 +14,14 @@ import { newSave } from '../src/game/save.js';
 import { META_TEAMS } from '../src/data/meta-teams.js';
 import { createBattle } from '../src/battle/state.js';
 
+test('非番の自衛官は発見4個の敵にヘッドショット', () => {
+  const team = ['kinpara-ssr-bd', 'ogata-ssr', 'sugai-ssr'].map(charId => ({ charId, stats: CHARACTERS[charId].base }));
+  const state = createBattle(team, team);
+  state.units[4].spots = Array.from({ length: 4 }, () => ({ turns: 3 }));
+  const cmd = cpuCommands(state, 'A', () => 0.5, { smart: 1 }).A0;
+  assert.deepEqual(cmd, { skill: 2, target: 'B1' });
+});
+
 test('CPU の強さは Lv1〜10。Lv が上がるほど、賢さ・組み合わせの順位・戦闘力のどれも下がらない', () => {
   assert.equal(CPU_LEVELS.length, CPU_MAX);
   assert.equal(CPU_MAX, 10);

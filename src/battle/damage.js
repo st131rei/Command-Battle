@@ -1,3 +1,4 @@
+import { spotCount } from './spot.js';
 import { BALANCE } from '../data/balance.js';
 
 export function effectiveStat(unit, stat) {
@@ -11,7 +12,7 @@ export function effectiveStat(unit, stat) {
 // 乱数の消費順は「会心判定 → 乱数幅」の2回で固定
 export function calcDamage(attacker, defender, power, rng, opts = {}) {
   const atk = effectiveStat(attacker, 'atk');
-  const def = opts.pierce ? 0 : effectiveStat(defender, 'def');   // 防御無視(発勁)
+  const def = opts.pierce ? 0 : effectiveStat(defender, 'def') * BALANCE.spot.mult ** spotCount(defender);   // 防御無視(発勁)
   const raw = (power / 100) * atk * (100 / (100 + def)) * BALANCE.damageScale;
   const critRate = Math.min(BALANCE.critMax, effectiveStat(attacker, 'foc') * BALANCE.critPerFocus) + (attacker.deep?.crit || 0);   // 深層解放の会心率は上限の後に足す
   const crit = rng() < critRate;

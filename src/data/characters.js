@@ -229,6 +229,19 @@ for (const c of REAL) CHARACTERS[c.id] = { ...c, trait2: PERK[c.friend], role: R
 const limited = (evId, variant, role, c) => ({ ...c, id: `${c.id}-${evId}`, variant, limited: evId, trait2: PERK[c.friend], role, voice: `${c.friend}-${evId}` });
 const lottery = odds => ({ name: '年賀くじ', kind: 'lottery', target: 'allyAll', mp: 0, odds });
 const LIMITED = [
+  { ...limited('bd', '非番の自衛官', 'disrupt', char('kinpara', 'きんぱら', 'SSR', b(460, 70, 110, 80, 100, 80), 120, 'tough', [
+    { ...atk('フラッシュバン', 80, 'enemyAll', 15), spots: 1 },
+    { name: 'BAN', kind: 'ban', target: 'enemy', mp: 20, spots: 2 },
+    { ...atk('ヘッドショット', 100, 'enemy', 15), headshot: { per: 60 } },
+    { ...atk('制圧射撃', 120, 'enemyAll'), spots: 1, perSpot: true,
+      combo: { text: '制圧射撃で付ける発見が2個になる', also: [], patch: { spots: 2 } } },
+  ])), spec: [
+    { at: 'concept', h: '発見', p: [
+      `1個につき防御×${BALANCE.spot.mult}。味方全員の攻撃に効く。各${BALANCE.spot.turns}ターン、最大${BALANCE.spot.max}個。上限では残りが最短の1個を更新する。`,
+      '強化解除・治療・受取拒否・プレゼントの影響を受けない。',
+    ] },
+    { at: 'concept', h: 'BANで封じる技', p: ['最後に使った必殺技以外の技を2ターン封じる。まだ使っていなければ消費MPが最大の技を封じる。選択済みならMPを使わず不発になる。重ねると上書きする。'] },
+  ] },
   { ...limited('dog', 'ドッグトレーナー', 'attack', char('matsumura', 'まつむら', 'SSR', b(540, 60, 126, 86, 108, 54), 120, 'loyalDog', [
     { ...atk('マーキング', 100), mark: true },
     { name: 'まて', kind: 'stay', target: 'self', mp: 15, needsDog: true },

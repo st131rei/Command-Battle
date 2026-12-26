@@ -1,3 +1,4 @@
+import { addSpots, banSkill, clearSpots, spotCount } from './spot.js';
 import { canTargetDog, dogOwner, addMark, chase, chaseAll, dogStrike, dogFaint, healDog, hitDog } from './dog.js';
 import { BALANCE } from '../data/balance.js';
 import { CHARACTERS } from '../data/characters.js';
@@ -175,7 +176,11 @@ function skillDamage(ctx, actor, t, skill, hit) {
     hit.mult = (hit.mult ?? 1) * BALANCE.dog.keepsakeMult ** n;
   }
   if (skill.markFirst) addMark(ctx, actor, t, BALANCE.dog.markTurns);   // 取ってこい!: 先にマーキング(2026-12-26)
-  const { killed, crit } = dealDamage(ctx, actor, t, skill.power, hit);
+  if (skill.perSpot) addSpots(ctx, t, skill.spots);
+  const power = skill.perSpot ? skill.power * spotCount(t) : skill.power + (skill.headshot?.per ?? 0) * spotCount(t);
+  const { killed, crit } = dealDamage(ctx, actor, t, power, hit);
+  if (skill.headshot) clearSpots(ctx, t);
+  if (skill.spots && !skill.perSpot) addSpots(ctx, t, skill.spots);
   if (killed || hit.isExtra || hit.isCounter || hit.isRepeat || hit.isChase) return;
   if (!hit.covered) {
     if (hit.chaseLater) hit.chaseLater.add(t);   // 必殺技・全体攻撃: 当て終わってからまとめて追撃
@@ -246,6 +251,10 @@ const EFFECTS = {
       else ctx.events.push({ type: 'miss', actor: actor.id, target: t.id });
     }
     if (skill.power) maybeCounter(ctx, actor, t, skill, opts);
+  },
+  ban(ctx, actor, t, skill) {
+    banSkill(ctx, actor, t);
+    addSpots(ctx, t, skill.spots);
   },
   dispel(ctx, actor, t) {
     const buffs = t.mods.filter(m => m.mult > 1);
@@ -414,6 +423,8 @@ export function endOfTurn(ctx) {
       }
     }
     if (u.alive && u.trait === 'regen') healUnit(ctx, u, u.stats.hp * BALANCE.regenRatio);   // 毎ターン出るので特性の行は出さない
+    if (u.spots) u.spots = u.spots.filter(s => --s.turns > 0);
+    if (u.ban && --u.ban.turns <= 0) delete u.ban;
     if (u.marks) u.marks = u.marks.filter(m => m.keep || --m.turns > 0);
     u.mods = u.mods.map(m => ({ ...m, turns: m.turns - 1 })).filter(m => m.turns > 0);
     if (u.healBlock > 0) u.healBlock -= 1;

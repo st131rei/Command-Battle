@@ -43,9 +43,9 @@ export function toggleStage(state, p) {
 // スモールで1回目だけ決まっているキャラは2回目から選ぶ
 const stageFor = (state, picks, id) => (id && picks[id] && !picks[id].second && needsSecond(state, id) ? 1 : 0);
 
-const costOf = (u, k) => (k === 1 || k === 2 ? skillsOf(u)[k].mp : 0);
+const costOf = (u, k) => (k !== 3 ? skillsOf(u)[k].mp : 0);
 // その MP で使えるか(必殺技はゲージ)
-const usable = (state, u, k, mp) => (k === 1 || k === 2 ? mp >= skillsOf(u)[k].mp : canUseSkill(u, k, state));
+const usable = (state, u, k, mp) => canUseSkill(u, k, state) && (k === 3 || mp >= skillsOf(u)[k].mp);
 const slotOf = (p, id, stage) => (stage ? p.picks[id]?.second : p.picks[id]);
 const needsSecond = (state, id) => smallActive(getUnit(state, id));
 

@@ -2,7 +2,7 @@ import { isNum } from './is.js';
 export const TRAITS = ['reviveOnce', 'poisonImmune', 'counterChance', 'regen', 'tough', 'blessing', 'cleanse', 'prepared', 'transfer', 'redeliver', 'loyalDog', 'fury'];
 const TRAITS2 = ['anchor', 'holyLight', 'small', 'mpRegen'];
 const DOTS = ['poison', 'bruise', 'shock', 'devour', 'burn'];
-export const KINDS = ['attack', 'buff', 'debuff', 'poison', 'guard', 'counter', 'gauge', 'heal', 'mp', 'healBlock', 'catalyst', 'extendDots', 'dispel', 'stealBuffs', 'revive', 'parcel', 'refuse', 'lottery', 'stay', 'mpDrain'];
+export const KINDS = ['attack', 'buff', 'debuff', 'poison', 'guard', 'counter', 'gauge', 'heal', 'mp', 'healBlock', 'catalyst', 'extendDots', 'dispel', 'stealBuffs', 'revive', 'parcel', 'refuse', 'lottery', 'stay', 'mpDrain', 'ban'];
 const TARGETS = ['enemy', 'enemyAll', 'ally', 'allyAll', 'allyDown', 'self'];
 const STATS = ['hp', 'mp', 'atk', 'def', 'spd', 'foc'];
 const MOD_STATS = ['atk', 'def', 'spd', 'foc'];
@@ -14,6 +14,9 @@ function checkSkill(s, where, errs, nested = false) {
   if (typeof s.name !== 'string' || !s.name) errs.push(`${where}: name がない`);
   if (!KINDS.includes(s.kind)) errs.push(`${where}: 未知の kind ${s.kind}`);
   if (!TARGETS.includes(s.target)) errs.push(`${where}: 未知の target ${s.target}`);
+  if ((s.spots !== undefined || s.kind === 'ban' || s.perSpot) && !(Number.isInteger(s.spots) && s.spots > 0)) errs.push(where + ': spots が不正');
+  if (s.headshot !== undefined && !(isNum(s.headshot?.per) && s.headshot.per > 0)) errs.push(where + ': headshot が不正');
+  if (s.perSpot !== undefined && s.perSpot !== true) errs.push(where + ': perSpot が不正');
   if (!isNum(s.mp) || s.mp < 0) errs.push(`${where}: mp が不正`);
   if (s.kind === 'lottery') {
     const p = s.odds;
@@ -44,7 +47,7 @@ function checkSkill(s, where, errs, nested = false) {
   if (s.selfCost !== undefined && !(isNum(s.selfCost) && s.selfCost > 0 && s.selfCost <= 1)) errs.push(where + ': selfCost が不正');
   if (s.combo !== undefined) {
     if (nested || !s.combo || typeof s.combo.text !== 'string' || !s.combo.text || !Array.isArray(s.combo.also) || (!s.combo.also.length && !s.combo.patch)) errs.push(`${where}: combo が不正`);
-    else if (s.combo.patch && !(s.markOnCrit && Number.isInteger(s.combo.patch.markOnCrit) && s.combo.patch.markOnCrit > 0 && Object.keys(s.combo.patch).length === 1)) errs.push(where + ": patch が不正");
+    else if (s.combo.patch && !(((s.perSpot && Number.isInteger(s.combo.patch.spots) && s.combo.patch.spots > 0) || (s.markOnCrit && Number.isInteger(s.combo.patch.markOnCrit) && s.combo.patch.markOnCrit > 0)) && Object.keys(s.combo.patch).length === 1)) errs.push(where + ": patch が不正");
     else s.combo.also.forEach((x, i) => checkSkill(x, `${where}.combo[${i}]`, errs, true));
   }
   if (s.also !== undefined) {
@@ -77,7 +80,7 @@ export function validateData(chars) {
     }
     if (!Array.isArray(c.skills) || c.skills.length !== 4) { errs.push(`${key}: 技が4つでない`); continue; }
     c.skills.forEach((s, i) => checkSkill(s, `${key}.skills[${i}]`, errs));
-    if (c.skills[0]?.mp !== 0) errs.push(`${key}: 技1の mp が 0 でない`);
+    if (c.skills[0]?.mp !== 0 && !c.skills[0]?.spots) errs.push(`${key}: 技1の mp が 0 でない`);
     if (c.skills[3]?.mp !== 0) errs.push(`${key}: 必殺技の mp が 0 でない`);
     c.skills.slice(0, 3).forEach((s, i) => { if (s?.combo !== undefined) errs.push(`${key}.skills[${i}]: 連携ボーナスは必殺技だけ`); });
   }

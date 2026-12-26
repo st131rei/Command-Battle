@@ -1,6 +1,9 @@
 import { jst } from './events.js';
 
 export const SPECIAL_BANNERS = [{
+  id: 'bd-kinpara', name: 'きんぱら誕生日ガチャ', pickup: 'kinpara-ssr-bd',
+  start: jst(2026, 12, 26), end: jst(2026, 12, 29),
+}, {
   id: 'bd-naoto', name: 'なおと誕生日ガチャ', pickup: 'naoto-ssr-bd',
   start: jst(2026, 12, 20), end: jst(2026, 12, 23),
 }, {

@@ -4,6 +4,15 @@ import { createPicker, currentUnit, skillOptions, chooseSkill, targetOptions, ch
 import { getUnit } from '../src/battle/state.js';
 import { battle } from './helpers.js';
 
+test('BANした技は選べない', () => {
+  const s = battle(), p = createPicker(s, 'A');
+  const u = getUnit(s, 'A0');
+  u.mp = 100;
+  u.ban = { skill: skillOptions(s, p)[1].name, turns: 1 };
+  assert.equal(skillOptions(s, p)[1].enabled, false);
+  assert.equal(chooseSkill(s, p, 1), p);
+});
+
 const kill = (s, id) => { const u = getUnit(s, id); u.alive = false; u.hp = 0; };
 const twice = (s, p, i) => chooseSkill(s, chooseSkill(s, p, i), i);   // 対象のない技は2回タップで確定
 

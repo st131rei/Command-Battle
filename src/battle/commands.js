@@ -33,6 +33,7 @@ export function normalizeCommands(state, commands, rng) {
     const ok = c && Number.isInteger(c.skill) && c.skill >= 0 && c.skill <= 3 && canUseSkill(u, c.skill, state);
     const skill = ok ? c.skill : 0;
     const n = { skill, target: resolveTarget(state, u, skillsOf(u)[skill], ok ? c.target : null, rng) };
+    if (skill === 0 && skillsOf(u)[0].name === '通常攻撃') n.basic = true;
     if (skillsOf(u)[skill].kind === 'parcel') n.delay = [1, 2, 3].includes(c?.delay) ? c.delay : 2;
     if (c?.anchor === true && u.trait2 === 'anchor') n.anchor = true;
     const second = smallSecond(state, u, skill, c?.second, rng);
@@ -48,10 +49,11 @@ function smallSecond(state, u, first, c, rng) {
   if (!smallActive(u)) return null;
   c = c || { skill: 0 };   // 2回目を選んでいなければ技1
   const skills = skillsOf(u);
-  const mpLeft = u.mp - (first === 1 || first === 2 ? skills[first].mp : 0);
+  const mpLeft = u.mp - (first !== 3 ? skills[first].mp : 0);
   let k = Number.isInteger(c.skill) && c.skill >= 0 && c.skill <= 3 ? c.skill : 0;
   if (k === 3 && (first === 3 || !canUseSkill(u, 3, state))) k = 0;
   if ((k === 1 || k === 2) && mpLeft < skills[k].mp) k = 0;
+  if (u.ban?.skill === skills[k].name) k = 0;
   return { skill: k, target: resolveTarget(state, u, skills[k], k === c.skill ? c.target : null, rng) };
 }
 

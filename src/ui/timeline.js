@@ -58,6 +58,7 @@ export function iconsOf(unit) {
   for (const [kind, n] of Object.entries(count)) out.push({ label: DOT_ICON[kind] || '毒', arrow: '', sub: n > 1 ? `×${n}` : '', cls: `dot ${kind}` });
   if (unit.healBlock > 0) out.push({ label: '癒', arrow: '✕', sub: unit.healBlock, cls: 'block' });
   if (unit.caffeine > 0) out.push({ label: 'カ', arrow: '', sub: `${unit.caffeine}/${BALANCE.caffeineLimit}`, cls: 'caffeine' });
+  if (unit.spots?.length) out.push({ label: '🎯', arrow: String(Math.max(...unit.spots.map(s => s.turns))), sub: '×' + unit.spots.length, cls: 'spot' });
   const marks = unit.marks ?? [];
   const timed = marks.filter(m => !m.keep);
   const kept = marks.length - timed.length;
@@ -150,6 +151,15 @@ export function buildTimeline(events, state, mySide, speed = 1) {
         push(e, BEAT_MS.hit, { patch: [set(e.owner, { dog })], voice: faint ? voice(e.owner, 'allen-faint') : null });
         break;
       }
+      case 'spot': case 'spotClear':
+        push(e, BEAT_MS.info, { patch: [set(e.unit, { spots: Array.from({ length: e.count ?? 0 }, () => ({ turns: BALANCE.spot.turns })) })] });
+        break;
+      case 'ban':
+        push(e, BEAT_MS.info, { patch: [set(e.unit, { ban: { skill: e.skill, turns: 2 } })] });
+        break;
+      case 'banned':
+        push(e, BEAT_MS.info);
+        break;
       case 'mark':
         push(e, BEAT_MS.info, { patch: [set(e.unit, { marks: [...(u(e.unit).marks ?? []), { owner: e.owner, turns: e.turns }] })] });
         break;
