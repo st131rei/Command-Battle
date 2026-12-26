@@ -142,6 +142,8 @@ export function statLines(unit) {
     mods: [
       ...(unit.rage ? [{ name: '逆鱗', mult: BALANCE.dog.rageStat }] : []),
       ...(unit.mods || []).filter(m => m.stat === key).map(m => ({ mult: m.mult, turns: m.turns })),
+      // 索敵: 1個につき防御と集中×0.85。個数も出す(2026-12-26 ユーザー指摘: 3個あるのに1つしか書かれていない)
+      ...((key === 'def' || key === 'foc') && unit.spots?.length ? [{ name: '索敵', mult: BALANCE.spot.mult, count: unit.spots.length }] : []),
     ],
   }));
 }

@@ -78,3 +78,12 @@ test('確率は実際のバトルと同じく 10〜95% に収めて出す', () =
   assert.equal(describeSkill(poison('x', 'enemy', 1)), '敵1体を毒にする(3ターン、毎ターンかけた人の攻撃×0.5のダメージ・重ねがけできる・基本確率95%)');
   assert.equal(skillSummary(poison('x', 'enemy', 0.05)), '敵1体・毒10%');
 });
+
+test('statLines: 索敵の個数と倍率も防御と集中の内訳に出す', () => {
+  const u = { stats: { hp: 100, mp: 10, atk: 100, def: 100, spd: 100, foc: 100 }, mods: [{ stat: 'def', mult: 0.8, turns: 1 }], spots: [{ turns: 3 }, { turns: 3 }, { turns: 2 }] };
+  const [, def, spd, foc] = statLines(u);
+  assert.deepEqual(def.mods, [{ mult: 0.8, turns: 1 }, { name: '索敵', mult: 0.85, count: 3 }]);
+  assert.equal(def.now, Math.round(100 * 0.8 * 0.85 ** 3));
+  assert.deepEqual(foc.mods, [{ name: '索敵', mult: 0.85, count: 3 }]);
+  assert.deepEqual(spd.mods, []);
+});

@@ -87,7 +87,7 @@ function unitNodes(u, mySide, flip) {
   const stats = el('div', 'd-stats');
   for (const l of statLines(u)) {
     const row = el('div', 'd-stat' + (l.now > l.base ? ' up' : l.now < l.base ? ' down' : ''));
-    const note = l.mods.length ? `(元${l.base} ${l.mods.map(m => m.name ? `${m.name}×${m.mult}` : `×${m.mult} あと${m.turns}T`).join(' ')})` : '';
+    const note = l.mods.length ? `(元${l.base} ${l.mods.map(m => m.count ? `${m.name}${m.count}個×${m.mult}` : m.name ? `${m.name}×${m.mult}` : `×${m.mult} あと${m.turns}T`).join(' ')})` : '';
     row.append(el('span', 'k', l.label), el('b', null, String(l.now)), el('small', null, note));
     stats.append(row);
   }
