@@ -43,9 +43,9 @@ export function skillSummary(sk) {
     case 'extendDots': s = `${t}・継続ダメージ+${sk.amount}T`; break;
     default: s = t;
   }
-  if (sk.perSpot) s = t + '・発見+' + sk.spots + '後、威力' + sk.power + '×発見数';
-  else if (sk.spots) s += '・発見+' + sk.spots;
-  if (sk.headshot) s += '+発見数×' + sk.headshot.per + '・発見消費';
+  if (sk.perSpot) s = t + '・索敵+' + sk.spots + '後、威力' + sk.power + '×索敵数';
+  else if (sk.spots) s += '・索敵+' + sk.spots;
+  if (sk.headshot) s += '+索敵数×' + sk.headshot.per + '・索敵消費';
   if (sk.markFirst) s = 'マーキング・' + s;
   if (sk.mark) s += '・マーキング';
   if (sk.markOnCrit) s += '×' + sk.hits + '・会心でマーキング';
@@ -95,9 +95,9 @@ export function describeSkill(sk) {
     case 'extendDots': s = `${t}の継続ダメージを${sk.amount}ターン長く続かせる`; break;
     default: s = t;
   }
-  if (sk.perSpot) s = t + 'に発見を' + sk.spots + '個付けてから、威力' + sk.power + '×発見の数で攻撃';
-  else if (sk.spots) s += '。発見を' + sk.spots + '個付ける';
-  if (sk.headshot) s += '。発見1個につき威力+' + sk.headshot.per + '。命中後に発見をすべて消す';
+  if (sk.perSpot) s = t + 'に索敵を' + sk.spots + '個付けてから、威力' + sk.power + '×索敵の数で攻撃';
+  else if (sk.spots) s += '。索敵を' + sk.spots + '個付ける';
+  if (sk.headshot) s += '。索敵1個につき威力+' + sk.headshot.per + '。命中後に索敵をすべて消す';
   if (sk.markFirst) s = BALANCE.dog.markTurns + 'ターンのマーキングを付けてから、' + s;
   if (sk.mark) s += '。' + BALANCE.dog.markTurns + 'ターンのマーキングを付ける';
   if (sk.markOnCrit) s += 'を' + sk.hits + '回。会心のたびに' + sk.markOnCrit + 'ターンのマーキングを付ける';

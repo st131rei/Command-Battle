@@ -17,7 +17,7 @@ function setup() {
 import { resolveTurn } from '../src/battle/turn.js';
 import { cpuCommands } from '../src/battle/ai.js';
 
-test('フラッシュバンは広域かばう先に発見を重ねる', () => {
+test('閃光弾は広域かばう先に索敵を重ねる', () => {
   const c = setup(), { u, t, guard } = c;
   Object.assign(guard, { guarding: true, guardWide: true, guardMult: 1 });
   applySkill(c, u, skillsOf(u)[0]);
@@ -35,7 +35,7 @@ test('BANで後手の技がMPを使わず不発', () => {
   assert.equal(r.state.units[0].lastSkill, 'BAN');
 });
 
-test('ヘッドショットはかばった相手の発見で威力を決めて消費', () => {
+test('ヘッドショットはかばった相手の索敵で威力を決めて消費', () => {
   const c = setup(), { u, t, guard } = c;
   Object.assign(guard, { guarding: true, guardMult: 1 });
   addSpots(c, guard, 3);
@@ -46,7 +46,7 @@ test('ヘッドショットはかばった相手の発見で威力を決めて�
   assert.deepEqual([spotCount(t), spotCount(guard)], [1, 0]);
 });
 
-test('制圧射撃は発見を付けてから倍率を計算', () => {
+test('制圧射撃は索敵を付けてから倍率を計算', () => {
   for (const [before, combo, n] of [[0,false,1],[4,false,5],[0,true,2]]) {
     const c = setup(), { u, t } = c;
     addSpots(c, t, before);
@@ -60,7 +60,7 @@ test('制圧射撃は発見を付けてから倍率を計算', () => {
 test('MP不足とBANが重なっても通常攻撃できる', () => {
   const { state, u } = setup();
   u.mp = 0;
-  u.ban = { skill: 'フラッシュバン', turns: 2 };
+  u.ban = { skill: '閃光弾', turns: 2 };
   const cmd = cpuCommands(state, 'A', rng).A0;
   assert.equal(skillsOf(u)[cmd.skill].name, '通常攻撃');
   assert.equal(resolveTurn(state, { A0: cmd }, rng).events.find(e => e.type === 'action' && e.actor === u.id).mp, 0);

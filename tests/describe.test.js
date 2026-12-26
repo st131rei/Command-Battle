@@ -4,11 +4,11 @@ import { TARGET_LABEL, skillSummary, describeSkill, traitInfo, statLines } from 
 import { CHARACTERS } from '../src/data/characters.js';
 import { unit } from './helpers.js';
 
-test('発見とBANの説明', () => {
+test('索敵とBANの説明', () => {
   const skills = CHARACTERS['kinpara-ssr-bd'].skills;
   for (const sk of skills) {
-    assert.match(skillSummary(sk), /発見/);
-    assert.match(describeSkill(sk), /発見/);
+    assert.match(skillSummary(sk), /索敵/);
+    assert.match(describeSkill(sk), /索敵/);
   }
   assert.match(describeSkill(skills[1]), /2ターン/);
   assert.match(describeSkill(skills[2]), /60/);
