@@ -20,7 +20,7 @@ export function skillSummary(sk) {
   const t = TARGET_LABEL[sk.target] ?? '';
   let s;
   switch (sk.kind) {
-    case 'ban': s = t + '・選んだ技を2ターン封じる'; break;
+    case 'ban': s = t + '・選んだ技を' + BALANCE.banTurns + 'ターン封じる'; break;
     case 'stay': s = 'アレンの攻撃×' + BALANCE.dog.stayMult + '・3回まで'; break;
     case 'mpDrain': s = t + '・MP−' + sk.amount; break;
     case 'parcel': s = t + '・1〜3ターン後に攻撃'; break;
@@ -61,7 +61,7 @@ export function describeSkill(sk) {
   const t = TARGET_LABEL[sk.target] ?? '';
   let s;
   switch (sk.kind) {
-    case 'ban': s = t + 'の技から選んだ技を2ターン封じる'; break;
+    case 'ban': s = t + 'の技から選んだ技を' + BALANCE.banTurns + 'ターン封じる'; break;
     case 'stay': s = 'アレンの攻撃を' + BALANCE.dog.stayMult + '倍にする。3回まで重ねがけ可能。この効果はアレンが戦闘不能になるまで永続する。使った次のターンは取ってこい!に変わり、3回重ねると取ってこい!だけになる'; break;
     case 'mpDrain': s = t + 'のMPを必ず' + sk.amount + '減らす'; break;
     case 'parcel': s = t + 'に荷物を送る。' + Object.entries(sk.powers).map(([n, power]) => `${n}ターン後は威力${power}`).join('、'); break;

@@ -28,6 +28,6 @@ export function defaultBan(target) {
 
 export function banSkill(ctx, actor, target, ban = defaultBan(target), name) {
   const skill = name ?? nativeSkills(target)[ban ?? defaultBan(target)].name;
-  target.ban = { skill, turns: 2 };
+  target.ban = { skill, turns: BALANCE.banTurns };
   ctx.events.push({ type: 'ban', unit: target.id, skill });
 }

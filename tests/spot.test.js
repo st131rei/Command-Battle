@@ -41,13 +41,15 @@ test('索敵の防御倍率、個別の期限と上限更新', () => {
   assert.equal(spotCount(t), 0);
 });
 
-test('BANは最大MP、直近の技で上書きし2ターンで解除', () => {
+test('BANは最大MP、直近の技で上書きし3ターンで解除', () => {
   const c = setup(), { u, t } = c;
   banSkill(c, u, t);
   const skills = skillsOf(t).slice(0, 3);
   assert.equal(skills.find(s => s.name === t.ban.skill).mp, Math.max(...skills.map(s => s.mp || 0)));
   t.lastSkill = skills[1].name;
   banSkill(c, u, t);
+  endOfTurn(c);
+  assert.equal(canUseSkill(t, 1, c.state), false);
   endOfTurn(c);
   assert.equal(canUseSkill(t, 1, c.state), false);
   endOfTurn(c);

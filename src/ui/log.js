@@ -59,7 +59,7 @@ export function formatEvent(e, state, mySide) {
     case 'spot': return line(`${n(e.unit)}に索敵 🎯×${e.count}`, 'info');
     case 'spotClear': return line(`${n(e.unit)}の索敵をすべて消費`, 'info');
     case 'ban': return line(`${n(e.unit)}の${e.skill}を2ターンBAN`, 'info');
-    case 'banned': return line(`${n(e.unit)}の${e.skill}はBANで不発`, 'info');
+    case 'banned': return line(`${n(e.unit)}の${e.skill}はBANで使えない`, 'info');
     case 'mark': return line(`${n(e.unit)}にマーキング 🐾${e.count}`, 'info');
     case 'stay': return line(`アレンはまて! 追撃強化 ${e.count}回目`, 'good');
     case 'rage': return line(n(e.unit) + 'が逆鱗モードに突入!', 'action');

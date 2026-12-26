@@ -155,7 +155,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
         push(e, BEAT_MS.info, { patch: [set(e.unit, { spots: Array.from({ length: e.count ?? 0 }, () => ({ turns: BALANCE.spot.turns })) })] });
         break;
       case 'ban':
-        push(e, BEAT_MS.info, { patch: [set(e.unit, { ban: { skill: e.skill, turns: 2 } })] });
+        push(e, BEAT_MS.info, { patch: [set(e.unit, { ban: { skill: e.skill, turns: BALANCE.banTurns } })] });
         break;
       case 'banned':
         push(e, BEAT_MS.info);

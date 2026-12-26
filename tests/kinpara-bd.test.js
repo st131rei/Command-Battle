@@ -24,12 +24,14 @@ test('閃光弾は広域かばう先に索敵を重ねる', () => {
   assert.deepEqual([spotCount(t), spotCount(guard)], [0, 3]);
 });
 
-test('BANで後手の技がMPを使わず不発', () => {
+test('BANで後手の技は、MPを使わず通常攻撃になる(狙っていた敵へ)', () => {
   const { state, u, t } = setup();
   u.mp = t.mp = t.stats.mp;
   u.mods.push({ stat: 'spd', mult: 3, turns: 1 });
   const r = resolveTurn(state, { A0: { skill: 1, target: t.id }, B0: { skill: 1, target: u.id } }, rng);
   assert.ok(r.events.some(e => e.type === 'banned' && e.unit === t.id));
+  assert.equal(r.events.find(e => e.type === 'action' && e.actor === t.id).name, '通常攻撃');
+  assert.ok(r.events.some(e => e.type === 'damage' && e.actor === t.id && e.target === u.id));
   assert.equal(r.state.units[3].mp, t.mp);
   assert.equal(spotCount(r.state.units[3]), 2);
   assert.equal(r.state.units[0].lastSkill, 'BAN');

@@ -46,8 +46,11 @@ function act(ctx, id, cmd, opts = {}) {
   const u = getUnit(state, id);
   if (!u.alive) return;
   if (u.ban && u.ban.skill === (cmd.basic ? '通常攻撃' : nativeSkills(u)[cmd.skill].name)) {
+    // 選んでいた技が先に BAN されたら、MP を使わず通常攻撃になる(2026-12-26 ユーザー指示)。敵を狙っていればその敵、ほかはランダム
     events.push({ type: 'banned', unit: id, skill: u.ban.skill });
-    return;
+    const owner = dogOwner(state, cmd.target);
+    const foe = (owner ?? getUnit(state, cmd.target))?.side;
+    cmd = { skill: 0, basic: true, target: foe && foe !== u.side ? cmd.target : null };
   }
   const skillIndex = cmd.skill !== 3 && skillsOf(u)[cmd.skill].mp > u.mp ? 0 : cmd.skill;
   // 通常攻撃を選んだら、行動までに MP が戻っても通常攻撃のまま(2026-12-26)
