@@ -186,7 +186,8 @@ function skillDamage(ctx, actor, t, skill, hit) {
   const power = skill.perSpot ? skill.power * spotCount(t) : skill.power + (skill.spotBonus ?? 0) * spotCount(t);
   const { killed, crit } = dealDamage(ctx, actor, t, power, hit);
   if (skill.spots && !skill.perSpot && !given) addSpots(ctx, t, skill.spots);
-  if (killed || hit.isExtra || hit.isCounter || hit.isRepeat || hit.isChase) return;
+  // 聖なる光の2回目も同じ技なので追撃する(2026-12-27 ユーザー指示)
+  if (killed || hit.isExtra || hit.isCounter || hit.isChase) return;
   // かばわれたら、受けたキャラのマーキングで追撃(2026-12-26 ユーザー指示)
   if (hit.chaseLater) hit.chaseLater.add(t);   // 必殺技・全体攻撃: 当て終わってからまとめて追撃
   else chase(ctx, actor, t);

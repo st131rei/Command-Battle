@@ -88,13 +88,20 @@ test('印は独立に期限切れ。付けた攻撃では以前の印だけ追�
   assert.equal(b.marks.length, 0);
 });
 
-test('追加・反撃・再攻撃・追撃・相手の印では追撃なし', () => {
+test('追加・反撃・追撃・相手の印では追撃なし', () => {
   const { a, b, ctx, use, events } = setup([foe, trainer]);
   use(0);
-  for (const key of ['isExtra', 'isCounter', 'isRepeat', 'isChase']) applySkill(ctx, a, attack, b.id, { [key]: true });
+  for (const key of ['isExtra', 'isCounter', 'isChase']) applySkill(ctx, a, attack, b.id, { [key]: true });
   b.marks[0].owner = 'B1';
   applySkill(ctx, a, attack, b.id);
   assert.equal(events('chase').length, 0);
+});
+
+test('聖なる光の2回目(再攻撃)でも追撃する', () => {
+  const { a, b, ctx, use, events } = setup([foe, trainer]);
+  use(0);
+  applySkill(ctx, a, attack, b.id, { isRepeat: true });
+  assert.equal(events('chase').length, 1);
 });
 
 test('まての倍率だけ追撃に乗り、3回で上限', () => {
