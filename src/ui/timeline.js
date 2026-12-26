@@ -38,7 +38,8 @@ export function badgesOf(unit) {
 
 // 状態マーク(丸1つ): label は丸の中の字、sub は右下の小さな数字(残りターン・重なった数)、cls は色
 const DOT_ICON = { poison: '毒', bruise: '打', shock: '電', devour: '食', burn: '炎' };
-export function iconsOf(unit) {
+// shown を渡すと、このキャラ宛ての荷物も丸で出す。BAN・荷物も別の札にせず、同じ丸の並びにまとめる(2026-12-27 ユーザー指示: 重なって崩れないように)
+export function iconsOf(unit, shown = null) {
   if (unit.alive === false) return [];
   const groups = new Map();
   for (const m of unit.mods || []) {
@@ -64,6 +65,9 @@ export function iconsOf(unit) {
   const kept = marks.length - timed.length;
   if (timed.length) out.push({ label: '🐾', arrow: String(Math.max(...timed.map(m => m.turns))), sub: `×${timed.length}`, cls: 'mark' });
   if (kept) out.push({ label: '🐾', arrow: '香', sub: `×${kept}`, cls: 'mark' });
+  if (unit.ban) out.push({ label: '封', arrow: String(unit.ban.turns), sub: '', cls: 'ban' });
+  const parcels = (shown?.parcels ?? []).filter(p => p.to === unit.id);
+  if (parcels.length) out.push({ label: '📦', arrow: String(Math.max(0, Math.min(...parcels.map(p => p.due - shown.turn)))), sub: parcels.length > 1 ? `×${parcels.length}` : '', cls: 'parcel' });
   return out;
 }
 // 4つまで表示。それより多いときは page(2秒ごとに +1)で4つずつ切り替える

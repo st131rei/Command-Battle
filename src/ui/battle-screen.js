@@ -69,7 +69,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     nm.append(el('span', null, u.name), el('small', null, `Lv${u.level ?? 1}`));
     info.append(nm, el('div', 'pick' + (mine ? '' : ' none')), el('div', 'num hp-num'), el('div', 'bar hp'), el('div', 'num mp-num'), el('div', 'bar mp'), el('div', 'bar gauge'));
     for (const b of info.querySelectorAll('.bar')) b.append(el('i'));
-    card.append(el('div', 'ban-label'), el('div', 'parcels'), portrait(u, 'face'), info, el('div', 'icons'));
+    card.append(portrait(u, 'face'), info, el('div', 'icons'));
     if (u.dog) {
       const dog = el('button', 'allen', '🐕 アレン');
       dog.append(el('i'));
@@ -121,8 +121,6 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
           if (heroId === u.id) heroPic.replaceChildren(portrait(u, 'bust'));
         }
       }
-      c.querySelector('.parcels').textContent = u.alive ? (shown.parcels ?? [])
-        .filter(p => p.to === u.id).map(p => '📦' + (p.due - shown.turn)).join(' ') : '';
       const w = (v, max) => `${Math.max(0, Math.min(100, (100 * v) / max))}%`;
       c.querySelector('.hp-num').textContent = `HP ${u.hp}/${u.stats.hp}`;
       c.querySelector('.hp > i:not(.trail)').style.transform = `scaleX(${u.hp / u.stats.hp})`;
@@ -161,8 +159,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   // 状態マーク: 丸を4つまで。多いときは2秒ごとに次の4つへ(中身が変わったときだけ描き直す)
   let iconTick = 0;
   function drawIcons(card, u) {
-    card.querySelector('.ban-label').textContent = u.ban ? 'BAN ' + u.ban.skill : '';
-    const box = card.querySelector('.icons'), all = iconsOf(u), list = iconPage(all, iconTick);
+    const box = card.querySelector('.icons'), all = iconsOf(u, shown), list = iconPage(all, iconTick);
     const key = JSON.stringify(list) + (all.length > list.length ? `/${all.length}` : '');
     if (box.dataset.key === key) return;
     box.dataset.key = key;
@@ -177,7 +174,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   }
   const iconTimer = setInterval(() => {
     iconTick++;
-    for (const u of shown.units) if (iconsOf(u).length > 4) drawIcons(cards[u.id], u);
+    for (const u of shown.units) if (iconsOf(u, shown).length > 4) drawIcons(cards[u.id], u);
   }, 2000);
 
   function setHero(id, enemy = false) {

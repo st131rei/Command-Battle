@@ -94,3 +94,13 @@ test('ルールブック: 遊べるキャラが持たない特性「浄化」は
   assert.ok(!all.includes('浄化'));
   assert.ok(all.includes('乗り換え上手') && all.includes('予習済み'));
 });
+
+test('BAN と自分宛ての荷物も、ほかの状態と同じ丸に並べる', () => {
+  const unit = { id: 'A0', mods: [], dots: [], healBlock: 0, ban: { skill: '闘気', turns: 3 } };
+  const shown = { turn: 4, parcels: [{ from: 'B0', to: 'A0', due: 6 }, { from: 'B0', to: 'A0', due: 5 }, { from: 'B0', to: 'A1', due: 5 }] };
+  assert.deepEqual(iconsOf(unit, shown), [
+    { label: '封', arrow: '3', sub: '', cls: 'ban' },
+    { label: '📦', arrow: '1', sub: '×2', cls: 'parcel' },
+  ]);
+  assert.deepEqual(iconsOf({ ...unit, ban: undefined }), []);
+});
