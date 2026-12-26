@@ -34,8 +34,9 @@ export function allenStats(u) {
   const mult = Math.round(BALANCE.dog.stayMult ** (u.stay || 0) * 100) / 100;
   const own = statLines(u);
   const atk = Math.round(own.find(l => l.key === 'atk').now * mult);
-  // ステータスを全部出す(2026-12-26 ユーザー指示)。アレンは持ち主の防御・速さ・集中で戦う
-  const lines = own.map(l => ({ key: l.key, label: l.label, now: l.key === 'atk' ? atk : l.now }));
+  // ステータスを全部出す(2026-12-26 ユーザー指示)。攻めるときは持ち主の今の攻撃・集中で戦う。
+  // 受けるときは持ち主の強化・弱体・索敵・逆鱗が効かず、もとの防御で受ける(エンジンの hitDog と同じ。2026-12-26)
+  const lines = own.map(l => ({ key: l.key, label: l.label, now: l.key === 'atk' ? atk : l.key === 'def' ? l.base : l.now }));
   return { atk, mult, lines, states: [u.dog.alive ? `まて ${u.stay || 0}/${BALANCE.dog.stayMax}` : '戦闘不能'] };
 }
 

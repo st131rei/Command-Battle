@@ -50,7 +50,14 @@ test('詳細のアレン: ステータスを全部出す(攻撃・防御・速�
   assert.deepEqual(lines.map(l => l.label), ['攻撃', '防御', '速さ', '集中']);
   const own = Object.fromEntries(statLines(u).map(l => [l.key, l.now]));
   assert.equal(lines[0].now, Math.round(own.atk * 1.3));
-  assert.deepEqual(lines.slice(1).map(l => l.now), [own.def, own.spd, own.foc]);
+  assert.deepEqual(lines.slice(1).map(l => l.now), [u.stats.def, own.spd, own.foc]);
+});
+
+test('詳細のアレン: 防御は持ち主の弱体・索敵が効かない、もとの値(受けるときと同じ)', () => {
+  const s = battle([{ charId: 'matsumura-ssr-dog' }]), u = first(s);
+  u.mods.push({ stat: 'def', mult: 0.8, turns: 1 });
+  u.spots = [{ turns: 3 }, { turns: 3 }];
+  assert.equal(allenStats(u).lines.find(l => l.key === 'def').now, u.stats.def);
 });
 
 test('荷物の表示: 出すと増え、届くと消え、宛先が倒れると全部消える', () => {
