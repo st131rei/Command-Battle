@@ -293,7 +293,8 @@ const LIMITED = [
   // なおと SSR〈バースデーボーイ〉: 誕生日記念。全員に配る(2026-12-20)
   { ...limited('bd', 'バースデーボーイ', 'support', char('naoto', 'なおと', 'SSR', b(520, 100, 70, 95, 85, 60), 150, 'blessing', [
     atk('クラッカー', 80, 'enemy', 0, [{ name: '強化解除', kind: 'dispel', target: 'enemy', mp: 0 }]),
-    heal('ピクルスケーキ', 'allyAll', 0.10 / BALANCE.healScale, 30, { also: [mpGain('ピクルスケーキ', 'allyAll', 10)] }),
+    heal('ピクルスケーキ', 'allyAll', 0.15 / BALANCE.healScale, 25, {   // 2026-12-26: 10%・MP30 → 15%・MP25(勝率46%→55%)
+      also: [mpGain('ピクルスケーキ', 'allyAll', 10)] }),
     { name: 'プレゼント', kind: 'stealBuffs', target: 'enemy', mp: 30 },
     { name: '祝い済みな音', kind: 'revive', target: 'allyDown', ratio: 0.3, mp: 0 },
   ])), voice: 'naoto' },

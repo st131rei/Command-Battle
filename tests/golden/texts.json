@@ -601,8 +601,8 @@
     "combo": null
    },
    {
-    "summary": "味方全体・HP10%回復 +MP",
-    "describe": "味方全体のHPを最大の10%回復。味方全体のMPを10回復",
+    "summary": "味方全体・HP15%回復 +MP",
+    "describe": "味方全体のHPを最大の15%回復。味方全体のMPを10回復",
     "combo": null
    },
    {

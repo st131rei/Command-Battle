@@ -44,13 +44,13 @@ test('プレゼントは弱体を残し、同じ能力の強化も残りター�
   assert.deepEqual(u.mods, [buff, buff, speed]);
 });
 
-test('ピクルスケーキで全員のHP10%とMP10が回復', () => {
+test('ピクルスケーキで全員のHP15%とMP10が回復', () => {
   const ctx = setup();
   assert.equal(ctx.u.stats.mp, 50);   // 元の値 100 × mpScale
   for (const a of ctx.state.units.slice(0, 3)) a.hp = a.mp = 1;
   applySkill(ctx, ctx.u, skillsOf(ctx.u)[1], null);
   for (const a of ctx.state.units.slice(0, 3)) {
-    assert.equal(a.hp, 1 + Math.round(a.stats.hp * 0.10));
+    assert.equal(a.hp, 1 + Math.round(a.stats.hp * 0.15));
     assert.equal(a.mp, 11);
   }
 });
