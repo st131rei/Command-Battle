@@ -1,5 +1,5 @@
 import { detailTabs } from './char-detail.js';
-import { getUnit, skillsOf } from '../battle/state.js';
+import { getUnit, skillsOf, nativeSkills } from '../battle/state.js';
 import { voiceOf } from '../data/characters.js';
 import { smallActive } from '../battle/commands.js';
 import { dogId, dogOwner } from '../battle/dog.js';
@@ -140,7 +140,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
             const name = skillsOf(u)[x.skill].name;
             if (!x.target) return name;
             const target = name + ' → ' + unitName(x.target);
-            if (x.ban != null) return target + ' ' + skillsOf(getUnit(shown, x.target))[x.ban].name;
+            if (x.ban != null) return target + ' ' + nativeSkills(getUnit(shown, x.target))[x.ban].name;
             return x.delay ? target + ' ' + x.delay + 'ターン後' : target;
           };
           pickEl.textContent = (picker.anchors?.[u.id] ? '[最後] ' : '') + one(pk) + (pk.second ? ` / ${one(pk.second)}` : '');
@@ -233,7 +233,7 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     delays.hidden = phase !== 'pick' || !cur || (!showBan && !parcelSkillOf(shown, picker, cur));
     delays.replaceChildren();
     if (!delays.hidden && showBan) {
-      skillsOf(getUnit(shown, pk.target)).slice(0, 3).forEach((skill, i) => {
+      nativeSkills(getUnit(shown, pk.target)).slice(0, 3).forEach((skill, i) => {
         const btn = el('button', i === pk.ban ? 'on' : '', skill.name);
         btn.onclick = () => {
           picker = setBan(shown, picker, cur, i);

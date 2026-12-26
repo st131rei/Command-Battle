@@ -176,7 +176,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
         push(e, BEAT_MS.info, { patch: [set(e.unit, { stay: e.count })] });
         break;
       case 'rage':
-        push(e, BEAT_MS.hit, { patch: [set(e.unit, { rage: true })], voice: voice(e.unit, 'rage') });
+        push(e, BEAT_MS.hit, { patch: [set(e.unit, { rage: true, ...(e.stats ? { stats: e.stats, hp: e.hp, mp: e.mp } : {}) })], voice: voice(e.unit, 'rage') });   // HP・MP の1.5倍もその場で出す
         break;
       case 'selfDamage':
         push(e, BEAT_MS.hit, { patch: [set(e.unit, { hp: e.hp })], fx: [{ type: 'number', unit: e.unit, amount: e.amount, kind: 'damage' }] });
@@ -270,7 +270,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
         } else if (e.hp != null) {
           push(e, BEAT_MS.hit, {
             fx: [{ type: 'revive', unit: e.unit }, { type: 'number', unit: e.unit, amount: e.hp, kind: 'heal' }],
-            patch: [set(e.unit, { hp: e.hp, alive: true, ...(e.type === 'revive' ? { dots: [], mods: [] } : {}) })],
+            patch: [set(e.unit, { hp: e.hp, alive: true, ...(e.type === 'revive' ? { dots: [], mods: [], spots: undefined, marks: undefined, ban: undefined, healBlock: 0, addicted: false, caffeine: 0 } : {}) })],
             se: 'se-heal',
           });
         } else push(e, BEAT_MS.info, {});

@@ -48,7 +48,8 @@ export const getUnit = (state, id) => state.units.find(u => u.id === id);
 export const aliveUnits = (state, side) => state.units.filter(u => u.side === side && u.alive);
 export const enemySide = side => (side === 'A' ? 'B' : 'A');
 // 技の一覧。逆鱗なら逆鱗の技。まてを使った次のターンと、まてを3回重ねた後は、技2が取ってこい!(2026-12-25)
-const basic = { name: '通常攻撃', kind: 'attack', target: 'enemy', power: 100, mp: 0 };
+export const BASIC = { name: '通常攻撃', kind: 'attack', target: 'enemy', power: 100, mp: 0 };
+const basic = BASIC;
 export function skillsOf(unit) {
   const skills = nativeSkills(unit);
   if (skills[0].mp > unit.mp || unit.ban?.skill === skills[0].name) return [basic, ...skills.slice(1)];

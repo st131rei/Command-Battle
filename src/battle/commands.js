@@ -1,6 +1,6 @@
 import { defaultBan } from './spot.js';
 import { canTargetDog, dogAlive, dogOwner } from './dog.js';
-import { getUnit, downAllies, aliveUnits, enemySide, skillsOf, canUseSkill } from './state.js';
+import { getUnit, downAllies, aliveUnits, enemySide, skillsOf, nativeSkills, canUseSkill } from './state.js';
 import { effectiveStat } from './damage.js';
 import { pick } from './rng.js';
 import { BALANCE } from '../data/balance.js';
@@ -38,6 +38,8 @@ export function normalizeCommands(state, commands, rng) {
     if (skillsOf(u)[skill].kind === 'parcel') n.delay = [1, 2, 3].includes(c?.delay) ? c.delay : 2;
     if (skillsOf(u)[skill].kind === 'ban' && n.target) {
       n.ban = [0, 1, 2].includes(c?.ban) ? c.ban : defaultBan(getUnit(state, n.target));
+      // 封じる技はターンの始めの名前で決める(まて→取ってこい! などで途中に技が替わっても、選んだ技を封じる。2026-12-26)
+      n.banSkill = nativeSkills(getUnit(state, n.target))[n.ban].name;
     }
     if (c?.anchor === true && u.trait2 === 'anchor') n.anchor = true;
     const second = smallSecond(state, u, skill, c?.second, rng);
@@ -58,7 +60,9 @@ function smallSecond(state, u, first, c, rng) {
   if (k === 3 && (first === 3 || !canUseSkill(u, 3, state))) k = 0;
   if ((k === 1 || k === 2) && mpLeft < skills[k].mp) k = 0;
   if (u.ban?.skill === skills[k].name) k = 0;
-  return { skill: k, target: resolveTarget(state, u, skills[k], k === c.skill ? c.target : null, rng) };
+  const out = { skill: k, target: resolveTarget(state, u, skills[k], k === c.skill ? c.target : null, rng) };
+  if (k === 0 && skills[0].name === '通常攻撃') out.basic = true;   // 2回目の通常攻撃も BAN で不発にしない(2026-12-26)
+  return out;
 }
 
 // 行動順: 必殺技も通常の技も区別せず実効素早さの降順(同値は乱数)。アンカーで「最後に動く」を選んだキャラは全員の後

@@ -1,5 +1,5 @@
 import { BALANCE } from '../data/balance.js';
-import { skillsOf } from './state.js';
+import { nativeSkills } from './state.js';
 
 export const spotCount = unit => unit.spots?.length ?? 0;
 
@@ -20,14 +20,14 @@ export function clearSpots(ctx, unit) {
 }
 
 export function defaultBan(target) {
-  const skills = skillsOf(target).slice(0, 3);
+  const skills = nativeSkills(target).slice(0, 3);   // MP 不足で通常攻撃に替わっていても、もとの技を封じる
   const last = skills.findIndex(s => s.name === target.lastSkill && s.name !== '通常攻撃');
   if (last >= 0) return last;
   return skills.reduce((best, s, i) => (s.mp ?? 0) > (skills[best].mp ?? 0) ? i : best, 0);
 }
 
-export function banSkill(ctx, actor, target, ban = defaultBan(target)) {
-  const skill = skillsOf(target)[ban].name;
+export function banSkill(ctx, actor, target, ban = defaultBan(target), name) {
+  const skill = name ?? nativeSkills(target)[ban ?? defaultBan(target)].name;
   target.ban = { skill, turns: 2 };
   ctx.events.push({ type: 'ban', unit: target.id, skill });
 }

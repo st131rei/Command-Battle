@@ -163,7 +163,7 @@ function healUnit(ctx, unit, amount) {
 // 技の種類ごとの効果(t: 実際に受ける相手。hit: ダメージの倍率など。opts: applySkill に渡されたもの)
 function skillDamage(ctx, actor, t, skill, hit) {
   if (skill.dogHit) {   // アレンの攻撃(ゴールデンタイム): 会心のたびにマーキング
-    const { killed, crit } = dogStrike(ctx, actor, t, skill.power);
+    const { killed, crit } = dogStrike(ctx, actor, t, skill.power, hit.mult ?? 1);   // アンカーで最後に撃てば1.5倍(2026-12-26)
     if (killed) return;
     if (hit.chaseLater) hit.chaseLater.add(t);
     else chase(ctx, actor, t);
@@ -210,7 +210,7 @@ const EFFECTS = {
     else healUnit(ctx, t, t.stats.hp * 0.15);
   },
   refuse(ctx, actor, t, skill, hit, opts) {
-    const amount = Math.round((actor.takenThisTurn ?? 0) * skill.ratio * (opts.mult ?? 1));
+    const amount = Math.round((actor.takenThisTurn ?? 0) * skill.ratio * (opts.mult ?? 1) * (hit.takeMult ?? 1));   // かばった人は被ダメ倍率も(2026-12-26)
     const mods = actor.mods.filter(m => m.mult < 1);
     const healBlock = actor.healBlock;
     if (!amount && !mods.length && !healBlock && !actor.dots.length) {
@@ -221,13 +221,14 @@ const EFFECTS = {
       .map(d => d.kind === 'devour' ? { ...d, from: actor.id } : d);
     actor.mods = actor.mods.filter(m => m.mult >= 1);
     actor.healBlock = 0;
+    if (actor.addicted) actor.addicted = false;
     actor.dots = [];
     t.mods.push(...mods);
     t.healBlock = Math.max(t.healBlock, healBlock);
     t.dots.push(...dots);
     ctx.events.push({ type: 'refuse', actor: actor.id, target: t.id, amount, moved: { mods, healBlock, dots } });
     if (amount) applyDamage(ctx, actor, t, amount, false);
-    maybeCounter(ctx, actor, t, skill, opts);
+    if (amount) maybeCounter(ctx, actor, t, skill, opts);   // ダメージを返さなかったら反撃されない(2026-12-26)
   },
   parcel(ctx, actor, t, skill, hit, opts) {
     const delay = opts.delay ?? 2;
@@ -251,7 +252,7 @@ const EFFECTS = {
     if (skill.power) maybeCounter(ctx, actor, t, skill, opts);
   },
   ban(ctx, actor, t, skill, hit, opts) {
-    banSkill(ctx, actor, t, opts.ban);
+    banSkill(ctx, actor, t, opts.ban, opts.banSkill);
     addSpots(ctx, t, skill.spots);
   },
   dispel(ctx, actor, t) {
@@ -274,6 +275,9 @@ const EFFECTS = {
     t.hp = Math.ceil(t.stats.hp * skill.ratio);
     t.dots = [];
     t.mods = [];
+    // 索敵・マーキング・BAN・回復無効・カフェイン中毒も消す(倒れる前の状態を持ち越さない。2026-12-26)
+    delete t.spots; delete t.marks; delete t.ban;
+    t.healBlock = 0; t.addicted = false; t.caffeine = 0;
     ctx.events.push({ type: 'revive', unit: t.id, hp: t.hp });
   },
   buff(ctx, actor, t, skill) {
@@ -356,8 +360,13 @@ function applyHit(ctx, actor, skill, targetId, opts) {
   let hitId = targetId;   // 単体技で実際に当たった相手(かばわれたらかばったキャラ)
   const critMarks = skill.dogHit && skill.markOnCrit ? [] : null;
   for (const t0 of targetsOf(ctx, actor, skill, targetId)) {
+    if (skill.dogHit && !dogAlive(actor)) break;
     if ((!t0.alive && skill.target !== 'allyDown') || !actor.alive) continue;
-    const t = skill.dogHit ? t0 : skill.target === 'enemyAll' ? wideCover(ctx, skill, t0, !opts.isExtra) : opts.noCover ? t0 : coverTarget(ctx, actor, skill, t0);
+    // 全体攻撃の追加効果は、本体を実際に受けたキャラへ(途中でかばったキャラが倒れても、守られた味方には流さない)
+    const took = opts.wideExtra?.get(t0);
+    if (took && !took.alive) continue;
+    const t = took ?? (skill.dogHit ? t0 : skill.target === 'enemyAll' ? wideCover(ctx, skill, t0, !opts.isExtra) : opts.noCover ? t0 : coverTarget(ctx, actor, skill, t0));
+    if (opts.recipients && !opts.recipients.has(t0)) opts.recipients.set(t0, t);
     if (skill.target === 'enemy' || skill.target === 'ally') hitId = t.id;
     // かばった相手が受けるダメージの倍率(かばう SSR は 1.3、死ぬ気でかばうは 1.2)
     const takeMult = t !== t0 ? t.guardMult : 1;
@@ -368,8 +377,11 @@ function applyHit(ctx, actor, skill, targetId, opts) {
   // 追加効果: 本体のあとに、同じ対象指定で順に(アンカーの倍率などは本体だけ)
   if (actor.alive && !opts.isExtra && skill.target === 'enemyAll' && skill.power && ['attack', 'poison'].includes(skill.kind)) {
     for (const owner of aliveUnits(ctx.state, enemySide(actor.side))) {
-      if (!dogAlive(owner) || coverDog(ctx, actor, skill, owner, opts, true)) continue;
-      hitDog(ctx, actor, owner, skill.power, { ...opts, pierce: skill.pierce });
+      if (skill.dogHit && !dogAlive(actor)) break;
+      // ゴールデンタイム(アレンの攻撃)は敵のアレンにもかばわれず、まての倍率が乗る(2026-12-26)
+      if (!dogAlive(owner) || (!skill.dogHit && coverDog(ctx, actor, skill, owner, opts, true))) continue;
+      const mult = (opts.mult ?? 1) * (skill.dogHit ? BALANCE.dog.stayMult ** actor.stay : 1);
+      hitDog(ctx, actor, owner, skill.power, { ...opts, mult, pierce: skill.pierce });
     }
   }
   return hitId;
@@ -383,8 +395,13 @@ export function applySkill(ctx, actor, skill, targetId, opts = {}) {
   // 必殺技は当たった敵ごとにマーキングの数だけ(ヒット数は数えない)。必殺技でない全体攻撃は当たった回数 × マーキングの数
   const chaseLater = (opts.ult || skill.target === 'enemyAll') && !opts.chaseLater ? later(opts.ult) : null;
   if (chaseLater) opts = { ...opts, chaseLater };
+  // 全体攻撃: 敵ごとに本体を実際に受けたキャラ(死ぬ気でかばうなら、かばったキャラ)を覚え、追加効果をそちらへ(2026-12-26)
+  const wide = !opts.isExtra && skill.target === 'enemyAll' && ['attack', 'poison'].includes(skill.kind) && !!skill.power;
+  const recipients = wide ? new Map() : null;
+  if (recipients) opts = { ...opts, recipients };
   let hitId;
-  for (let i = 0; i < (skill.hits ?? 1) && actor.alive; i++) {
+  // アレンの攻撃(ゴールデンタイム)は、途中でアレンが倒れたら残りを撃たない(2026-12-26)
+  for (let i = 0; i < (skill.hits ?? 1) && actor.alive && (!skill.dogHit || dogAlive(actor)); i++) {
     hitId = applyHit(ctx, actor, skill, targetId, opts);
   }
   if (chaseLater?.list.length) chaseAll(ctx, actor, chaseLater.list);
@@ -397,7 +414,9 @@ export function applySkill(ctx, actor, skill, targetId, opts = {}) {
     if (!actor.alive) break;
     // 本体と同じ種類の単体対象なら本体が実際に当たった相手へ(身代わりの判定はもうしない)
     const sameKind = extra.target === skill.target;
-    applySkill(ctx, actor, { ...extra, also: undefined }, sameKind ? hitId : targetId, { isCounter: opts.isCounter, noCover: sameKind, isExtra: true });
+    // 全体攻撃の、敵全体への追加効果は種類を問わず、死ぬ気でかばうで代わりに受けたキャラへ
+    const wideExtra = recipients && extra.target === 'enemyAll' ? recipients : null;
+    applySkill(ctx, actor, { ...extra, also: undefined }, sameKind ? hitId : targetId, { isCounter: opts.isCounter, noCover: sameKind, isExtra: true, ...(wideExtra ? { wideExtra } : {}) });
   }
 }
 
@@ -414,7 +433,8 @@ function dotTick(ctx, u, d, dotsAfter) {
   }
 }
 
-// ターン終了: 荷物 → 継続ダメージ(残り −1。浄化の味方がいればもう −1)→ 再生 → MP 回復 → バフ/デバフの残り −1 → 構えを解く
+// ターン終了: 荷物 → 全員の継続ダメージ(残り −1。浄化の味方がいればもう −1)→ 全員の MP 回復・再生 → 全員の残りターン −1・構えを解く
+// 段階ごとに全員を進める(1人ずつ全部進めると、途中の再配達などで A 側と B 側の結果が変わる。2026-12-26)
 export function endOfTurn(ctx) {
   const { state } = ctx;
   deliverParcels(ctx, p => p.due === state.turn);
@@ -428,6 +448,8 @@ export function endOfTurn(ctx) {
       }
       u.dots = rest;
     }
+  }
+  for (const u of state.units) {
     if (u.alive) {
       const mp = Math.min(u.stats.mp, u.mp + (u.trait2 === 'mpRegen' ? BALANCE.mpRegenTrait : BALANCE.mpRegen));
       if (mp !== u.mp) {
@@ -436,11 +458,14 @@ export function endOfTurn(ctx) {
       }
     }
     if (u.alive && u.trait === 'regen') healUnit(ctx, u, u.stats.hp * BALANCE.regenRatio);   // 毎ターン出るので特性の行は出さない
+  }
+  for (const u of state.units) {
     if (u.spots) u.spots = u.spots.filter(s => --s.turns > 0);
     if (u.ban && --u.ban.turns <= 0) delete u.ban;
     if (u.marks) u.marks = u.marks.filter(m => m.keep || --m.turns > 0);
     u.mods = u.mods.map(m => ({ ...m, turns: m.turns - 1 })).filter(m => m.turns > 0);
     if (u.healBlock > 0) u.healBlock -= 1;
+    if (!u.healBlock && u.addicted) u.addicted = false;   // 回復無効が切れたらカフェイン中毒も終わる(2026-12-26)
     if (u.fetch > 0) u.fetch -= 1;
     u.guarding = false;
     u.guardMult = 1;

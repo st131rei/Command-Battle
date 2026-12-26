@@ -1,11 +1,12 @@
 import { CHARACTERS } from '../data/characters.js';
 import { dogAlive, dogOwner } from './dog.js';
-import { getUnit, aliveUnits, nativeSkills, skillsOf } from './state.js';
+import { getUnit, aliveUnits, nativeSkills, skillsOf, BASIC } from './state.js';
 import { normalizeCommands, actionOrder, resolveTarget } from './commands.js';
 import { effectiveStat } from './damage.js';
 import { applySkill, endOfTurn, addGauge, lateMultiplier } from './effects.js';
 import { announceTrait } from './traits.js';
 import { pick } from './rng.js';
+import { defaultBan } from './spot.js';
 import { BALANCE } from '../data/balance.js';
 
 // このバトルの最終ターン(強敵戦は短い)
@@ -49,7 +50,8 @@ function act(ctx, id, cmd, opts = {}) {
     return;
   }
   const skillIndex = cmd.skill !== 3 && skillsOf(u)[cmd.skill].mp > u.mp ? 0 : cmd.skill;
-  const skill = opts.skill || skillsOf(u)[skillIndex];
+  // 通常攻撃を選んだら、行動までに MP が戻っても通常攻撃のまま(2026-12-26)
+  const skill = opts.skill || (cmd.basic && skillIndex === 0 ? BASIC : skillsOf(u)[skillIndex]);
   let target = skill.target === 'enemy' || skill.target === 'ally' || skill.target === 'allyDown' ? cmd.target : null;
   if (skill.target === 'enemy' && (!target || skillIndex !== cmd.skill)) {
     target = resolveTarget(state, u, skill, null, rng);
@@ -75,7 +77,10 @@ function act(ctx, id, cmd, opts = {}) {
     u.gauge = 0;
     events.push({ type: 'gauge', unit: id, value: 0 });
   }
-  applySkill(ctx, u, skill, target, { ...opts, delay: cmd.delay, ban: cmd.ban, ult: skillIndex === 3 });
+  // BAN の相手が倒れて別の敵に移ったら、封じる技はその敵の既定に選び直す(前の敵の技の位置を使わない。2026-12-26)
+  const moved = skill.kind === 'ban' && target !== cmd.target;
+  const ban = moved ? defaultBan(getUnit(state, target)) : cmd.ban;
+  applySkill(ctx, u, skill, target, { ...opts, delay: cmd.delay, ban, banSkill: moved ? undefined : cmd.banSkill, ult: skillIndex === 3 });
   if (skill.caffeine && u.alive) caffeine(ctx, u);
   // 特性「聖なる光」: 攻撃の技(必殺技を除く)のあと、確率で同じ技をもう1回(MP なし・行動ゲージなし)
   const attacks = skill.kind === 'attack' || (skill.kind === 'poison' && skill.power > 0);   // 威力のある毒の技も攻撃
@@ -116,7 +121,7 @@ function transfer(ctx) {
     const options = [...u.mods.filter(m => m.mult < 1), ...(u.healBlock > 0 ? ['healBlock'] : [])];
     if (!options.length) continue;
     const pickOne = options[Math.min(options.length - 1, Math.floor(ctx.rng() * options.length))];
-    if (pickOne === 'healBlock') u.healBlock = 0;
+    if (pickOne === 'healBlock') { u.healBlock = 0; if (u.addicted) u.addicted = false; }
     else u.mods = u.mods.filter(m => m !== pickOne);
     const removed = pickOne === 'healBlock' ? 'healBlock' : { stat: pickOne.stat, mult: pickOne.mult };
     ctx.events.push({ type: 'trait', unit: u.id, trait: 'transfer', removed, mods: u.mods.map(m => ({ ...m })), healBlock: u.healBlock });
@@ -223,8 +228,8 @@ export function resolveTurn(input, commands, rng) {
       continue;
     }
     if (!specialDone.has(id)) {
-      if (grouped(id)) {
-        // この側で最初の必殺技: 同じ側の必殺技を素早さ順にまとめて撃つ
+      if (grouped(id) && u.alive) {
+        // この側で最初の必殺技: 同じ側の必殺技を素早さ順にまとめて撃つ(先に倒れた仲間の番では撃たない。2026-12-26)
         for (const m of order.filter(x => grouped(x) && !specialDone.has(x) && getUnit(state, x).side === u.side)) {
           specialDone.add(m);
           runCmd(m, norm[m]);

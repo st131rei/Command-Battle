@@ -28,14 +28,16 @@ export function enterRage(ctx, owner) {
       count++;
     }
   }
-  ctx.events.push({ type: 'rage', unit: owner.id });
+  ctx.events.push({ type: 'rage', unit: owner.id, stats: { ...owner.stats }, hp: owner.hp, mp: owner.mp });
   if (count) ctx.events.push({ type: 'keepsake', owner: owner.id, count });
 }
 
 export function hitDog(ctx, actor, owner, power, opts = {}) {
   if (!dogAlive(owner)) return;
   const mult = (opts.mult ?? 1) * lateMultiplier(ctx.state.turn);
-  const { amount, crit } = calcDamage(actor, owner, power, ctx.rng, { ...opts, mult });
+  // アレンは状態異常を受けないので、まつむらにかかった強化・弱体・索敵は関係なく、もとの防御で受ける(2026-12-26)
+  const dog = { ...owner, mods: [], spots: undefined, rage: false };
+  const { amount, crit } = calcDamage(actor, dog, power, ctx.rng, { ...opts, mult });
   const hp = owner.dog.hp = Math.max(0, owner.dog.hp - amount);
   ctx.events.push({ type: 'dogDamage', actor: actor.id, owner: owner.id, amount, crit, hp });
   if (!hp) {
@@ -78,6 +80,7 @@ export function chaseAll(ctx, actor, targets) {
     if (!round.length) return;
     for (const [t, owner] of round) ctx.events.push({ type: 'chase', owner: owner.id, target: t.id });
     for (const [t, owner] of round) {
+      if (!dogAlive(owner) || !t.alive) continue;   // 途中でアレンが倒れたら(再配達など)残りは追撃しない(2026-12-26)
       const mult = BALANCE.dog.stayMult ** owner.stay * lateMultiplier(ctx.state.turn);
       const { amount, crit } = calcDamage(owner, t, BALANCE.dog.chasePower, ctx.rng, { mult });
       applyDamage(ctx, owner, t, amount, crit);
@@ -85,9 +88,9 @@ export function chaseAll(ctx, actor, targets) {
   }
 }
 
-// アレンの攻撃: まつむらの攻撃 × まての倍率。かばう・反撃は起きない
-export function dogStrike(ctx, owner, t, power) {
-  const mult = BALANCE.dog.stayMult ** owner.stay * lateMultiplier(ctx.state.turn);
+// アレンの攻撃: まつむらの攻撃 × まての倍率(アンカーの倍率 extra も乗る)。かばう・反撃は起きない
+export function dogStrike(ctx, owner, t, power, extra = 1) {
+  const mult = extra * BALANCE.dog.stayMult ** owner.stay * lateMultiplier(ctx.state.turn);
   const { amount, crit } = calcDamage(owner, t, power, ctx.rng, { mult });
   return { killed: applyDamage(ctx, owner, t, amount, crit), crit };
 }
