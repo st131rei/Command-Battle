@@ -29,7 +29,7 @@ export function skillSummary(sk) {
     case 'attack': s = `${t}・威力${sk.power}${sk.pierce ? '・防御無視' : ''}`; break;
     case 'dispel': s = '強化をランダムに1つ解除'; break;
     case 'stealBuffs': s = t + '・強化をすべて奪う'; break;
-    case 'revive': s = t + '・HP' + pct(sk.ratio) + 'で蘇生'; break;
+    case 'revive': s = t + '・HP' + pct(sk.ratio) + 'で蘇生' + (sk.fallback ? '/いなければ味方全体・攻撃・防御・速さ・集中×' + sk.fallback.mult : ''); break;
     case 'heal': s = `${t}・HP${pct(sk.ratio)}回復${sk.cure ? '・治療' : ''}${sk.soften ? '・毒やけど半減' : ''}`; break;
     case 'buff': s = `${t}・${sk.stat === 'gauge' ? 'ゲージ上昇' : STAT_LABEL[sk.stat]}×${sk.mult}`; break;
     case 'debuff': s = `${t}・${STAT_LABEL[sk.stat]}×${sk.mult}${sk.sure ? '' : `・${pct(clampChance(sk.chance))}`}`; break;
@@ -71,7 +71,8 @@ export function describeSkill(sk) {
     case 'attack': s = `${t}に威力${sk.power}の攻撃${sk.pierce ? '(防御を無視)' : ''}`; break;
     case 'dispel': s = t + 'の強化をランダムに1つ解除する'; break;
     case 'stealBuffs': s = t + 'の強化をすべて、倍率と残りターンを保って自分に移す'; break;
-    case 'revive': s = t + 'を最大HPの' + pct(sk.ratio) + 'で蘇生する'; break;
+    case 'revive': s = t + 'を最大HPの' + pct(sk.ratio) + 'で蘇生する'
+      + (sk.fallback ? `。戦闘不能の味方がいなければ、味方全体の攻撃・防御・速さ・集中×${sk.fallback.mult}(${sk.fallback.turns}ターン)` : ''); break;
     case 'heal': s = `${t}のHPを最大の${pct(sk.ratio)}回復${sk.cure ? 'し、継続ダメージを治す' : ''}${sk.soften ? 'し、毒・やけどの効果量を半減する(重ねがけ不可)' : ''}`; break;
     case 'buff': s = sk.name === '郵便バイク' ? `${sk.turns}ターン、自分の攻撃を${sk.mult}倍にする` : `${t}の${MOD_LABEL[sk.stat]}を${sk.mult}倍にする(${sk.turns}ターン)`; break;
     case 'debuff':

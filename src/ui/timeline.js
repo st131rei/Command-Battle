@@ -340,8 +340,9 @@ export function buildTimeline(events, state, mySide, speed = 1) {
 // まとめられる種類と、まとめたコマの後ろに回してよい種類
 const GROUPABLE = new Set(['damage', 'heal', 'cure', 'soften', 'mod', 'status', 'mark', 'spot']);
 const DEFERRABLE = new Set(['faint', 'gauge', 'trait', 'retarget']);
-const targetOf = e => (e.type === 'damage' ? e.target : e.unit);
-const sameKind = (a, b) => a.type === b.type && (a.type !== 'mod' || (a.stat === b.stat && (a.mult > 1) === (b.mult > 1)))
+// 強化・弱体は、同じ向きなら能力が違ってもまとめる(祝い済みな音の4つの強化を1コマに。2026-12-26 スピード感)。同じ人の同じ能力は2つ目から別のコマ
+const targetOf = e => (e.type === 'damage' ? e.target : e.type === 'mod' ? `${e.unit}:${e.stat}` : e.unit);
+const sameKind = (a, b) => a.type === b.type && (a.type !== 'mod' || (a.mult > 1) === (b.mult > 1))
   && (a.type !== 'status' || a.status === b.status) && (a.type !== 'damage' || a.actor === b.actor);
 // イベント列 → [イベント | { group: [イベント…] }]。同じ種類の効果が別々の対象に続いたらまとめる
 function groupEvents(events) {

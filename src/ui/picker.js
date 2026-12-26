@@ -19,7 +19,7 @@ export function createPicker(state, side, prev = null) {
   const valid = (u, pk, mp) => {
     if (!pk || !usable(state, u, pk.skill, mp)) return false;
     const skill = skillsOf(u)[pk.skill];
-    return !needsTarget(skill) || candidates(state, side, skill).includes(pk.target);
+    return !needsTarget(skill, state, side) || candidates(state, side, skill).includes(pk.target);
   };
   for (const id of order) {
     const u = getUnit(state, id);
@@ -86,7 +86,9 @@ export function skillOptions(state, p) {
   }));
 }
 
-const needsTarget = skill => skill.target === 'enemy' || skill.target === 'ally' || skill.target === 'allyDown';
+// 倒れた味方がいないときの代わりの効果がある技(祝い済みな音)は、そのとき対象を選ばない
+const needsTarget = (skill, state, side) => skill.target === 'enemy' || skill.target === 'ally'
+  || (skill.target === 'allyDown' && !(skill.fallback && !downAllies(state, side).length));
 const kindOf = skill => (skill.target === 'enemy' ? 'enemy' : 'ally');
 const candidates = (state, side, skill) => (skill.target === 'allyDown' ? downAllies(state, side) : aliveUnits(state, skill.target === 'enemy' ? enemySide(side) : side)).flatMap(u => canTargetDog(skill) && dogAlive(u) ? [u.id, dogId(u)] : [u.id]);
 
@@ -165,7 +167,7 @@ export function chooseSkill(state, p, index) {
   const opt = skillOptions(state, p)[index];
   if (!opt || !opt.enabled) return p;
   const skill = skillsOf(getUnit(state, id))[index];
-  if (!needsTarget(skill) && p.pendingSkill === index) return confirm(state, p, id, index, null);
+  if (!needsTarget(skill, state, p.side) && p.pendingSkill === index) return confirm(state, p, id, index, null);
   return { ...p, pendingSkill: index };
 }
 
@@ -174,7 +176,7 @@ const pendingTargetSkill = (state, p) => {
   const id = currentUnit(p);
   if (!id || p.pendingSkill === null) return null;
   const skill = skillsOf(getUnit(state, id))[p.pendingSkill];
-  return needsTarget(skill) ? skill : null;
+  return needsTarget(skill, state, p.side) ? skill : null;
 };
 
 export function targetOptions(state, p) {

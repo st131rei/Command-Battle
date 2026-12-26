@@ -43,7 +43,8 @@ function explicit(state, rng) {
     const kind = skillsOf(u)[skill].target;
     const pool = state.units.filter(t => (t.side === u.side) === kind.startsWith('ally')
       && t.alive === (kind !== 'allyDown'));
-    cmds[u.id] = { skill, target: kind === 'self' ? u.id : pick(rng, pool).id };
+    // 祝い済みな音は倒れた味方がいなくても撃てる(代わりの効果)。そのときは対象なし
+    cmds[u.id] = { skill, target: kind === 'self' ? u.id : pool.length ? pick(rng, pool).id : null };
   }
   return cmds;
 }

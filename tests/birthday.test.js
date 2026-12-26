@@ -55,13 +55,28 @@ test('ピクルスケーキで全員のHP15%とMP10が回復', () => {
   }
 });
 
-test('蘇生は戦闘不能の味方が必要。選んだ1人だけ復活し、そのターンは行動しない', () => {
+test('祝い済みな音: 倒れた味方がいなければ、対象を選ばずに味方全員の攻撃・防御・速さ・集中を2ターン1.2倍', () => {
+  const { state, u } = setup();
+  u.gauge = u.gaugeMax;
+  const p = createPicker(state, 'A');
+  assert.equal(canUseSkill(u, 3, state), true);
+  const done = chooseSkill(state, chooseSkill(state, p, 3), 3);
+  assert.deepEqual(done.picks.A0, { skill: 3, target: null });
+  const { events } = resolveTurn(state, { A0: done.picks.A0 }, rng);
+  assert.equal(events.filter(e => e.type === 'revive').length, 0);
+  const at = events.findIndex(e => e.type === 'action' && e.actor === 'A0');
+  const next = events.findIndex((e, i) => i > at && e.type === 'action');
+  const mods = events.slice(at + 1, next < 0 ? undefined : next);
+  for (const id of ['A0', 'A1', 'A2']) {
+    assert.deepEqual(mods.filter(e => e.type === 'mod' && e.unit === id).map(e => [e.stat, e.mult, e.turns]).sort(),
+      [['atk', 1.2, 2], ['def', 1.2, 2], ['foc', 1.2, 2], ['spd', 1.2, 2]]);
+  }
+});
+
+test('蘇生は戦闘不能の味方を選んで1人だけ復活し、そのターンは行動しない', () => {
   const { state, u, ally, other } = setup();
   assert.equal(u.gaugeMax, 150);
   const p = createPicker(state, 'A');
-  assert.equal(canUseSkill(u, 3, state), false);
-  assert.equal(skillOptions(state, p)[3].enabled, false);
-  assert.equal(normalizeCommands(state, { A0: { skill: 3 } }, rng).A0.skill, 0);
   for (const a of [ally, other]) Object.assign(a, { alive: false, hp: 0 });
   const pending = chooseSkill(state, p, 3);
   assert.deepEqual(targetOptions(state, pending), ['A1', 'A2']);
@@ -96,12 +111,15 @@ test('CPUは強化の有無と戦闘不能を確認し、効果のある相手�
     const { state, u, ally } = setup();
     u.mp = u.stats.mp;
     const pick = () => cpuCommands(state, 'A', rng, { smart }).A0;
+    assert.equal(pick().skill, 3);   // 倒れた味方がいなくても撃てる(味方全員の強化)
+    u.gauge = 0;
     assert.equal(pick().skill, 1);
     state.units[4].mods = [buff];
     assert.deepEqual(pick(), { skill: 2, target: 'B1' });
     u.mp = 0;
     assert.deepEqual(pick(), { skill: 0, target: 'B1' });
     ally.alive = false;
+    u.gauge = u.gaugeMax;
     assert.deepEqual(pick(), { skill: 3, target: 'A1' });
   }
 });

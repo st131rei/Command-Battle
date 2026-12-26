@@ -296,7 +296,9 @@ const LIMITED = [
     heal('ピクルスケーキ', 'allyAll', 0.15 / BALANCE.healScale, 25, {   // 2026-12-26: 10%・MP30 → 15%・MP25(勝率46%→55%)
       also: [mpGain('ピクルスケーキ', 'allyAll', 10)] }),
     { name: 'プレゼント', kind: 'stealBuffs', target: 'enemy', mp: 30 },
-    { name: '祝い済みな音', kind: 'revive', target: 'allyDown', ratio: 0.3, mp: 0 },
+    // 誰も倒れていなければ、味方全員の攻撃・防御・速さ・集中を2ターン1.2倍(2026-12-26 ユーザー指示)
+    { name: '祝い済みな音', kind: 'revive', target: 'allyDown', ratio: 0.3, mp: 0,
+      fallback: { ...buff('祝い済みな音', 'allyAll', 'atk', 1.2), also: ['def', 'spd', 'foc'].map(s => buff('祝い済みな音', 'allyAll', s, 1.2)) } },
   ])), voice: 'naoto' },
   // すがい SSR〈冬の選手権〉: キャプテン。味方に繋ぐ攻撃型
   limited('w1', '冬の選手権', 'support', char('sugai', 'すがい', 'SSR', b(520, 50, 140, 95, 125, 75), 110, 'tough', [

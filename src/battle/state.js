@@ -70,7 +70,7 @@ export function canUseSkill(unit, i, state) {
   if (skill && unit.ban?.skill === skill.name) return false;
   if (skill?.needsDog && !dogAlive(unit)) return false;
   if (skill?.kind === 'stay' && unit.stay >= BALANCE.dog.stayMax) return false;
-  if (skill?.target === 'allyDown' && (!state || !downAllies(state, unit.side).length)) return false;
+  if (skill?.target === 'allyDown' && !skill.fallback && (!state || !downAllies(state, unit.side).length)) return false;
   if (i === 0) return true;
   if (i === 3) return unit.gauge >= unit.gaugeMax;
   if (i === 1 || i === 2) return unit.mp >= skillsOf(unit)[i].mp;

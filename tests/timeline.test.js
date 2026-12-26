@@ -214,8 +214,12 @@ test('全体回復・全体強化も1コマにまとめる。種類が違う・�
   assert.equal(b[0].se, 'se-heal');
   assert.equal(b[1].line.text, '味方3人の攻撃力が上がった');
   assert.deepEqual(b[1].fx, ['A0', 'A1', 'A2'].map(unit => ({ type: 'aura', unit, dir: 'up' })));
-  b = buildTimeline([mod('A0'), mod('A0', 'def'), mod('A1', 'atk', 0.8), dmg('B0'), dmg('B0')], s, 'A');
+  // 同じ向きの強化は能力が違ってもまとめる(2026-12-26)。上がる・下がるは別、同じ人の同じ能力も別
+  b = buildTimeline([mod('A0'), mod('A0', 'def'), mod('A1', 'atk', 0.8), mod('A1', 'atk', 0.8), dmg('B0'), dmg('B0')], s, 'A');
   assert.equal(b.length, 5);
+  assert.match(b[0].line.text, /攻撃力・防御力が上がった$/);
+  b = buildTimeline(['atk', 'def', 'spd', 'foc'].flatMap(st => ['A0', 'A1', 'A2'].map(u => mod(u, st))), s, 'A');
+  assert.deepEqual(b.map(x => x.line.text), ['味方3人の攻撃力・防御力・素早さ・集中力が上がった']);
 });
 
 test('×1・×2 とも勝利の声だけ待つ', () => {

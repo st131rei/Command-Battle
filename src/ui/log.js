@@ -18,9 +18,10 @@ function judgeText(e, mySide) {
 
 // まとめたコマ(複数の対象への同じ効果)の1行。例: 「相手の3人に ダメージ」「味方3人の攻撃力が上がった」
 export function formatGroup(g, state, mySide) {
-  const e0 = g[0], ids = g.map(e => (e.type === 'damage' ? e.target : e.unit));
+  const e0 = g[0], ids = [...new Set(g.map(e => (e.type === 'damage' ? e.target : e.unit)))];
   const sides = new Set(ids.map(id => getUnit(state, id)?.side));
-  const who = sides.size > 1 ? `${ids.length}人` : sides.has(mySide) ? `味方${ids.length}人` : `相手の${ids.length}人`;
+  const one = getUnit(state, ids[0]);
+  const who = ids.length === 1 ? (one ? (one.side === mySide ? '' : '相手の') + one.name : '?') : sides.size > 1 ? `${ids.length}人` : sides.has(mySide) ? `味方${ids.length}人` : `相手の${ids.length}人`;
   const line = (text, kind) => ({ text, kind });
   switch (e0.type) {
     case 'damage': {
@@ -34,7 +35,8 @@ export function formatGroup(g, state, mySide) {
     case 'soften': return line(`${who}の毒・やけどの効果量が半減した`, 'good');
     case 'mod': {
       const up = e0.mult > 1;
-      return line(`${who}の${STAT_NAMES[e0.stat] || e0.stat}が${up ? '上がった' : '下がった'}`, up ? 'good' : 'bad');
+      const stats = [...new Set(g.map(e => STAT_NAMES[e.stat] || e.stat))].join('・');
+      return line(`${who}の${stats}が${up ? '上がった' : '下がった'}`, up ? 'good' : 'bad');
     }
     case 'status':
       if (e0.status === 'healBlock') return line(`${who}は回復できなくなった(${e0.turns}ターン)`, 'bad');

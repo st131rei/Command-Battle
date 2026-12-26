@@ -54,14 +54,16 @@ function act(ctx, id, cmd, opts = {}) {
   }
   const skillIndex = cmd.skill !== 3 && skillsOf(u)[cmd.skill].mp > u.mp ? 0 : cmd.skill;
   // 通常攻撃を選んだら、行動までに MP が戻っても通常攻撃のまま(2026-12-26)
-  const skill = opts.skill || (cmd.basic && skillIndex === 0 ? BASIC : skillsOf(u)[skillIndex]);
+  let skill = opts.skill || (cmd.basic && skillIndex === 0 ? BASIC : skillsOf(u)[skillIndex]);
   let target = skill.target === 'enemy' || skill.target === 'ally' || skill.target === 'allyDown' ? cmd.target : null;
   if (skill.target === 'enemy' && (!target || skillIndex !== cmd.skill)) {
     target = resolveTarget(state, u, skill, null, rng);
     if (!target) return;
   } else if (skill.target === 'allyDown') {
     target = resolveTarget(state, u, skill, target, rng);
-    if (!target) return;
+    // 倒れた味方がいなければ、代わりの効果(祝い済みな音: 味方全員の強化。2026-12-26)
+    if (!target && skill.fallback) skill = skill.fallback;
+    else if (!target) return;
   } else if (target) {
     const owner = dogOwner(state, target);
     const t = owner ?? getUnit(state, target);
