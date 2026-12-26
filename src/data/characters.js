@@ -233,7 +233,7 @@ const LIMITED = [
     { ...atk('フラッシュバン', 80, 'enemyAll', 15), spots: 1 },
     { name: 'BAN', kind: 'ban', target: 'enemy', mp: 20, spots: 2 },
     { ...atk('ヘッドショット', 100, 'enemy', 15), headshot: { per: 60 } },
-    { ...atk('制圧射撃', 120, 'enemyAll'), spots: 1, perSpot: true,
+    { ...atk('制圧射撃', 100, 'enemyAll'), spots: 1, perSpot: true,
       combo: { text: '制圧射撃で付ける発見が2個になる', also: [], patch: { spots: 2 } } },
   ])), spec: [
     { at: 'concept', h: '発見', p: [

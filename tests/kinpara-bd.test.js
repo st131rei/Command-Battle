@@ -53,7 +53,7 @@ test('制圧射撃は発見を付けてから倍率を計算', () => {
     const s = skillsOf(u)[3];
     applySkill(c, u, combo ? { ...s, ...s.combo.patch } : s);
     assert.equal(spotCount(t), n);
-    assert.equal(c.events.find(e => e.type === 'damage').amount, calcDamage(u, t, 120 * n, rng).amount);
+    assert.equal(c.events.find(e => e.type === 'damage').amount, calcDamage(u, t, 100 * n, rng).amount);
   }
 });
 
