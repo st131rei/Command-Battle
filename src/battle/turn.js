@@ -44,7 +44,7 @@ function act(ctx, id, cmd, opts = {}) {
   const { state, events, rng } = ctx;
   const u = getUnit(state, id);
   if (!u.alive) return;
-  if (u.ban && !cmd.basic && u.ban.skill === nativeSkills(u)[cmd.skill].name) {
+  if (u.ban && u.ban.skill === (cmd.basic ? '通常攻撃' : nativeSkills(u)[cmd.skill].name)) {
     events.push({ type: 'banned', unit: id, skill: u.ban.skill });
     return;
   }
@@ -75,7 +75,7 @@ function act(ctx, id, cmd, opts = {}) {
     u.gauge = 0;
     events.push({ type: 'gauge', unit: id, value: 0 });
   }
-  applySkill(ctx, u, skill, target, { ...opts, delay: cmd.delay, ult: skillIndex === 3 });
+  applySkill(ctx, u, skill, target, { ...opts, delay: cmd.delay, ban: cmd.ban, ult: skillIndex === 3 });
   if (skill.caffeine && u.alive) caffeine(ctx, u);
   // 特性「聖なる光」: 攻撃の技(必殺技を除く)のあと、確率で同じ技をもう1回(MP なし・行動ゲージなし)
   const attacks = skill.kind === 'attack' || (skill.kind === 'poison' && skill.power > 0);   // 威力のある毒の技も攻撃

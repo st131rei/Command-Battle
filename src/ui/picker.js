@@ -1,3 +1,4 @@
+import { defaultBan } from '../battle/spot.js';
 import { canTargetDog, dogAlive, dogId } from '../battle/dog.js';
 import { getUnit, downAllies, aliveUnits, enemySide, skillsOf, canUseSkill } from '../battle/state.js';
 import { smallActive } from '../battle/commands.js';
@@ -124,6 +125,20 @@ function confirm(state, p, id, skill, target) {
   if (!p.stage && needsSecond(state, id)) {   // スモール: 同じキャラの2回目へ
     return { ...p, picks, last, stage: 1, pendingSkill: pendingOf(state, p, picks, p.index, 1) };
   }
+  if (skillsOf(u)[skill].kind === 'ban') {
+    picks[id].ban = defaultBan(getUnit(state, target));
+    return { ...p, picks, last, pendingSkill: skill };
+  }
+  return advance(state, p, picks, last);
+}
+
+export function setBan(state, p, id, ban) {
+  const pk = p.picks[id];
+  if (id !== currentUnit(p) || pk?.ban == null || ![0, 1, 2].includes(ban)) return p;
+  return advance(state, p, { ...p.picks, [id]: { ...pk, ban } }, p.last);
+}
+
+function advance(state, p, picks, last) {
   const index = nextIndex(p.order, picks, p.index);
   return { ...p, picks, last, index, stage: 0, pendingSkill: pendingOf(state, p, picks, index, 0) };
 }

@@ -1,7 +1,7 @@
-import { spotCount } from './spot.js';
+import { defaultBan, spotCount } from './spot.js';
 import { canTargetDog, dogAlive, dogId } from './dog.js';
 import { BALANCE } from '../data/balance.js';
-import { downAllies, aliveUnits, enemySide, skillsOf, canUseSkill } from './state.js';
+import { getUnit, downAllies, aliveUnits, enemySide, skillsOf, canUseSkill } from './state.js';
 
 // CPU の技選び(CPU戦の相手・自動対戦)。
 // smart: 0〜1。キャラごとに、この確率で「考えて選ぶ」。外れたら今までどおり(必殺技が撃てれば撃ち、使える技と対象をランダム)
@@ -10,6 +10,7 @@ export function cpuCommands(state, side, rng, { smart = 0 } = {}) {
   for (const u of aliveUnits(state, side)) {
     cmds[u.id] = smart > 0 && rng() < smart ? thinkFor(state, u, rng) : randomFor(state, u, rng);
     const cmd = cmds[u.id];
+    if (skillsOf(u)[cmd.skill].kind === 'ban' && cmd.target) cmd.ban = defaultBan(getUnit(state, cmd.target));
     if (skillsOf(u)[cmd.skill].kind === 'parcel') cmd.delay = 1 + Math.floor(rng() * 3);
   }
   return cmds;
@@ -57,7 +58,7 @@ function thinkFor(state, u, rng) {
   const spotted = foes.reduce((a, b) => spotCount(a) >= spotCount(b) ? a : b, weakest);
   const threat = t => t.gauge / t.gaugeMax + Number(skillsOf(t).some(s => s.kind === 'heal')) - Number(!!t.ban);
   const target = sk => {
-    if (sk.headshot) return spotted?.id;
+    if (sk.spotBonus) return spotted?.id;
     if (sk.kind === 'ban') return [...foes].sort((a, b) => threat(b) - threat(a))[0]?.id;
     if (sk.target === 'allyDown') return downAllies(state, u.side)[0]?.id;
     const buffs = buffTargets(state, u, sk);
@@ -72,7 +73,7 @@ function thinkFor(state, u, rng) {
 
   const value = sk => {
     const n = sk.target === 'enemyAll' ? foes.length : sk.target === 'allyAll' ? allies.length : 1;
-    if (sk.headshot) return spotted && spotCount(spotted) >= 3 ? 300 : 45;
+    if (sk.spotBonus) return 120 + 25 * (spotted ? spotCount(spotted) : 0);
     if (sk.kind === 'ban') return foes.some(t => threat(t) >= 0.8) ? 190 : 100;
     if (sk.spots) return n >= 2 ? 150 : 35;
     switch (sk.kind) {

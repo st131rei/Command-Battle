@@ -1,3 +1,4 @@
+import { defaultBan } from './spot.js';
 import { canTargetDog, dogAlive, dogOwner } from './dog.js';
 import { getUnit, downAllies, aliveUnits, enemySide, skillsOf, canUseSkill } from './state.js';
 import { effectiveStat } from './damage.js';
@@ -35,6 +36,9 @@ export function normalizeCommands(state, commands, rng) {
     const n = { skill, target: resolveTarget(state, u, skillsOf(u)[skill], ok ? c.target : null, rng) };
     if (skill === 0 && skillsOf(u)[0].name === '通常攻撃') n.basic = true;
     if (skillsOf(u)[skill].kind === 'parcel') n.delay = [1, 2, 3].includes(c?.delay) ? c.delay : 2;
+    if (skillsOf(u)[skill].kind === 'ban' && n.target) {
+      n.ban = [0, 1, 2].includes(c?.ban) ? c.ban : defaultBan(getUnit(state, n.target));
+    }
     if (c?.anchor === true && u.trait2 === 'anchor') n.anchor = true;
     const second = smallSecond(state, u, skill, c?.second, rng);
     if (second) n.second = second;

@@ -15,7 +15,7 @@ function checkSkill(s, where, errs, nested = false) {
   if (!KINDS.includes(s.kind)) errs.push(`${where}: 未知の kind ${s.kind}`);
   if (!TARGETS.includes(s.target)) errs.push(`${where}: 未知の target ${s.target}`);
   if ((s.spots !== undefined || s.kind === 'ban' || s.perSpot) && !(Number.isInteger(s.spots) && s.spots > 0)) errs.push(where + ': spots が不正');
-  if (s.headshot !== undefined && !(isNum(s.headshot?.per) && s.headshot.per > 0)) errs.push(where + ': headshot が不正');
+  if (s.spotBonus !== undefined && !(isNum(s.spotBonus) && s.spotBonus > 0)) errs.push(where + ': spotBonus が不正');
   if (s.perSpot !== undefined && s.perSpot !== true) errs.push(where + ': perSpot が不正');
   if (!isNum(s.mp) || s.mp < 0) errs.push(`${where}: mp が不正`);
   if (s.kind === 'lottery') {

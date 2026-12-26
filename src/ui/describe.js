@@ -20,7 +20,7 @@ export function skillSummary(sk) {
   const t = TARGET_LABEL[sk.target] ?? '';
   let s;
   switch (sk.kind) {
-    case 'ban': s = t + '・技封印2ターン'; break;
+    case 'ban': s = t + '・選んだ技を2ターン封じる'; break;
     case 'stay': s = 'アレンの攻撃×' + BALANCE.dog.stayMult + '・3回まで'; break;
     case 'mpDrain': s = t + '・MP−' + sk.amount; break;
     case 'parcel': s = t + '・1〜3ターン後に攻撃'; break;
@@ -45,7 +45,7 @@ export function skillSummary(sk) {
   }
   if (sk.perSpot) s = t + '・索敵+' + sk.spots + '後、威力' + sk.power + '×索敵数';
   else if (sk.spots) s += '・索敵+' + sk.spots;
-  if (sk.headshot) s += '+索敵数×' + sk.headshot.per + '・索敵消費';
+  if (sk.spotBonus) s += '+索敵数×' + sk.spotBonus;
   if (sk.markFirst) s = 'マーキング・' + s;
   if (sk.mark) s += '・マーキング';
   if (sk.markOnCrit) s += '×' + sk.hits + '・会心でマーキング';
@@ -61,7 +61,7 @@ export function describeSkill(sk) {
   const t = TARGET_LABEL[sk.target] ?? '';
   let s;
   switch (sk.kind) {
-    case 'ban': s = t + 'の直近の技を2ターン封じる。必殺技は除き、未使用なら消費MPが最大の技を封じる'; break;
+    case 'ban': s = t + 'の技から選んだ技を2ターン封じる'; break;
     case 'stay': s = 'アレンの攻撃を' + BALANCE.dog.stayMult + '倍にする。3回まで重ねがけ可能。この効果はアレンが戦闘不能になるまで永続する。使った次のターンは取ってこい!に変わり、3回重ねると取ってこい!だけになる'; break;
     case 'mpDrain': s = t + 'のMPを必ず' + sk.amount + '減らす'; break;
     case 'parcel': s = t + 'に荷物を送る。' + Object.entries(sk.powers).map(([n, power]) => `${n}ターン後は威力${power}`).join('、'); break;
@@ -97,7 +97,7 @@ export function describeSkill(sk) {
   }
   if (sk.perSpot) s = t + 'に索敵を' + sk.spots + '個付けてから、威力' + sk.power + '×索敵の数で攻撃';
   else if (sk.spots) s += '。索敵を' + sk.spots + '個付ける';
-  if (sk.headshot) s += '。索敵1個につき威力+' + sk.headshot.per + '。命中後に索敵をすべて消す';
+  if (sk.spotBonus) s += '。索敵1個につき威力+' + sk.spotBonus;
   if (sk.markFirst) s = BALANCE.dog.markTurns + 'ターンのマーキングを付けてから、' + s;
   if (sk.mark) s += '。' + BALANCE.dog.markTurns + 'ターンのマーキングを付ける';
   if (sk.markOnCrit) s += 'を' + sk.hits + '回。会心のたびに' + sk.markOnCrit + 'ターンのマーキングを付ける';

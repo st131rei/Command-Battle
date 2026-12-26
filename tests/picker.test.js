@@ -473,3 +473,19 @@ test('時間指定便は宛先と一緒に届くターンを覚える', () => {
   kill(s, 'B0');
   assert.equal(createPicker(s, 'A', q).picks.A0, undefined);
 });
+
+import { setBan } from '../src/ui/picker.js';
+import { skillsOf } from '../src/battle/state.js';
+
+test('BANは対象を決めてから直近の技を初期選択し、変更できる', () => {
+  const s = battle([{ charId: 'kinpara-ssr-bd' }, {}]);
+  s.units[0].mp = 50;
+  const t = getUnit(s, 'B0');
+  t.lastSkill = skillsOf(t)[2].name;
+  const p = chooseTarget(s, chooseSkill(s, createPicker(s, 'A'), 1), t.id);
+  assert.equal(currentUnit(p), 'A0');
+  assert.equal(commandsOf(p).A0.ban, 2);
+  const q = setBan(s, p, 'A0', 0);
+  assert.equal(commandsOf(q).A0.ban, 0);
+  assert.equal(currentUnit(q), 'A1');
+});

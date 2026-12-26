@@ -14,7 +14,7 @@ import { newSave } from '../src/game/save.js';
 import { META_TEAMS } from '../src/data/meta-teams.js';
 import { createBattle } from '../src/battle/state.js';
 
-test('非番の自衛官は索敵4個の敵にヘッドショット', () => {
+test('非番の自衛官は索敵4個の敵を狙撃', () => {
   const team = ['kinpara-ssr-bd', 'ogata-ssr', 'sugai-ssr'].map(charId => ({ charId, stats: CHARACTERS[charId].base }));
   const state = createBattle(team, team);
   state.units[4].spots = Array.from({ length: 4 }, () => ({ turns: 3 }));

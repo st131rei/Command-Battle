@@ -9,7 +9,7 @@ import { BALANCE } from '../data/balance.js';
 import { skillSummary } from './describe.js';
 import { detailNodes, applyParcelBeat } from './battle-detail.js';
 import {
-  setDelay, parcelSkillOf, delayOf, createPicker, currentUnit, skillOptions, chooseSkill, targetOptions, suggestedTarget, tapUnit, toggleAnchor, toggleStage, isSecondStage, isComplete, commandsOf,
+  setBan, setDelay, parcelSkillOf, delayOf, createPicker, currentUnit, skillOptions, chooseSkill, targetOptions, suggestedTarget, tapUnit, toggleAnchor, toggleStage, isSecondStage, isComplete, commandsOf,
 } from './picker.js';
 import { createClock, createScope } from './fx/core.js';
 import { createFxCanvas } from './fx/canvas.js';
@@ -136,7 +136,13 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
         const pickEl = c.querySelector('.pick');
         if (!u.alive) pickEl.textContent = '戦闘不能';
         else if (pk) {
-          const one = x => { const sk = skillsOf(u)[x.skill]; return x.target ? `${sk.name} → ${unitName(x.target)}${x.delay ? ` ${x.delay}ターン後` : ''}` : sk.name; };
+          const one = x => {
+            const name = skillsOf(u)[x.skill].name;
+            if (!x.target) return name;
+            const target = name + ' → ' + unitName(x.target);
+            if (x.ban != null) return target + ' ' + skillsOf(getUnit(shown, x.target))[x.ban].name;
+            return x.delay ? target + ' ' + x.delay + 'ターン後' : target;
+          };
           pickEl.textContent = (picker.anchors?.[u.id] ? '[最後] ' : '') + one(pk) + (pk.second ? ` / ${one(pk.second)}` : '');
         } else pickEl.textContent = '未選択';
         pickEl.classList.toggle('empty', !pk);
@@ -221,9 +227,21 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     skills.hidden = phase !== 'pick' || !cur;
     const cu = cur ? getUnit(shown, cur) : null;
     const delay = cur ? delayOf(picker, cur) : 2;
-    delays.hidden = phase !== 'pick' || !cur || !parcelSkillOf(shown, picker, cur);
+    const pk = cur && picker.picks[cur];
+    const showBan = pk?.ban != null && pk.skill === picker.pendingSkill;
+    delays.classList.toggle('ban-options', showBan);
+    delays.hidden = phase !== 'pick' || !cur || (!showBan && !parcelSkillOf(shown, picker, cur));
     delays.replaceChildren();
-    if (!delays.hidden) {
+    if (!delays.hidden && showBan) {
+      skillsOf(getUnit(shown, pk.target)).slice(0, 3).forEach((skill, i) => {
+        const btn = el('button', i === pk.ban ? 'on' : '', skill.name);
+        btn.onclick = () => {
+          picker = setBan(shown, picker, cur, i);
+          draw();
+        };
+        delays.append(btn);
+      });
+    } else if (!delays.hidden) {
       delays.append('到着');
       for (const n of [1, 2, 3]) {
         const btn = el('button', n === delay ? 'on' : '', String(n));

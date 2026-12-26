@@ -11,7 +11,7 @@ test('索敵とBANの説明', () => {
     assert.match(describeSkill(sk), /索敵/);
   }
   assert.match(describeSkill(skills[1]), /2ターン/);
-  assert.match(describeSkill(skills[2]), /60/);
+  assert.match(describeSkill(skills[2]), /30/);
 });
 
 // characters.js と同じ形の技

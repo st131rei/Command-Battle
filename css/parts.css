@@ -370,3 +370,4 @@ button[aria-busy=true]::after {
 .unit .allen:enabled { outline: .3cqw solid #ffe279; background: #714215; min-height: 6.5cqh; }
 .unit .allen.fallen { filter: grayscale(1); color: #aaa; }
 .unit .allen i { display: block; height: .55cqw; background: #66efa1; transform-origin: left; }
+.post-delay.ban-options button { width: 16cqw; font-size: 1.45cqw; line-height: 1.15; overflow-wrap: anywhere; }

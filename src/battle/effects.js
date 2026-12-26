@@ -177,9 +177,8 @@ function skillDamage(ctx, actor, t, skill, hit) {
   }
   if (skill.markFirst) addMark(ctx, actor, t, BALANCE.dog.markTurns);   // 取ってこい!: 先にマーキング(2026-12-26)
   if (skill.perSpot) addSpots(ctx, t, skill.spots);
-  const power = skill.perSpot ? skill.power * spotCount(t) : skill.power + (skill.headshot?.per ?? 0) * spotCount(t);
+  const power = skill.perSpot ? skill.power * spotCount(t) : skill.power + (skill.spotBonus ?? 0) * spotCount(t);
   const { killed, crit } = dealDamage(ctx, actor, t, power, hit);
-  if (skill.headshot) clearSpots(ctx, t);
   if (skill.spots && !skill.perSpot) addSpots(ctx, t, skill.spots);
   if (killed || hit.isExtra || hit.isCounter || hit.isRepeat || hit.isChase) return;
   // かばわれたら、受けたキャラのマーキングで追撃(2026-12-26 ユーザー指示)
@@ -251,8 +250,8 @@ const EFFECTS = {
     }
     if (skill.power) maybeCounter(ctx, actor, t, skill, opts);
   },
-  ban(ctx, actor, t, skill) {
-    banSkill(ctx, actor, t);
+  ban(ctx, actor, t, skill, hit, opts) {
+    banSkill(ctx, actor, t, opts.ban);
     addSpots(ctx, t, skill.spots);
   },
   dispel(ctx, actor, t) {
