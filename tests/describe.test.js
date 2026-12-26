@@ -40,7 +40,7 @@ test('skillSummary', () => {
 test('describeSkill', () => {
   assert.equal(describeSkill(atk('x', 150)), '敵1体に威力150の攻撃');
   assert.equal(describeSkill(debuff('x', 'enemy', 'def', 0.7, 0.6)), '敵1体の防御を0.7倍にする(2ターン・基本確率60%)');
-  assert.equal(describeSkill({ name: 'x', kind: 'guard', target: 'self', mp: 10 }), 'このターン、他の味方への単体攻撃(毒などの技も)を代わりに受ける');
+  assert.equal(describeSkill({ name: 'x', kind: 'guard', target: 'self', mp: 10 }), 'このターン、他の味方とアレンへの単体攻撃(毒などの技も)を代わりに受ける');
   assert.equal(describeSkill({ name: 'x', kind: 'counter', target: 'self', mp: 10 }), 'このターン、単体攻撃を受けたら威力60で反撃');
   assert.equal(describeSkill(heal('x', 'allyAll', 0.5, 0, { cure: true, also: [buff('y', 'allyAll', 'def', 1.2)] })),
     '味方全体のHPを最大の50%回復し、継続ダメージを治す。味方全体の防御を1.2倍にする(2ターン)');

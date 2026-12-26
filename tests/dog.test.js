@@ -303,9 +303,9 @@ test('ミラーで互いのアレンを狙える。不正な指定と非攻撃�
   }
 });
 
-test('アレンはかばう・反撃・毒を無視し、自分への追加効果は残る', () => {
+test('アレンは反撃・毒を無視し、自分への追加効果は残る', () => {
   const { a, b, ctx, events } = setup([trainer, foe]);
-  ctx.state.units[2].guarding = b.countering = true;
+  b.countering = true;
   applySkill(ctx, a, { ...attack, kind: 'poison', sure: true, also: [
     { kind: 'buff', target: 'self', stat: 'atk', mult: 1.2, turns: 2 },
     { kind: 'healBlock', target: 'enemy', turns: 2 },
@@ -364,7 +364,7 @@ test('逆鱗に入るとHP・MP(最大と今)も1.5倍', () => {
   assert.ok(a.mp === Math.round(mp2 * 1.5));
 });
 
-test('死ぬ気でかばうは、アレンへの単体攻撃と全体攻撃もかばう(ふつうのかばうはかばわない)', () => {
+test('死ぬ気でかばうはアレンへの単体攻撃と全体攻撃、ふつうのかばうは単体攻撃をかばう', () => {
   const state = createBattle([trainer, mate], [foe]);
   const [a, g, b] = state.units;
   const ctx = { state, events: [], rng: () => 0.5 };
@@ -382,7 +382,11 @@ test('死ぬ気でかばうは、アレンへの単体攻撃と全体攻撃も�
   // ふつうのかばう
   endOfTurn(ctx);
   applySkill(ctx, g, { kind: 'guard', target: 'self' });
+  const hp3 = g.hp;
   applySkill(ctx, b, attack, `${a.id}:dog`);
+  assert.equal(a.dog.hp, a.dog.max);
+  assert.ok(g.hp < hp3);
+  applySkill(ctx, b, { ...attack, target: 'enemyAll' });
   assert.ok(a.dog.hp < a.dog.max);
 });
 

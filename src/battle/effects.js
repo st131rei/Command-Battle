@@ -334,9 +334,9 @@ const EFFECTS = {
   },
 };
 
-// 死ぬ気でかばうの構えの味方が、アレンへの攻撃を代わりに受ける(2026-12-26 ユーザー指示)。ふつうのかばうはかばわない
+// かばうの構えの味方が、アレンへの攻撃を代わりに受ける(2026-12-26 ユーザー指示)。全体攻撃は死ぬ気でかばうだけ
 function coverDog(ctx, actor, skill, owner, opts, announce) {
-  const guard = aliveUnits(ctx.state, owner.side).find(u => u.guarding && u.guardWide);
+  const guard = aliveUnits(ctx.state, owner.side).find(u => u.guarding && (skill.target === 'enemy' || u.guardWide));
   if (!guard || !actor.alive) return null;
   if (announce) ctx.events.push({ type: 'cover', guard: guard.id, for: dogId(owner) });
   EFFECTS[skill.kind](ctx, actor, guard, skill, { ...opts, covered: true, takeMult: guard.guardMult, pierce: skill.pierce }, opts);
