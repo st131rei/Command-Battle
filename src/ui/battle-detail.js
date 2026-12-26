@@ -9,7 +9,8 @@ import { describeSkill, comboText, traitInfo, statLines } from './describe.js';
 import { el } from './dom.js';
 
 // 「状態」の欄の行(継続ダメージ・強化と弱体・回復無効・マーキングなど)
-export function stateLines(u) {
+// state を渡すと、このキャラ宛ての荷物も出す(2026-12-27 ユーザー指示: 索敵・BAN・荷物も詳細で見られるように)
+export function stateLines(u, state = null) {
   const states = [];
   for (const d of u.dots || []) states.push(`${BALANCE.dots[d.kind]?.name ?? d.kind} あと${d.turns}ターン(ターンの終わりに ${d.dmg} ダメージ${d.kind === 'devour' ? '・かけた相手が回復' : ''})`);
   for (const m of u.mods || []) {
@@ -20,6 +21,13 @@ export function stateLines(u) {
   const timed = (u.marks || []).filter(m => !m.keep), kept = (u.marks || []).length - timed.length;
   if (timed.length) states.push(`マーキング ×${timed.length} あと${Math.max(...timed.map(m => m.turns))}ターン`);
   if (kept) states.push(`残り香 ×${kept}`);
+  if (u.spots?.length) states.push(`索敵 ×${u.spots.length} あと${Math.max(...u.spots.map(s => s.turns))}ターン`);
+  if (u.ban) states.push(`BAN「${u.ban.skill}」を使えない あと${u.ban.turns}ターン`);
+  if (u.alive) for (const p of (state?.parcels ?? []).filter(p => p.to === u.id)) {
+    const from = state.units.find(x => x.id === p.from)?.name ?? '';
+    const n = p.due - state.turn;
+    states.push(`${from}の荷物 ${n > 0 ? `あと${n}ターンで届く` : 'このターンに届く'}`);
+  }
   if (skillsOf(u).some(sk => sk.caffeine)) states.push(u.addicted && u.healBlock > 0 ? 'カフェイン中毒' : `カフェイン ${u.caffeine || 0}/${BALANCE.caffeineLimit}`);
   if (u.guarding) states.push('かばう構え(このターン)');
   if (u.countering) states.push('反撃の構え(このターン)');
@@ -58,8 +66,8 @@ export function applyParcelBeat(shown, beat) {
 }
 
 // 詳細の中身の札一式。flip はアレンのページとの切り替えボタン(アレンの持ち主だけ)
-export function detailNodes(u, { mySide, dogView = false, flip = null }) {
-  return u.dog && dogView ? allenNodes(u, mySide, flip) : unitNodes(u, mySide, flip);
+export function detailNodes(u, { mySide, dogView = false, flip = null, state = null }) {
+  return u.dog && dogView ? allenNodes(u, mySide, flip) : unitNodes(u, mySide, flip, state);
 }
 
 const bar = (label, cls, v, max) => {
@@ -77,7 +85,7 @@ function nameBox(u, mySide, name) {
   return nm;
 }
 
-function unitNodes(u, mySide, flip) {
+function unitNodes(u, mySide, flip, state) {
   const head = el('div', 'd-head'), who = el('div', 'd-who');
   const nm = nameBox(u, mySide, u.name);
   nm.append(el('small', null, `${u.rank}  Lv${u.level ?? 1}  戦闘力 ${powerOfStats(u.charId, u.stats, u.deep)}`));
@@ -107,7 +115,7 @@ function unitNodes(u, mySide, flip) {
   // 逆鱗モードに入る前は、逆鱗の技も見られるように出す(2026-12-25)
   const rageSkills = !u.rage && CHARACTERS[u.charId]?.rageSkills;
   const rage = rageSkills ? [sec('逆鱗モードの技', ...rageSkills.map(skillRow))] : [];
-  return [head, sec('ステータス', stats), sec('特性', ...rows(traits)), sec('技', ...skillsOf(u).map(skillRow)), ...rage, sec('状態', ...rows(stateLines(u)))];
+  return [head, sec('ステータス', stats), sec('特性', ...rows(traits)), sec('技', ...skillsOf(u).map(skillRow)), ...rage, sec('状態', ...rows(stateLines(u, state)))];
 }
 
 // アレンのページ: HP・追撃の強さ・状態

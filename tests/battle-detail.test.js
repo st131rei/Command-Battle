@@ -76,3 +76,17 @@ test('荷物の表示: 出すと増え、届くと消え、宛先が倒れると
   applyParcelBeat(shown, { patch: [{ unit: 'B1', set: { alive: false } }] });
   assert.deepEqual(shown.parcels, []);
 });
+
+test('詳細の状態: 索敵・BAN・このキャラ宛ての荷物も出す', () => {
+  const s = battle([{ charId: 'matsumura-ssr-dog' }]), u = first(s);
+  u.spots = [{ turns: 2 }, { turns: 4 }];
+  u.ban = { skill: 'まて', turns: 3 };
+  const state = { turn: 5, units: s.units, parcels: [{ from: s.units[3].id, to: u.id, due: 7 }, { from: s.units[3].id, to: u.id, due: 5 }, { from: s.units[3].id, to: 'X', due: 6 }] };
+  const name = s.units[3].name;
+  assert.deepEqual(stateLines(u, state), [
+    '索敵 ×2 あと4ターン',
+    'BAN「まて」を使えない あと3ターン',
+    `${name}の荷物 あと2ターンで届く`,
+    `${name}の荷物 このターンに届く`,
+  ]);
+});

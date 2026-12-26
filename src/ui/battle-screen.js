@@ -367,14 +367,15 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
     if (scroll.hidden) return;
     const u = getUnit(shown, id);
     // 変わったときだけ描き直す(スクロール中に絵がちらつかないように)
-    const key = JSON.stringify([dogView, u.hp, u.mp, u.gauge, u.alive, u.mods, u.dots, u.healBlock, u.guarding, u.countering, u.traitUsed, u.caffeine, u.addicted, u.marks, u.dog, u.stay, u.rage]);
+    const key = JSON.stringify([dogView, u.hp, u.mp, u.gauge, u.alive, u.mods, u.dots, u.healBlock, u.guarding, u.countering, u.traitUsed, u.caffeine, u.addicted, u.marks, u.dog, u.stay, u.rage, u.spots, u.ban,
+      u.alive && (shown.parcels ?? []).filter(p => p.to === u.id).map(p => p.due - shown.turn)]);
     if (key === detail.key) return;
     detail.key = key;
     // アレンの持ち主: ▶ でアレンのページに切り替える(2026-12-25 ユーザー指示)
     const flip = u.dog && el('button', 'd-flip', dogView ? '◀ ' + u.name : 'アレン ▶');
     if (flip) flip.addEventListener('click', e => { e.stopPropagation(); detail.dogView = !detail.dogView; fillDetail(); });
     const keep = scroll.scrollTop;
-    scroll.replaceChildren(...detailNodes(u, { mySide, dogView, flip }));
+    scroll.replaceChildren(...detailNodes(u, { mySide, dogView, flip, state: shown }));
     scroll.scrollTop = keep;
   }
 
