@@ -6,13 +6,14 @@ export function effectiveStat(unit, stat) {
   for (const m of unit.mods) if (m.stat === stat) { if (m.mult > 1) up *= m.mult; else down *= m.mult; }
   if (stat === 'atk') up = Math.min(up, BALANCE.atkBuffCap);   // 攻撃の強化は重ねても上限まで
   if (unit.rage) up *= BALANCE.dog.rageStat;   // 逆鱗モードは全ステータス1.5倍(HP・MPは逆鱗に入るときに掛ける)
+  if (stat === 'def') down *= BALANCE.spot.mult ** spotCount(unit);   // 発見: 1個につき防御×0.85
   return unit.stats[stat] * up * down;
 }
 
 // 乱数の消費順は「会心判定 → 乱数幅」の2回で固定
 export function calcDamage(attacker, defender, power, rng, opts = {}) {
   const atk = effectiveStat(attacker, 'atk');
-  const def = opts.pierce ? 0 : effectiveStat(defender, 'def') * BALANCE.spot.mult ** spotCount(defender);   // 防御無視(発勁)
+  const def = opts.pierce ? 0 : effectiveStat(defender, 'def');   // 防御無視(発勁)
   const raw = (power / 100) * atk * (100 / (100 + def)) * BALANCE.damageScale;
   const critRate = Math.min(BALANCE.critMax, effectiveStat(attacker, 'foc') * BALANCE.critPerFocus) + (attacker.deep?.crit || 0);   // 深層解放の会心率は上限の後に足す
   const crit = rng() < critRate;

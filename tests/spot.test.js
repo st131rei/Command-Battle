@@ -53,3 +53,9 @@ test('BANは最大MP、直近の技で上書きし2ターンで解除', () => {
   endOfTurn(c);
   assert.ok(canUseSkill(t, 1, c.state));
 });
+
+test('発見は画面に出す今の防御にも入る', async () => {
+  const { effectiveStat } = await import('../src/battle/damage.js');
+  const u = { stats: { def: 100 }, mods: [], spots: [{ turns: 5 }, { turns: 5 }] };
+  assert.equal(Math.round(effectiveStat(u, 'def') * 100), Math.round(100 * 0.85 ** 2 * 100));
+});
