@@ -233,7 +233,7 @@ const LIMITED = [
     { ...atk('閃光弾', 80, 'enemyAll', 15), spots: 1 },
     { name: 'BAN', kind: 'ban', target: 'enemy', mp: 20, spots: 2 },
     { ...atk('狙撃', 150, 'enemy', 15), spotBonus: 30 },
-    { ...atk('制圧射撃', 100, 'enemyAll'), spots: 1, perSpot: true,
+    { ...atk('制圧射撃', 80, 'enemyAll'), spots: 1, perSpot: true,
       combo: { text: '制圧射撃で付ける索敵が2個になる', also: [], patch: { spots: 2 } } },
   ])), spec: [
     { at: 'concept', h: '索敵', p: [
