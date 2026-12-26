@@ -180,19 +180,12 @@ function skillDamage(ctx, actor, t, skill, hit) {
     hit.mult = (hit.mult ?? 1) * BALANCE.dog.keepsakeMult ** n;
   }
   if (skill.markFirst) addMark(ctx, actor, t, BALANCE.dog.markTurns);   // 取ってこい!: 先にマーキング(2026-12-26)
-  // 全体技の索敵は、全員に当て終わってからまとめて付ける(2026-12-26 ユーザー指示: スピード感)。威力は付けたあとの数で計算する
-  const later = skill.spots ? hit.spotsLater : null;
-  const pending = later?.get(t) ?? 0;
-  if (skill.perSpot && !later) addSpots(ctx, t, skill.spots);
-  // 付ける前の今の索敵の数 + まだ付けていない分(制圧射撃は自分の分も)で、威力と防御を前と同じに計算する
-  const count = later ? Math.min(BALANCE.spot.max, spotCount(t) + pending + (skill.perSpot ? skill.spots : 0)) : spotCount(t);
-  const power = skill.perSpot ? skill.power * count : skill.power + (skill.spotBonus ?? 0) * spotCount(t);
-  const saved = t.spots;
-  if (later) t.spots = Array.from({ length: count }, () => ({ turns: BALANCE.spot.turns }));
+  // 全体技の索敵は、先に全員へまとめて付けてある(applySkill。2026-12-26 ユーザー指示: スピード感)
+  const given = hit.spotsFirst;
+  if (skill.perSpot && !given) addSpots(ctx, t, skill.spots);
+  const power = skill.perSpot ? skill.power * spotCount(t) : skill.power + (skill.spotBonus ?? 0) * spotCount(t);
   const { killed, crit } = dealDamage(ctx, actor, t, power, hit);
-  if (later) t.spots = saved;
-  if (later) later.set(t, pending + skill.spots);
-  else if (skill.spots && !skill.perSpot) addSpots(ctx, t, skill.spots);
+  if (skill.spots && !skill.perSpot && !given) addSpots(ctx, t, skill.spots);
   if (killed || hit.isExtra || hit.isCounter || hit.isRepeat || hit.isChase) return;
   // かばわれたら、受けたキャラのマーキングで追撃(2026-12-26 ユーザー指示)
   if (hit.chaseLater) hit.chaseLater.add(t);   // 必殺技・全体攻撃: 当て終わってからまとめて追撃
@@ -412,14 +405,24 @@ export function applySkill(ctx, actor, skill, targetId, opts = {}) {
   const wide = !opts.isExtra && skill.target === 'enemyAll' && ['attack', 'poison'].includes(skill.kind) && !!skill.power;
   const recipients = wide ? new Map() : null;
   if (recipients) opts = { ...opts, recipients };
-  const spotsLater = skill.spots && skill.target === 'enemyAll' && !opts.spotsLater ? new Map() : null;
-  if (spotsLater) opts = { ...opts, spotsLater };
+  // 全体技の索敵: 先に全員(かばわれるなら、かばうキャラ)へまとめて付けてから、まとめて攻撃する(2026-12-26 ユーザー指示: スピード感)
+  if (skill.spots && skill.target === 'enemyAll' && !opts.spotsFirst) {
+    const give = new Map();
+    for (let i = 0; i < (skill.hits ?? 1); i++) {
+      for (const t0 of targetsOf(ctx, actor, skill, targetId)) {
+        if (!t0.alive) continue;
+        const t = wideCover(ctx, skill, t0, false);
+        give.set(t, (give.get(t) ?? 0) + skill.spots);
+      }
+    }
+    for (const [t, n] of give) addSpots(ctx, t, n);
+    opts = { ...opts, spotsFirst: true };
+  }
   let hitId;
   // アレンの攻撃(ゴールデンタイム)は、途中でアレンが倒れたら残りを撃たない(2026-12-26)
   for (let i = 0; i < (skill.hits ?? 1) && actor.alive && (!skill.dogHit || dogAlive(actor)); i++) {
     hitId = applyHit(ctx, actor, skill, targetId, opts);
   }
-  for (const [t, n] of spotsLater ?? []) if (t.alive) addSpots(ctx, t, n);
   if (chaseLater?.list.length) chaseAll(ctx, actor, chaseLater.list);
   if (actor.alive && skill.selfCost) {
     const amount = Math.ceil(actor.stats.hp * skill.selfCost);

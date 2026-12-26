@@ -44,6 +44,7 @@ export function skillSummary(sk) {
     default: s = t;
   }
   if (sk.perSpot) s = t + '・索敵+' + sk.spots + '後、威力' + sk.power + '×索敵数';
+  else if (sk.spots && sk.kind === 'attack' && sk.target === 'enemyAll') s = t + '・索敵+' + sk.spots + '後、威力' + sk.power;
   else if (sk.spots) s += '・索敵+' + sk.spots;
   if (sk.spotBonus) s += '+索敵数×' + sk.spotBonus;
   if (sk.markFirst) s = 'マーキング・' + s;
@@ -96,6 +97,7 @@ export function describeSkill(sk) {
     default: s = t;
   }
   if (sk.perSpot) s = t + 'に索敵を' + sk.spots + '個付けてから、威力' + sk.power + '×索敵の数で攻撃';
+  else if (sk.spots && sk.kind === 'attack' && sk.target === 'enemyAll') s = t + 'に索敵を' + sk.spots + '個付けてから、威力' + sk.power + 'の攻撃';
   else if (sk.spots) s += '。索敵を' + sk.spots + '個付ける';
   if (sk.spotBonus) s += '。索敵1個につき威力+' + sk.spotBonus;
   if (sk.markFirst) s = BALANCE.dog.markTurns + 'ターンのマーキングを付けてから、' + s;

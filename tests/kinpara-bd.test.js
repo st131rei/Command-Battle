@@ -95,3 +95,12 @@ test('ゲストの下書きと確定でBANの0番を送れる', () => {
     assert.deepEqual(JSON.parse(JSON.stringify(m)).commands, commands);
   }
 });
+
+test('全体技の索敵は、先に全員へまとめて付けてから、まとめて攻撃する', () => {
+  for (const i of [0, 3]) {
+    const c = setup(), { u } = c;
+    applySkill(c, u, skillsOf(u)[i]);
+    const order = c.events.filter(e => e.type === 'spot' || e.type === 'damage').map(e => e.type);
+    assert.deepEqual(order, ['spot', 'spot', 'spot', 'damage', 'damage', 'damage'], skillsOf(u)[i].name);
+  }
+});
