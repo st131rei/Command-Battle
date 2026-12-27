@@ -26,5 +26,3 @@ export function byPower(save) {
     (CHARACTERS[b].rank === 'SSR') - (CHARACTERS[a].rank === 'SSR') || CHARACTERS[a].name.localeCompare(CHARACTERS[b].name, 'ja'));
 }
 
-// チームの合計どうしから、勝つ見込み(0〜1)
-export const winChance = (mine, theirs) => 1 / (1 + 10 ** ((theirs - mine) / 400));

@@ -28,7 +28,6 @@ test('負け: Lv は下がらない・石も増えない(2026-12-13 Lv を下げ
   const r = applyOutcome(s, { ids, winner: 'B', mySide: 'A', alive: 0 });
   assert.equal(r.save.stones, s.stones);
   assert.deepEqual(r.save.roster, s.roster);
-  assert.equal(r.levelDown, 0);
   assert.equal(outcomeText(r), '');
 });
 

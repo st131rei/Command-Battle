@@ -49,9 +49,5 @@ export function recordBattle(save, mode, result, { surrendered = false } = {}) {
 }
 
 export const resultOf = (winner, mySide) => (winner === mySide ? 'win' : winner === 'draw' || !winner ? 'draw' : 'lose');
-export function winRate(r) {
-  const n = r.win + r.lose + r.draw;
-  return n ? `${Math.round((r.win / n) * 1000) / 10}%` : '—';
-}
 // 結果画面に足す1行
 export const rankText = r => [r.gained ? `ランク経験値 +${r.gained}` : '', r.ups ? `プレイヤーランク ${r.rank} に上がった！ 星片 +${r.stones}` : ''].filter(Boolean).join('・');

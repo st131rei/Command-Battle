@@ -1,7 +1,7 @@
 export const FEEDBACK_KINDS = { bug: '不具合', idea: '要望', other: 'その他' };
 export const TEXT_MAX = 1000;
 export const COOLDOWN_MS = 30000;
-export const ERRORS_MAX = 5;
+const ERRORS_MAX = 5;
 
 export function buildFeedback({ kind, text, name = '', code = '', uid = '', version = '',
   screen = '', ua = '', errors = [], now }) {

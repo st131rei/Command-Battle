@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { RANK, rankOf, normalizeProfile, recordBattle, resultOf, winRate, rankText, MODES } from '../src/game/profile.js';
+import { RANK, rankOf, normalizeProfile, recordBattle, resultOf, rankText, MODES } from '../src/game/profile.js';
 import { newSave, normalize } from '../src/game/save.js';
 
 test('ランクは経験値で上がり、だんだん上がりにくい。最大50', () => {
@@ -38,9 +38,7 @@ test('古いセーブはランク1・記録なし・プロフィール空。お�
   assert.equal(normalize({ profile: { icon: 'nakata-ssr' } }).profile.icon, 'nakata-ssr');
 });
 
-test('勝率と勝ち負けの判定', () => {
-  assert.equal(winRate({ win: 1, lose: 2, draw: 0 }), '33.3%');
-  assert.equal(winRate({ win: 0, lose: 0, draw: 0 }), '—');
+test('勝ち負けの判定', () => {
   assert.equal(resultOf('A', 'A'), 'win');
   assert.equal(resultOf('B', 'A'), 'lose');
   assert.equal(resultOf('draw', 'A'), 'draw');

@@ -73,12 +73,12 @@ export function rerollTile(save, id, slot, rng) {
   if ((save.candy || 0) < cost) return save;
   return { ...setTile(save, id, slot, rollTile(rng, slot)), candy: save.candy - cost };
 }
-// まとめて引く: レアリティと種類が両方一致したら止まる。普通のマスは種類の指定を省略できる。
-// 飴が尽きる・max 回で止まる。{ save, tries, hit }
-export function matches(tile, slot, { ranks, kinds, stats = [] }) {
+// まとめて引くの止まる条件: レアリティと種類が両方一致。普通のマスは種類の指定を省略できる
+function matches(tile, slot, { ranks, kinds, stats = [] }) {
   if (!tile || !ranks.includes(tile.rank)) return false;
   return isSpecial(slot) ? kinds.includes(tile.kind) : !stats.length || stats.includes(tile.stat);
 }
+// まとめて引く: 条件に合ったら止まる。飴が尽きる・max 回で止まる。{ save, tries, hit }
 export function rerollUntil(save, id, slot, rng, cond) {
   let s = save, tries = 0;
   const max = Number.isInteger(cond.max) ? cond.max : 0;

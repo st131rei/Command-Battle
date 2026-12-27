@@ -8,6 +8,7 @@ import { normalizeTower } from './tower.js';
 import { normalizeEvents } from './event.js';
 import { normalizeLoginBonus } from './login-bonus.js';
 import { isObj, nat, natFloor } from '../data/is.js';
+import { STAT_KEYS } from './growth.js';
 
 // セーブデータ: 形・端末への保存・書き出し/読み込み(DOM に触れない)
 export const SAVE_KEY = 'cb-save2';   // 2026-12-13 仮キャラのデータを消すため cb-save から変更
@@ -20,10 +21,9 @@ export const newSave = () => ({ v: 1, stones: START_STONES, candy: 0, drops: 0, 
 
 const clampInt = (x, lo, hi, dflt) => (Number.isInteger(x) ? Math.min(hi, Math.max(lo, x)) : dflt);
 
-const POINT_KEYS = ['hp', 'mp', 'atk', 'def', 'spd', 'foc'];
 function normalizePoints(p) {
   const r = isObj(p) ? p : {};
-  return Object.fromEntries(POINT_KEYS.map(k => [k, nat(r[k])]));
+  return Object.fromEntries(STAT_KEYS.map(k => [k, nat(r[k])]));
 }
 export const newOwned = () => ({ awaken: 0, exp: 0, points: normalizePoints() });
 
@@ -48,7 +48,7 @@ function normalizeOwned(o) {
 // (新しい版のデータを古い版のページが読んで書き戻しても、育成やキャラが消えないように)
 // プレゼントBOXに積む品物(2026-12-25 レイドの順位の報酬など)。数は0以上の整数(小数は切り捨て)
 const ITEM_KEYS = ['stones', 'drops', 'someday', 'ssrTicket'];
-export const normalizeItems = raw => Object.fromEntries(ITEM_KEYS.map(k => [k, natFloor(isObj(raw) ? raw[k] : 0)]));
+const normalizeItems = raw => Object.fromEntries(ITEM_KEYS.map(k => [k, natFloor(isObj(raw) ? raw[k] : 0)]));
 // 同じ id が2つあれば先のほうだけ残す(二重に受け取れないように)
 const normalizeBoxGifts = raw => (Array.isArray(raw) ? raw : [])
   .filter(g => isObj(g) && typeof g.id === 'string' && g.id && typeof g.title === 'string')
