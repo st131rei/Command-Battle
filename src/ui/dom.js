@@ -44,3 +44,11 @@ export function blockEarlyClicks(doc, held, selector) {
     if (held() && e.target?.closest?.(selector)) { e.stopPropagation(); e.preventDefault(); }
   }, { capture: true });
 }
+
+// 手持ちが空のとき: 文と、ガチャへ進むボタン(goGacha が無ければ文だけ。2026-12-16 レビュー)
+export function noCharacters(goGacha, audio) {
+  const e = el('div', 'empty');
+  e.append(el('p', null, 'キャラがいません'));
+  if (goGacha) { const g = el('button', 'n-btn primary', 'ガチャへ'); g.onclick = () => { audio?.playSe('se-tap'); goGacha(); }; e.append(g); }
+  return e;
+}

@@ -3,18 +3,17 @@ import { DEEP } from '../data/deep.js';
 import { STAT_KEYS, STAT_NAMES, GROWTH, levelOf, statsOf } from '../game/growth.js';
 import { openPoints as openPointsPop, openLevel as openLevelPop, openAwaken as openAwakenPop, growMarks, stopHold } from './grow-pop.js';
 import { deepOf } from '../game/deep.js';
-import { portrait } from './portrait.js';
+import { portrait, unitOf } from './portrait.js';
 import { awakenStone, icon, skillIcon } from './icons.js';
 import { onLongPress, showCharDetail } from './char-detail.js';
 import { describeSkill, traitInfo, comboText } from './describe.js';
 import { openModal } from './modal.js';
 import { powerOf, byPower } from '../game/power.js';
 import { MAX_AWAKEN, stonesOf } from '../game/awaken.js';
-import { $, el } from './dom.js';
+import { $, el, noCharacters } from './dom.js';
 
 // キャラクター強化(2026-12-15 UI 段階②): キャラの一覧 → 詳細(左に絵・レア度・属性、右に Lv・覚醒・深層・ステータス・技と特性)。
 // Lv アップと覚醒はポップアップ
-const unitOf = id => ({ ...CHARACTERS[id], charId: id });
 
 export function openRoster({ getSave, setSave, audio, onDeep, start = null, goGacha = null }) {
   let current = start && getSave().roster[start] ? start : null;   // null = 一覧
@@ -28,13 +27,7 @@ export function openRoster({ getSave, setSave, audio, onDeep, start = null, goGa
     head.append(el('span', 'cs-count', `手持ち ${byPower(save).length}体`), el('span', 'cs-wallet', `聖晶 ${save.shards || 0}`));
     const grid = el('div', 'cs-grid');
     const ids = byPower(save);
-    if (!ids.length) {
-      // 空のとき: 文と、ガチャへ進むボタン(2026-12-16 レビュー)
-      const e = el('div', 'empty');
-      e.append(el('p', null, 'キャラがいません'));
-      if (goGacha) { const g = el('button', 'n-btn primary', 'ガチャへ'); g.onclick = () => { audio?.playSe('se-tap'); goGacha(); }; e.append(g); }
-      grid.append(e);
-    }
+    if (!ids.length) grid.append(noCharacters(goGacha, audio));
     for (const id of ids) {
       const c = CHARACTERS[id], own = save.roster[id];
       const b = el('button', `cs-card ${c.rank.toLowerCase()}`);
