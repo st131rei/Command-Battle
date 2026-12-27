@@ -86,7 +86,8 @@ export function startReveal({ box, results, plan, audio, makeCard, onAgain, onDo
     cleanup();
     faces.forEach(face => { face.inert = false; });
     box.replaceChildren(...faces);
-    $('gacha-again').onclick = onAgain;
+    // 押した click を重ね表示へ上げない(次の演出が足す受け手が同じ click を拾い、山札を飛ばして配ってしまうので)
+    $('gacha-again').onclick = e => { e.stopPropagation(); onAgain(); };
     onDone();
   }
   function skipAll() {
