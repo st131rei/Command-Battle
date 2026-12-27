@@ -22,6 +22,7 @@ export function enterRage(ctx, owner) {
   owner.mp = Math.round(owner.mp * k);
   let count = 0;
   for (const t of ctx.state.units) {
+    if (!t.alive) continue;   // 倒れた敵のマーキングは数えない(2026-12-27)
     for (const m of t.marks ?? []) {
       if (m.owner !== owner.id) continue;
       m.keep = true;

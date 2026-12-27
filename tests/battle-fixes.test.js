@@ -100,3 +100,13 @@ test('倒れたキャラの全体攻撃は、残りのアレンに当たらな�
   assert.deepEqual(ctx.events.filter(e => e.type === 'dogDamage'), []);
 });
 
+test('逆鱗モードに入るときの残り香は、生きている敵のマーキングだけ数える', () => {
+  const st = createBattle([f('matsumura-ssr-dog')], [f('p1-sr'), f('p1-sr')]);
+  const [m, b0, b1] = st.units;
+  b0.marks = [{ owner: m.id, turns: 3 }];
+  b1.marks = [{ owner: m.id, turns: 3 }, { owner: m.id, turns: 3 }];
+  b1.alive = false; b1.hp = 0;
+  const ctx = { state: st, events: [], rng: () => 0.5 };
+  dogFaint(ctx, m, false);
+  assert.deepEqual(ctx.events.filter(e => e.type === 'keepsake').map(e => e.count), [1]);
+});
