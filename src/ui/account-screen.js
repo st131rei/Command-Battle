@@ -167,6 +167,8 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
   }
 
   // ---- 同期 ----
+  // 「今遊んでいる端末」を見張る。ほかの端末で開かれたら止める
+  const watchMine = () => fb.watchSession(s => { if (live && s && s.device !== device) block(); });
   async function afterLogin(preview = false) {
     if (!info.any) { gate(); return; }
     if (!preview) connecting('データを読み込んでいます…');
@@ -237,7 +239,7 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
     if (changedSince) syncer.changed();
     if (entered && r.action === 'adopt') onAdopt();
     unwatch?.();
-    unwatch = await T(fb.watchSession(s => { if (live && s && s.device !== device) block(); }));
+    unwatch = await T(watchMine());
     return true;
   }
   // 一度もこのアカウントと同期していない端末に育成があり、サーバーにもデータがある: どちらで遊ぶか選んでもらう(黙って消さない。レビュー)
@@ -424,7 +426,7 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
     try {
       if ((await fb.currentUid()) !== rec?.uid || live) return;
       live = true; syncer.resume();
-      unwatch = await fb.watchSession(s => { if (live && s && s.device !== device) block(); });
+      unwatch = await watchMine();
       if (syncer.dirty()) syncer.flush().catch(() => {});
     } catch { /* 次に開いたとき */ }
   }
