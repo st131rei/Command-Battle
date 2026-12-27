@@ -61,3 +61,19 @@ test('CPU のなおと〈バースデーボーイ〉は、強化された敵が�
   assert.ok(counts[0] > 0, JSON.stringify(counts));
 });
 
+test('途中で MP が減って技1になっても、選んでいた敵を狙う', () => {
+  const hits = new Set();
+  for (let seed = 1; seed <= 40; seed++) {
+    const st = createBattle([f('sugai-ssr', { spd: 1, hp: 9999, mp: 20 }), f('p1-sr', { spd: 1 }), f('p1-sr', { spd: 1 })],
+      [f('matsumura-ssr-dog', { spd: 500, hp: 9999 }), f('p1-sr', { hp: 9999 }), f('p1-sr', { hp: 9999 })]);
+    st.units[0].mp = 10;
+    const cmds = { A0: { skill: 1, target: 'B1' }, A1: { skill: 1 }, A2: { skill: 1 }, B0: { skill: 2 }, B1: { skill: 1 }, B2: { skill: 1 } };
+    const { events } = resolveTurn(st, cmds, makeRng(seed));
+    const i = events.findIndex(e => e.type === 'action' && e.actor === 'A0');
+    assert.equal(events[i].skillIndex, 0);
+    const d = events.slice(i).find(e => (e.type === 'damage' || e.type === 'dogDamage') && e.actor === 'A0');
+    hits.add(d.target ?? d.owner + ':dog');
+  }
+  assert.deepEqual([...hits], ['B1']);
+});
+

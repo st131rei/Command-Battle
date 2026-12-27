@@ -57,7 +57,8 @@ function act(ctx, id, cmd, opts = {}) {
   let skill = opts.skill || (cmd.basic && skillIndex === 0 ? BASIC : skillsOf(u)[skillIndex]);
   let target = skill.target === 'enemy' || skill.target === 'ally' || skill.target === 'allyDown' ? cmd.target : null;
   if (skill.target === 'enemy' && (!target || skillIndex !== cmd.skill)) {
-    target = resolveTarget(state, u, skill, null, rng);
+    // MP が足りず技1になったら、生きている敵を狙っていればその敵(BAN と同じ。2026-12-27)、ほかはランダム
+    target = resolveTarget(state, u, skill, target, rng);
     if (!target) return;
   } else if (skill.target === 'allyDown') {
     target = resolveTarget(state, u, skill, target, rng);
