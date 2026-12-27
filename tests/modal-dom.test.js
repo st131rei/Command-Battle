@@ -54,3 +54,14 @@ test('押せない主のボタンは、最初から押せないまま開く(フ�
   assert.notEqual(doc.activeElement, m.buttons[0]);
   assert.equal(doc.activeElement, m.buttons[1]);
 });
+
+test('覚醒のポップアップ: 覚醒石が足りないときは「覚醒する」にフォーカスを当てない', async t => {
+  const doc = setup(t);
+  const { openAwaken } = await import('../src/ui/grow-pop.js');
+  const { loadSave, grantCharacter } = await import('../src/game/save.js');
+  const save = grantCharacter(loadSave(null), 'ogata-ssr');
+  openAwaken('ogata-ssr', { getSave: () => save, setSave: () => ({ ok: true }) });
+  const go = doc.body.querySelector('.n-modal-foot .primary');
+  assert.equal(go.disabled, true);
+  assert.notEqual(doc.activeElement, go);
+});
