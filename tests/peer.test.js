@@ -200,3 +200,28 @@ test('TURN の設定が読めたら、それを使う', async () => {
     assert.deepEqual(await iceConfig({ app: 'a', key: 'k' }, 20), { iceServers: [{ urls: 'turn:x' }] });
   } finally { globalThis.fetch = orig; }
 });
+
+test('見直し: 版違いで断った接続は少し後に切り、部屋は残して次の人を受け付ける', async () => {
+  const calls = setup();
+  const room = hostRoom({ ice: {}, onOpen: () => calls.open++, onClose: w => calls.close.push(w) });
+  const peer = FakePeer.all[0];
+  peer.emit('open');
+  const c = new FakeConn();
+  peer.emit('connection', c);
+  c.doOpen();
+  room.send({ t: 'error', reason: 'version' });
+  room.reject(20);
+  assert.equal(c.closed, false);   // 断りの知らせが届くまで待つ
+  await wait(60);
+  assert.equal(c.closed, true);
+  assert.equal(peer.destroyed, false);
+  assert.deepEqual(calls.close, []);
+  const c2 = new FakeConn();
+  peer.emit('connection', c2);
+  c2.doOpen();
+  assert.equal(c2.closed, false);
+  assert.equal(calls.open, 2);
+  room.close();
+  await wait(150);
+  assert.equal(peer.destroyed, true);
+});

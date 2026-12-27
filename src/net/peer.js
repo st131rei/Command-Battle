@@ -91,6 +91,8 @@ export function hostRoom({ ice, onCode, onOpen, onData, onClose }) {
     close: () => { closing = true; if (link?.isOpen()) link.close(); else fail('left'); },
     // 対戦が始まった。これより前に入ってきた人が抜けても部屋は残す(入り直しや本当の相手を待つ)
     started: () => { started = true; },
+    // 版違い・編成エラーを送ったあと: その接続だけ少し後に切り(知らせが届くように)、部屋は残す(読み込み直した相手が入り直せるように)
+    reject: (ms = 500) => { const l = link; setTimeout(() => { if (l && link === l && !started) l.end('rejected'); }, ms); },
   };
   const open = () => {
     const code = makeRoomCode();

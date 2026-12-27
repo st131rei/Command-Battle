@@ -6,6 +6,7 @@ import { createGuest, guestHello, onHost, guestCommands, guestDraft, guestReady,
 import { $ } from './dom.js';
 
 
+const HELLO_WAIT_MS = 15000;   // ゲスト: hello を送ってから対戦が始まるまで待つ長さ
 const MISMATCH = '相手とゲームの版が違います。両方ともページを読み込み直してください';
 const REASONS = {
   'peer-unavailable': '部屋が見つかりません。コードを確かめてください',
@@ -21,7 +22,7 @@ const REASONS = {
 // onCleanup で後片付け(申し込みの削除)、back で戻る画面を変える
 // helloExtra: ゲストが最初に送る hello に足すもの(フレンド対戦: 自分の uid)。ホストは受け取った hello を onMatchEnd の3つ目で渡す
 export function startOnline(mode, { onBattle, team, turn, audio, getSettings, onSettings, onMatchStart, onMatchEnd, initialCode = '', title = '', onCode = null, onCleanup = null, back, helloExtra = null, onMatchVoid = null }) {
-  let link = null, screen = null, loop = null, draftLoop = null;
+  let link = null, screen = null, loop = null, draftLoop = null, helloTimer = null;
   let ended = false, over = false;
   const stopLoops = () => { clearInterval(loop); clearInterval(draftLoop); };
 
@@ -49,7 +50,8 @@ export function startOnline(mode, { onBattle, team, turn, audio, getSettings, on
     ended = true;
     document.removeEventListener('visibilitychange', onHide);
     window.removeEventListener('pagehide', onHide);
-    stopLoops(); clearTimeout(surrenderTimer);   // 降参の返事を待つ間に離れても、後から負けを精算しない(次の対戦の印を消さないように)
+    stopLoops(); clearTimeout(helloTimer);
+    clearTimeout(surrenderTimer);   // 降参の返事を待つ間に離れても、後から負けを精算しない(次の対戦の印を消さないように)
     try { link?.close(); } catch { /* 無視 */ }
     screen?.destroy(); screen = null;
     $('notice').hidden = true;
@@ -153,6 +155,9 @@ export function startOnline(mode, { onBattle, team, turn, audio, getSettings, on
     const apply = r => {
       match = r.match;
       for (const m of r.out) link.send(m);
+      // 版違い・編成エラー: その相手だけ切って、部屋は残す(読み込み直した相手が入り直せるように)
+      const refused = r.out.find(m => m.t === 'error');
+      if (refused && !screen) { status(REASONS[refused.reason] || MISMATCH); link.reject?.(); }
       const start = r.out.find(m => m.t === 'start');
       if (start && !screen) {
         guestHello_ = lastHello;   // 受け付けた hello(はじかれた hello は使わない)
@@ -196,19 +201,29 @@ export function startOnline(mode, { onBattle, team, turn, audio, getSettings, on
     const go = () => {
       const code = normalizeCode($('join-code').value);
       if (!code) { status('部屋コードは4文字です'); return; }
+      let refused = null;   // ホストに断られた理由(切れたときの知らせに使う)
+      const refuse = reason => { refused = reason; notice(REASONS[reason] || '接続できませんでした'); link?.close(); };
       $('join-go').disabled = true;
       status('接続しています…');
       Promise.all([iceConfig(turn()), loadPeer()]).then(([ice]) => {
         if (ended) return;
         link = joinRoom(code, {
           ice,
-          onOpen: () => { status('接続しました。準備中…'); link.send({ ...guestHello(view), ...(helloExtra || {}) }); },
+          onOpen: () => {
+            if (ended) return;
+            status('接続しました。準備中…');
+            link.send({ ...guestHello(view), ...(helloExtra || {}) });
+            // 古い版のホストは新しい hello を読めず、何も返さないことがある。待ち続けずに版違いとして閉じる
+            clearTimeout(helloTimer);
+            helloTimer = setTimeout(() => { if (!ended && !screen) refuse('version'); }, HELLO_WAIT_MS);
+          },
           onData: msg => {
             if (ended || onSurrendered(msg)) return;   // やめた直後に届いたものは使わない
             const r = onHost(view, msg, Date.now());
             view = r.view;
             if (!r.show) return;
             if (r.show.type === 'start' && !screen) {
+              clearTimeout(helloTimer);
               mount(r.show.state, 'B', cmds => link.send(guestCommands(view, cmds)));
               loop = setInterval(() => screen?.setRemaining(guestRemaining(view, Date.now())), 250);
               draftLoop = setInterval(() => {
@@ -222,11 +237,16 @@ export function startOnline(mode, { onBattle, team, turn, audio, getSettings, on
               if (r.show.result.state.winner) matchOver(r.show.result.state, 'B');
               const played = view;   // この再生のターン番号で ready を送る(次の結果が届いた後に古い再生が終わっても、次のターンの分にしない)
               screen.showTurn(r.show.result, () => link.send(guestReady(played)));
-            } else if (r.show.type === 'error') {
-              notice(REASONS[r.show.reason] || '接続できませんでした');
+            } else if (r.show.type === 'error' && !screen) {
+              refuse(r.show.reason);   // つないだままだと、ホストの部屋が埋まったままになる
             }
           },
-          onClose: why => { $('join-go').disabled = false; onClose(why); },
+          onClose: why => {
+            clearTimeout(helloTimer);
+            if (ended) return;   // 前のロビーの接続が後から閉じても、今の画面のボタンを触らない
+            $('join-go').disabled = false;
+            onClose(refused || why);
+          },
         });
       }).catch(() => {
         if (ended) return;
