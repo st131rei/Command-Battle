@@ -14,7 +14,7 @@ import { activeTeam, activeSlot } from '../game/teams.js';
 import { $, el } from './dom.js';
 
 export function bindEntrances(ctx) {
-  const { nav, audio, canEdit, getSave, myTotal, justShown, deepReady, friendsReady } = ctx;
+  const { nav, audio, canEdit, getSave, myTotal, deepReady, friendsReady } = ctx;
   // ---- ホームのキャラとセリフ(2026-12-15 UI 大改善) ----
   // 開くたびにキャラを決め(プロフィールのアイコン → 無ければランダム)、絵を押すと次のセリフと声(声のファイルが無ければ文字だけ)
   let homeChar = null, homeLine = -1;
@@ -36,8 +36,8 @@ export function bindEntrances(ctx) {
   }
   $('home-stage').addEventListener('click', () => sayHome(true));
   $('home-stage').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sayHome(true); } });
-  // 押したら効果音を鳴らして f(画面を出した直後の押し間違いは無視)
-  const tapGo = (id, f) => $(id).addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); f(); });
+  // 押したら効果音を鳴らして f(画面を出した直後の押し間違いは main.js の blockEarlyClicks が捨てる)
+  const tapGo = (id, f) => $(id).addEventListener('click', () => { audio.playSe('se-tap'); f(); });
   tapGo('home-event', () => { nav.go('event'); });
   tapGo('btn-home-teams', () => { nav.go('teams'); });
 

@@ -18,7 +18,7 @@ import { setCostumeSource } from './ui/portrait.js';
 import { icon } from './ui/icons.js';
 import { closeModals } from './ui/modal.js';
 import { activeTeam, fightersOf } from './game/teams.js';
-import { $ } from './ui/dom.js';
+import { $, tapGuard, blockEarlyClicks } from './ui/dom.js';
 import { createHomePopups } from './ui/home-popups.js';
 import { createMatch } from './ui/match.js';
 import { bindEntrances } from './ui/entrances.js';
@@ -128,7 +128,7 @@ const ctx = {
   get deepReady() { return DEEP_READY; },
   get settings() { return settings; }, updateSettings,
   get liveTimer() { return match.liveTimer; }, get blocked() { return blockedNow; },
-  onTabScreen, justShown,
+  onTabScreen,
   goGacha: () => nav.tab('gacha'), goTeams: () => nav.go('teams'),
   needTeam: () => !activeTeam(save),
 };
@@ -183,16 +183,16 @@ function drawWallet() {
   $('topbar-stars').textContent = save.stones.toLocaleString('ja-JP');
   $('topbar-candy').textContent = save.candy.toLocaleString('ja-JP');
 }
-// 画面を出した時刻。出した直後の押し(2回押しの2回目)を、新しい画面のボタンが拾わないように
-let shownAt = 0;
-function justShown() { return Date.now() - shownAt < 350; }
+// 画面を出した直後の押し(2回押しの2回目)を、新しい画面のボタン・下のタブ・上の帯が拾わないように(どのボタンにも効く)
+const shown = tapGuard(350);
+blockEarlyClicks(document, shown.held, '.screen, #tabbar, #topbar');
 let hideScreen;
 function render({ id, title, tabbar: tabbed, show, homeBar, neon = true, invites = tabbed }, state) {
   closeModals();
   for (const o of document.querySelectorAll('.cd-overlay')) o.remove();   // ガチャ詳細・キャラ詳細の重ね表示も閉じる
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
 
-  shownAt = Date.now();
+  shown.hold();
   $('app').classList.toggle('tabbed', tabbed);
   $('app').classList.toggle('neon', neon);
   $('tabbar').hidden = !tabbed;
@@ -224,7 +224,7 @@ document.querySelector('#menu .m-pic-news:not(.m-pic-friends)').append(icon('new
 document.querySelector('#menu .m-pic-friends').append(icon('friends'));
 for (const b of $('tabbar').querySelectorAll('button')) {
   b.prepend(icon(b.dataset.icon));
-  b.addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); nav.tab(b.dataset.tab); });
+  b.addEventListener('click', () => { audio.playSe('se-tap'); nav.tab(b.dataset.tab); });
 }
 $('menu-btn').addEventListener('click', () => { audio.playSe('se-tap'); nav.go('menu'); });
 $('menu-close').addEventListener('click', nav.back);
