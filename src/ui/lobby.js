@@ -183,7 +183,7 @@ export function startOnline(mode, { onBattle, team, turn, audio, getSettings, on
           status(onCode ? '相手の返事を待っています…' : '相手を待っています…');
           onCode?.(code);
         },
-        onOpen: () => status('準備中…'),
+        onOpen: () => { if (!ended) status('準備中…'); },
         onData: msg => { if (msg?.t === 'hello' && !screen) lastHello = msg; if (!ended && !onSurrendered(msg)) apply(onGuest(match, msg, Date.now())); },
         onClose,
       });

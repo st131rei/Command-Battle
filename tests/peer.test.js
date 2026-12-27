@@ -141,3 +141,23 @@ test('見直し: 対戦が始まる前に入って抜けた人がいても、部
   peer.emit('connection', c2);
   assert.equal(c2.closed, false);
 });
+
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+test('見直し: 対戦が始まる前にホストがやめたら、つながっていても部屋(peer)を閉じる', async () => {
+  const calls = setup();
+  const room = hostRoom({ ice: {}, onOpen: () => calls.open++, onClose: w => calls.close.push(w) });
+  const peer = FakePeer.all[0];
+  peer.emit('open');
+  const c = new FakeConn();
+  peer.emit('connection', c);
+  c.doOpen();
+  room.close();
+  await wait(150);
+  assert.equal(c.closed, true);
+  assert.equal(peer.destroyed, true);
+  const c2 = new FakeConn();
+  peer.emit('connection', c2);
+  c2.doOpen();
+  assert.equal(calls.open, 1);   // 閉じた後に来た人は受け付けない
+});

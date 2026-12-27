@@ -76,12 +76,13 @@ function wire(conn, peer, { onOpen, onData, onClose, onAbort, keepRoom }) {
 
 // 部屋を作る。コードが使われていたら作り直す(最大5回)
 export function hostRoom({ ice, onCode, onOpen, onData, onClose }) {
-  let link = null, peer = null, tries = 0, done = false, ready = false, started = false;
+  let link = null, peer = null, tries = 0, done = false, ready = false, started = false, closing = false;
   const finish = why => { if (done) return; done = true; onClose?.(why); };
   const fail = why => { if (done) return; try { peer?.destroy(); } catch { /* 無視 */ } finish(why); };
   const api = {
     send: msg => link?.send(msg),
-    close: () => { if (link?.isOpen()) link.close(); else fail('left'); },
+    // やめる: 対戦の前でも部屋(peer)ごと閉じる(つながっている人がいても、部屋コードを残さない)
+    close: () => { closing = true; if (link?.isOpen()) link.close(); else fail('left'); },
     // 対戦が始まった。これより前に入ってきた人が抜けても部屋は残す(入り直しや本当の相手を待つ)
     started: () => { started = true; },
   };
@@ -92,13 +93,13 @@ export function hostRoom({ ice, onCode, onOpen, onData, onClose }) {
     ready = false;
     p.on('open', () => { if (p !== peer) return; ready = true; onCode?.(code); });
     p.on('connection', conn => {
-      if (p !== peer || done) return;
+      if (p !== peer || done || closing) { try { conn.close(); } catch { /* 無視 */ } return; }
       if (link?.isOpen()) { try { conn.close(); } catch { /* 無視 */ } return; }   // 対戦中の2人目は断る
       if (link) link.end('replaced');   // 開きかけの古い接続は捨てて、新しい方を使う
       const mine = wire(conn, p, {
         onOpen, onData, onClose: finish,
         onAbort: () => { if (link === mine) link = null; },   // 部屋は残し、入り直しを待つ
-        keepRoom: () => !started,
+        keepRoom: () => !started && !closing,
       });
       link = mine;
     });
