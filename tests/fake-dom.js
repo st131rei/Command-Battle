@@ -1,6 +1,6 @@
 // テスト用の小さな DOM(画面の部品の動きを Node で確かめるため)。本物の DOM のうち、使うところだけ
 // - 受け手は、イベントがその要素に届いた時点のものを呼ぶ(届く前に祖先へ足した受け手も、同じイベントで呼ばれる。本物と同じ)
-// - セレクタは「タグ・#id・.class・:not(.class)」の組み合わせと、空白で区切った子孫だけ
+// - セレクタは「タグ・#id・.class・:not(.class)・:enabled」の組み合わせと、空白で区切った子孫だけ
 
 class ClassList {
   constructor(node) { this.node = node; this.set = new Set(); }
@@ -11,13 +11,14 @@ class ClassList {
 }
 
 function parseCompound(s) {
-  const out = { tag: null, id: null, cls: [], not: [] };
-  const re = /:not\(\.([\w-]+)\)|#([\w-]+)|\.([\w-]+)|^([\w-]+)/g;
+  const out = { tag: null, id: null, cls: [], not: [], enabled: false };
+  const re = /(:enabled)|:not\(\.([\w-]+)\)|#([\w-]+)|\.([\w-]+)|^([\w-]+)/g;
   for (const m of s.matchAll(re)) {
-    if (m[1]) out.not.push(m[1]);
-    else if (m[2]) out.id = m[2];
-    else if (m[3]) out.cls.push(m[3]);
-    else if (m[4]) out.tag = m[4].toUpperCase();
+    if (m[1]) out.enabled = true;
+    else if (m[2]) out.not.push(m[2]);
+    else if (m[3]) out.id = m[3];
+    else if (m[4]) out.cls.push(m[4]);
+    else if (m[5]) out.tag = m[5].toUpperCase();
   }
   return out;
 }
@@ -25,6 +26,7 @@ function matchCompound(node, c) {
   if (!(node instanceof FakeElement)) return false;
   if (c.tag && node.tagName !== c.tag) return false;
   if (c.id && node.id !== c.id) return false;
+  if (c.enabled && node.disabled) return false;
   return c.cls.every(x => node.classList.contains(x)) && c.not.every(x => !node.classList.contains(x));
 }
 function matches(node, selector) {

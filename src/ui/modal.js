@@ -4,8 +4,10 @@ import { icon } from './icons.js';
 // 共通のポップアップ(2026-12-15 UI 大改善): 上に題名の帯と ×、中身、下に横並びのボタン
 // actions: [{ label, primary, onClick, disabled }]。onClick が false を返したら閉じない
 // × ・背景・Esc で閉じると onClose
-// 開いているポップアップ。画面が変わったら closeModals() で全部閉じる(部屋の画面などの上に残らないように)
+// 開いているポップアップ(開いた順。最後がいちばん上)。画面が変わったら closeModals() で全部閉じる(部屋の画面などの上に残らないように)
 const open = new Set();
+// 開いた直後の背景と × の押しは無視する(ポップアップを出したタップの2回目で、すぐ閉じてしまわないように)
+export const OPEN_GUARD_MS = 400;
 let seq = 0;
 const idleListeners = new Set();
 export function onModalsClosed(fn) { idleListeners.add(fn); }
@@ -83,7 +85,10 @@ export function openModal({ title, body, actions = [], onClose = null, confirmat
     document.removeEventListener('keydown', onKey);
   };
   const cancel = () => { if (closed) return; close(); onClose?.(); };
+  const openedAt = Date.now();
+  const tapCancel = () => { if (Date.now() - openedAt >= OPEN_GUARD_MS) cancel(); };
   const onKey = e => {
+    if ([...open].at(-1) !== handle) return;   // 重なっているときは、いちばん上のポップアップだけが受ける
     if (e.key === 'Escape') cancel();
     // Tab の移動はポップアップの中だけで回す
     if (e.key === 'Tab') {
@@ -110,13 +115,13 @@ export function openModal({ title, body, actions = [], onClose = null, confirmat
   foot.append(...footOrder(actions).map(i => buttons[i]));
   if (!actions.length) foot.hidden = true;
 
-  x.addEventListener('click', cancel);
-  root.addEventListener('click', e => { if (e.target === root) cancel(); });
+  x.addEventListener('click', tapCancel);
+  root.addEventListener('click', e => { if (e.target === root) tapCancel(); });
   document.addEventListener('keydown', onKey);
   box.append(head, main, foot);
   root.append(box);
   document.body.append(root);
-  const handle = { close, buttons };   // buttons: 下のボタン(actions の順)。中身に合わせて押せる・押せないを変えるときに使う
+  const handle = { close, cancel, buttons };   // buttons: 下のボタン(actions の順)。中身に合わせて押せる・押せないを変えるときに使う
   open.add(handle);
   (foot.querySelector('.primary:enabled') || buttons[backIndex] || x).focus();
   return handle;
