@@ -5,11 +5,13 @@ import { evSave, putEv, medalsFor } from './event.js';
 // みんなで倒すレイドボス(2026-12-25)の計算。DOM・通信に触れない
 // 設計: docs/superpowers/specs/2026-12-25-dog-raid-design.md
 
-// 全員の合計ダメージ total から、今のボスの Lv・その Lv の最大 HP・残り HP。Lv で伸びるのは HP だけ
+// その Lv のボスの最大 HP。Lv で伸びるのは HP だけ
+const raidFullHp = (ev, lv) => Math.round(ev.raid.hp * ev.raid.grow ** (lv - 1));
+// 全員の合計ダメージ total から、今のボスの Lv・その Lv の最大 HP・残り HP
 export function raidBoss(ev, total) {
   let rest = Math.max(0, Math.floor(total) || 0), lv = 1;
   for (;;) {
-    const full = Math.round(ev.raid.hp * ev.raid.grow ** (lv - 1));
+    const full = raidFullHp(ev, lv);
     if (rest < full) return { lv, full, left: full - rest };
     rest -= full;
     lv++;
@@ -18,7 +20,7 @@ export function raidBoss(ev, total) {
 
 // 挑戦の相手: [ボス(Lv の HP、始まりは残り HP), 子分2匹]。子分は ev.minions から重ならないように選ぶ
 export function raidFoes(ev, lv, left, rng) {
-  const full = Math.round(ev.raid.hp * ev.raid.grow ** (lv - 1));
+  const full = raidFullHp(ev, lv);
   const boss = { charId: ev.boss, stats: { ...CHARACTERS[ev.boss].base, hp: full }, level: lv, hp: Math.max(1, Math.min(full, left)) };
   const pool = [...ev.minions], picked = [];
   for (let i = 0; i < 2 && pool.length; i++) picked.push(pool.splice(Math.min(pool.length - 1, Math.floor(rng() * pool.length)), 1)[0]);
@@ -79,11 +81,13 @@ export function rankRows(top, myUid) {
 }
 
 // 順位の報酬をプレゼントBOXに積む(順位が決まったあと1回だけ)。rank 0(参加なし)は受け取った印だけ
+// ただし rank 0 でも、まだサーバーへ送れていない自分のダメージがあれば印を付けない(参加したのに報酬なしで閉じないように)
 export function rankGift(save, ev, rank, now) {
   const st = evSave(save, ev);
   if (now < rankFinalAt(ev) || st.rankClaimed) return save;
-  const s = putEv(save, ev, { ...st, rankClaimed: true });
   const items = rankReward(ev, rank);
+  if (!items && (st.pendingDamage > 0 || st.inflight)) return save;
+  const s = putEv(save, ev, { ...st, rankClaimed: true });
   if (!items) return s;
   const gift = { id: `rank-${ev.id}`, title: `ランキングの報酬(${rank}位)`, items };
   return { ...s, boxGifts: [...(s.boxGifts ?? []).filter(g => g.id !== gift.id), gift] };

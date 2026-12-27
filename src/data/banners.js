@@ -1,5 +1,8 @@
 import { jst } from './events.js';
 
+// ピックアップガチャ(3日ごとに入れ替わる)の順番。恒常の SSR を足したら後ろに足す(途中に入れると今のピックアップがずれる)
+export const PICKUP_ORDER = ['nakata-ssr', 'ogata-ssr', 'yamaguchi-ssr', 'usukura-ssr', 'kinpara-ssr', 'naoto-ssr', 'sugai-ssr', 'kazuma-ssr', 'matsumura-ssr'];
+
 export const SPECIAL_BANNERS = [{
   id: 'bd-kinpara', name: 'きんぱら誕生日ガチャ', pickup: 'kinpara-ssr-bd',
   start: jst(2026, 12, 26), end: jst(2026, 12, 30),

@@ -1,5 +1,5 @@
-import { DEEP, RANKS } from '../data/deep.js';
-import { normalizeDeep, isSpecial } from './deep.js';
+import { DEEP } from '../data/deep.js';
+import { normalizeDeep, isOldTile } from './deep.js';
 import { CHARACTERS } from '../data/characters.js';
 import { stonesSpent } from './awaken.js';
 import { normalizeProfile } from './profile.js';
@@ -7,7 +7,8 @@ import { normalizeCosmetics } from './shop.js';
 import { normalizeTower } from './tower.js';
 import { normalizeEvents } from './event.js';
 import { normalizeLoginBonus } from './login-bonus.js';
-import { isObj } from '../data/is.js';
+import { isObj, nat, natFloor } from '../data/is.js';
+import { STAT_KEYS } from './growth.js';
 
 // セーブデータ: 形・端末への保存・書き出し/読み込み(DOM に触れない)
 export const SAVE_KEY = 'cb-save2';   // 2026-12-13 仮キャラのデータを消すため cb-save から変更
@@ -18,13 +19,11 @@ const PREFIX = 'CB1:';
 
 export const newSave = () => ({ v: 1, stones: START_STONES, candy: 0, drops: 0, roster: {}, teams: [], mpRefunded: true, awakenStones: {}, shards: 0, awakenRefunded: true, ...normalizeProfile({}) });
 
-const intIn = (x, lo, hi, dflt) => (Number.isInteger(x) && x >= lo && x <= hi ? x : dflt);
 const clampInt = (x, lo, hi, dflt) => (Number.isInteger(x) ? Math.min(hi, Math.max(lo, x)) : dflt);
 
-const POINT_KEYS = ['hp', 'mp', 'atk', 'def', 'spd', 'foc'];
 function normalizePoints(p) {
   const r = isObj(p) ? p : {};
-  return Object.fromEntries(POINT_KEYS.map(k => [k, intIn(r[k], 0, Number.MAX_SAFE_INTEGER, 0)]));
+  return Object.fromEntries(STAT_KEYS.map(k => [k, nat(r[k])]));
 }
 export const newOwned = () => ({ awaken: 0, exp: 0, points: normalizePoints() });
 
@@ -39,22 +38,24 @@ function normalizeOwned(o) {
   return {
     ...r,   // 新しい版で足された項目は残す
     awaken: clampInt(r.awaken, 0, 5, 0),
-    exp: intIn(r.exp, 0, Number.MAX_SAFE_INTEGER, 0),
+    exp: nat(r.exp),
     points: normalizePoints(r.points),
     ...(d ? { deep: d } : {}),
   };
 }
 
-// 欠けた項目・おかしな値を初期値で埋める。知らない項目やキャラは消さない
-// (新しい版のデータを古い版のページが読んで書き戻しても、育成やキャラが消えないように)
-// プレゼントBOXに積む品物(2026-12-25 レイドの順位の報酬など)。数は0以上の整数
+// プレゼントBOXに積む品物(2026-12-25 レイドの順位の報酬など)。数は0以上の整数(小数は切り捨て)
 const ITEM_KEYS = ['stones', 'drops', 'someday', 'ssrTicket'];
-export const normalizeItems = raw => Object.fromEntries(ITEM_KEYS.map(k => [k, intIn(isObj(raw) ? raw[k] : 0, 0, Number.MAX_SAFE_INTEGER, 0)]));
+const normalizeItems = raw => Object.fromEntries(ITEM_KEYS.map(k => [k, natFloor(isObj(raw) ? raw[k] : 0)]));
+// 同じ id が2つあれば先のほうだけ残す(二重に受け取れないように)
 const normalizeBoxGifts = raw => (Array.isArray(raw) ? raw : [])
   .filter(g => isObj(g) && typeof g.id === 'string' && g.id && typeof g.title === 'string')
+  .filter((g, i, all) => all.findIndex(x => x.id === g.id) === i)
   .map(g => ({ id: g.id, title: g.title.slice(0, 40), items: normalizeItems(g.items) }));
 const uniqueIds = ids => [...new Set(Array.isArray(ids) ? ids.filter(id => typeof id === 'string') : [])];
 
+// 欠けた項目・おかしな値を初期値で埋める。知らない項目やキャラは消さない
+// (新しい版のデータを古い版のページが読んで書き戻しても、育成やキャラが消えないように)
 export function normalize(raw) {
   if (!isObj(raw)) return null;
   const roster = {};
@@ -62,13 +63,9 @@ export function normalize(raw) {
   if (isObj(raw.roster)) {
     for (const [id, o] of Object.entries(raw.roster)) {
       if (id === '__proto__' || CHARACTERS[id]?.hidden) continue;   // 仮キャラは消す
-      // 旧形式の普通のマスは normalizeOwned で消える前に解放費を返す。
+      // 旧形式の普通のマス({ rank } だけ)は normalizeOwned で消える前に解放費を返す
       if (Array.isArray(o?.deep)) {
-        o.deep.slice(0, DEEP.slots).forEach((tile, i) => {
-          if (!isSpecial(i) && RANKS.includes(tile?.rank) && !DEEP.STATS.includes(tile.stat)) {
-            refund += DEEP.cost.normal.unlock;
-          }
-        });
+        o.deep.slice(0, DEEP.slots).forEach((tile, i) => { if (isOldTile(tile, i)) refund += DEEP.cost.normal.unlock; });
       }
       roster[id] = normalizeOwned(o);
     }
@@ -87,10 +84,10 @@ export function normalize(raw) {
   return {
     ...raw,
     v: Number.isInteger(raw.v) && raw.v > SAVE_VERSION ? raw.v : SAVE_VERSION,
-    // 石が壊れていたら 0(最初の 1000 個をもう一度もらえないように)。項目が無い新しいデータだけ最初の石
-    stones: 'stones' in raw ? intIn(raw.stones, 0, Number.MAX_SAFE_INTEGER, 0) : START_STONES,
-    candy: intIn(raw.candy, 0, Number.MAX_SAFE_INTEGER, 0),
-    drops: Math.min(Number.MAX_SAFE_INTEGER, intIn(raw.drops, 0, Number.MAX_SAFE_INTEGER, 0) + refund),   // 深層の雫(2026-12-15)
+    // 石が壊れていたら 0(最初の 1000 個をもう一度もらえないように)、小数は切り捨て。項目が無い新しいデータだけ最初の石
+    stones: 'stones' in raw ? natFloor(raw.stones) : START_STONES,
+    candy: natFloor(raw.candy),
+    drops: Math.min(Number.MAX_SAFE_INTEGER, natFloor(raw.drops) + refund),   // 深層の雫(2026-12-15)
     roster,
     teams: Array.isArray(raw.teams) ? raw.teams : [],
     mpRefunded: true,
@@ -99,8 +96,8 @@ export function normalize(raw) {
     ...('giftsSeen' in raw ? { giftsSeen: uniqueIds(raw.giftsSeen) } : {}),
     ...('boxGifts' in raw ? { boxGifts: normalizeBoxGifts(raw.boxGifts) } : {}),
     // チケット(2026-12-25): someday = いつかのチケット、ssr = SSR確定交換チケット
-    ...('tickets' in raw ? { tickets: { someday: intIn(raw.tickets?.someday, 0, Number.MAX_SAFE_INTEGER, 0), ssr: intIn(raw.tickets?.ssr, 0, Number.MAX_SAFE_INTEGER, 0) } } : {}),
-    shards: intIn(raw.shards, 0, Number.MAX_SAFE_INTEGER, 0),
+    ...('tickets' in raw ? { tickets: { someday: natFloor(raw.tickets?.someday), ssr: natFloor(raw.tickets?.ssr) } } : {}),
+    shards: natFloor(raw.shards),
     awakenRefunded: true,
     ...normalizeProfile(raw),   // プロフィール・プレイヤーランク・勝敗(2026-12-14)
     // ショップの見た目(2026-12-16)。項目が無い古いセーブには作らない(読むときに cosmeticsOf で空にする)

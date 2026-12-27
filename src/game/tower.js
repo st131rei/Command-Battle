@@ -1,6 +1,6 @@
 import { TOWER } from '../data/tower.js';
 import { DEEP } from '../data/deep.js';
-import { CHARACTERS, regularIds } from '../data/characters.js';
+import { regularIds } from '../data/characters.js';
 import { makeRng } from '../battle/rng.js';
 import { autoOwn, buildCpuTeam, HARD_BAND } from './cpu.js';
 import { powerOf } from './power.js';
@@ -8,7 +8,7 @@ import { applyOutcome } from './outcome.js';
 import { hardRule } from './hard.js';
 
 function averageTeam(rank, awaken) {
-  const ids = regularIds().filter(id => CHARACTERS[id].rank === rank);
+  const ids = regularIds(rank);
   return 3 * ids.reduce((sum, id) => sum + powerOf(id, autoOwn(id, 50, awaken)), 0) / ids.length;
 }
 

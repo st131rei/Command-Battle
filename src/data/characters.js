@@ -364,5 +364,5 @@ CHARACTERS['dog-pome'] = dogChar('dog-pome', 'ポメラニアン', { hp: 1000, m
 export const playableIds = () => Object.values(CHARACTERS).filter(c => !c.hidden).map(c => c.id);
 // 表示名: 限定キャラは二つ名つき(例: すがい〈冬の選手権〉)
 export const displayName = c => (c?.variant ? `${c.name}〈${c.variant}〉` : c?.name ?? '');
-// 恒常の(限定でない)遊べるキャラ。ガチャの恒常・CPU のランダムな相手はここから
-export const regularIds = () => Object.values(CHARACTERS).filter(c => !c.hidden && !c.limited).map(c => c.id);
+// 恒常の(限定でない)遊べるキャラ。ガチャの恒常・CPU のランダムな相手はここから。rank を渡すとそのレアリティだけ
+export const regularIds = rank => Object.values(CHARACTERS).filter(c => !c.hidden && !c.limited && (!rank || c.rank === rank)).map(c => c.id);

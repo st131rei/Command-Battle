@@ -1,8 +1,8 @@
-import { CHARACTERS } from '../data/characters.js';
+import { CHARACTERS, regularIds } from '../data/characters.js';
 import { PULL_COST, newOwned } from './save.js';
 import { MAX_AWAKEN } from './awaken.js';
 import { eventState } from './event.js';
-import { SPECIAL_BANNERS } from '../data/banners.js';
+import { SPECIAL_BANNERS, PICKUP_ORDER } from '../data/banners.js';
 import { EVENTS } from '../data/events.js';
 
 // ガチャ: 抽選と重複の処理(DOM に触れない)
@@ -12,14 +12,15 @@ export const PACK_RATE = 0.005;   // 2026-12-26 ユーザー指示で 1% から 
 export { MAX_AWAKEN };
 
 // 恒常の(限定でない)キャラだけ。限定キャラは限定ガチャでだけ出る(2026-12-16)
-const ofRank = rank => Object.values(CHARACTERS).filter(c => c.rank === rank && !c.hidden && !c.limited).map(c => c.id);
+const ofRank = regularIds;
 
 // ガチャの種類(2026-12-14): 恒常 と ピックアップ(SSR 1人の出る確率を上げる。対象は3日ごとに入れ替わる)
 export const PICKUP_SHARE = 0.5;         // SSR が出たとき、ピックアップの SSR になる割合(SSR 3% のうち 1.5%)
 export const PICKUP_DAYS = 3;
 const EPOCH = Date.UTC(2026, 11, 13, 15);   // 2026-12-14 0:00(日本時間)から数える。どの国の端末でも同じ時刻に切り替わる
 const DAY = 24 * 60 * 60 * 1000;
-export const pickupOrder = () => ofRank('SSR');
+// 決まった表の順(data/banners.js)。恒常の SSR でなくなったものは飛ばす
+export const pickupOrder = () => PICKUP_ORDER.filter(id => ofRank('SSR').includes(id));
 // 今のガチャの一覧。now はミリ秒。どの端末でも同じ日なら同じピックアップになる
 // イベント開催中は、限定ガチャ(限定 SSR・限定 SR の確率アップ)を一番左に出す(2026-12-16)
 export function banners(now = Date.now(), events = EVENTS) {

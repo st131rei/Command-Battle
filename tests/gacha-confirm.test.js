@@ -16,3 +16,18 @@ for (const times of [1, 10]) {
     assert.deepEqual(calls, [times]);
   });
 }
+
+import { fmtUntil } from '../src/ui/gacha-screen.js';
+import { jst } from '../src/data/events.js';
+test('ガチャの期限は端末の時間帯によらず日本時間で出す', () => {
+  const before = process.env.TZ;
+  try {
+    for (const tz of ['Asia/Tokyo', 'America/New_York', 'UTC']) {
+      process.env.TZ = tz;
+      assert.equal(fmtUntil(new Date(jst(2026, 12, 30) - 60 * 1000)), '12/29 23:59 まで', tz);
+      assert.equal(fmtUntil(new Date(jst(2027, 1, 1) + 9 * 60 * 1000)), '1/1 00:09 まで', tz);
+    }
+  } finally {
+    if (before === undefined) delete process.env.TZ; else process.env.TZ = before;
+  }
+});

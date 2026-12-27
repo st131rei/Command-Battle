@@ -127,7 +127,28 @@ test('セーブ: 旧形式の普通のマスだけ解放費を一度返す', () 
   deep[7] = { rank: 'R', stat: 'unknown' };
   deep[8] = { rank: 'SR', kind: 'crit' };
   const n = normalize({ ...newSave(), drops: 3, roster: { 'nakata-sr': own({ deep }) } });
-  assert.equal(n.drops, 3 + 2 * DEEP.cost.normal.unlock);
-  assert.deepEqual(n.roster['nakata-sr'].deep, [null, deep[1], null, null, null, null, null, null, deep[8], null]);
+  assert.equal(n.drops, 3 + DEEP.cost.normal.unlock);   // 旧形式は { rank } だけ(ステータスの無いもの)
+  // 知らないステータス(新しい版のマス)は返さずにそのまま残す(2026-12-27)
+  assert.deepEqual(n.roster['nakata-sr'].deep, [null, deep[1], null, null, null, null, null, deep[7], deep[8], null]);
   assert.equal(normalize(n).drops, n.drops);
+});
+
+test('新しい版の普通のマス(知らないステータス)は、古い版で読んでも書いても消えない', () => {
+  const R = 'nakata-sr';
+  const deep = Array(10).fill(null);
+  deep[3] = { rank: 'SSR', stat: 'newstat' };
+  deep[9] = { rank: 'SR', kind: 'crit' };
+  const s = normalize({ ...newSave(), drops: 5, candy: 1000, roster: { [R]: own({ deep }) } });
+  assert.equal(s.drops, 5);
+  assert.deepEqual(s.roster[R].deep, deep);
+  // 計算では効果なし
+  assert.equal(deepOf(s.roster[R])[3], null);
+  assert.deepEqual(deepStatPcts(s.roster[R]), { hp: 0, mp: 0, atk: 0, def: 0, spd: 0, foc: 0 });
+  // ほかのマスを解放しても残る。そのマス自体は解放し直せない
+  const u = unlockTile(s, R, 0, seq(0.95));
+  assert.equal(u.drops, 4);
+  assert.deepEqual(u.roster[R].deep[3], deep[3]);
+  assert.deepEqual(u.roster[R].deep[9], deep[9]);
+  assert.equal(unlockTile(s, R, 3, seq(0)), s);
+  assert.equal(rerollTile(s, R, 3, seq(0)), s);
 });

@@ -2,11 +2,10 @@ import { EVENTS, DAY } from '../data/events.js';
 import { CHARACTERS } from '../data/characters.js';
 import { addStone, grantCharacter } from './save.js';
 import { grantCosmetic } from './shop.js';
-import { isObj } from '../data/is.js';
+import { isObj, natFloor as nat } from '../data/is.js';   // 数は小数を切り捨てる(0 にしない)
 
 // イベント(2026-12-16): 期間・強敵・メダル・ミッション・交換所の計算(DOM に触れない。now はミリ秒を引数で受ける)
 // save.events = { [evId]: { medals, boss: { lv, hp|null }, attempts, damage, kills, withLimited, gachaPulls, claimed, bought, firstKills } }
-const nat = (x, d = 0) => (Number.isInteger(x) && x >= 0 ? x : d);
 
 export const eventOf = id => EVENTS.find(e => e.id === id) || null;
 
@@ -18,6 +17,11 @@ function phaseOf(ev, now) {
   if (now >= end && now < shopEnd) return { phase: 'shop', ends: shopEnd };
   return null;
 }
+// 開催中・交換所だけのイベントを全部 [{ ev, phase, ends }]。始まりの新しい順(交換所は重なっても全部開けるように。2026-12-27)
+export const eventStates = (now, list = EVENTS) => list
+  .map(ev => { const p = phaseOf(ev, now); return p && { ev, ...p }; })
+  .filter(Boolean)
+  .sort((a, b) => b.ev.start - a.ev.start);
 // 今のイベント { ev, phase, ends }。開催中を優先
 export function eventState(now, list = EVENTS) {
   let shop = null;
@@ -99,8 +103,8 @@ export function settleAttempt(save, ev, { damage, killed, ids }) {
   let firstKill = null, stones = 0;
   if (killed) {
     next = { ...next, kills: st.kills + 1, boss: { lv: lv + 1, hp: null } };
-    if (!st.firstKills.includes(lv)) {
-      const f = ev.firstKill;
+    const f = ev.firstKill;   // 初撃破の報酬が無いイベントもある
+    if (f && !st.firstKills.includes(lv)) {
       stones = lv % f.every === 0 && lv <= f.until ? f.stones : 0;
       firstKill = { lv, medals: lv * f.perLv, stones };
       next = { ...next, medals: next.medals + firstKill.medals, firstKills: [...st.firstKills, lv] };
@@ -155,9 +159,11 @@ export const visibleExchange = (save, ev) => exchangeItems(save, ev).filter(x =>
 export const exchangeMax = (x, medals) => Math.min(x.left, Math.floor(medals / x.price));
 
 // 交換する。交換所が閉じている・メダル不足・上限なら同じ save
-export function exchange(save, ev, id, now, count = 1) {
+// deepReady: false = 深層解放を出していない版(深層の雫は交換できない。画面でも出さない)
+export function exchange(save, ev, id, now, count = 1, { deepReady = true } = {}) {
   if (!phaseOf(ev, now)) return save;
   const x = exchangeItems(save, ev).find(i => i.id === id);
+  if (x?.kind === 'drops' && !deepReady) return save;
   const st = evSave(save, ev);
   if (!x || !Number.isSafeInteger(count) || count < 1 || count > exchangeMax(x, st.medals)) return save;
   let s = putEv(save, ev, { ...st, medals: st.medals - x.price * count, bought: { ...st.bought, [id]: (st.bought[id] || 0) + count } });

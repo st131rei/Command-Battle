@@ -17,7 +17,7 @@ export const STAT_NAMES = { hp: 'HP', mp: 'MP', atk: '攻撃', def: '防御', sp
 // 理論値: Lv50・覚醒5 で、そのステータスにポイントを上限まで振ったときの値(ステータスごとの最大。全部同時には届かない)
 export const maxStatsOf = charId => Object.fromEntries(STAT_KEYS.map(k => [k, Math.round(capOf(charId, k) * (1 + GROWTH.awakenBonus * 5))]));
 
-// 深層解放も全部 SSR のときの理論値(オンラインのずる判定だけで使う。表示の理論値は maxStatsOf のまま)
+// 深層解放も全部 SSR のときの理論値(ゴールデンのテストで値を固めている。オンライン対戦は深層解放を使わないので、ずる判定は maxStatsOf で見る)
 export const maxStatsWithDeep = charId => Object.fromEntries(STAT_KEYS.map(k => [k, Math.round(capOf(charId, k) * (1 + GROWTH.awakenBonus * 5 + DEEP_MAX_PCT))]));
 
 export function levelOf(exp) {
@@ -40,14 +40,6 @@ export const expAt = L => {
 // Lv50 までの残り経験値
 export const expToMax = exp => Math.max(0, expAt(GROWTH.maxLevel) - exp);
 
-// レベルを n 下げる(Lv1 未満にはならない)。経験値は下がったレベルの始まり。
-// 振ったポイントが足りなくなったら全部振り直しに戻す
-export const levelDown = (save, id, n) => update(save, id, own => {
-  const L = levelOf(own.exp).level;
-  if (L <= 1) return own;
-  const next = { ...own, exp: expAt(Math.max(1, L - n)) };
-  return pointsLeft(next) < 0 ? { ...next, points: zeroPoints() } : next;
-});
 // Lv50 にするのに必要な飴の数(これより多くは使えない)
 export const candyToMax = own => Math.ceil(expToMax(own.exp) / GROWTH.expPerCandy);
 

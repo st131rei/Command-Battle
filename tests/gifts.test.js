@@ -82,3 +82,20 @@ test('まつむら〈ドッグトレーナー〉を全員に配る(12/25 から�
   assert.deepEqual(save.roster['matsumura-ssr-dog'], newOwned());
   assert.deepEqual(claimGifts(save, [id], start + 1).received, []);
 });
+
+test('同じ id の品物のプレゼントが2つあっても、1回分だけ受け取れる', () => {
+  const g = { id: 'rank-dog1', title: 'x', items: { stones: 500 } };
+  const raw = { ...newSave(), stones: 1000, boxGifts: [g, { ...g, items: { stones: 900 } }] };
+  const sv = normalize(raw);
+  assert.equal(sv.boxGifts.length, 1);
+  assert.equal(sv.boxGifts[0].items.stones, 500);   // 先にあるほうを残す
+  const now = Date.parse('2026-12-27T00:00:00+09:00');
+  const r = claimGifts(sv, ['rank-dog1'], now);
+  assert.equal(r.save.stones, 1500);
+  assert.equal(r.received.length, 1);
+  // normalize を通らないセーブでも二重に渡さない
+  const r2 = claimGifts(raw, ['rank-dog1'], now);
+  assert.equal(r2.save.stones, 1500);
+  assert.equal(r2.received.length, 1);
+  assert.deepEqual(r2.save.gifts, ['rank-dog1']);
+});

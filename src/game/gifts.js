@@ -19,7 +19,7 @@ export function markGiftSeen(save, id) {
 export function claimGifts(save, ids, now = Date.now()) {
   const received = [];
   for (const gift of pendingGifts(save, now)) {
-    if (!ids.includes(gift.id)) continue;
+    if (!ids.includes(gift.id) || received.some(r => r.gift.id === gift.id)) continue;   // 同じ id は1回だけ
     received.push({ gift, stone: !!gift.char && !!save.roster[gift.char] });
     if (gift.char) save = grantCharacter(save, gift.char);
     if (gift.items) save = addItems(save, gift.items);

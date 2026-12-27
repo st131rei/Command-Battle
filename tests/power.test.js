@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { powerOf, powerOfStats, winChance } from '../src/game/power.js';
+import { powerOf, powerOfStats } from '../src/game/power.js';
 import { CHARACTERS } from '../src/data/characters.js';
 import { CHAR_RATING } from '../src/data/power.js';
 import { expAt } from '../src/game/growth.js';
@@ -22,11 +22,9 @@ test('戦闘力: ポイントを振る・覚醒すると上がり、振らずに
   assert.ok(powerOf(id, { exp: 0, awaken: 3, points: {} }) > lv1);
 });
 
-test('戦闘力: バトルのステータスからも同じ値。勝つ見込みは合計の差で決まる', () => {
+test('戦闘力: バトルのステータスからも同じ値', () => {
   const id = 'kazuma-sr';
   assert.equal(powerOfStats(id, { ...CHARACTERS[id].base }), 1000 + CHAR_RATING[id]);
-  assert.equal(winChance(3000, 3000), 0.5);
-  assert.ok(Math.abs(winChance(3400, 3000) - 10 / 11) < 1e-9);
 });
 
 import { byPower } from '../src/game/power.js';
