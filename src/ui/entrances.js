@@ -105,6 +105,11 @@ export function bindEntrances(ctx) {
     banner.style.setProperty('--art', art);
   }
   drawEventBadge();
+  // ホーム・バトルの画面を出している間は1分ごとに描き直す(残り時間を進め、終わったら表示を変える)。止める関数を返す
+  function watchEvent() {
+    const timer = setInterval(drawEventBadge, 60 * 1000);
+    return () => clearInterval(timer);
+  }
 
   tapGo('up-roster', () => { nav.go('roster'); });
   tapGo('up-teams', () => { nav.go('teams'); });
@@ -151,5 +156,5 @@ export function bindEntrances(ctx) {
     status.append(...faces(icons.slice(0, 3)), `オンライン ${online.length}人`);
   }
   const onRequests = n => { for (const b of [$('friends-badge'), $('menu-friends-badge')]) { b.hidden = !n; b.textContent = String(n); } };
-  return { renderHomeChar, renderHomeProfile, renderHomeTeam, drawArena, showTeam, onArena, onRequests };
+  return { renderHomeChar, renderHomeProfile, renderHomeTeam, drawArena, showTeam, onArena, onRequests, watchEvent };
 }
