@@ -103,8 +103,8 @@ export function settleAttempt(save, ev, { damage, killed, ids }) {
   let firstKill = null, stones = 0;
   if (killed) {
     next = { ...next, kills: st.kills + 1, boss: { lv: lv + 1, hp: null } };
-    if (!st.firstKills.includes(lv)) {
-      const f = ev.firstKill;
+    const f = ev.firstKill;   // 初撃破の報酬が無いイベントもある
+    if (f && !st.firstKills.includes(lv)) {
       stones = lv % f.every === 0 && lv <= f.until ? f.stones : 0;
       firstKill = { lv, medals: lv * f.perLv, stones };
       next = { ...next, medals: next.medals + firstKill.medals, firstKills: [...st.firstKills, lv] };

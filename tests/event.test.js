@@ -288,3 +288,11 @@ test('交換所: 深層解放がまだの版(deepReady: false)では雫を交換
   assert.equal(exchange(s, EV, 'x-drops', now, 1, { deepReady: true }).drops, 1);
   assert.notEqual(exchange(s, EV, 'x-stones', now, 1, { deepReady: false }), s);
 });
+
+test('settleAttempt: 初撃破の報酬が無いイベントでも、撃破を数えて落ちない', () => {
+  const { firstKill, ...noFirst } = EV;
+  const r = settleAttempt(newSave(), noFirst, { damage: 999999, killed: true, ids: [] });
+  assert.equal(r.firstKill, null);
+  assert.equal(evSave(r.save, noFirst).kills, 1);
+  assert.equal(evSave(r.save, noFirst).boss.lv, 2);
+});
