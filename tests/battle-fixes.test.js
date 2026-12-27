@@ -49,3 +49,15 @@ test('蘇生でかばう・反撃の構えが解ける', () => {
   assert.deepEqual([mate.guarding, mate.guardMult, mate.guardWide, mate.countering], [false, 1, false, false]);
 });
 
+test('CPU のなおと〈バースデーボーイ〉は、強化された敵がいなくてもクラッカーを使う', () => {
+  const st = createBattle([f('naoto-ssr-bd'), f('p1-sr'), f('p1-sr')], [f('p1-sr'), f('p1-sr'), f('p1-sr')]);
+  st.units[0].hp -= 50;
+  const counts = {};
+  const rng = makeRng(1);
+  for (let i = 0; i < 500; i++) {
+    const k = cpuCommands(st, 'A', rng, { smart: 0 }).A0.skill;
+    counts[k] = (counts[k] || 0) + 1;
+  }
+  assert.ok(counts[0] > 0, JSON.stringify(counts));
+});
+

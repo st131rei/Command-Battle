@@ -113,7 +113,8 @@ test('CPUは強化の有無と戦闘不能を確認し、効果のある相手�
     const pick = () => cpuCommands(state, 'A', rng, { smart }).A0;
     assert.equal(pick().skill, 3);   // 倒れた味方がいなくても撃てる(味方全員の強化)
     u.gauge = 0;
-    assert.equal(pick().skill, 1);
+    // 強化された敵がいなくてもクラッカー(攻撃)は使える。考えて選ぶなら、満タンの味方を回復するより攻撃(2026-12-27)
+    assert.equal(pick().skill, smart ? 0 : 1);
     state.units[4].mods = [buff];
     assert.deepEqual(pick(), { skill: 2, target: 'B1' });
     u.mp = 0;

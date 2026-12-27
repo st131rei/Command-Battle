@@ -25,7 +25,7 @@ function usableSkills(state, u) {
   return [0, 1, 2].filter(k => {
     const sk = skillsOf(u)[k];
     if (!canUseSkill(u, k, state)) return false;
-    if (sk.also?.some(a => a.kind === 'dispel') && !buffTargets(state, u, sk).length) return false;
+    // 強化解除が本体の技だけ、強化された敵がいるときに使う(追加効果の強化解除は、攻撃のついでなので問わない。2026-12-27)
     if (sk.kind === 'stealBuffs' || sk.kind === 'dispel') return buffTargets(state, u, sk).length > 0;
     if (sk.kind === 'heal' && sk.also?.some(a => a.kind === 'mp')) {
       return aliveUnits(state, u.side).some(t => t.hp < t.stats.hp || t.mp < t.stats.mp);
