@@ -25,3 +25,27 @@ test('ゴールデンタイムが敵のアレンに当たるときも、まつ�
   assert.deepEqual(dogCrit, [true]);
 });
 
+test('蘇生されたキャラは、倒れる前のかばうの構えを持ち越さない', () => {
+  const st = createBattle([f('ogata-sr', { spd: 300 }), f('naoto-ssr-bd', { spd: 100 }), f('p2-sr', { spd: 1 })],
+    [f('p1-sr', { atk: 5000, spd: 200 }), f('p1-sr', { spd: 10 }), f('p1-sr', { spd: 5 })]);
+  st.units[1].gauge = st.units[1].gaugeMax;
+  const cmds = { A0: { skill: 1 }, A1: { skill: 3, target: 'A0' }, A2: { skill: 0, target: 'B0' },
+    B0: { skill: 0, target: 'A0' }, B1: { skill: 0, target: 'A2' }, B2: { skill: 0, target: 'A2' } };
+  const { state, events } = resolveTurn(st, cmds, () => 0.5);
+  const types = events.map(e => e.type);
+  assert.ok(types.includes('stance') && types.includes('faint') && types.includes('revive'));
+  const after = events.slice(types.indexOf('revive'));
+  assert.deepEqual(after.filter(e => e.type === 'cover'), []);
+  assert.equal(state.units[0].alive, true);
+});
+
+test('蘇生でかばう・反撃の構えが解ける', () => {
+  const st = createBattle([f('naoto-ssr-bd'), f('p2-sr')], [f('p1-sr')]);
+  const [n, mate] = st.units;
+  Object.assign(mate, { alive: false, hp: 0, guarding: true, guardMult: 1.3, guardWide: true, countering: true });
+  const ctx = { state: st, events: [], rng: () => 0.5 };
+  applySkill(ctx, n, skillsOf(n)[3], mate.id, { ult: true });
+  assert.equal(mate.alive, true);
+  assert.deepEqual([mate.guarding, mate.guardMult, mate.guardWide, mate.countering], [false, 1, false, false]);
+});
+

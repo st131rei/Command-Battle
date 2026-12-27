@@ -285,6 +285,8 @@ const EFFECTS = {
     // 索敵・マーキング・BAN・回復無効・カフェイン中毒も消す(倒れる前の状態を持ち越さない。2026-12-26)
     delete t.spots; delete t.marks; delete t.ban;
     t.healBlock = 0; t.addicted = false; t.caffeine = 0;
+    // かばう・反撃の構えも解く(倒れる前の構えで、蘇ったそのターンにかばわない。2026-12-27)
+    t.guarding = false; t.guardMult = 1; t.guardWide = false; t.countering = false;
     ctx.events.push({ type: 'revive', unit: t.id, hp: t.hp });
   },
   buff(ctx, actor, t, skill) {
