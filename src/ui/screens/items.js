@@ -2,20 +2,18 @@ import { CHARACTERS } from '../../data/characters.js';
 import { cosmeticsOf } from '../../game/shop.js';
 import { COSMETICS } from '../../data/cosmetics.js';
 import { awakenStone } from '../icons.js';
-import { $, coin } from '../dom.js';
+import { $, el, coin } from '../dom.js';
 import { ssrChoices, useSsrTicket } from '../../game/tickets.js';
 import { openModal, toast } from '../modal.js';
 import { portrait } from '../portrait.js';
 
 // SSR確定交換チケット: 恒常の SSR から1人を選ぶ(2026-12-25)
 function pickSsr(ctx, reopen) {
-  const body = document.createElement('div');
-  body.className = 'ssr-pick';
+  const body = el('div', 'ssr-pick');
   const m = openModal({ title: 'SSR確定交換チケット', body, actions: [{ label: 'やめる' }] });
   for (const id of ssrChoices()) {
-    const c = CHARACTERS[id], b = document.createElement('button');
-    b.className = 'ssr-pick-btn';
-    b.append(portrait({ ...c, charId: id }), Object.assign(document.createElement('span'), { textContent: c.name }));
+    const c = CHARACTERS[id], b = el('button', 'ssr-pick-btn');
+    b.append(portrait({ ...c, charId: id }), el('span', null, c.name));
     b.onclick = () => {
       if (!ctx.canEdit()) return;
       const r = useSsrTicket(ctx.getSave(), id);
@@ -32,8 +30,7 @@ export default {
   id: 'items', title: '', tabbar: false, root: false,
   open(params, ctx) {
     const save = ctx.getSave();
-    const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-    const item = (cls, name, n, note) => { const d = mk('div', 'it-item ' + cls); d.append(mk('span', 'it-name', name), ['stone', 'candy'].includes(cls) ? coin(name, n) : mk('b', null, n.toLocaleString('ja-JP')), mk('small', null, note)); return d; };
+    const item = (cls, name, n, note) => { const d = el('div', 'it-item ' + cls); d.append(el('span', 'it-name', name), ['stone', 'candy'].includes(cls) ? coin(name, n) : el('b', null, n.toLocaleString('ja-JP')), el('small', null, note)); return d; };
     const stones = save.awakenStones || {};
     // チケット(2026-12-25)。持っているときだけ出す。SSR券は押すと選ぶ画面
     const tickets = (sv, cx, reopen) => {
@@ -57,9 +54,9 @@ export default {
     const ids = Object.keys(CHARACTERS).filter(id => !CHARACTERS[id].hidden && (stones[id] || save.roster[id]))
       .sort((a, b) => (stones[b] || 0) - (stones[a] || 0) || CHARACTERS[a].name.localeCompare(CHARACTERS[b].name, 'ja'));
     $('it-list').replaceChildren(...(ids.length ? ids.map(id => {
-      const c = CHARACTERS[id], row = mk('div', 'it-row' + (stones[id] ? '' : ' none'));
-      row.append(awakenStone(id), mk('span', 'rk ' + c.rank.toLowerCase(), c.rank), mk('span', 'it-nm', c.name), mk('b', null, `${stones[id] || 0}個`));
+      const c = CHARACTERS[id], row = el('div', 'it-row' + (stones[id] ? '' : ' none'));
+      row.append(awakenStone(id), el('span', 'rk ' + c.rank.toLowerCase(), c.rank), el('span', 'it-nm', c.name), el('b', null, `${stones[id] || 0}個`));
       return row;
-    }) : [mk('p', 'empty', '覚醒石がありません')]));
+    }) : [el('p', 'empty', '覚醒石がありません')]));
   },
 };
