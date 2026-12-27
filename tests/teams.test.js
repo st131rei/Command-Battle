@@ -78,3 +78,11 @@ test('randomTeam: 遊べるキャラから3人、同じ友人は1人まで、仮
     assert.ok(ids.every(id => CHARACTERS[id] && !CHARACTERS[id].hidden));
   }
 });
+
+test('setTeam: ほかの枠に新しい版のキャラが入っていても消さない', () => {
+  const s = { ...all, roster: { ...all.roster, 'future-ssr': newOwned() }, teams: [null, ['future-ssr', 'p1-sr', 'p2-sr'], ['p1-sr', 'p2-sr', 'p3-sr'], ['x', 'y', 'z']] };
+  const t = setTeam(s, 0, ['p1-ssr', 'p2-ssr', 'p3-ssr']);
+  assert.deepEqual(t.teams, [['p1-ssr', 'p2-ssr', 'p3-ssr'], ['future-ssr', 'p1-sr', 'p2-sr'], ['p1-sr', 'p2-sr', 'p3-sr'], ['x', 'y', 'z']]);
+  assert.deepEqual(teamsOf(t), [['p1-ssr', 'p2-ssr', 'p3-ssr'], null, ['p1-sr', 'p2-sr', 'p3-sr']]);
+  assert.deepEqual(setTeam({ ...all, teams: 'x' }, 2, ['p1-sr', 'p2-sr', 'p3-sr']).teams, [null, null, ['p1-sr', 'p2-sr', 'p3-sr']]);
+});

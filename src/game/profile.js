@@ -30,7 +30,8 @@ export function normalizeProfile(raw) {
   return {
     profile: { name: str(p.name, PROFILE_NAME_MAX), icon, comment: str(p.comment, COMMENT_MAX) },
     playerExp: nat(raw.playerExp),
-    records: Object.fromEntries(MODES.map(m => [m, rec(r[m])])),
+    // 知らないモード(新しい版の記録)は消さない
+    records: { ...Object.fromEntries(Object.entries(r).filter(([m, v]) => m !== '__proto__' && !MODES.includes(m) && isObj(v))), ...Object.fromEntries(MODES.map(m => [m, rec(r[m])])) },
   };
 }
 

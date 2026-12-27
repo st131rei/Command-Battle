@@ -22,7 +22,9 @@ export function teamsOf(save) {
 
 export function setTeam(save, slot, ids) {
   if (!Number.isInteger(slot) || slot < 0 || slot >= TEAM_SLOTS || teamError(save, ids)) return save;
-  const teams = teamsOf(save);
+  // ほかの枠はそのまま(新しい版のキャラが入った枠を消さないように)
+  const raw = Array.isArray(save.teams) ? save.teams : [];
+  const teams = Array.from({ length: Math.max(TEAM_SLOTS, raw.length) }, (_, i) => raw[i] ?? null);
   teams[slot] = [...ids];
   return { ...save, teams };
 }

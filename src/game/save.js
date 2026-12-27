@@ -1,5 +1,5 @@
-import { DEEP, RANKS } from '../data/deep.js';
-import { normalizeDeep, isSpecial } from './deep.js';
+import { DEEP } from '../data/deep.js';
+import { normalizeDeep, isOldTile } from './deep.js';
 import { CHARACTERS } from '../data/characters.js';
 import { stonesSpent } from './awaken.js';
 import { normalizeProfile } from './profile.js';
@@ -63,13 +63,9 @@ export function normalize(raw) {
   if (isObj(raw.roster)) {
     for (const [id, o] of Object.entries(raw.roster)) {
       if (id === '__proto__' || CHARACTERS[id]?.hidden) continue;   // 仮キャラは消す
-      // 旧形式の普通のマスは normalizeOwned で消える前に解放費を返す。
+      // 旧形式の普通のマス({ rank } だけ)は normalizeOwned で消える前に解放費を返す
       if (Array.isArray(o?.deep)) {
-        o.deep.slice(0, DEEP.slots).forEach((tile, i) => {
-          if (!isSpecial(i) && RANKS.includes(tile?.rank) && !DEEP.STATS.includes(tile.stat)) {
-            refund += DEEP.cost.normal.unlock;
-          }
-        });
+        o.deep.slice(0, DEEP.slots).forEach((tile, i) => { if (isOldTile(tile, i)) refund += DEEP.cost.normal.unlock; });
       }
       roster[id] = normalizeOwned(o);
     }

@@ -45,3 +45,11 @@ test('勝率と勝ち負けの判定', () => {
   assert.equal(resultOf('B', 'A'), 'lose');
   assert.equal(resultOf('draw', 'A'), 'draw');
 });
+
+test('新しい版の勝敗の記録(知らないモード)は消さない', () => {
+  const s = normalize({ stones: 0, records: { cpu: { win: 1, lose: 0, draw: 0 }, raidPvp: { win: 9, lose: 0, draw: 0 } } });
+  assert.deepEqual(s.records.raidPvp, { win: 9, lose: 0, draw: 0 });
+  assert.deepEqual(s.records.cpu, { win: 1, lose: 0, draw: 0 });
+  const r = recordBattle(s, 'cpu', 'win');
+  assert.deepEqual(r.save.records.raidPvp, { win: 9, lose: 0, draw: 0 });
+});
