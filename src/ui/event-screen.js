@@ -28,17 +28,30 @@ export function drawEvent({ getSave, setSave, audio, now = () => Date.now(), onC
     return;
   }
   if (e.ev.kind === 'raid') return drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canChallenge, onHold }, e);
-  const { ev, phase, ends } = e, save = getSave(), st = evSave(save, ev);
+  const { ev } = e, save = getSave(), st = evSave(save, ev);
   const lv = st.boss.lv, full = bossFighter(ev, lv).stats.hp, left = bossHpLeft(save, ev);
-  const boss = CHARACTERS[ev.boss];
+  const redraw = () => drawEvent({ getSave, setSave, audio, now, onChallenge, onExchange, canChallenge, onHold });
+  const { name, fill, num } = eventPanel({ e, save, now, audio, canChallenge, onChallenge, onExchange, goLabel: '強敵に挑む',
+    openMissions: () => missionsModal({ getSave, setSave, audio, ev, redraw }),
+    stat: `挑戦 ${st.attempts}回・累計ダメージ ${st.damage.toLocaleString('ja-JP')}` });
+  name.textContent += `  Lv${lv}`;
+  fill.style.width = `${Math.max(1, (100 * left) / full)}%`;
+  num.textContent = `HP ${left.toLocaleString('ja-JP')} / ${full.toLocaleString('ja-JP')}`;
+}
 
+// 強敵戦とレイドで同じ画面: ボスの絵と HP バー・イベント名・残り時間・メダル・特効・挑む・ミッション・交換所
+// extra: ミッションと交換所のあいだに足すボタン。戻り値の name・fill・num(ボスの名前・HP バー・HP の数)は呼ぶ側で埋める
+function eventPanel({ e, save, now, audio, canChallenge, onChallenge, onExchange, goLabel, openMissions, stat, extra = [] }) {
+  const { ev, phase, ends } = e, st = evSave(save, ev);
+  const boss = CHARACTERS[ev.boss];
   const pic = el('div', 'ev-boss');
   pic.append(portrait({ ...boss, charId: ev.boss }, 'bust'));
   const hp = el('div', 'ev-hp');
+  const name = el('div', 'ev-bname', `${boss.variant} ${boss.name}`);
   const bar = el('div', 'ev-bar'), fill = el('i');
-  fill.style.width = `${Math.max(1, (100 * left) / full)}%`;
   bar.append(fill);
-  hp.append(el('div', 'ev-bname', `${boss.variant} ${boss.name}  Lv${lv}`), bar, el('div', 'ev-hpnum', `HP ${left.toLocaleString('ja-JP')} / ${full.toLocaleString('ja-JP')}`));
+  const num = el('div', 'ev-hpnum');
+  hp.append(name, bar, num);
   pic.append(hp);
 
   const panel = el('div', 'ev-panel n-frame');
@@ -50,7 +63,7 @@ export function drawEvent({ getSave, setSave, audio, now = () => Date.now(), onC
   if (phase === 'open') details.append(el('small', 'ev-boost', `メダル特効: ${boost}`));
   const row = el('div', 'ev-btns');
   if (phase === 'open') {
-    const go = el('button', 'n-btn primary ev-go', '強敵に挑む');
+    const go = el('button', 'n-btn primary ev-go', goLabel);
     const why = canChallenge();
     if (why) { go.disabled = true; details.append(el('small', 'ev-why', why)); }
     go.onclick = () => { audio?.playSe('se-decide'); onChallenge(ev); };
@@ -62,13 +75,11 @@ export function drawEvent({ getSave, setSave, audio, now = () => Date.now(), onC
   ms.onclick = () => { audio?.playSe('se-tap'); openMissions(); };
   const ex = el('button', 'n-btn', '交換所');
   ex.onclick = () => { audio?.playSe('se-tap'); onExchange(); };
-  row.append(ms, ex);
-  details.append(el('small', 'ev-stat', `挑戦 ${st.attempts}回・累計ダメージ ${st.damage.toLocaleString('ja-JP')}`));
+  row.append(ms, ...extra, ex);
+  details.append(el('small', 'ev-stat', stat));
   panel.append(details, row);
-  box.replaceChildren(pic, panel);
-
-  const openMissions = () => missionsModal({ getSave, setSave, audio, ev, redraw });
-  function redraw() { drawEvent({ getSave, setSave, audio, now, onChallenge, onExchange, canChallenge, onHold }); }
+  $('event').replaceChildren(pic, panel);
+  return { name, fill, num };
 }
 
 function missionsModal({ getSave, setSave, audio, ev, redraw }) {
@@ -100,50 +111,19 @@ function missionsModal({ getSave, setSave, audio, ev, redraw }) {
 // onChallenge(ev, total): 挑む。onHold(row): ランキングの行の長押し(プロフィール)
 function drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canChallenge, onHold }, e) {
   const box = $('event');
-  const { ev, phase, ends } = e, save = getSave(), st = evSave(save, ev);
+  const { ev } = e, save = getSave(), st = evSave(save, ev);
   const boss = CHARACTERS[ev.boss];
   const redraw = () => drawEvent({ getSave, setSave, audio, now, onChallenge, onExchange, canChallenge, onHold });
   let total = null;   // サーバーの合計(表示の残り HP には、まだ送れていない自分の分も足す)
 
-  const pic = el('div', 'ev-boss');
-  pic.append(portrait({ ...boss, charId: ev.boss }, 'bust'));
-  const hp = el('div', 'ev-hp');
-  const name = el('div', 'ev-bname', `${boss.variant} ${boss.name}`);
-  const bar = el('div', 'ev-bar'), fill = el('i');
-  bar.append(fill);
-  const num = el('div', 'ev-hpnum', '読み込み中…');
-  hp.append(name, bar, num);
-  pic.append(hp);
-
-  const panel = el('div', 'ev-panel n-frame');
-  const details = el('div', 'ev-details');
-  details.append(el('div', 'ev-title', ev.name), el('div', 'ev-until', phase === 'open' ? fmtLeft(ends - now()) : `イベントは終了しました。交換所は ${fmtLeft(ends - now())}`));
-  if (phase === 'open') details.append(el('p', 'ev-desc', ev.desc));
-  details.append(amountEl('div', 'ev-medals', `${ev.medal.name} ${st.medals.toLocaleString('ja-JP')}`));
-  const boost = Object.entries(ev.boost).map(([id, b]) => `${displayName(CHARACTERS[id])} +${Math.round(b * 100)}%`).join('・');
-  if (phase === 'open') details.append(el('small', 'ev-boost', `メダル特効: ${boost}`));
-  const row = el('div', 'ev-btns');
-  if (phase === 'open') {
-    const go = el('button', 'n-btn primary ev-go', 'ボスに挑む');
-    const why = canChallenge();
-    if (why) { go.disabled = true; details.append(el('small', 'ev-why', why)); }
-    go.onclick = () => { audio?.playSe('se-decide'); onChallenge(ev); };
-    row.append(go);
-  }
-  const ready = visibleMissions(save, ev).filter(m => m.done).length;
-  const ms = el('button', 'n-btn', 'ミッション');
-  if (ready) ms.append(el('span', 'n-badge', String(ready)));
-  ms.onclick = () => { audio?.playSe('se-tap'); missionsModal({ getSave, setSave, audio, ev, redraw }); };
   const cm = el('button', 'n-btn', 'みんなの報酬');
   cm.onclick = () => { audio?.playSe('se-tap'); commonModal(); };
   const rk = el('button', 'n-btn', 'ランキング');
   rk.onclick = () => { audio?.playSe('se-tap'); rankingModal(); };
-  const ex = el('button', 'n-btn', '交換所');
-  ex.onclick = () => { audio?.playSe('se-tap'); onExchange(); };
-  row.append(ms, cm, rk, ex);
-  details.append(el('small', 'ev-stat', `挑戦 ${st.attempts}回・ボスへの累計ダメージ ${st.raidDamage.toLocaleString('ja-JP')}`));
-  panel.append(details, row);
-  box.replaceChildren(pic, panel);
+  const { name, fill, num } = eventPanel({ e, save, now, audio, canChallenge, onChallenge, onExchange, goLabel: 'ボスに挑む',
+    openMissions: () => missionsModal({ getSave, setSave, audio, ev, redraw }), extra: [cm, rk],
+    stat: `挑戦 ${st.attempts}回・ボスへの累計ダメージ ${st.raidDamage.toLocaleString('ja-JP')}` });
+  num.textContent = '読み込み中…';
 
   fetchRaid(ev).then(r => {
     if (!box.contains(num)) return;
