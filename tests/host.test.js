@@ -12,7 +12,7 @@ const guestTeam = ['sugai-ssr', 'yamaguchi-sr', 'nakata-sr'].map(fighter);
 const hello = { t: 'hello', v: PROTOCOL, team: guestTeam };
 
 function started(now = 0) {
-  return onGuest(createHost(hostTeam, now, makeRng(1)), hello, now).match;
+  return onGuest(createHost(hostTeam, makeRng(1)), hello, now).match;
 }
 // 1ターン目を両者の cmd で解決したところ
 function afterTurn1(now = 1000) {
@@ -22,7 +22,7 @@ function afterTurn1(now = 1000) {
 }
 
 test('hello で start と timer を送り、A=ホスト編成・B=ゲスト編成', () => {
-  const r = onGuest(createHost(hostTeam, 0, makeRng(1)), hello, 0);
+  const r = onGuest(createHost(hostTeam, makeRng(1)), hello, 0);
   assert.equal(r.match.phase, 'battle');
   assert.deepEqual(r.out.map(m => m.t), ['start', 'timer']);
   const st = r.out[0].state;
@@ -32,7 +32,7 @@ test('hello で start と timer を送り、A=ホスト編成・B=ゲスト編�
 });
 
 test('バージョン違いの hello は error、battle 中の hello は無視', () => {
-  const r = onGuest(createHost(hostTeam, 0, makeRng(1)), { ...hello, v: PROTOCOL + 1 }, 0);
+  const r = onGuest(createHost(hostTeam, makeRng(1)), { ...hello, v: PROTOCOL + 1 }, 0);
   assert.equal(r.match.phase, 'lobby');
   assert.deepEqual(r.out, [{ t: 'error', reason: 'version' }]);
   const m = started();
@@ -175,7 +175,7 @@ test('知らないキャラや壊れた能力値の hello は error を返し lo
     [fighter('nakata-sr'), fighter('nakata-sr'), { charId: 'ogata-sr', stats: { ...CHARACTERS['ogata-sr'].base, hp: 'x' } }],
   ];
   for (const team of bads) {
-    const r = onGuest(createHost(hostTeam, 0, makeRng(1)), { t: 'hello', v: PROTOCOL, team }, 0);
+    const r = onGuest(createHost(hostTeam, makeRng(1)), { t: 'hello', v: PROTOCOL, team }, 0);
     assert.equal(r.match.phase, 'lobby');
     assert.deepEqual(r.out, [{ t: 'error', reason: 'team' }]);
   }

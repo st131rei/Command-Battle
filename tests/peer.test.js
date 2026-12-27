@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { hostRoom, joinRoom } from '../src/net/peer.js';
+import { hostRoom, joinRoom, iceConfig } from '../src/net/peer.js';
 
 // PeerJS の代わり。on で登録し、emit で発火させる
 class Emitter {
@@ -140,4 +140,88 @@ test('見直し: 対戦が始まる前に入って抜けた人がいても、部
   const c2 = new FakeConn();
   peer.emit('connection', c2);
   assert.equal(c2.closed, false);
+});
+
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+test('見直し: 対戦が始まる前にホストがやめたら、つながっていても部屋(peer)を閉じる', async () => {
+  const calls = setup();
+  const room = hostRoom({ ice: {}, onOpen: () => calls.open++, onClose: w => calls.close.push(w) });
+  const peer = FakePeer.all[0];
+  peer.emit('open');
+  const c = new FakeConn();
+  peer.emit('connection', c);
+  c.doOpen();
+  room.close();
+  await wait(150);
+  assert.equal(c.closed, true);
+  assert.equal(peer.destroyed, true);
+  const c2 = new FakeConn();
+  peer.emit('connection', c2);
+  c2.doOpen();
+  assert.equal(calls.open, 1);   // 閉じた後に来た人は受け付けない
+});
+
+test('見直し: シグナリングにつなぎ直しても、同じ部屋コードの onCode は1回だけ', () => {
+  setup();
+  const codes = [];
+  hostRoom({ ice: {}, onCode: c => codes.push(c) });
+  const peer = FakePeer.all[0];
+  peer.emit('open');
+  peer.emit('disconnected');
+  peer.emit('open');
+  assert.equal(codes.length, 1);
+  assert.equal(peer.reconnects, 1);
+});
+
+test('見直し: 部屋コードが使われていて作り直したときは、新しいコードで onCode を呼ぶ', () => {
+  setup();
+  const codes = [];
+  hostRoom({ ice: {}, onCode: c => codes.push(c) });
+  FakePeer.all[0].emit('error', { type: 'unavailable-id' });
+  FakePeer.all[1].emit('open');
+  assert.equal(codes.length, 1);
+  assert.equal(FakePeer.all[0].destroyed, true);
+});
+
+test('見直し: TURN の設定サーバーが返事をしないときは、時間切れで STUN に戻る', async () => {
+  const orig = globalThis.fetch;
+  globalThis.fetch = (url, { signal } = {}) => new Promise((_, no) => signal?.addEventListener('abort', () => no(new Error('abort'))));
+  try {
+    const ice = await iceConfig({ app: 'a', key: 'k' }, 20);
+    assert.deepEqual(ice.iceServers.map(s => s.urls), ['stun:stun.l.google.com:19302']);
+  } finally { globalThis.fetch = orig; }
+});
+
+test('TURN の設定が読めたら、それを使う', async () => {
+  const orig = globalThis.fetch;
+  globalThis.fetch = async () => ({ ok: true, json: async () => [{ urls: 'turn:x' }] });
+  try {
+    assert.deepEqual(await iceConfig({ app: 'a', key: 'k' }, 20), { iceServers: [{ urls: 'turn:x' }] });
+  } finally { globalThis.fetch = orig; }
+});
+
+test('見直し: 版違いで断った接続は少し後に切り、部屋は残して次の人を受け付ける', async () => {
+  const calls = setup();
+  const room = hostRoom({ ice: {}, onOpen: () => calls.open++, onClose: w => calls.close.push(w) });
+  const peer = FakePeer.all[0];
+  peer.emit('open');
+  const c = new FakeConn();
+  peer.emit('connection', c);
+  c.doOpen();
+  room.send({ t: 'error', reason: 'version' });
+  room.reject(20);
+  assert.equal(c.closed, false);   // 断りの知らせが届くまで待つ
+  await wait(60);
+  assert.equal(c.closed, true);
+  assert.equal(peer.destroyed, false);
+  assert.deepEqual(calls.close, []);
+  const c2 = new FakeConn();
+  peer.emit('connection', c2);
+  c2.doOpen();
+  assert.equal(c2.closed, false);
+  assert.equal(calls.open, 2);
+  room.close();
+  await wait(150);
+  assert.equal(peer.destroyed, true);
 });

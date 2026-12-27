@@ -2,6 +2,7 @@ import * as fb from '../net/firebase.js';
 import { PASSWORD_MIN, authMessage, cleanLoginName } from '../net/account.js';
 import { decide, cloudDoc, createSyncer, deviceId, loadSync, writeSync } from '../game/sync.js';
 import { PROFILE_NAME_MAX, rankOf } from '../game/profile.js';
+import { SAVE_VERSION, newerSaved } from '../game/save.js';
 import { openModal, toast } from './modal.js';
 import { $, el, amountEl } from './dom.js';
 
@@ -14,7 +15,7 @@ const CONNECT_TIMEOUT_MS = 12000;
 const LINK_CONFIRM = 'この Google は、別のデータに付いています。切り替えると、この端末のデータではなく、そのデータで遊びます。切り替えますか？';
 const SETTINGS_CONFIRM = 'この Google は、別のデータに付いています。切り替えると、そのデータで遊びます(今のデータは、このアカウントにログインすれば戻せます)。';
 const RETRY_MS = 30000;
-const withTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(Object.assign(new Error('timeout'), { code: 'network-timeout' })), ms))]);
+const { withTimeout } = fb;
 // 失うと痛い操作(ガチャ・覚醒・深層解放など、石・雫・聖晶・覚醒石を使ったとき)は、待たずにすぐ送る
 const spent = (a, b) => b.stones < a.stones || b.drops !== a.drops || b.shards < a.shards || JSON.stringify(a.awakenStones) !== JSON.stringify(b.awakenStones);
 
@@ -32,6 +33,8 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
       if ((await fb.currentUid()) !== rec?.uid) { syncer.stop(); live = false; return; }
       // 前の書き込みが、まだ Firebase の中で送られるのを待っている(圏外): 新しく積まない(レビュー2)。届いたら続きを送る
       if (pendingWrite) throw Object.assign(new Error('pending'), { code: 'pending' });
+      // 新しい版のページで保存された(このページは古い): 知らない項目を落とした形でクラウドを上書きしない
+      if (getSave().v > SAVE_VERSION || newerSaved(storage)) { syncer.stop(); return; }
       const doc = cloudDoc(getSave(), device, Date.now());
       const w = fb.writeCloudSave(doc);
       pendingWrite = w;
@@ -164,6 +167,8 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
   }
 
   // ---- 同期 ----
+  // 「今遊んでいる端末」を見張る。ほかの端末で開かれたら止める
+  const watchMine = () => fb.watchSession(s => { if (live && s && s.device !== device) block(); });
   async function afterLogin(preview = false) {
     if (!info.any) { gate(); return; }
     if (!preview) connecting('データを読み込んでいます…');
@@ -172,7 +177,7 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
       // サーバーのデータを読めなかった。前にこの端末でこのアカウントと同期していれば、端末のセーブで遊ぶ(つながったら送る)
       // ただし claim が時間切れのときは、届いたか分からないので遊ばせない(後から届いて、ほかの端末を追い出さないように。レビュー2)
       if (!e?.claim && rec && rec.uid === info.uid) { playOffline(); return; }
-      screen('つながりませんでした', el('p', 'ac-lead', 'サーバーのデータを読めませんでした。電波を確かめてください。'), button('もう一度ためす', 'primary', () => afterLogin()));
+      screen('つながりませんでした', el('p', 'ac-lead', 'サーバーのデータを読めませんでした。電波を確かめてください。'), button('もう一度ためす', 'primary', b => busy([b], () => afterLogin())));
       return;
     }
     if (ok) enter();
@@ -234,7 +239,7 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
     if (changedSince) syncer.changed();
     if (entered && r.action === 'adopt') onAdopt();
     unwatch?.();
-    unwatch = await T(fb.watchSession(s => { if (live && s && s.device !== device) block(); }));
+    unwatch = await T(watchMine());
     return true;
   }
   // 一度もこのアカウントと同期していない端末に育成があり、サーバーにもデータがある: どちらで遊ぶか選んでもらう(黙って消さない。レビュー)
@@ -421,7 +426,7 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
     try {
       if ((await fb.currentUid()) !== rec?.uid || live) return;
       live = true; syncer.resume();
-      unwatch = await fb.watchSession(s => { if (live && s && s.device !== device) block(); });
+      unwatch = await watchMine();
       if (syncer.dirty()) syncer.flush().catch(() => {});
     } catch { /* 次に開いたとき */ }
   }

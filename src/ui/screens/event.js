@@ -12,7 +12,7 @@ export default {
     if (e?.ev.kind === 'raid' && ctx.canEdit()) sendRaid({ getSave, setSave, ev: e.ev }).catch(() => {});
     ctx.claimRankGifts?.();
     drawEventScreen({ getSave, setSave, audio,
-      onChallenge: ev => (ev.kind === 'raid' ? challengeRaid({ getSave, startRaid }, ev) : startRaid(ev)), onExchange: () => nav.go('shop', { tab: 'exchange' }),
+      onChallenge: ev => (ev.kind === 'raid' ? challengeRaid({ getSave, startRaid, nav, button: document.querySelector('#event .ev-go') }, ev) : startRaid(ev)), onExchange: () => nav.go('shop', { tab: 'exchange' }),
       onHold: p => showRaidProfile(p, { goFriends: () => nav.go('friends') }),
       canChallenge: () => (activeTeam(getSave()) ? '' : '編成がありません。「強化・編成」でチームを組んでください') });
   },

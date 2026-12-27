@@ -79,3 +79,16 @@ test('レビュー: 断られても(30秒の決まりなど)、まだ足され�
   assert.equal(await flushRaid({ ...e, now: NOW + 60000 }), 'sent');
   assert.deepEqual([e.server.seq, e.st().pendingDamage, e.sent.length], [1, 0, 1]);
 });
+
+test('見直し: 送っている途中の量が maxPerWrite を超えていて断られたら、送れる量に分けて送り直す', async () => {
+  const max = EV.raid.maxPerWrite;
+  const e = env(max + 5000);
+  e.setSave(putEv(e.getSave(), EV, { ...e.st(), inflight: { seq: 1, delta: max + 5000 } }));   // 前の決まり(上限が大きかった)で作った途中の分
+  const add = e.fb.raidAdd;
+  e.fb.raidAdd = async (id, p, d, seq) => { if (d > max) throw new Error('rule'); return add(id, p, d, seq); };
+  assert.equal(await flushRaid({ ...e, now: NOW }), 'error');
+  assert.deepEqual([e.st().pendingDamage, e.st().inflight], [max + 5000, null]);   // 途中の分は pending に戻す
+  assert.equal(await flushRaid({ ...e, now: NOW + 60000 }), 'sent');
+  assert.equal(await flushRaid({ ...e, now: NOW + 120000 }), 'sent');
+  assert.deepEqual([e.sent.map(s => s[1]), e.st().pendingDamage, e.server.seq], [[max, 5000], 0, 2]);
+});

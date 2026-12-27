@@ -38,7 +38,9 @@ export async function flushRaid({ getSave, setSave, fb, ev, now = Date.now(), pr
     const seq = server?.seq || 0;
     if (seq >= job.seq) { setSave(done(getSave(), ev, job.seq, job.delta, now)); return 'sent'; }
     st = evSave(getSave(), ev);
-    setSave(putEv(getSave(), ev, { ...st, sentSeq: seq, inflight: { seq: seq + 1, delta: job.delta }, lastSent: now }));
+    // まだ足されていない。1回の上限を超える量(途中で上限が下がった)は何度送っても断られるので、pending に戻して分けて送る
+    const inflight = job.delta > ev.raid.maxPerWrite ? null : { seq: seq + 1, delta: job.delta };
+    setSave(putEv(getSave(), ev, { ...st, sentSeq: seq, inflight, lastSent: now }));
     return 'error';
   }
   setSave(done(getSave(), ev, job.seq, job.delta, Math.max(now, Date.now())));

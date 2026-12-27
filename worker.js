@@ -11,10 +11,10 @@ const cors = request => {
     ? { 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', Vary: 'Origin' }
     : {};
 };
-let current = null;   // 今答えているリクエスト(cors の印のため)
-const reply = status => new Response(null, { status, headers: current ? cors(current) : {} });
+// request: 答えるリクエスト(cors の印のため)。Workers は同時に複数のリクエストを処理するので、毎回引数で渡す
+const reply = (request, status) => new Response(null, { status, headers: cors(request) });
 // 断った理由を Cloudflare のログに残す(2026-12-20: iPhone から送っても届かず、理由が見えなかった)
-const refuse = (status, why) => { console.log('feedback refused', status, why); return reply(status); };
+const refuse = (request, status, why) => { console.log('feedback refused', status, why); return reply(request, status); };
 
 // 同じサイトからの送信か。よそのサイトからブラウザで送ると Origin か Referer が必ず付くので、付いていればそれで確かめる。
 // iPhone のホーム画面のアプリは、どちらも付けないことがある(2026-12-20)。そのときは Sec-Fetch-Site、それも無ければ通す
@@ -66,19 +66,18 @@ export default {
       return fetch(upstream, { redirect: 'manual' });
     }
     if (url.pathname !== '/api/feedback') return env.ASSETS.fetch(request);
-    current = request;
-    if (request.method === 'OPTIONS') return reply(Object.keys(cors(request)).length ? 204 : 405);
-    if (request.method !== 'POST') return reply(405);
-    if (!sameSite(request, url.origin)) return refuse(403, 'よそのサイトから');
+    if (request.method === 'OPTIONS') return reply(request, Object.keys(cors(request)).length ? 204 : 405);
+    if (request.method !== 'POST') return reply(request, 405);
+    if (!sameSite(request, url.origin)) return refuse(request, 403, 'よそのサイトから');
 
     let data;
     try {
       data = await readPayload(request);
     } catch {
-      return refuse(400, '読めない中身');
+      return refuse(request, 400, '読めない中身');
     }
-    if (typeof data?.text !== 'string' || !data.text.trim() || data.text.length > TEXT_MAX) return refuse(400, '本文が無いか長すぎる');
-    if (!env.DISCORD_WEBHOOK) return refuse(503, 'DISCORD_WEBHOOK が無い');
+    if (typeof data?.text !== 'string' || !data.text.trim() || data.text.length > TEXT_MAX) return refuse(request, 400, '本文が無いか長すぎる');
+    if (!env.DISCORD_WEBHOOK) return refuse(request, 503, 'DISCORD_WEBHOOK が無い');
 
     try {
       const response = await fetch(env.DISCORD_WEBHOOK, {
@@ -86,9 +85,9 @@ export default {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ content: format(data), allowed_mentions: { parse: [] } }),
       });
-      return response.ok ? reply(204) : refuse(502, 'Discord ' + response.status);
+      return response.ok ? reply(request, 204) : refuse(request, 502, 'Discord ' + response.status);
     } catch (e) {
-      return refuse(502, 'Discord につながらない ' + e);
+      return refuse(request, 502, 'Discord につながらない ' + e);
     }
   },
 };

@@ -17,6 +17,7 @@ import { settleRaidBattle, eventState, evSave, bossFighter, bossHpLeft } from '.
 import { raidBoss, raidFoes, settleSharedRaid } from '../game/raid.js';
 import { makeRng } from '../battle/rng.js';
 import { openModal } from './modal.js';
+import { challengeRaid } from './raid-net.js';
 import { activeTeam, fightersOf, onlineFightersOf, randomTeam } from '../game/teams.js';
 import { $ } from './dom.js';
 import { readText, writeText } from '../game/prefs.js';
@@ -217,7 +218,7 @@ export function createMatch(ctx) {
         ...(killed ? ['撃破！'] : [])].join('・');
     };
     runCpuBattle({
-      state, smart: 1, leaveLabel: 'イベントにもどる', retry: () => ctx.retryRaid?.(ev), retryLabel: 'もう一度挑む',
+      state, smart: 1, leaveLabel: 'イベントにもどる', retry: () => challengeRaid({ getSave, startRaid, nav, button: $('battle').querySelector('.result-btns .primary') }, ev), retryLabel: 'もう一度挑む',
       surrenderText: '挑戦をやめますか？ ここまでのボスへのダメージは数えます',
       onEnd: settle, onSurrender: settle,
     });
@@ -308,10 +309,12 @@ export function createMatch(ctx) {
             try {
               inviteId = await sendInvite({ to: f.uid, room: code, turn: loadTurn() });
               if (done) { dropInvite(inviteId); return; }
-              unwatch = await watchInvite(inviteId, inv => {
+              const stop = await watchInvite(inviteId, inv => {
                 if (inv?.state === 'no') lobby?.status(`${f.name}さんに断られました`);
                 else if (inv?.state === 'ok') { clearTimeout(timer); lobby?.status('接続しています…'); }
               });
+              if (done) { stop(); return; }   // 見張りを始める間に部屋を出た(後片付けはもう済んでいる)
+              unwatch = stop;
               timer = setTimeout(() => lobby?.status('返事がありません'), INVITE_MS);
             } catch { lobby?.status('申し込みを送れませんでした'); }
           },
