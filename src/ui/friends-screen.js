@@ -327,7 +327,12 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
       $('fr-me').replaceChildren();
       $('fr-list').replaceChildren();
       $('fr-requests').replaceChildren();
-      try { await T(boot()); msg(''); render(); } catch (e) { msg(ERR(e)); }
+      const booting = boot();
+      try { await T(booting); msg(''); render(); } catch (e) {
+        msg(ERR(e));
+        // 時間切れのあとでつながったら、そのまま出す(開き直さなくてよいように)
+        if (e?.code === 'network-timeout') booting.then(() => { msg(''); render(); }).catch(() => {});
+      }
     },
     myUid: () => uid || '',
     myName: () => profile?.name || '',

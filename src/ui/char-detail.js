@@ -24,7 +24,11 @@ export function onLongPress(node, onLong, { scroll = true } = {}) {
     long = false; clear();
     x0 = e.clientX; y0 = e.clientY;
     if (scroll) window.addEventListener('scroll', clear, true);   // どこかがスクロールしたら取り消す
-    t = setTimeout(() => { clear(); long = onLong() !== false; }, LONG_PRESS_MS);
+    t = setTimeout(() => {
+      clear(); long = onLong() !== false;
+      // 指を札の外で離すと click が来ず long が残る。次にどこかを押したら解く(中のボタンの1回目を捨てないように)
+      if (long) document.addEventListener('pointerdown', () => { long = false; }, { once: true, capture: true });
+    }, LONG_PRESS_MS);
   });
   node.addEventListener('pointermove', e => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > MOVE_TOLERANCE) clear(); });
   for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) node.addEventListener(ev, clear);

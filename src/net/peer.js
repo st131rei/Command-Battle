@@ -19,7 +19,7 @@ const TIMEOUT_MS = 6000;
 // シグナリングサーバーとの間だけの不調。つながったデータ通信には影響しない
 const SIGNAL_ERRORS = new Set(['network', 'server-error', 'socket-error', 'socket-closed', 'disconnected']);
 
-const ICE_TIMEOUT_MS = 5000;   // TURN の設定サーバーが返事をしなければ、STUN だけでつなぐ(「準備しています…」のまま止まらないように)
+const ICE_TIMEOUT_MS = 8000;   // TURN の設定サーバーが返事をしなければ、STUN だけでつなぐ(「準備しています…」のまま止まらないように)
 
 export async function iceConfig({ app, key } = {}, timeoutMs = ICE_TIMEOUT_MS) {
   if (!app || !key) return STUN;
