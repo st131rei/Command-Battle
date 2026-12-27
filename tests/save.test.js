@@ -21,7 +21,7 @@ test('normalize: 知らないキャラ・負の石・小数・文字列を直す
     teams: 'x', awakenRefunded: true, awakenStones: { 'nakata-sr': 2, x: -1, y: 1.5 }, shards: -3,
   });
   assert.equal(s.stones, 0);   // 壊れた石は 0(最初の石をもう一度もらえないように)
-  assert.equal(s.candy, 0);
+  assert.equal(s.candy, 2);   // 小数は切り捨て(0 にはしない。2026-12-27)
   assert.deepEqual(Object.keys(s.roster).sort(), ['nakata-sr', 'ogata-ssr', 'toString', 'zz']);   // 知らない id も消さない(新しい版のキャラかもしれない)
   assert.deepEqual(s.roster['nakata-sr'], { awaken: 5, exp: 0, points: { hp: 0, mp: 0, atk: 0, def: 0, spd: 0, foc: 0 } });
   assert.deepEqual(s.roster['ogata-ssr'], { awaken: 2, exp: 30, points: { hp: 0, mp: 0, atk: 0, def: 0, spd: 0, foc: 0 } });
@@ -138,4 +138,16 @@ test('見直し: 読めないセーブは上書きする前に別の場所へ残
   loadSave(st);
   assert.equal(m.get(SAVE_KEY + '-broken'), '{壊れた');
   assert.equal(normalize({ v: 1, roster: {} }).stones, START_STONES);
+});
+
+test('normalize: 持ち物の数が小数なら切り捨て。NaN・負・数でないものは 0', () => {
+  const s = normalize({ v: 1, stones: 1234.5, candy: 99.9, drops: 2.1, shards: 0.5, tickets: { someday: 1.7, ssr: '3' }, roster: {} });
+  assert.equal(s.stones, 1234);
+  assert.equal(s.candy, 99);
+  assert.equal(s.drops, 2);
+  assert.equal(s.shards, 0);
+  assert.deepEqual(s.tickets, { someday: 1, ssr: 0 });
+  for (const bad of [NaN, -1, -0.5, '100', null, Infinity]) assert.equal(normalize({ v: 1, stones: bad, roster: {} }).stones, 0, String(bad));
+  assert.equal(normalize({ v: 1, stones: 1e300, roster: {} }).stones, Number.MAX_SAFE_INTEGER);
+  assert.deepEqual(normalize({ v: 1, roster: {}, boxGifts: [{ id: 'g', title: 't', items: { stones: 10.9 } }] }).boxGifts[0].items.stones, 10);
 });

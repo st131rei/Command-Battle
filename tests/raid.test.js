@@ -65,7 +65,7 @@ test('rankFinalAt: 開催の終わりの翌日0:00', () => {
 
 test('レイドの進み具合はセーブで整えられる', () => {
   const n = normalizeEvents({ dog1: { raidDamage: -5, pendingDamage: 1.5, commonClaimed: [1, 'x', 1], rankClaimed: 'yes', lastSent: 'a' } }).dog1;
-  assert.deepEqual([n.raidDamage, n.pendingDamage, n.commonClaimed, n.rankClaimed, n.lastSent], [0, 0, [1], false, 0]);
+  assert.deepEqual([n.raidDamage, n.pendingDamage, n.commonClaimed, n.rankClaimed, n.lastSent], [0, 1, [1], false, 0]);   // 小数は切り捨て
 });
 
 import { rankRows } from '../src/game/raid.js';

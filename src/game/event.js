@@ -2,7 +2,7 @@ import { EVENTS, DAY } from '../data/events.js';
 import { CHARACTERS } from '../data/characters.js';
 import { addStone, grantCharacter } from './save.js';
 import { grantCosmetic } from './shop.js';
-import { isObj, nat } from '../data/is.js';
+import { isObj, natFloor as nat } from '../data/is.js';   // 数は小数を切り捨てる(0 にしない)
 
 // イベント(2026-12-16): 期間・強敵・メダル・ミッション・交換所の計算(DOM に触れない。now はミリ秒を引数で受ける)
 // save.events = { [evId]: { medals, boss: { lv, hp|null }, attempts, damage, kills, withLimited, gachaPulls, claimed, bought, firstKills } }

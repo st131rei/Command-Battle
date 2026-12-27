@@ -7,7 +7,7 @@ import { normalizeCosmetics } from './shop.js';
 import { normalizeTower } from './tower.js';
 import { normalizeEvents } from './event.js';
 import { normalizeLoginBonus } from './login-bonus.js';
-import { isObj, nat } from '../data/is.js';
+import { isObj, nat, natFloor } from '../data/is.js';
 
 // セーブデータ: 形・端末への保存・書き出し/読み込み(DOM に触れない)
 export const SAVE_KEY = 'cb-save2';   // 2026-12-13 仮キャラのデータを消すため cb-save から変更
@@ -46,9 +46,9 @@ function normalizeOwned(o) {
 
 // 欠けた項目・おかしな値を初期値で埋める。知らない項目やキャラは消さない
 // (新しい版のデータを古い版のページが読んで書き戻しても、育成やキャラが消えないように)
-// プレゼントBOXに積む品物(2026-12-25 レイドの順位の報酬など)。数は0以上の整数
+// プレゼントBOXに積む品物(2026-12-25 レイドの順位の報酬など)。数は0以上の整数(小数は切り捨て)
 const ITEM_KEYS = ['stones', 'drops', 'someday', 'ssrTicket'];
-export const normalizeItems = raw => Object.fromEntries(ITEM_KEYS.map(k => [k, nat(isObj(raw) ? raw[k] : 0)]));
+export const normalizeItems = raw => Object.fromEntries(ITEM_KEYS.map(k => [k, natFloor(isObj(raw) ? raw[k] : 0)]));
 // 同じ id が2つあれば先のほうだけ残す(二重に受け取れないように)
 const normalizeBoxGifts = raw => (Array.isArray(raw) ? raw : [])
   .filter(g => isObj(g) && typeof g.id === 'string' && g.id && typeof g.title === 'string')
@@ -88,10 +88,10 @@ export function normalize(raw) {
   return {
     ...raw,
     v: Number.isInteger(raw.v) && raw.v > SAVE_VERSION ? raw.v : SAVE_VERSION,
-    // 石が壊れていたら 0(最初の 1000 個をもう一度もらえないように)。項目が無い新しいデータだけ最初の石
-    stones: 'stones' in raw ? nat(raw.stones) : START_STONES,
-    candy: nat(raw.candy),
-    drops: Math.min(Number.MAX_SAFE_INTEGER, nat(raw.drops) + refund),   // 深層の雫(2026-12-15)
+    // 石が壊れていたら 0(最初の 1000 個をもう一度もらえないように)、小数は切り捨て。項目が無い新しいデータだけ最初の石
+    stones: 'stones' in raw ? natFloor(raw.stones) : START_STONES,
+    candy: natFloor(raw.candy),
+    drops: Math.min(Number.MAX_SAFE_INTEGER, natFloor(raw.drops) + refund),   // 深層の雫(2026-12-15)
     roster,
     teams: Array.isArray(raw.teams) ? raw.teams : [],
     mpRefunded: true,
@@ -100,8 +100,8 @@ export function normalize(raw) {
     ...('giftsSeen' in raw ? { giftsSeen: uniqueIds(raw.giftsSeen) } : {}),
     ...('boxGifts' in raw ? { boxGifts: normalizeBoxGifts(raw.boxGifts) } : {}),
     // チケット(2026-12-25): someday = いつかのチケット、ssr = SSR確定交換チケット
-    ...('tickets' in raw ? { tickets: { someday: nat(raw.tickets?.someday), ssr: nat(raw.tickets?.ssr) } } : {}),
-    shards: nat(raw.shards),
+    ...('tickets' in raw ? { tickets: { someday: natFloor(raw.tickets?.someday), ssr: natFloor(raw.tickets?.ssr) } } : {}),
+    shards: natFloor(raw.shards),
     awakenRefunded: true,
     ...normalizeProfile(raw),   // プロフィール・プレイヤーランク・勝敗(2026-12-14)
     // ショップの見た目(2026-12-16)。項目が無い古いセーブには作らない(読むときに cosmeticsOf で空にする)

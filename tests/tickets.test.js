@@ -36,7 +36,7 @@ test('addItems: 星片・雫・2種のチケットを足す', () => {
 
 test('チケットはセーブで整えられ、項目が無い古いセーブには作らない', () => {
   assert.equal('tickets' in normalize(newSave()), false);
-  assert.deepEqual(normalize({ ...newSave(), tickets: { someday: -1, ssr: 2.5 } }).tickets, { someday: 0, ssr: 0 });
+  assert.deepEqual(normalize({ ...newSave(), tickets: { someday: -1, ssr: 2.5 } }).tickets, { someday: 0, ssr: 2 });   // 小数は切り捨て
   assert.deepEqual(normalize({ ...newSave(), tickets: { someday: 2, ssr: 1 } }).tickets, { someday: 2, ssr: 1 });
 });
 

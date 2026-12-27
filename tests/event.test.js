@@ -255,3 +255,12 @@ test('dog1 の開催中もガチャの一覧が壊れない(限定ガチャは�
   assert.ok(list.length > 0);
   assert.ok(!list.some(b => b.id === 'limited'));
 });
+
+test('イベントのメダルが小数なら切り捨て(0 にしない)。負・NaN は 0', () => {
+  const ev = EVENTS[0];
+  const n = normalize({ ...newSave(), events: { [ev.id]: { medals: 1234.5, damage: 99.9 } } });
+  assert.equal(n.events[ev.id].medals, 1234);
+  assert.equal(n.events[ev.id].damage, 99);
+  assert.equal(normalize({ ...newSave(), events: { [ev.id]: { medals: -3 } } }).events[ev.id].medals, 0);
+  assert.equal(normalize({ ...newSave(), events: { [ev.id]: { medals: NaN } } }).events[ev.id].medals, 0);
+});
