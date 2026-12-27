@@ -73,7 +73,7 @@ export function showCharDetail(charId, own = null, opts = {}) {
         b.onclick = () => {
           if (k.on) return;
           ward.audio?.playSe?.('se-tap');
-          ward.setSave(equipCostume(ward.getSave(), charId, k.id));
+          if (!ward.setSave(equipCostume(ward.getSave(), charId, k.id)).ok) return;   // 同期中などで保存できなければ着替えない
           fill();
           ward.onChange?.();
         };
