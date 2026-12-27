@@ -4,26 +4,22 @@ import { createNav } from './ui/nav.js';
 import { createAudio, loadSettings, saveSettings } from './ui/audio.js';
 import { createBootFlow, mountOpening, OPENING_ORDER, CUT_MS } from './ui/opening.js';
 import { loadSync, canPreviewHome, canChangeSave } from './game/sync.js';
-import { CHARACTERS, displayName } from './data/characters.js';
-import { claimGifts, pendingGifts, nextCelebration, markGiftSeen } from './game/gifts.js';
-import { itemsText } from './game/tickets.js';
 import { sendRaid, challengeRaid, claimRankGifts } from './ui/raid-net.js';
 import { EVENTS } from './data/events.js';
 import { isDevSite } from './net/firebase-config.js';
 // dev のサイトでは、まだ開始日の無いイベントを devStart から開く(本番では開かない。2026-12-25)
 if (isDevSite(location.hostname)) for (const ev of EVENTS) if (ev.start == null && Number.isFinite(ev.devStart)) ev.start = ev.devStart;
-import { loadSave, SAVE_VERSION, SAVE_KEY } from './game/save.js';
+import { loadSave, SAVE_KEY } from './game/save.js';
 import { powerOfStats } from './game/power.js';
 import { createFriends } from './ui/friends-screen.js';
 import { createCloud } from './ui/account-screen.js';
 import { costumeOf } from './game/shop.js';
-import { portrait, setCostumeSource } from './ui/portrait.js';
+import { setCostumeSource } from './ui/portrait.js';
 import { icon } from './ui/icons.js';
-import { toast, closeModals, openModal, hasModal, onModalsClosed } from './ui/modal.js';
+import { closeModals } from './ui/modal.js';
 import { activeTeam, fightersOf } from './game/teams.js';
-import { LOGIN_BONUS } from './data/login-bonus.js';
-import { dayKey, loginBonusToday, claimLoginBonus } from './game/login-bonus.js';
-import { $, el, amounts } from './ui/dom.js';
+import { $ } from './ui/dom.js';
+import { createHomePopups } from './ui/home-popups.js';
 import { createMatch } from './ui/match.js';
 import { bindEntrances } from './ui/entrances.js';
 import homeScreen from './ui/screens/home.js';
@@ -115,7 +111,7 @@ const cloud = createCloud({
   storage, getSave, replaceSave, show: id => nav.tab(id), audio,
   hasLocalSave: () => !firstRun,
   onEnter: () => enterGame(),
-  onAdopt: refreshGifts,
+  onAdopt: () => refreshGifts(),
   onNameChange: () => { if (!$('home').hidden) ctx.renderHomeProfile(); },
   onBlock: () => { blockedNow = true; },
 });
@@ -179,6 +175,9 @@ ctx.claimRankGifts = () => claimRankGifts({ getSave, setSave, canEdit, onGift: (
 const match = createMatch(ctx);
 const { startPractice, startTower, startRaid, openCpuBattle, loadTurn, saveTurn, openInvite, settleStale } = match;
 Object.assign(ctx, { myTotal, startPractice, startTower, startRaid, openCpuBattle, loadTurn, saveTurn });
+// ホームのポップアップ(誕生日のお祝い・ログインボーナス・招待リンク)とプレゼントBOX
+const home = createHomePopups({ getSave, setSave, canEdit, drawWallet, ready: () => !syncing && !$('boot-title'), openInvite: () => openInvite() });
+const refreshGifts = () => home.refreshGifts();
 // 上の帯の数(星片・飴)。お金が動く所の後でも呼ぶ
 function drawWallet() {
   $('topbar-stars').textContent = save.stones.toLocaleString('ja-JP');
@@ -213,7 +212,7 @@ function render({ id, title, tabbar: tabbed, show, homeBar, neon = true, invites
   // メニューから戻るときも、保持した画面の表示だけは再開する。
   hideScreen?.();
   hideScreen = show?.(ctx);
-  if (id === 'home') queueMicrotask(checkHome);
+  if (id === 'home') queueMicrotask(home.check);
 }
 
 // 上の帯のタイトルの左の戻る矢印(2026-12-15)。fn が null なら隠す
@@ -261,115 +260,7 @@ bindSettings(ctx);
 drawNewsBadge(ctx);
 for (const b of document.querySelectorAll('.screen .back')) b.addEventListener('click', nav.back);
 
-function drawGifts() {
-  const count = pendingGifts(save).length;
-  $('gift-badge').hidden = !count;
-  $('gift-badge').textContent = String(count);
-}
-
-function refreshGifts() {
-  drawGifts();
-  queueMicrotask(checkHome);
-}
-
-let invitePending = false;
-let bonusShownOn = '';
-function bonusAmounts(reward) {
-  const names = { stones: '星片', candy: '飴', shards: '聖晶' };
-  return Object.entries(reward).map(([key, value]) => names[key] + ' ' + value);
-}
-
-function showLoginBonus(today) {
-  const body = el('div', 'lb-days');
-  LOGIN_BONUS.forEach((reward, i) => {
-    const day = i + 1;
-    const cell = el('div', 'lb-day');
-    if (day < today.day) cell.classList.add('done');
-    if (day === today.day) cell.classList.add('today');
-    cell.append(el('strong', '', day + '日目'));
-    for (const text of bonusAmounts(reward)) cell.append(...amounts(text));
-    body.append(cell);
-  });
-  function receive() {
-    if (!canEdit() || save.v > SAVE_VERSION) return;
-    const result = claimLoginBonus(save, Date.now());
-    if (!result) return;
-    if (!setSave(result.save, true).ok) return false;
-    drawWallet();
-    toast(bonusAmounts(result.reward).join('、') + ' を受け取りました');
-  }
-  openModal({ title: 'ログインボーナス', body, actions: [{ label: '受け取る', primary: true, onClick: receive }] });
-}
-
-onModalsClosed(checkHome);
-function checkHome() {
-  if (syncing || $('boot-title') || hasModal()) return;
-  drawGifts();
-  const gift = nextCelebration(save);
-  if (gift && !$('home').hidden && canEdit() && save.v <= SAVE_VERSION) {
-    if (!setSave(markGiftSeen(save, gift.id), true).ok) return;
-    const { title, after } = gift.celebrate;
-    const body = el('div', 'party');
-    const img = el('img');
-    img.src = `assets/chars/${gift.char}.jpg`;
-    img.alt = displayName(CHARACTERS[gift.char]);
-    body.append(img);
-    for (let i = 0; i < 58; i++) {
-      const piece = el('i', i < 10 ? 'balloon' : 'confetti');
-      piece.style.cssText = `--i:${i};--x:${i * 37 % 100}%;--delay:-${i * 43 % 100 / 100}s`;
-      body.append(piece);
-    }
-    openModal({ title, body, celebration: true, onClose: () => {
-      openModal({ title: 'プレゼントが届きました', body: after, actions: [{ label: '閉じる', primary: true }] });
-    } });
-    return;
-  }
-  const now = Date.now();
-  if (!$('home').hidden && canEdit() && save.v <= SAVE_VERSION && bonusShownOn !== dayKey(now)) {
-    const today = loginBonusToday(save, now);
-    if (today) {
-      bonusShownOn = dayKey(now);
-      showLoginBonus(today);
-      return;
-    }
-  }
-  if (invitePending) {
-    invitePending = false;
-    openInvite();
-  }
-}
-
-$('btn-gifts').onclick = function openBox() {
-  const gifts = pendingGifts(save);
-  const body = el('div');
-  const disabled = !canEdit() || save.v > SAVE_VERSION;
-  function receive(items) {
-    if (!canEdit() || save.v > SAVE_VERSION) return false;
-    const result = claimGifts(save, items.map(g => g.id));
-    if (!result.received.length || !setSave(result.save, true).ok) return false;
-    box.close();
-    drawGifts();
-    if (pendingGifts(save).length) openBox();
-    toast(result.received.map(({ gift, stone }) => stone ? '覚醒石を1個受け取りました'
-      : gift.char ? displayName(CHARACTERS[gift.char]) + 'を受け取りました' : itemsText(gift.items) + 'を受け取りました').join('　'));
-  }
-  if (!gifts.length) body.textContent = 'プレゼントはありません';
-  for (const gift of gifts) {
-    const ch = gift.char ? CHARACTERS[gift.char] : null;
-    const row = el('div', 'gift-row');
-    const info = el('div');
-    // 品物のプレゼント(レイドの順位の報酬など。2026-12-25): 題と中身
-    info.append(el('strong', null, ch ? displayName(ch) : gift.title), el('div', null, ch ? gift.text : itemsText(gift.items)));
-    const button = el('button', 'n-btn primary', '受け取る');
-    button.disabled = disabled;
-    button.onclick = () => receive([gift]);
-    row.append(ch ? portrait({ ...ch, charId: ch.id }) : (() => { const d = el('div', 'gift-item'); d.append(icon('gift')); return d; })(), info, button);
-    body.append(row);
-  }
-  const actions = [{ label: '閉じる' }];
-  if (gifts.length > 1) actions.push({ label: 'すべて受け取る', primary: true, disabled, onClick: () => receive(gifts) });
-  const box = openModal({ title: 'プレゼントBOX', body, actions });
-};
+$('btn-gifts').onclick = () => home.openBox();
 
 // ゲームに入る: アカウントの連携とセーブの同期が済んでから(2026-12-16 セーブのクラウド化)
 function enterGame() {
@@ -390,9 +281,8 @@ function enterGame() {
   // みんなで倒すレイドの順位の報酬(順位が決まったあと1回だけ BOX へ。2026-12-25)
   ctx.claimRankGifts();
   // 招待リンクは、ホーム画面を出して前回の対戦を片付けた後で開く(先に開くと、ホームが部屋の画面を隠してしまう)
-  invitePending = true;
-  checkHome();
-  window.addEventListener('hashchange', () => { invitePending = true; checkHome(); });
+  home.inviteLater();
+  window.addEventListener('hashchange', () => home.inviteLater());
 }
 let opening;
 audio.preloadBgm('bgm-opening');
@@ -409,7 +299,7 @@ $('boot-title').onclick = createBootFlow({
     audio.playBgm('bgm-home', { fadeMs: 1000 });
     $('boot-title').remove();
     $('app').inert = false;
-    checkHome();
+    home.check();
   },
 }).tap;
 if (preview) {
