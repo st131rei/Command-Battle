@@ -210,10 +210,12 @@ export function resolveTurn(input, commands, rng) {
     if (c.skill === 3 || c.second?.skill === 3) count[side].push(id);
   }
   // 連携: 同じ側で必殺技を選んだキャラは、その中で一番早いキャラの番にまとめて続けて撃つ
-  // (アンカーで最後を選んだキャラは最後のまま。スモールの2回目は自分の番に動く。ただし最初に動く技は最初に)
+  // スモールの2回目の必殺技(なかた SSR の「かばう → 必殺技」も)も連携の組に入る(2026-12-28 ユーザー指示)
+  // アンカーで最後を選んだキャラは最後のまま。最初に動く技は最初に
   const order = actionOrder(state, norm, rng);
   const anchoredOf = id => { const c = norm[id]; return !!c.anchor && !skillsOf(getUnit(state, id))[c.skill]?.first; };
-  const grouped = id => norm[id].skill === 3 && !anchoredOf(id);
+  const specialOf = id => norm[id].skill === 3 ? norm[id] : norm[id].second?.skill === 3 ? norm[id].second : null;
+  const grouped = id => !!specialOf(id) && !anchoredOf(id);
   const specialDone = new Set();
   const runCmd = (id, cmd) => {
     const extraMult = anchoredOf(id) ? BALANCE.anchorMult : 1;
@@ -221,10 +223,37 @@ export function resolveTurn(input, commands, rng) {
     else act(ctx, id, cmd, extraMult === 1 ? {} : { mult: extraMult });
   };
   const { steps, earlySecond, lateSecond } = actionSteps(state, norm, order);
-  turnLoop:
-  for (const { id, onlySecond } of steps) {
+  // 必殺技を撃つ番: 1回目の必殺技は自分の番、2回目の必殺技は2回目を動く番
+  const specialStep = s => grouped(s.id) && (norm[s.id].skill === 3 ? !s.onlySecond : s.onlySecond ? lateSecond.has(s.id) : !lateSecond.has(s.id));
+  const chain = steps.filter(specialStep).map(s => s.id);
+  // この側で最初の必殺技: 同じ側の必殺技を動く順にまとめて撃つ(先に倒れた仲間の番では撃たない。2026-12-26)。決着したら true
+  const fireChain = side => {
+    for (const m of chain.filter(x => !specialDone.has(x) && getUnit(state, x).side === side)) {
+      specialDone.add(m);
+      if (norm[m].skill !== 3 && getUnit(state, m).alive) announceTrait(ctx, getUnit(state, m), 'small');
+      runCmd(m, specialOf(m));
+      if (checkWinner(ctx)) return true;
+    }
+    return false;
+  };
+  for (const step of steps) {
+    const { id, onlySecond } = step;
     const u = getUnit(state, id);
     const c = norm[id];
+    if (specialStep(step)) {
+      // 必殺技の番。まだ撃っていなければ、ここで連携をまとめて撃つ。1回目がふつうの技なら先に動く
+      if (!onlySecond && c.skill !== 3) {
+        runCmd(id, c);
+        if (checkWinner(ctx)) break;
+      }
+      if (!specialDone.has(id) && u.alive && fireChain(u.side)) break;
+      if (!onlySecond && c.skill === 3 && c.second && u.alive && !earlySecond.has(id)) {
+        announceTrait(ctx, u, 'small');
+        runCmd(id, c.second);
+        if (checkWinner(ctx)) break;
+      }
+      continue;
+    }
     if (onlySecond) {
       if (u.alive) {
         announceTrait(ctx, u, 'small');
@@ -233,21 +262,13 @@ export function resolveTurn(input, commands, rng) {
       }
       continue;
     }
-    if (!specialDone.has(id)) {
-      if (grouped(id) && u.alive) {
-        // この側で最初の必殺技: 同じ側の必殺技を素早さ順にまとめて撃つ(先に倒れた仲間の番では撃たない。2026-12-26)
-        for (const m of order.filter(x => grouped(x) && !specialDone.has(x) && getUnit(state, x).side === u.side)) {
-          specialDone.add(m);
-          runCmd(m, norm[m]);
-          if (checkWinner(ctx)) break turnLoop;
-        }
-      } else {
-        if (anchoredOf(id) && u.alive) announceTrait(ctx, u, 'anchor');
-        runCmd(id, c);
-        if (checkWinner(ctx)) break;
-      }
+    if (!(grouped(id) && c.skill === 3)) {
+      if (anchoredOf(id) && u.alive) announceTrait(ctx, u, 'anchor');
+      runCmd(id, c);
+      if (checkWinner(ctx)) break;
     }
-    if (c.second && u.alive && !earlySecond.has(id) && !lateSecond.has(id)) {
+    // 2回目の必殺技が連携で撃たれていれば飛ばす
+    if (c.second && u.alive && !earlySecond.has(id) && !lateSecond.has(id) && !(grouped(id) && c.second.skill === 3)) {
       announceTrait(ctx, u, 'small');
       runCmd(id, c.second);
       if (checkWinner(ctx)) break;
