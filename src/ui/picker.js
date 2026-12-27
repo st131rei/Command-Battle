@@ -9,11 +9,12 @@ import { smallActive } from '../battle/commands.js';
 // prev を渡すと次のターン用: 前のターンの技と対象を引き継ぐ(使えない技・倒れた対象・倒れたキャラは未選択)。
 // どのターンも先頭のキャラの技選択から始める
 // 特性スモールで2回動けるキャラは、1回目(stage 0)を決めると同じキャラの2回目(stage 1 = picks[id].second)に移る
-// 特性アンカーの「最後に動く」は anchors { [unitId]: true }(次のターンにも引き継ぐ)
+// 特性アンカーの「最後に動く」は anchors { [unitId]: true }(次のターンにも引き継ぐ)。
+// 引き継いだもの(carried。そのターンに切り替えていない)は必殺技には効かない: 必殺技を選ぶと外れ、またオンにすれば効く(2026-12-28 ユーザー指示)
 // 時間指定便の届くターンは delays { [unitId]: 1|2|3 }(技を押した時点で選べる。次のターンにも引き継ぐ)
 export function createPicker(state, side, prev = null) {
   const order = aliveUnits(state, side).map(u => u.id);
-  const p = { side, order, index: 0, stage: 0, picks: {}, pendingSkill: null, last: { ...(prev?.last || {}) }, anchors: { ...(prev?.anchors || {}) }, delays: { ...(prev?.delays || {}) } };
+  const p = { side, order, index: 0, stage: 0, picks: {}, pendingSkill: null, last: { ...(prev?.last || {}) }, anchors: { ...(prev?.anchors || {}) }, carried: { ...(prev?.anchors || {}) }, delays: { ...(prev?.delays || {}) } };
   if (!prev) return p;
   const picks = {};
   const valid = (u, pk, mp) => {
@@ -30,7 +31,13 @@ export function createPicker(state, side, prev = null) {
     if (smallActive(u) && second && !(second.skill === 3 && first.skill === 3) && valid(u, second, u.mp - costOf(u, first.skill))) picks[id].second = { ...second };
   }
   // ターンの最初は必ず先頭のキャラの1回目から(選び済みでも。2回目だけにすると1回目を選び直せない)
+  dropCarried(p.anchors, p.carried, picks);
   return { ...p, picks, index: 0, stage: 0, pendingSkill: pendingOf(state, p, picks, 0, 0) };
+}
+
+// 引き継いだ「最後に動く」を、必殺技を選んでいるキャラから外す(anchors・carried を書き換える)
+function dropCarried(anchors, carried, picks) {
+  for (const id of Object.keys(carried)) if (picks[id]?.skill === 3) { delete anchors[id]; delete carried[id]; }
 }
 
 // スモール: 1回目と2回目のどちらを選ぶかを切り替える(2回目は1回目を決めてから)
@@ -69,9 +76,10 @@ export const isSecondStage = p => p.stage === 1;
 // 特性アンカーの「最後に動く」を切り替える(アンカーでないキャラは何もしない)
 export function toggleAnchor(state, p, unitId) {
   if (getUnit(state, unitId)?.trait2 !== 'anchor' || !p.order.includes(unitId)) return p;
-  const anchors = { ...p.anchors };
+  const anchors = { ...p.anchors }, carried = { ...p.carried };
   if (anchors[unitId]) delete anchors[unitId]; else anchors[unitId] = true;
-  return { ...p, anchors };
+  delete carried[unitId];   // そのターンに切り替えたら引き継ぎではない
+  return { ...p, anchors, carried };
 }
 
 export function skillOptions(state, p) {
@@ -119,6 +127,11 @@ function confirm(state, p, id, skill, target) {
     picks = { ...p.picks, [id]: keep ? { skill, target, second: old } : { skill, target } };
   }
   if (skillsOf(u)[skill].kind === 'parcel') picks[id].delay = p.delays?.[id] ?? 2;
+  if (p.carried?.[id] && picks[id].skill === 3) {
+    const anchors = { ...p.anchors }, carried = { ...p.carried };
+    dropCarried(anchors, carried, picks);
+    p = { ...p, anchors, carried };
+  }
   let last = p.last || {};
   if (target) {
     const kind = kindOf(skillsOf(u)[skill]);

@@ -489,3 +489,57 @@ test('BANは対象を決めてから直近の技を初期選択し、変更で�
   assert.equal(commandsOf(q).A0.ban, 0);
   assert.equal(currentUnit(q), 'A1');
 });
+
+// 2026-12-28 ユーザー指示: 前のターンから引き継いだ「最後に動く」は必殺技には効かない(そのターンにオンにしたときだけ)
+const pickSpecial = (s, p) => {
+  const q = chooseSkill(s, p, 3);
+  return targetOptions(s, q).length ? chooseTarget(s, q, 'B0') : chooseSkill(s, q, 3);
+};
+const anchorTurn = () => {
+  const s = battle();
+  const a0 = getUnit(s, 'A0'); a0.trait2 = 'anchor'; a0.gauge = a0.gaugeMax;
+  let p = toggleAnchor(s, createPicker(s, 'A'), 'A0');
+  p = chooseTarget(s, chooseSkill(s, p, 0), 'B0');
+  return { s, n: createPicker(s, 'A', p) };   // 次のターン: 最後に動くを引き継いでいる
+};
+
+test('アンカー: 引き継いだ「最後に動く」は、必殺技を選ぶと外れる', () => {
+  const { s, n } = anchorTurn();
+  assert.equal(n.anchors.A0, true);
+  const p = pickSpecial(s, n);
+  assert.equal(p.picks.A0.skill, 3);
+  assert.equal(p.anchors.A0, undefined);
+  assert.equal(commandsOf(p).A0.anchor, undefined);
+});
+
+test('アンカー: 必殺技を選んでからオンにすれば、必殺技も最後に動く', () => {
+  const { s, n } = anchorTurn();
+  const p = toggleAnchor(s, pickSpecial(s, n), 'A0');
+  assert.equal(commandsOf(p).A0.anchor, true);
+});
+
+test('アンカー: そのターンにオンにしてから必殺技を選んでも、最後に動く', () => {
+  const { s, n } = anchorTurn();
+  const on = toggleAnchor(s, toggleAnchor(s, n, 'A0'), 'A0');   // 一度外して、またオン
+  assert.equal(commandsOf(pickSpecial(s, on)).A0.anchor, true);
+  // 必殺技を押して対象を待っている間にオンにしても同じ
+  const q = toggleAnchor(s, toggleAnchor(s, chooseSkill(s, n, 3), 'A0'), 'A0');
+  const p = targetOptions(s, q).length ? chooseTarget(s, q, 'B0') : chooseSkill(s, q, 3);
+  assert.equal(commandsOf(p).A0.anchor, true);
+});
+
+test('アンカー: 引き継いだ「最後に動く」は、必殺技でない技にはそのまま効く', () => {
+  const { s, n } = anchorTurn();
+  const p = chooseTarget(s, chooseSkill(s, n, 0), 'B1');
+  assert.equal(commandsOf(p).A0.anchor, true);
+});
+
+test('アンカー: 前のターンの必殺技を引き継いだら、引き継いだ「最後に動く」は外れる', () => {
+  const s = battle();
+  const a0 = getUnit(s, 'A0'); a0.trait2 = 'anchor'; a0.gauge = a0.gaugeMax;
+  const p = toggleAnchor(s, pickSpecial(s, createPicker(s, 'A')), 'A0');
+  assert.equal(commandsOf(p).A0.anchor, true);
+  const n = createPicker(s, 'A', p);
+  assert.equal(n.picks.A0.skill, 3);
+  assert.equal(commandsOf(n).A0.anchor, undefined);
+});
