@@ -4,7 +4,7 @@ import { createNav } from './ui/nav.js';
 import { createAudio, loadSettings, saveSettings } from './ui/audio.js';
 import { createBootFlow, mountOpening, OPENING_ORDER, CUT_MS } from './ui/opening.js';
 import { loadSync, canPreviewHome, canChangeSave } from './game/sync.js';
-import { sendRaid, challengeRaid, claimRankGifts } from './ui/raid-net.js';
+import { sendRaid, claimRankGifts } from './ui/raid-net.js';
 import { EVENTS } from './data/events.js';
 import { isDevSite } from './net/firebase-config.js';
 // dev のサイトでは、まだ開始日の無いイベントを devStart から開く(本番では開かない。2026-12-25)
@@ -167,7 +167,6 @@ const myTotal = () => (myFighters() || []).reduce((a, f) => a + powerOfStats(f.c
 ctx.myFighters = myFighters;
 // みんなで倒すレイド: 挑戦のあと、ボスへのダメージをサーバーへ送る(2026-12-25)
 ctx.onRaidDamage = ev => { sendRaid({ getSave, setSave, ev }).catch(() => {}); };
-ctx.retryRaid = ev => challengeRaid({ getSave, startRaid: ctx.startRaid }, ev);
 ctx.claimRankGifts = () => claimRankGifts({ getSave, setSave, canEdit, onGift: () => refreshGifts() });
 const match = createMatch(ctx);
 const { startPractice, startTower, startRaid, openCpuBattle, loadTurn, saveTurn, openInvite, settleStale } = match;

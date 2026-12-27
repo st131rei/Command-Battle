@@ -143,7 +143,7 @@ function drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canCh
     function draw() {
       if (total == null) { list.textContent = '読み込めませんでした'; return; }
       list.replaceChildren(...commonStatus(getSave(), ev, total).map(c => {
-        const r = el('div', 'ev-m' + (c.done ? ' is-done' : ''));
+        const r = el('div', 'ev-m' + (c.done ? ' is-done' : '') + (c.claimed ? ' is-got' : ''));
         r.append(el('span', 'ev-mt', `Lv${c.lv} を倒す`), el('small', null, ''), amountEl('span', 'ev-mr', itemsText(c)));
         const b = el('button', 'n-btn', c.claimed ? '受け取り済み' : '受け取る');
         b.disabled = !c.done || c.claimed;
