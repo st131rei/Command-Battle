@@ -37,7 +37,11 @@ export function card(r, i) {   // 結果の札(画面の確認用に export)
 // ガチャ画面。getSave / setSave でセーブを読み書きする
 let cardSave = null;   // 札の長押しで、育成後のステータスを出すため
 const pct = x => `${x >= 1 ? x.toFixed(2) : x.toFixed(3)}%`;
-const fmtUntil = d => `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} まで`;
+// 期限は日本時間で出す(ガチャの切り替わりは日本時間なので、どの国の端末でも同じ表示に。2026-12-27)
+export const fmtUntil = d => {
+  const j = new Date(d.getTime() + 9 * 3600000);
+  return `${j.getUTCMonth() + 1}/${j.getUTCDate()} ${String(j.getUTCHours()).padStart(2, '0')}:${String(j.getUTCMinutes()).padStart(2, '0')} まで`;
+};
 
 // ガチャ詳細: 「ガチャ説明」と「提供割合」の2つのタブ
 function showRates(b) {
