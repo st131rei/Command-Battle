@@ -177,7 +177,7 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
       // サーバーのデータを読めなかった。前にこの端末でこのアカウントと同期していれば、端末のセーブで遊ぶ(つながったら送る)
       // ただし claim が時間切れのときは、届いたか分からないので遊ばせない(後から届いて、ほかの端末を追い出さないように。レビュー2)
       if (!e?.claim && rec && rec.uid === info.uid) { playOffline(); return; }
-      screen('つながりませんでした', el('p', 'ac-lead', 'サーバーのデータを読めませんでした。電波を確かめてください。'), button('もう一度ためす', 'primary', () => afterLogin()));
+      screen('つながりませんでした', el('p', 'ac-lead', 'サーバーのデータを読めませんでした。電波を確かめてください。'), button('もう一度ためす', 'primary', b => busy([b], () => afterLogin())));
       return;
     }
     if (ok) enter();
