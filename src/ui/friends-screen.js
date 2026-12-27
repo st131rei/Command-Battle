@@ -3,7 +3,7 @@ import * as fb from '../net/firebase.js';
 import { pubOf } from './raid-net.js';
 import { CHARACTERS } from '../data/characters.js';
 import { profileBadge } from './profile-screen.js';
-import { makeFriendCode, normalizeFriendCode, formatCode, cleanName, isOnline, lastSeenText, friendOrder, lastActive, inviteFresh, HEARTBEAT_MS, LIST_REFRESH_MS, NAME_MAX } from '../game/friends.js';
+import { makeFriendCode, normalizeFriendCode, formatCode, cleanName, isOnline, lastSeenText, friendOrder, lastActive, inviteFresh, inviteStale, HEARTBEAT_MS, LIST_REFRESH_MS, NAME_MAX } from '../game/friends.js';
 import { $, el } from './dom.js';
 
 // フレンド画面と、裏で動く部分(最後に開いた時刻の送信、申し込みの受け取り)。2026-12-14
@@ -67,7 +67,7 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
     invites = all;
     updateArena();
     const now = Date.now();
-    for (const i of all) if (!dropped.has(i.id) && (typeof i.at !== 'number' || now - i.at > 60000)) { dropped.add(i.id); fb.dropInvite(i.id).catch(() => {}); }
+    for (const i of all) if (!dropped.has(i.id) && inviteStale(i, now)) { dropped.add(i.id); fb.dropInvite(i.id).catch(() => {}); }
     const inv = all.find(i => inviteFresh(i, now));
     if (!inv) { if (shown && !all.some(i => i.id === shown && i.state === 'wait')) hideInvite(); return; }
     if (shown === inv.id || !canPopup()) return;

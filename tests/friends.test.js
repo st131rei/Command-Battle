@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { makeFriendCode, normalizeFriendCode, formatCode, cleanName, pairId, isOnline, lastSeenText, friendOrder, inviteFresh, winnerUid, CODE_CHARS, ONLINE_MS, INVITE_MS } from '../src/game/friends.js';
+import { makeFriendCode, normalizeFriendCode, formatCode, cleanName, pairId, isOnline, lastSeenText, friendOrder, inviteFresh, inviteStale, winnerUid, CODE_CHARS, ONLINE_MS, INVITE_MS, INVITE_DROP_MS } from '../src/game/friends.js';
 import { makeRng } from '../src/battle/rng.js';
 
 test('フレンドコード: 8文字・見間違えやすい字なし・入力の正規化', () => {
@@ -65,4 +65,12 @@ test('一覧は seen の新しい順、同じなら最終ログイン順、承�
   const now = 1800000000000;
   const rows = [{ pending: true }, {}, { last: now - 10800000 }, { seen: now }, { last: now - 60000 }];
   assert.deepEqual([...rows].sort(friendOrder), [rows[3], rows[4], rows[2], rows[1], rows[0]]);
+});
+
+test('見直し: 受けた側で申し込みを消すのは、時計のずれを見込んで十分古いものだけ', () => {
+  assert.ok(!inviteStale({ at: 0 }, INVITE_MS + 1));   // 表示の期限は過ぎても、すぐには消さない(送った人の時計が遅れているだけかもしれない)
+  assert.ok(!inviteStale({ at: 0 }, INVITE_DROP_MS));
+  assert.ok(inviteStale({ at: 0 }, INVITE_DROP_MS + 1));
+  assert.ok(inviteStale({}, 0));
+  assert.ok(INVITE_DROP_MS >= 10 * INVITE_MS);
 });
