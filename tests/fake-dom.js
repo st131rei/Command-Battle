@@ -144,6 +144,13 @@ class FakeElement extends FakeNode {
   hasAttribute(k) { return this.attrs.has(k); }
   removeAttribute(k) { this.attrs.delete(k); }
   matches(sel) { return matches(this, sel); }
+  cloneNode() {
+    const c = new FakeElement(this.ownerDocument, this.tagName);
+    c.className = this.className;
+    for (const [k, v] of this.attrs) c.attrs.set(k, v);
+    for (const k of ['id', 'src', 'alt']) if (this[k] != null) c[k] = this[k];
+    return c;
+  }
   closest(sel) { for (let n = this; n instanceof FakeElement; n = n.parentNode) if (matches(n, sel)) return n; return null; }
   focus() { this.ownerDocument.activeElement = this; }
   blur() { if (this.ownerDocument.activeElement === this) this.ownerDocument.activeElement = this.ownerDocument.body; }
@@ -151,7 +158,7 @@ class FakeElement extends FakeNode {
   getClientRects() { return this.isConnected && !this.hidden ? [{}] : []; }
   getBoundingClientRect() { return { left: 0, top: 0, width: 0, height: 0, right: 0, bottom: 0 }; }
   animate() { return { finished: Promise.resolve(), cancel() {}, onfinish: null }; }
-  pause() {} load() {} play() { return Promise.resolve(); }
+  pause() { this.paused = true; } load() {} play() { return Promise.resolve(); }
 }
 
 class FakeDocument extends FakeNode {
@@ -162,6 +169,7 @@ class FakeDocument extends FakeNode {
     this.body = new FakeElement(this, 'body');
     this.append(this.body);
     this.activeElement = this.body;
+    this.images = [];   // new Image() で作った絵
   }
   createElement(tag) { return new FakeElement(this, tag); }
   createElementNS(ns, tag) { return new FakeElement(this, tag); }
@@ -194,7 +202,7 @@ export function installDom(t) {
     window: { addEventListener() {}, removeEventListener() {} },
     MutationObserver: class { observe() {} disconnect() {} },
     matchMedia: () => ({ matches: false }),
-    Image: function Image() { return doc.createElement('img'); },
+    Image: function Image() { const img = doc.createElement('img'); doc.images.push(img); return img; },
   };
   for (const [k, v] of Object.entries(globals)) {
     saved[k] = Object.getOwnPropertyDescriptor(globalThis, k);
