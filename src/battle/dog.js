@@ -37,7 +37,8 @@ export function hitDog(ctx, actor, owner, power, opts = {}) {
   const mult = (opts.mult ?? 1) * lateMultiplier(ctx.state.turn);
   // アレンは状態異常を受けないので、まつむらにかかった強化・弱体・索敵は関係なく、もとの防御で受ける(2026-12-26)
   const dog = { ...owner, mods: [], spots: undefined, rage: false };
-  const { amount, crit } = calcDamage(actor, dog, power, ctx.rng, { ...opts, mult });
+  // ゴールデンタイム(アレンの攻撃)は、アレンとして攻める(持ち主に付いた索敵は効かない。2026-12-27)
+  const { amount, crit } = calcDamage(opts.asAllen ? allenAttacker(actor) : actor, dog, power, ctx.rng, { ...opts, mult });
   const hp = owner.dog.hp = Math.max(0, owner.dog.hp - amount);
   ctx.events.push({ type: 'dogDamage', actor: actor.id, owner: owner.id, amount, crit, hp });
   if (!hp) {
@@ -90,7 +91,7 @@ export function chaseAll(ctx, actor, targets) {
 
 // アレンの攻撃: まつむらの攻撃 × まての倍率(アンカーの倍率 extra も乗る)。かばう・反撃は起きない
 // アレンが攻めるときの能力: 持ち主の今の攻撃・集中(強化・弱体は乗る)。持ち主に付いた索敵はアレンには効かない(2026-12-26 ユーザー指示)
-const allenAttacker = owner => ({ ...owner, spots: undefined });
+export const allenAttacker = owner => ({ ...owner, spots: undefined });
 
 export function dogStrike(ctx, owner, t, power, extra = 1) {
   const mult = extra * BALANCE.dog.stayMult ** owner.stay * lateMultiplier(ctx.state.turn);

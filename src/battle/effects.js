@@ -388,7 +388,7 @@ function applyHit(ctx, actor, skill, targetId, opts) {
       // ゴールデンタイム(アレンの攻撃)は敵のアレンにもかばわれず、まての倍率が乗る(2026-12-26)
       if (!dogAlive(owner) || (!skill.dogHit && coverDog(ctx, actor, skill, owner, opts, true))) continue;
       const mult = (opts.mult ?? 1) * (skill.dogHit ? BALANCE.dog.stayMult ** actor.stay : 1);
-      hitDog(ctx, actor, owner, skill.power, { ...opts, mult, pierce: skill.pierce });
+      hitDog(ctx, actor, owner, skill.power, { ...opts, mult, pierce: skill.pierce, asAllen: !!skill.dogHit });
     }
   }
   return hitId;
