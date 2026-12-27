@@ -12,6 +12,7 @@ import { buildTimeline } from '../../src/ui/timeline.js';
 import { formatEvent } from '../../src/ui/log.js';
 import { describeSkill, skillSummary, traitInfo, statLines, comboText } from '../../src/ui/describe.js';
 import { rulebook } from '../../src/ui/rulebook.js';
+import { EVENTS } from '../../src/data/events.js';
 import { statsOf, capOf, maxStatsOf, maxStatsWithDeep, levelOf, expAt, GROWTH } from '../../src/game/growth.js';
 import { powerOf, powerOfStats } from '../../src/game/power.js';
 import { autoOwn, buildCpuTeam, cpuLevel, cpuStoneMult, hardBand, CPU_MAX } from '../../src/game/cpu.js';
@@ -130,7 +131,7 @@ export function texts() {
   const traits = {};
   for (const c of Object.values(CHARACTERS)) for (const t of [c.trait, c.trait2]) if (t) traits[t] = traitInfo(t);
   const units = createBattle(PLAYABLE.slice(0, 3).map(id => ({ charId: id, stats: { ...CHARACTERS[id].base } })), PLAYABLE.slice(3, 6).map(id => ({ charId: id, stats: { ...CHARACTERS[id].base } }))).units;
-  return { skills, traits, statLines: units.map(statLines), rulebook: rulebook() };
+  return { skills, traits, statLines: units.map(statLines), rulebook: rulebook(EVENTS[0].start) };   // イベントの章は日付で変わるので、ウィンターカップの開催中で固定
 }
 
 // ガチャ・CPU の編成
