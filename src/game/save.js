@@ -50,8 +50,10 @@ function normalizeOwned(o) {
 // プレゼントBOXに積む品物(2026-12-25 レイドの順位の報酬など)。数は0以上の整数
 const ITEM_KEYS = ['stones', 'drops', 'someday', 'ssrTicket'];
 export const normalizeItems = raw => Object.fromEntries(ITEM_KEYS.map(k => [k, intIn(isObj(raw) ? raw[k] : 0, 0, Number.MAX_SAFE_INTEGER, 0)]));
+// 同じ id が2つあれば先のほうだけ残す(二重に受け取れないように)
 const normalizeBoxGifts = raw => (Array.isArray(raw) ? raw : [])
   .filter(g => isObj(g) && typeof g.id === 'string' && g.id && typeof g.title === 'string')
+  .filter((g, i, all) => all.findIndex(x => x.id === g.id) === i)
   .map(g => ({ id: g.id, title: g.title.slice(0, 40), items: normalizeItems(g.items) }));
 const uniqueIds = ids => [...new Set(Array.isArray(ids) ? ids.filter(id => typeof id === 'string') : [])];
 
