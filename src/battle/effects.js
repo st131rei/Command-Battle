@@ -1,10 +1,10 @@
 import { addSpots, banSkill, spotCount } from './spot.js';
-import { canTargetDog, dogAlive, dogId, dogOwner, addMark, chase, chaseAll, dogStrike, dogFaint, healDog, hitDog } from './dog.js';
+import { canTargetDog, dogAlive, dogId, dogOwner, addMark, chase, chaseAll, dogStrike, dogFaint, healDog, hitDog, stayMult } from './dog.js';
 import { BALANCE } from '../data/balance.js';
 import { CHARACTERS } from '../data/characters.js';
 import { pick } from './rng.js';
 import { getUnit, downAllies, aliveUnits, enemySide } from './state.js';
-import { damageTaken, calcDamage, effectiveStat } from './damage.js';
+import { damageTaken, effectiveStat, strike, lateMultiplier } from './damage.js';
 import { tryRevive, blocksPoison, rollCounterTrait } from './traits.js';
 
 export function addGauge(ctx, unit, amount) {
@@ -72,18 +72,17 @@ function deliverParcels(ctx, match) {
   }
 }
 
-// サドンデス: suddenStart ターン目から 1.5倍、suddenEvery ターンごとに +0.5(10〜14: 1.5、15〜19: 2、20: 2.5)
-export function lateMultiplier(turn) {
-  const { suddenStart, suddenEvery, suddenFirst, suddenStep } = BALANCE;
-  if (turn < suddenStart) return 1;
-  return suddenFirst + Math.floor((turn - suddenStart) / suddenEvery) * suddenStep;
-}
+export { lateMultiplier };
 
-function dealDamage(ctx, actor, target, power, opts = {}) {
-  const mult = (opts.mult ?? 1) * (opts.takeMult ?? 1) * lateMultiplier(ctx.state.turn);
-  const { amount, crit } = calcDamage(actor, target, power, ctx.rng, { ...opts, mult });
+// ユニットへの攻撃1回: 計算して反映する。as: 計算に使う攻める側の能力(アレンの攻撃は allenAttacker)。倒したら killed
+export function strikeUnit(ctx, actor, target, power, pre = 1, { as = actor, pierce } = {}) {
+  const { amount, crit } = strike(ctx, as, target, power, pre, pierce);
   return { killed: applyDamage(ctx, actor, target, amount, crit), crit };
 }
+
+// キャラの攻撃: 倍率はアンカーなど(mult)× かばったキャラの被ダメ倍率(takeMult)
+const dealDamage = (ctx, actor, target, power, opts = {}) =>
+  strikeUnit(ctx, actor, target, power, (opts.mult ?? 1) * (opts.takeMult ?? 1), { pierce: opts.pierce });
 
 // 計算済みの攻撃ダメージを反映する。継続ダメージは受取拒否に含めない
 export function applyDamage(ctx, actor, target, amount, crit) {
@@ -390,7 +389,7 @@ function applyHit(ctx, actor, skill, targetId, opts) {
       if (!actor.alive || (skill.dogHit && !dogAlive(actor))) break;
       // ゴールデンタイム(アレンの攻撃)は敵のアレンにもかばわれず、まての倍率が乗る(2026-12-26)
       if (!dogAlive(owner) || (!skill.dogHit && coverDog(ctx, actor, skill, owner, opts, true))) continue;
-      const mult = (opts.mult ?? 1) * (skill.dogHit ? BALANCE.dog.stayMult ** actor.stay : 1);
+      const mult = (opts.mult ?? 1) * (skill.dogHit ? stayMult(actor) : 1);
       hitDog(ctx, actor, owner, skill.power, { ...opts, mult, pierce: skill.pierce, asAllen: !!skill.dogHit });
     }
   }

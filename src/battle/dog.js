@@ -1,6 +1,6 @@
 import { BALANCE } from '../data/balance.js';
-import { calcDamage } from './damage.js';
-import { applyDamage, addGauge, lateMultiplier } from './effects.js';
+import { strike } from './damage.js';
+import { addGauge, strikeUnit } from './effects.js';
 
 export const canTargetDog = skill => skill.target === 'enemy' && skill.power > 0 && ['attack', 'poison'].includes(skill.kind);
 export const dogId = owner => owner.id + ':dog';
@@ -33,13 +33,22 @@ export function enterRage(ctx, owner) {
   if (count) ctx.events.push({ type: 'keepsake', owner: owner.id, count });
 }
 
+// アレンが攻めるときの能力: 持ち主の今の攻撃・集中(強化・弱体は乗る)。持ち主に付いた索敵はアレンには効かない(2026-12-26 ユーザー指示)
+export const allenAttacker = owner => ({ ...owner, spots: undefined });
+// アレンが受けるときの能力: 状態異常を受けないので、まつむらにかかった強化・弱体・索敵・逆鱗は関係なく、もとの防御で受ける(2026-12-26)
+const allenBody = owner => ({ ...owner, mods: [], spots: undefined, rage: false });
+// まての倍率(アレンの攻撃と追撃に乗る)
+export const stayMult = owner => BALANCE.dog.stayMult ** owner.stay;
+
+// アレンへの攻撃1回。opts.mult: サドンデスより前の倍率。opts.asAllen: ゴールデンタイム(アレンとして攻める。2026-12-27)
 export function hitDog(ctx, actor, owner, power, opts = {}) {
   if (!dogAlive(owner)) return;
-  const mult = (opts.mult ?? 1) * lateMultiplier(ctx.state.turn);
-  // アレンは状態異常を受けないので、まつむらにかかった強化・弱体・索敵は関係なく、もとの防御で受ける(2026-12-26)
-  const dog = { ...owner, mods: [], spots: undefined, rage: false };
-  // ゴールデンタイム(アレンの攻撃)は、アレンとして攻める(持ち主に付いた索敵は効かない。2026-12-27)
-  const { amount, crit } = calcDamage(opts.asAllen ? allenAttacker(actor) : actor, dog, power, ctx.rng, { ...opts, mult });
+  const { amount, crit } = strike(ctx, opts.asAllen ? allenAttacker(actor) : actor, allenBody(owner), power, opts.mult ?? 1, opts.pierce);
+  applyDogDamage(ctx, actor, owner, amount, crit);
+}
+
+// 計算済みのダメージをアレンに反映する。受けてもゲージは増えず、倒したら攻めた側に撃破のゲージ
+function applyDogDamage(ctx, actor, owner, amount, crit) {
   const hp = owner.dog.hp = Math.max(0, owner.dog.hp - amount);
   ctx.events.push({ type: 'dogDamage', actor: actor.id, owner: owner.id, amount, crit, hp });
   if (!hp) {
@@ -83,20 +92,13 @@ export function chaseAll(ctx, actor, targets) {
     for (const [t, owner] of round) ctx.events.push({ type: 'chase', owner: owner.id, target: t.id });
     for (const [t, owner] of round) {
       if (!dogAlive(owner) || !t.alive) continue;   // 途中でアレンが倒れたら(再配達など)残りは追撃しない(2026-12-26)
-      const mult = BALANCE.dog.stayMult ** owner.stay * lateMultiplier(ctx.state.turn);
-      const { amount, crit } = calcDamage(allenAttacker(owner), t, BALANCE.dog.chasePower, ctx.rng, { mult });
-      applyDamage(ctx, owner, t, amount, crit);
+      dogStrike(ctx, owner, t, BALANCE.dog.chasePower);
     }
   }
 }
 
-// アレンの攻撃: まつむらの攻撃 × まての倍率(アンカーの倍率 extra も乗る)。かばう・反撃は起きない
-// アレンが攻めるときの能力: 持ち主の今の攻撃・集中(強化・弱体は乗る)。持ち主に付いた索敵はアレンには効かない(2026-12-26 ユーザー指示)
-export const allenAttacker = owner => ({ ...owner, spots: undefined });
-
-export function dogStrike(ctx, owner, t, power, extra = 1) {
-  const mult = extra * BALANCE.dog.stayMult ** owner.stay * lateMultiplier(ctx.state.turn);
-  const { amount, crit } = calcDamage(allenAttacker(owner), t, power, ctx.rng, { mult });
-  return { killed: applyDamage(ctx, owner, t, amount, crit), crit };
-}
+// アレンの攻撃(ゴールデンタイム・追撃): まつむらの攻撃 × まての倍率(アンカーの倍率 extra も乗る)。かばう・反撃は起きない
+// 倍率の順は extra × まて(変えると浮動小数の結果がずれる)
+export const dogStrike = (ctx, owner, t, power, extra = 1) =>
+  strikeUnit(ctx, owner, t, power, extra * stayMult(owner), { as: allenAttacker(owner) });
 

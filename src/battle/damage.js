@@ -23,6 +23,19 @@ export function calcDamage(attacker, defender, power, rng, opts = {}) {
   return { amount, crit };
 }
 
+// サドンデス: suddenStart ターン目から 1.5倍、suddenEvery ターンごとに +0.5(10〜14: 1.5、15〜19: 2、20: 2.5)
+export function lateMultiplier(turn) {
+  const { suddenStart, suddenEvery, suddenFirst, suddenStep } = BALANCE;
+  if (turn < suddenStart) return 1;
+  return suddenFirst + Math.floor((turn - suddenStart) / suddenEvery) * suddenStep;
+}
+
+// 攻撃1回のダメージ(ユニットへもアレンへも、すべての攻撃がここを通る)。pre: サドンデスより前に掛ける倍率
+// 浮動小数の掛け算の順は (pre の中の順) × サドンデスで固定(順を変えると、まれに四捨五入の結果が変わる)
+export function strike(ctx, attacker, defender, power, pre = 1, pierce) {
+  return calcDamage(attacker, defender, power, ctx.rng, { pierce, mult: pre * lateMultiplier(ctx.state.turn) });
+}
+
 // 受けるダメージの倍率(攻撃・継続ダメージ)。逆鱗モードは0.4倍(2026-12-25)。逆鱗の必殺で失うHPは含めない
 export const damageTaken = unit => (unit.trait === 'blessing' ? BALANCE.blessingTake : 1) * (unit.rage ? BALANCE.dog.rageTake : 1)
   * (unit.exposed ? unit.exposedTake : 1);   // レイドのボスの無防備(2026-12-25)
