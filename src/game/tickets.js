@@ -1,11 +1,11 @@
-import { CHARACTERS } from '../data/characters.js';
+import { regularIds } from '../data/characters.js';
 import { grantCharacter } from './save.js';
 
 // チケットと、プレゼントBOXの品物(2026-12-25)
 // いつかのチケット: 持っているだけ(将来の新しいキャラ用。中身は伝えない)
 // SSR確定交換チケット: 恒常の SSR から1人を選ぶ。持っていれば覚醒石
 
-export const ssrChoices = () => Object.values(CHARACTERS).filter(c => c.rank === 'SSR' && !c.hidden && !c.limited).map(c => c.id);
+export const ssrChoices = () => regularIds('SSR');
 
 const ticketsOf = save => ({ someday: save.tickets?.someday || 0, ssr: save.tickets?.ssr || 0 });
 

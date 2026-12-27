@@ -1,4 +1,4 @@
-import { CHARACTERS } from '../data/characters.js';
+import { CHARACTERS, regularIds } from '../data/characters.js';
 import { PULL_COST, newOwned } from './save.js';
 import { MAX_AWAKEN } from './awaken.js';
 import { eventState } from './event.js';
@@ -12,7 +12,7 @@ export const PACK_RATE = 0.005;   // 2026-12-26 ユーザー指示で 1% から 
 export { MAX_AWAKEN };
 
 // 恒常の(限定でない)キャラだけ。限定キャラは限定ガチャでだけ出る(2026-12-16)
-const ofRank = rank => Object.values(CHARACTERS).filter(c => c.rank === rank && !c.hidden && !c.limited).map(c => c.id);
+const ofRank = regularIds;
 
 // ガチャの種類(2026-12-14): 恒常 と ピックアップ(SSR 1人の出る確率を上げる。対象は3日ごとに入れ替わる)
 export const PICKUP_SHARE = 0.5;         // SSR が出たとき、ピックアップの SSR になる割合(SSR 3% のうち 1.5%)

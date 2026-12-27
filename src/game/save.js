@@ -44,8 +44,6 @@ function normalizeOwned(o) {
   };
 }
 
-// 欠けた項目・おかしな値を初期値で埋める。知らない項目やキャラは消さない
-// (新しい版のデータを古い版のページが読んで書き戻しても、育成やキャラが消えないように)
 // プレゼントBOXに積む品物(2026-12-25 レイドの順位の報酬など)。数は0以上の整数(小数は切り捨て)
 const ITEM_KEYS = ['stones', 'drops', 'someday', 'ssrTicket'];
 const normalizeItems = raw => Object.fromEntries(ITEM_KEYS.map(k => [k, natFloor(isObj(raw) ? raw[k] : 0)]));
@@ -56,6 +54,8 @@ const normalizeBoxGifts = raw => (Array.isArray(raw) ? raw : [])
   .map(g => ({ id: g.id, title: g.title.slice(0, 40), items: normalizeItems(g.items) }));
 const uniqueIds = ids => [...new Set(Array.isArray(ids) ? ids.filter(id => typeof id === 'string') : [])];
 
+// 欠けた項目・おかしな値を初期値で埋める。知らない項目やキャラは消さない
+// (新しい版のデータを古い版のページが読んで書き戻しても、育成やキャラが消えないように)
 export function normalize(raw) {
   if (!isObj(raw)) return null;
   const roster = {};
