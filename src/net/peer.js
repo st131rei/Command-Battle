@@ -91,7 +91,8 @@ export function hostRoom({ ice, onCode, onOpen, onData, onClose }) {
     const p = new window.Peer(peerIdOf(code), { config: ice });
     peer = p;
     ready = false;
-    p.on('open', () => { if (p !== peer) return; ready = true; onCode?.(code); });
+    let announced = false;   // つなぎ直す(reconnect)と 'open' がもう一度来る。同じコードを二度知らせない(申し込みの二重送信を防ぐ)
+    p.on('open', () => { if (p !== peer) return; ready = true; if (announced) return; announced = true; onCode?.(code); });
     p.on('connection', conn => {
       if (p !== peer || done || closing) { try { conn.close(); } catch { /* 無視 */ } return; }
       if (link?.isOpen()) { try { conn.close(); } catch { /* 無視 */ } return; }   // 対戦中の2人目は断る

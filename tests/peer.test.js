@@ -161,3 +161,25 @@ test('見直し: 対戦が始まる前にホストがやめたら、つながっ
   c2.doOpen();
   assert.equal(calls.open, 1);   // 閉じた後に来た人は受け付けない
 });
+
+test('見直し: シグナリングにつなぎ直しても、同じ部屋コードの onCode は1回だけ', () => {
+  setup();
+  const codes = [];
+  hostRoom({ ice: {}, onCode: c => codes.push(c) });
+  const peer = FakePeer.all[0];
+  peer.emit('open');
+  peer.emit('disconnected');
+  peer.emit('open');
+  assert.equal(codes.length, 1);
+  assert.equal(peer.reconnects, 1);
+});
+
+test('見直し: 部屋コードが使われていて作り直したときは、新しいコードで onCode を呼ぶ', () => {
+  setup();
+  const codes = [];
+  hostRoom({ ice: {}, onCode: c => codes.push(c) });
+  FakePeer.all[0].emit('error', { type: 'unavailable-id' });
+  FakePeer.all[1].emit('open');
+  assert.equal(codes.length, 1);
+  assert.equal(FakePeer.all[0].destroyed, true);
+});
