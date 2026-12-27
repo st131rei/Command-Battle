@@ -308,10 +308,12 @@ export function createMatch(ctx) {
             try {
               inviteId = await sendInvite({ to: f.uid, room: code, turn: loadTurn() });
               if (done) { dropInvite(inviteId); return; }
-              unwatch = await watchInvite(inviteId, inv => {
+              const stop = await watchInvite(inviteId, inv => {
                 if (inv?.state === 'no') lobby?.status(`${f.name}さんに断られました`);
                 else if (inv?.state === 'ok') { clearTimeout(timer); lobby?.status('接続しています…'); }
               });
+              if (done) { stop(); return; }   // 見張りを始める間に部屋を出た(後片付けはもう済んでいる)
+              unwatch = stop;
               timer = setTimeout(() => lobby?.status('返事がありません'), INVITE_MS);
             } catch { lobby?.status('申し込みを送れませんでした'); }
           },
