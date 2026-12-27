@@ -10,7 +10,8 @@ export const isMatSwipe = (dx, dy) => isSwipe(dx, dy) && dy <= Math.abs(dx);
 // 札がくるっと裏返る時間(css の gr-flip と合わせる)。動きを減らす設定でも見せる(ユーザーの指示)
 export const FLIP_MS = 480;
 // 山札から札が上へ飛ぶ間と時間、マットに並ぶ間と時間
-export const FLY_GAP = 70, FLY_MS = 380, LAND_GAP = 70, LAND_MS = 320;
+const FLY_GAP = 70;
+export const FLY_MS = 380, LAND_GAP = 70, LAND_MS = 320;
 // 山札の厚み(重ねる札の枚数)。10枚飛んでも束は残る(ユーザーの指示: まだ SSR が眠っていたかもと思えるように)
 const DECK_LAYERS = 9;
 // 一気にめくるときの次の札までの間。SR は光(350ms)を待つ

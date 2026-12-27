@@ -32,7 +32,7 @@ export function focusableButtons(buttons) {
 }
 
 // はい・いいえの並び(2026-12-20 ユーザーの指示): いいえ側(キャンセル・やめる・閉じる など)を左、主のボタン(primary)を右の端に並べる
-export const NO_LABELS = ['もどる', '戻る', 'キャンセル', 'やめる', '閉じる', 'とじる', 'いいえ'];
+const NO_LABELS = ['もどる', '戻る', 'キャンセル', 'やめる', '閉じる', 'とじる', 'いいえ'];
 export const footOrder = actions => {
   const rank = a => (NO_LABELS.includes(a.label) && !a.primary ? 0 : a.primary ? 2 : 1);
   return actions.map((a, i) => i).sort((i, j) => rank(actions[i]) - rank(actions[j]) || i - j);

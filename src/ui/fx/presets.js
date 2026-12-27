@@ -58,8 +58,7 @@ export const PRESETS = {
   cutin: { ms: 1100, dim: 0.55, color: '#ff6a00', tilt: -6, slideMs: 180, lines: { count: 28, alpha: 0.35, color: '#ffffff' } },
   combo: { extends: 'cutin', color: '#1aa3ff' },
   victory: { ms: 1400, flash: { alpha: 0.5, ms: 160, color: '#ffffff' }, burst: { count: 60, speed: 600, size: 4, life: 900, gravity: 300, color: 'buff' } },
-  // 数のカウントアップ・ゲージ(減った分を赤く残して遅れて縮める)
-  countUp: { ms: 600 },
+  // ゲージ(減った分を赤く残して遅れて縮める)
   gauge: { ms: 220, trailDelay: 280, trailMs: 420, trailColor: '#ff5a5a' },
   // 育成
   levelUp: { ms: 1000, burst: { count: 30, speed: 420, size: 3, life: 700, gravity: 200, color: 'buff' }, ring: { radius: 90, ms: 420, width: 4, color: 'buff' } },
