@@ -7,6 +7,9 @@ import { $, el } from './dom.js';
 // フレンド画面と、裏で動く部分(最後に開いた時刻の送信、申し込みの受け取り)。2026-12-14
 // 2026-12-16 セーブのクラウド化から、起動時に必ずつなぐ(前の「フレンド機能を使った端末か」の印 cb-friends は消す)
 const OLD_ON_KEY = 'cb-friends';
+// 画面で待つ通信の上限。Firestore の書き込みは圏外だと終わらないので、「探しています…」のまま止まらないように時間切れにする
+const NET_MS = 12000;
+const T = p => fb.withTimeout(p, NET_MS);
 const ERR = e => {
   const c = e?.code || '';
   if (c.includes('popup-blocked')) return 'ポップアップが止められました。もう一度押してください';
@@ -160,11 +163,11 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
     msg('準備しています…');
     try {
       let code = '';
-      for (let i = 0; i < 5 && !code; i++) { const c = makeFriendCode(Math.random); if (await fb.claimCode(c)) code = c; }
+      for (let i = 0; i < 5 && !code; i++) { const c = makeFriendCode(Math.random); if (await T(fb.claimCode(c))) code = c; }
       if (!code) { msg('コードを作れませんでした。もう一度押してください'); return; }
       profile = { name, code, seen: Date.now() };
       if (!getSave().profile.name) setSave({ ...getSave(), profile: { ...getSave().profile, name } });
-      await fb.saveProfile(profile);
+      await T(fb.saveProfile(profile));
       await startBackground();
       msg('');
       render();
@@ -180,7 +183,7 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
       const name = cleanName(inp.value);
       if (!name) { msg('名前を入れてください'); return; }
       try {
-        await fb.saveProfile({ name }); profile = { ...profile, name };
+        await T(fb.saveProfile({ name })); profile = { ...profile, name };
         // プロフィールの名前と同じにする。サーバーの名前は変わっているので、セーブに書けなくても下で表示を描き直す
         if (setSave({ ...getSave(), profile: { ...getSave().profile, name } }).ok) msg('名前を変えました');
       } catch (e) { msg(ERR(e)); }
@@ -215,29 +218,29 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
     if (code === profile.code) { msg('自分のコードです'); return; }
     msg('探しています…');
     try {
-      const fid = await fb.lookupCode(code);
+      const fid = await T(fb.lookupCode(code));
       if (!fid) { msg('そのコードの人が見つかりません'); return; }
       const had = list.find(f => f.uid === fid);
       if (had) { msg(had.pending ? '承認待ちです' : 'もうフレンドです'); return; }
-      if (reqs.some(q => q.uid === fid)) { await fb.acceptRequest(fid); msg('フレンドになりました'); }
-      else { await fb.addFriend(fid, code, profile.name); msg('申請しました'); }
+      if (reqs.some(q => q.uid === fid)) { await T(fb.acceptRequest(fid)); msg('フレンドになりました'); }
+      else { await T(fb.addFriend(fid, code, profile.name)); msg('申請しました'); }
       $('fr-code-in').value = '';
       await loadList();
     } catch (e) { msg(ERR(e)); }
   }
 
   async function loadList() {
-    const [mine, rq] = await Promise.all([fb.friendIds(), fb.requests().catch(() => [])]);
+    const [mine, rq] = await T(Promise.all([fb.friendIds(), fb.requests().catch(() => [])]));
     // 申請は新しい順に 20 件まで(大量に来ても画面が埋まらないように)
     reportRequests(pendingOf(mine, rq).length);
     reqs = pendingOf(mine, rq).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 20)
       .map(q => ({ uid: q.uid, name: cleanName(q.name) || '(名前なし)' }));
-    list = await Promise.all(mine.map(async ({ uid: fid, code }) => {
+    list = await T(Promise.all(mine.map(async ({ uid: fid, code }) => {
       if (!(await fb.isMutual(fid).catch(() => false))) return { uid: fid, pending: true, code };   // 相手がまだ承認していない
       const p = await fb.getProfile(fid).catch(() => null);
       if (p?.name) names.set(fid, p.name);
       return { uid: fid, name: p?.name || '(名前なし)', seen: p?.seen, last: p?.last, pub: p?.pub || {} };
-    }));
+    })));
     list.sort(friendOrder);
     loaded = true;
     updateArena();
@@ -256,7 +259,7 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
           body: f.name + 'さんをフレンドから外しますか？',
           actions: [{ label: 'いいえ' }, { label: 'はい', danger: true, onClick: async () => {
             try {
-              await fb.removeFriend(f.uid);
+              await T(fb.removeFriend(f.uid));
               msg(f.name + 'さんをフレンドから外しました');
               await loadList();
             } catch (e) { msg(ERR(e)); }
@@ -277,8 +280,8 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
     const reqRows = reqs.map(q => {
       const row = el('div', 'fr-req');
       const ok = el('button', 'primary', '承認'), no = el('button', 'fr-small', '断る');
-      ok.onclick = async () => { try { await fb.acceptRequest(q.uid); msg(`${q.name}さんとフレンドになりました`); await loadList(); } catch (e) { msg(ERR(e)); } };
-      no.onclick = async () => { try { await fb.declineRequest(q.uid); msg('申請を断りました'); await loadList(); } catch (e) { msg(ERR(e)); } };
+      ok.onclick = async () => { try { await T(fb.acceptRequest(q.uid)); msg(`${q.name}さんとフレンドになりました`); await loadList(); } catch (e) { msg(ERR(e)); } };
+      no.onclick = async () => { try { await T(fb.declineRequest(q.uid)); msg('申請を断りました'); await loadList(); } catch (e) { msg(ERR(e)); } };
       row.append(el('span', null, q.name), no, ok);
       return row;
     });
@@ -287,7 +290,7 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
     const pendRows = list.filter(f => f.pending).map(f => {
       const row = el('div', 'fr-row fr-pend');
       const cancel = el('button', 'fr-small', '取り消す');
-      cancel.onclick = async () => { try { await fb.removeFriend(f.uid); msg('申請を取り消しました'); await loadList(); } catch (e) { msg(ERR(e)); } };
+      cancel.onclick = async () => { try { await T(fb.removeFriend(f.uid)); msg('申請を取り消しました'); await loadList(); } catch (e) { msg(ERR(e)); } };
       row.append(el('span', null, '承認待ち　' + (f.code ? formatCode(f.code) : '—')), cancel);
       return row;
     });
@@ -324,7 +327,7 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
       $('fr-me').replaceChildren();
       $('fr-list').replaceChildren();
       $('fr-requests').replaceChildren();
-      try { await boot(); msg(''); render(); } catch (e) { msg(ERR(e)); }
+      try { await T(boot()); msg(''); render(); } catch (e) { msg(ERR(e)); }
     },
     myUid: () => uid || '',
     myName: () => profile?.name || '',
