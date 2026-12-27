@@ -140,3 +140,24 @@ test('強敵(boss-w1): 隠し・強敵の印・4つの技。遊べるキャラ�
   assert.equal(b.skills.length, 4);
   assert.ok(!playableIds().includes('boss-w1'));
 });
+
+import { PICKUP_ORDER, SPECIAL_BANNERS } from '../src/data/banners.js';
+import { EVENTS } from '../src/data/events.js';
+import { pickupOrder } from '../src/game/gacha.js';
+test('ピックアップの順番: 決まった表で、恒常の SSR が全員1回ずつ入っている(足すときは後ろに)', () => {
+  // 2026-12-27 の順番(この順で3日ごとに回っている。並べ替えると今のピックアップが変わる)
+  assert.deepEqual(PICKUP_ORDER.slice(0, 9), ['nakata-ssr', 'ogata-ssr', 'yamaguchi-ssr', 'usukura-ssr', 'kinpara-ssr', 'naoto-ssr', 'sugai-ssr', 'kazuma-ssr', 'matsumura-ssr']);
+  const regular = Object.values(CHARACTERS).filter(c => c.rank === 'SSR' && !c.hidden && !c.limited).map(c => c.id);
+  assert.deepEqual([...PICKUP_ORDER].sort(), [...regular].sort());
+  assert.equal(new Set(PICKUP_ORDER).size, PICKUP_ORDER.length);
+  assert.deepEqual(pickupOrder(), PICKUP_ORDER);
+});
+
+test('限定ガチャ・特別なガチャのピックアップは限定キャラ(恒常の一覧と重ならないように)', () => {
+  for (const b of SPECIAL_BANNERS) assert.ok(CHARACTERS[b.pickup]?.limited, b.id);
+  for (const ev of EVENTS) {
+    if (!ev.limited) continue;
+    assert.ok(CHARACTERS[ev.limited.ssr]?.limited && CHARACTERS[ev.limited.ssr].rank === 'SSR', ev.id);
+    assert.ok(CHARACTERS[ev.limited.sr]?.limited && CHARACTERS[ev.limited.sr].rank === 'SR', ev.id);
+  }
+});
