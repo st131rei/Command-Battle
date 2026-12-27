@@ -4,7 +4,7 @@ import { CHARACTERS } from '../data/characters.js';
 import { DEEP, DEEP_KIND_NAMES, DEEP_STAT_NAMES, DEEP_STAT_SHORT, RANKS } from '../data/deep.js';
 import { deepOf, isSpecial, unlockCost, rerollCost, unlockTile, rerollTile, rerollUntil, rerollsAffordable } from '../game/deep.js';
 import { openModal } from './modal.js';
-import { $, el, amountEl, amounts } from './dom.js';
+import { $, el, amountEl, amounts, tapGuard } from './dom.js';
 
 // 深層解放の画面(2026-12-15)。左に 10 マス。右の欄で選んだマスを解放・引き直し・まとめて引く
 const KINDS = Object.keys(DEEP.kinds);
@@ -29,12 +29,12 @@ export function openDeep({ getSave, setSave, audio, canEdit = () => true, charId
   let slot = 0;
   const rng = Math.random;
   // 押した直後(画面を描き直した直後)の 2 回目の押しは無視する(解放のすぐ後に引き直しを押してしまわないように)
-  let quietUntil = 0;
-  const quiet = () => !canEdit() || Date.now() < quietUntil;
+  const busy = tapGuard(400);
+  const quiet = () => !canEdit() || busy.held();
 
   function commit(next, se = 'se-buff') {
     if (next === getSave()) return false;
-    quietUntil = Date.now() + 400;
+    busy.hold();
     if (!setSave(next).ok) return false; audio?.playSe(se); render(); return true;
   }
 
@@ -211,4 +211,5 @@ export function openDeep({ getSave, setSave, audio, canEdit = () => true, charId
   }
 
   render();
+  return { refresh: render };   // 選んでいるマスのまま描き直す
 }

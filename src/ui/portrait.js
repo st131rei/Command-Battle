@@ -31,6 +31,8 @@ export function facePosition(charId) {
   const clamp = v => Math.max(0, Math.min(100, v));
   return { x: clamp((f.x / 100 * z - 0.5) / (z - 1) * 100), y: clamp((f.y / 100 * h - 0.5) / (h - 1) * 100) };
 }
+// 絵を出すためのキャラの形(CHARACTERS の中身と charId)
+export const unitOf = id => ({ ...CHARACTERS[id], charId: id });
 export const flipOf = charId => CHARACTERS[charId]?.flip === true;
 
 function colorOf(friend) {

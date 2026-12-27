@@ -14,7 +14,7 @@ import { activeTeam, activeSlot } from '../game/teams.js';
 import { $, el } from './dom.js';
 
 export function bindEntrances(ctx) {
-  const { nav, audio, canEdit, getSave, myTotal, justShown, deepReady, friendsReady } = ctx;
+  const { nav, audio, canEdit, getSave, myTotal } = ctx;
   // ---- ホームのキャラとセリフ(2026-12-15 UI 大改善) ----
   // 開くたびにキャラを決め(プロフィールのアイコン → 無ければランダム)、絵を押すと次のセリフと声(声のファイルが無ければ文字だけ)
   let homeChar = null, homeLine = -1;
@@ -36,8 +36,8 @@ export function bindEntrances(ctx) {
   }
   $('home-stage').addEventListener('click', () => sayHome(true));
   $('home-stage').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sayHome(true); } });
-  // 押したら効果音を鳴らして f(画面を出した直後の押し間違いは無視)
-  const tapGo = (id, f) => $(id).addEventListener('click', () => { if (justShown()) return; audio.playSe('se-tap'); f(); });
+  // 押したら効果音を鳴らして f(画面を出した直後の押し間違いは main.js の blockEarlyClicks が捨てる)
+  const tapGo = (id, f) => $(id).addEventListener('click', () => { audio.playSe('se-tap'); f(); });
   tapGo('home-event', () => { nav.go('event'); });
   tapGo('btn-home-teams', () => { nav.go('teams'); });
 
@@ -105,6 +105,11 @@ export function bindEntrances(ctx) {
     banner.style.setProperty('--art', art);
   }
   drawEventBadge();
+  // ホーム・バトルの画面を出している間は1分ごとに描き直す(残り時間を進め、終わったら表示を変える)。止める関数を返す
+  function watchEvent() {
+    const timer = setInterval(drawEventBadge, 60 * 1000);
+    return () => clearInterval(timer);
+  }
 
   tapGo('up-roster', () => { nav.go('roster'); });
   tapGo('up-teams', () => { nav.go('teams'); });
@@ -114,19 +119,15 @@ export function bindEntrances(ctx) {
     showTeam($('arena-cpu'));
     const best = getSave().tower?.best ?? 0;
     $('arena-tower').querySelector('small').textContent = best >= TOWER.floors ? '踏破' : `${best + 1}階`;
-    if (friendsReady) ctx.friends.refreshShown();
+    ctx.friends.refreshShown();
     drawEventBadge();
   }
-  $('arena-tower').hidden = !deepReady;
-  tapGo('arena-tower', () => { if (deepReady) nav.go('tower'); });
+  tapGo('arena-tower', () => nav.go('tower'));
   tapGo('arena-cpu', () => nav.go('practice'));
   tapGo('arena-friends', () => { if (canEdit()) nav.go('friends'); });
   tapGo('arena-event', () => { nav.go('event'); });
 
-  $('btn-friends').hidden = !friendsReady;
-  $('btn-friends-menu').hidden = !friendsReady;
   tapGo('btn-friends-menu', () => { if (canEdit()) nav.go('friends'); });
-  $('arena-friends').hidden = !friendsReady;
   tapGo('btn-friends', () => { if (canEdit()) nav.go('friends'); });
 
   $('btn-profile').addEventListener('click', () => nav.go('profile'));
@@ -151,5 +152,5 @@ export function bindEntrances(ctx) {
     status.append(...faces(icons.slice(0, 3)), `オンライン ${online.length}人`);
   }
   const onRequests = n => { for (const b of [$('friends-badge'), $('menu-friends-badge')]) { b.hidden = !n; b.textContent = String(n); } };
-  return { renderHomeChar, renderHomeProfile, renderHomeTeam, drawArena, showTeam, onArena, onRequests };
+  return { renderHomeChar, renderHomeProfile, renderHomeTeam, drawArena, showTeam, onArena, onRequests, watchEvent };
 }

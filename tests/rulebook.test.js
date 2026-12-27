@@ -23,3 +23,35 @@ test('ルールブック: 通貨は「星片」。「石」だけの書き方が
   assert.match(all, /星片/);
   assert.doesNotMatch(all.replaceAll('覚醒石', ''), /石/);
 });
+
+test('ルールブック: イベントの章は、今(か次)のイベントの決まりで書く。レイドならレイドの説明', async () => {
+  const { rulebookEvent } = await import('../src/ui/rulebook.js');
+  const { EVENTS, DAY } = await import('../src/data/events.js');
+  const w1 = EVENTS.find(e => e.id === 'w1');
+  const raid = { ...EVENTS.find(e => e.kind === 'raid'), start: w1.start + 20 * DAY };
+  const list = [w1, raid];
+  assert.equal(rulebookEvent(w1.start + DAY, list), w1);
+  assert.equal(rulebookEvent(w1.start + 10 * DAY, list), raid, '次に開くもの');
+  assert.equal(rulebookEvent(raid.start + DAY, list), raid);
+  assert.equal(rulebookEvent(raid.start + 100 * DAY, list), raid, '最後に開いたもの');
+  const chapter = now => JSON.stringify(rulebook(now).find(c => c.id === 'event'));
+  // 本物の表で: 開催中のイベントの章
+  const open = chapter(w1.start + DAY);
+  assert.match(open, new RegExp(`与えたダメージ ${w1.medal.per} ごとにメダル 1`));
+  assert.ok(!/undefined|NaN/.test(open));
+});
+
+test('ルールブック: レイドの章には、みんなで削ること・子分・みんなの報酬・ランキングが書いてある', async () => {
+  const { EVENTS } = await import('../src/data/events.js');
+  const raid = EVENTS.find(e => e.kind === 'raid');
+  const saved = raid.start;
+  const now = Date.parse('2030-01-01');
+  raid.start = now - 1000;
+  try {
+    const text = JSON.stringify(rulebook(now).find(c => c.id === 'event'));
+    for (const word of ['みんなで', '子分', 'みんなの報酬', 'ランキング', `×${raid.raid.exposedTake}`]) assert.ok(text.includes(word), word);
+    assert.ok(!text.includes('限定ガチャ'));
+    assert.ok(!text.includes('初めて倒した'));
+    assert.ok(!/undefined|NaN/.test(text));
+  } finally { raid.start = saved; }
+});

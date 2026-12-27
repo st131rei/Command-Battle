@@ -5,7 +5,7 @@ import { $ } from '../dom.js';
 export default {
   id: 'home', title: '', tabbar: true, root: true,
   homeBar: true,
-  show(ctx) { ctx.renderHomeChar(); },
+  show(ctx) { ctx.renderHomeChar(); return ctx.watchEvent(); },
   open(params, ctx) {
     const { renderHomeProfile, renderHomeTeam, friends } = ctx;
     renderHomeProfile();

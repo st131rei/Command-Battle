@@ -15,7 +15,6 @@
 /* ---- タブ・メニュー(2026-12-13) ---- */
 #app { box-sizing: border-box; position: relative; }
 .tabbar { position: absolute; left: var(--sa-l); right: var(--sa-r); bottom: var(--sa-b); height: var(--tab-h); display: grid; grid-template-columns: repeat(5, 1fr); background: var(--c-bg); border-top: 1px solid var(--c-line); z-index: 20; }
-.tabbar[hidden] { display: none; }
 
 /* キャラ詳細(ガチャ・キャラ・編成で長押し) */
 .cd-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.65); z-index: 40; display: flex; align-items: center; justify-content: center; padding: 10px; box-sizing: border-box; }
@@ -86,7 +85,6 @@
 .n-topbar { position: absolute; top: calc(var(--sa-t) + var(--page-top)); left: var(--page-x); right: var(--page-x); height: var(--top-h);
   display: flex; align-items: center; gap: var(--gap); z-index: 21;
  }
-.n-topbar[hidden] { display: none; }
 .n-topbar .n-spacer { flex: 1; }
 .n-title { display: inline-flex; align-items: center; height: 32px; padding: 0 26px 0 16px; font-size: var(--fs-title); font-weight: 900; letter-spacing: .12em; color: #fff;
   background: var(--c-surface);
@@ -100,7 +98,6 @@
 .n-iconbtn .n-ic { width:var(--icon); height:var(--icon); }
 .n-topbar .menu-btn { position: static; width: var(--tap); height: var(--tap); padding: 0; background: rgba(8,12,36,.85); border: 1px solid var(--c-line); border-radius: var(--radius);
    display: inline-flex; align-items: center; justify-content: center; }
-.n-topbar .menu-btn[hidden] { display: none; }
 .n-topbar .menu-btn .n-ic { width:var(--icon); height:var(--icon); }
 
 /* ---- 下のタブ ---- */
@@ -122,7 +119,6 @@
 .n-tag.cyan { background: var(--c-accent); color: var(--c-on-accent); }
 .n-badge { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: var(--radius); font-size: 12px; font-weight: 900; line-height: 20px;
   text-align: center; color: #fff; background: #ff3a6a;  }
-.n-badge[hidden] { display: none; }
 
 /* ---- ポップアップ ---- */
 .n-modal { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; background: rgba(2,4,16,.72); animation: n-fade .15s ease-out; }
@@ -216,7 +212,6 @@ button[aria-busy=true]::after {
 .confirmation .n-modal-foot button { flex:1; }
 /* 上部のプロフィール(ホームだけ) */
 .n-topbar .home-profile { position: static; padding: 0; background: none; border: 0; flex-shrink:1; min-width:0; overflow:hidden; }
-.n-topbar .home-profile[hidden] { display: none; }
 .n-topbar .pf-badge { background: rgba(8,12,36,.85); border: 1px solid var(--c-line); border-radius: var(--radius); padding: 2px 14px 2px 2px; height:var(--tap); max-width:100%; }
 .n-topbar .pf-ic { border-radius: var(--radius);  width: 30px; height: 30px; }
 .n-topbar .pf-bt span { color: var(--c-accent); font-size: 12px; font-weight: 800; }

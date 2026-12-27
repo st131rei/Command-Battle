@@ -181,8 +181,9 @@ export function openAwaken(id, { getSave, setSave, audio, onChange = () => {} })
   };
   let goBtn = null, modal = null;
   draw();
+  // 押せないときは最初から押せないボタンで開く(押せないボタンにフォーカスが残らないように)
   modal = openModal({ title: '覚醒', body: box, actions: [
-    { label: '覚醒する', primary: true, onClick: () => {
+    { label: '覚醒する', primary: true, disabled: goBtn.max || goBtn.have < goBtn.need, onClick: () => {
       if (goBtn.max || goBtn.have < goBtn.need) return false;
       const next = awakenTo(getSave(), id, target);
       if (next === getSave()) return false;
@@ -192,5 +193,4 @@ export function openAwaken(id, { getSave, setSave, audio, onChange = () => {} })
     } },
     { label: 'キャンセル' },
   ] });
-  modal.buttons[0].disabled = goBtn.max || goBtn.have < goBtn.need;
 }

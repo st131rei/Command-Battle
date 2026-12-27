@@ -5,10 +5,10 @@ export default {
   open(params, ctx) {
     return openRoster({
       ...ctx, start: params.start,
-      onDeep: ctx.deepReady ? charId => {
+      onDeep: charId => {
         params.start = charId;
         ctx.nav.go('deep', { charId });
-      } : null,
+      },
     });
   },
 };

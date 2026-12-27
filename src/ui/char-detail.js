@@ -11,19 +11,20 @@ import { openLevel, openAwaken, openPoints, growMarks } from './grow-pop.js';
 import { costumeChoices, equipCostume } from '../game/shop.js';
 
 // ガチャ・キャラ・編成の画面で使うキャラ詳細(長押しで開く)。バトル中の詳細とは別(こちらは px で組む)
-export const LONG_PRESS_MS = 450;
+const LONG_PRESS_MS = 450;
 
-// 長押しで onLong。長押しのあとに来る click は止める(選択などが動かないように)
+// 長押しで onLong。長押しのあとに来る click は止める(選択などが動かないように)。バトルの札もこれを使う
 // 指が少し動いた・画面がスクロールしたら長押しにしない(スクロールのつもりで詳細が出ないように)
+// onLong が false を返したら長押しにしない(後の click は普通に届く)。scroll: false ならスクロールでは取り消さない
 const MOVE_TOLERANCE = 10;
-export function onLongPress(node, onLong) {
+export function onLongPress(node, onLong, { scroll = true } = {}) {
   let t = null, long = false, x0 = 0, y0 = 0;
-  const clear = () => { clearTimeout(t); t = null; window.removeEventListener('scroll', clear, true); };
+  const clear = () => { clearTimeout(t); t = null; if (scroll) window.removeEventListener('scroll', clear, true); };
   node.addEventListener('pointerdown', e => {
     long = false; clear();
     x0 = e.clientX; y0 = e.clientY;
-    window.addEventListener('scroll', clear, true);   // どこかがスクロールしたら取り消す
-    t = setTimeout(() => { clear(); long = true; onLong(); }, LONG_PRESS_MS);
+    if (scroll) window.addEventListener('scroll', clear, true);   // どこかがスクロールしたら取り消す
+    t = setTimeout(() => { clear(); long = onLong() !== false; }, LONG_PRESS_MS);
   });
   node.addEventListener('pointermove', e => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > MOVE_TOLERANCE) clear(); });
   for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) node.addEventListener(ev, clear);
@@ -73,7 +74,7 @@ export function showCharDetail(charId, own = null, opts = {}) {
         b.onclick = () => {
           if (k.on) return;
           ward.audio?.playSe?.('se-tap');
-          ward.setSave(equipCostume(ward.getSave(), charId, k.id));
+          if (!ward.setSave(equipCostume(ward.getSave(), charId, k.id)).ok) return;   // 同期中などで保存できなければ着替えない
           fill();
           ward.onChange?.();
         };

@@ -28,3 +28,19 @@ test('動画のあるキャラは動画を、ほかは絵を使う', () => {
   assert.equal(cutVideo('ogata'), 'assets/video/opening/ogata.mp4');
   assert.equal(cutVideo('nakata'), null);
 });
+
+test('オープニングを止めたら、動画も止めて中身を外す', async t => {
+  const { installDom } = await import('./fake-dom.js');
+  const { mountOpening } = await import('../src/ui/opening.js');
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const doc = installDom(t);
+  const root = doc.createElement('div');
+  const op = mountOpening(root, { order: ['ogata'], cutMs: 3000 });
+  doc.images[0].onload();   // 絵が読めたら最初の場面(おがたは動画)
+  const video = root.querySelector('video');
+  video.setAttribute('src', video.src);
+  op.stop();
+  assert.equal(video.paused, true);
+  assert.equal(video.hasAttribute('src'), false);
+  assert.equal(root.querySelector('video'), null);
+});

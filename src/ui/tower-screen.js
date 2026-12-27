@@ -28,8 +28,7 @@ export function openTower({ getSave, setSave = null, audio = null, onChallenge, 
   const list = el('div', 'tower-list');
   const detail = el('div', 'tower-detail');
   document.getElementById('tower').replaceChildren(list, detail);
-  const save = getSave();
-  const cleared = n => save.tower?.cleared.includes(n);
+  const cleared = n => getSave().tower?.cleared.includes(n);
   // 長押しで育てたら、今の階を描き直す(戦闘力の縛りの判定が変わるので)
   let cur = 0;
   const grow = setSave ? { getSave, setSave, audio, onChange: () => select(cur) } : null;
@@ -56,12 +55,21 @@ export function openTower({ getSave, setSave = null, audio = null, onChallenge, 
     Array.from(list.children).forEach((b, i) => b.setAttribute('aria-pressed', String(i + 1 === n)));
   }
   for (let n = 1; n <= TOWER.floors; n++) {
-    const b = el('button', 'n-btn', n + '階' + (cleared(n) ? ' 済' : floorOf(n).boss ? ' ボス' : ''));
-    b.disabled = !canChallenge(save, n);
+    const b = el('button', 'n-btn');
     b.onclick = () => select(n);
     list.append(b);
   }
-  const { n } = towerSelection(save);
+  function drawFloors() {
+    Array.from(list.children).forEach((b, i) => {
+      const n = i + 1;
+      b.textContent = n + '階' + (cleared(n) ? ' 済' : floorOf(n).boss ? ' ボス' : '');
+      b.disabled = !canChallenge(getSave(), n);
+    });
+  }
+  drawFloors();
+  const { n } = towerSelection(getSave());
   select(n);
   list.scrollTop = list.children[n - 1].offsetTop - list.clientHeight / 2;
+  // 外でセーブが変わったら、選んでいる階のまま描き直す
+  return { refresh() { drawFloors(); select(cur); } };
 }

@@ -31,3 +31,24 @@ export function amountEl(tag, cls, text) {
   node.append(...amounts(text));
   return node;
 }
+
+// 押した直後のしばらくの押しを捨てる道具(2回押しの2回目を拾わないように)。hold() から ms の間は held() が true
+export function tapGuard(ms) {
+  let until = 0;
+  return { hold() { until = Date.now() + ms; }, held: () => Date.now() < until };
+}
+
+// held() の間、selector の中への click を受け手に届けない(捕捉で止める)。画面を出した直後の押しを、新しい画面のボタンが拾わないように
+export function blockEarlyClicks(doc, held, selector) {
+  doc.addEventListener('click', e => {
+    if (held() && e.target?.closest?.(selector)) { e.stopPropagation(); e.preventDefault(); }
+  }, { capture: true });
+}
+
+// 手持ちが空のとき: 文と、ガチャへ進むボタン(goGacha が無ければ文だけ。2026-12-16 レビュー)
+export function noCharacters(goGacha, audio) {
+  const e = el('div', 'empty');
+  e.append(el('p', null, 'キャラがいません'));
+  if (goGacha) { const g = el('button', 'n-btn primary', 'ガチャへ'); g.onclick = () => { audio?.playSe('se-tap'); goGacha(); }; e.append(g); }
+  return e;
+}

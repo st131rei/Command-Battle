@@ -217,6 +217,7 @@ export function openGacha({ getSave, setSave, audio, canEdit = () => true, goTea
   drawBanner();
   render();
   fitPanel();
+  return { refresh: render };   // 外でセーブが変わったら数だけ描き直す(引いている途中の演出・開いている確認はそのまま)
 }
 
 // 文字が大きめの端末で中身が入りきらないときは、説明を隠して引くボタンを見せる(説明は「ガチャ詳細」にもある)

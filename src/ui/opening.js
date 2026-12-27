@@ -28,6 +28,15 @@ export function createBootFlow({ onOpen, onStart }) {
   };
 }
 
+// 動画は外す前に止めて中身を外す(外したあとも読み込み・再生が続かないように。fx/ssr-show.js と同じ)
+function releaseVideos(root) {
+  for (const video of root.querySelectorAll('video')) {
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+  }
+}
+
 export function mountOpening(root, { order, cutMs, img = id => `assets/chars/${id}-sr.jpg` }) {
   const loaded = new Set();
   const images = new Map();
@@ -50,6 +59,7 @@ export function mountOpening(root, { order, cutMs, img = id => `assets/chars/${i
     } else cut.append(still);
     const band = document.createElement('div');
     band.className = 'op-band';
+    releaseVideos(root);
     root.replaceChildren(cut, band);
     timer = setTimeout(showNext, cutMs);
   }
@@ -68,6 +78,7 @@ export function mountOpening(root, { order, cutMs, img = id => `assets/chars/${i
     stop() {
       clearTimeout(timer);
       for (const image of images.values()) image.onload = null;
+      releaseVideos(root);
       root.replaceChildren();
     },
   };

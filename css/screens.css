@@ -356,7 +356,6 @@
 .gs-btn small { font-size: 12px; background: #0008; border-radius: var(--radius); padding: 0 10px; margin-top: 2px; }
 .gs-btn:disabled { filter: grayscale(.8); opacity: .6; }
 /* 結果 */
-.gacha-result-ov[hidden] { display: none; }
 .gacha-results { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-rows: minmax(70px, 48%); gap: var(--gap); align-content: center; flex: 1; min-height: 0; }
 .gacha-results.one { grid-template-columns: minmax(0, 180px); justify-content: center; grid-auto-rows: 90%; }
 /* ガチャ詳細 */
@@ -412,7 +411,6 @@
 .gb-pic .portrait .pic { background-position: 50% 6% !important; }
 
 #gacha .gs-desc { flex: none; min-height: 0; overflow: visible; display: block; -webkit-line-clamp: unset; -webkit-box-orient: vertical; }
-#gacha .gs-desc[hidden] { display: none; }
 .gacha-banners .gb-item { height: auto; min-height: 74px !important; padding-bottom: 8px; }
 #app.tabbed #gacha .gs-info button { min-height: var(--btn-h); }
 /* ガチャの結果: 下にボタンの列。飴のマスにアイコン */
@@ -458,7 +456,6 @@
 #gacha-result-ov .coin-amount { flex-direction:column; }
 #gacha-result-ov .coin-amount img { width:30px; height:30px; }
 /* ガチャの札とSSRカットイン */
-#gacha-skip[hidden] { display:none; }
 #gacha-result-ov.revealing { touch-action:none; user-select:none; cursor:pointer; }
 #app #gacha .gr-skip, #app .ssr-show .gr-skip {
   position:absolute; z-index:5; top:calc(var(--sa-t) + 4px); right:calc(var(--sa-r) + 12px);
@@ -488,7 +485,6 @@
 #app #gacha-again:disabled { opacity:.8 !important; }
 #app #gacha-again small { display:block; font-size:12px; }
 #app #gacha-again small:empty, #app #gacha-again small[hidden] { display:none !important; }   /* 足りているときは空の行で文字が寄らないように */
-#app #gacha-result-ov [hidden] { display:none; }
 /* 下のボタンの場所は最初から取っておく(めくり終えたときに札が縮まないように。ユーザーの指示) */
 #gacha-result-ov > .gr-foot.off { visibility:hidden; }
 #app #gacha #gacha-skip { top:calc(var(--sa-t) + 9px); }
@@ -736,7 +732,6 @@
 .fr-on { flex: none; width: 5.5em; }
 .n-modal-box .pf-badge { align-self: flex-start; width: fit-content; }
 .fr-cm { flex: 1 0 0; min-width: 0; }
-.fr-invite[hidden] { display: none; }
 /* フレンドからの対戦の申し込みは、ポップアップより上に出す */
 .fr-invite { position: fixed; inset: 0; z-index: 85; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; }
 /* フレンド: 「更新」を主ボタンの色に、知らせの文を読みやすく */
@@ -915,7 +910,6 @@
 #app #arena-event:disabled { opacity:.65; filter:grayscale(1); cursor:default; }
 .a-card { position: relative; flex: 1; min-width: 0; padding: 0; overflow: hidden; border: 1px solid var(--c-line); border-radius: var(--radius); color: #fff; text-align: left;
   background: var(--c-surface);  }
-.a-card[hidden] { display: none; }
 .a-card .a-pic { position: absolute; inset: 0; display: block; }
 .a-card .a-pic .portrait { width: 100%; height: 100%; }
 .a-card .a-pic .portrait .pic { background-position: 50% 10%; transition: transform .3s; }
@@ -987,7 +981,6 @@
 .hard-toggle { border: 1px solid #b05cff; border-radius: var(--radius); padding: 4px 18px; font-weight: 900; color: #e3b4ff; background: #2a1240; min-height: var(--btn-h); }
 .hard-toggle.on { color: #fff; background: var(--c-surface);  }
 .hard-rule-row { display: flex; align-items: center; gap: var(--gap); width: 100%; }
-.hard-rule-row[hidden] { display: none; }
 .hard-rule-row .p-step { min-height: var(--btn-h); min-width: 40px; font-size: var(--fs-btn); }
 .hard-rule { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; font-size: 12px; text-align: center; line-height: 1.4; }
 .hard-rule b { color: #e3b4ff; font-size: var(--fs-body); }
@@ -1043,7 +1036,6 @@
   background: var(--c-surface);  }
 .m-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap-l); width: 100%; }
 .m-card { position: relative; height: 112px; padding: 0; overflow: visible; border: 1px solid var(--c-line); border-radius: var(--radius); color: #fff; background: #120a32; }
-.m-card[hidden] { display: none; }
 .m-card .m-pic { position: absolute; inset: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
 .m-card .m-pic .portrait { width: 100%; height: 100%; }
 .m-card .m-pic .portrait .pic { background-position: 50% 12%; }
@@ -1315,7 +1307,6 @@
 
 /* ===== キャラクター強化の詳細: スクロールしない形に作り直し(2026-12-15) ===== */
 .n-topbar .n-back { width: var(--tap); height: var(--tap); flex: none; }
-.n-topbar .n-back[hidden] { display: none; }
 #roster .cs-stats { flex-direction: column; justify-content: space-between; gap: 0; flex: 0 0 38%; padding: 4px 10px; overflow: hidden; }
 #roster .cs-st { display: flex; align-items: baseline; justify-content: space-between; min-height: 0; padding: 1px 0; border-bottom: 1px solid rgba(63,240,255,.12); font-size: var(--fs-sub); }
 #roster .cs-st:last-child { border-bottom: 0; }
