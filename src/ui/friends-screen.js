@@ -1,8 +1,6 @@
 import { openModal } from './modal.js';
 import * as fb from '../net/firebase.js';
-import { pubOf } from './raid-net.js';
-import { CHARACTERS } from '../data/characters.js';
-import { profileBadge } from './profile-screen.js';
+import { pubOf, pubBadge } from './raid-net.js';
 import { makeFriendCode, normalizeFriendCode, formatCode, cleanName, isOnline, lastSeenText, friendOrder, lastActive, inviteFresh, inviteStale, HEARTBEAT_MS, LIST_REFRESH_MS, NAME_MAX } from '../game/friends.js';
 import { $, el } from './dom.js';
 
@@ -297,10 +295,7 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
       const on = isOnline(f.seen, now);
       const row = el('div', on ? 'fr-row online' : 'fr-row');
       const head = el('button', 'fr-head');
-      const pub = f.pub;
-      const badge = profileBadge({ name: f.name, icon: typeof pub.icon === 'string' && Object.hasOwn(CHARACTERS, pub.icon) && !CHARACTERS[pub.icon].hidden ? pub.icon : '' }, Number.isInteger(pub.rank) ? pub.rank : 1,
-        typeof pub.title === 'string' ? pub.title.slice(0, 12) : '');
-      const comment = typeof pub.comment === 'string' && pub.comment ? '「' + pub.comment.slice(0, 20) + '」' : '';
+      const { badge, comment } = pubBadge(f.name, f.pub);
       const status = on ? 'オンライン' : lastSeenText(lastActive(f), now) || 'オフライン';
       head.append(el('span', 'fr-dot'), badge, el('span', 'fr-on', status), el('span', 'fr-cm', comment));
       head.onclick = () => showFriend(f, badge, comment);

@@ -15,6 +15,15 @@ import { el } from './dom.js';
 export const pubOf = s => ({ icon: s.profile.icon, comment: s.profile.comment, rank: rankOf(s.playerExp).rank,
   records: Object.fromEntries(MODES.map(m => [m, s.records[m]])), title: titleText(s) });
 
+// 人のプロフィール(サーバーから読んだ pub)を札にする。知らない・隠しのアイコンは出さず、称号と一言は長さを切る
+// フレンドの一覧とレイドのランキングで使う。comment は一言が無ければ ''
+export function pubBadge(name, pub = {}) {
+  const icon = typeof pub.icon === 'string' && Object.hasOwn(CHARACTERS, pub.icon) && !CHARACTERS[pub.icon].hidden ? pub.icon : '';
+  const badge = profileBadge({ name, icon }, Number.isInteger(pub.rank) ? pub.rank : 1, typeof pub.title === 'string' ? pub.title.slice(0, 12) : '');
+  const comment = typeof pub.comment === 'string' && pub.comment ? '「' + pub.comment.slice(0, 20) + '」' : '';
+  return { badge, comment };
+}
+
 // ランキングに出す自分: 名前・プロフィール・フレンドコード(コードはサーバーのプロフィールから)
 async function raidProfile(save) {
   const uid = await fb.currentUid();
@@ -87,10 +96,7 @@ export async function challengeRaid({ getSave, startRaid, nav = null, button = n
 // ランキングの行を長押し: その人のプロフィールと、フレンド申請のボタン
 // p: { uid, name, pub, code }(raidTop の行)。goFriends(): フレンドの画面を開く(自分のプロフィールがまだ無いとき)
 export async function showRaidProfile(p, { goFriends }) {
-  const pub = p.pub || {};
-  const icon = typeof pub.icon === 'string' && Object.hasOwn(CHARACTERS, pub.icon) && !CHARACTERS[pub.icon].hidden ? pub.icon : '';
-  const badge = profileBadge({ name: p.name, icon }, Number.isInteger(pub.rank) ? pub.rank : 1, typeof pub.title === 'string' ? pub.title.slice(0, 12) : '');
-  const comment = typeof pub.comment === 'string' && pub.comment ? '「' + pub.comment.slice(0, 20) + '」' : '一言は未設定';
+  const { badge, comment } = pubBadge(p.name, p.pub || {});
   let info = null;
   try {
     const myUid = await fb.currentUid();
@@ -112,7 +118,7 @@ export async function showRaidProfile(p, { goFriends }) {
       } catch { toast('申請できませんでした'); }
     } });
   }
-  openModal({ title: p.name || '名前なし', body: [badge, el('p', null, comment)], actions });
+  openModal({ title: p.name || '名前なし', body: [badge, el('p', null, comment || '一言は未設定')], actions });
 }
 
 // 順位の報酬: 順位が決まったあと、まだ受け取っていなければ自分の順位を読んで BOX に積む(起動時に呼ぶ)
