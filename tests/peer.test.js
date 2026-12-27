@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { hostRoom, joinRoom } from '../src/net/peer.js';
+import { hostRoom, joinRoom, iceConfig } from '../src/net/peer.js';
 
 // PeerJS の代わり。on で登録し、emit で発火させる
 class Emitter {
@@ -182,4 +182,21 @@ test('見直し: 部屋コードが使われていて作り直したときは、
   FakePeer.all[1].emit('open');
   assert.equal(codes.length, 1);
   assert.equal(FakePeer.all[0].destroyed, true);
+});
+
+test('見直し: TURN の設定サーバーが返事をしないときは、時間切れで STUN に戻る', async () => {
+  const orig = globalThis.fetch;
+  globalThis.fetch = (url, { signal } = {}) => new Promise((_, no) => signal?.addEventListener('abort', () => no(new Error('abort'))));
+  try {
+    const ice = await iceConfig({ app: 'a', key: 'k' }, 20);
+    assert.deepEqual(ice.iceServers.map(s => s.urls), ['stun:stun.l.google.com:19302']);
+  } finally { globalThis.fetch = orig; }
+});
+
+test('TURN の設定が読めたら、それを使う', async () => {
+  const orig = globalThis.fetch;
+  globalThis.fetch = async () => ({ ok: true, json: async () => [{ urls: 'turn:x' }] });
+  try {
+    assert.deepEqual(await iceConfig({ app: 'a', key: 'k' }, 20), { iceServers: [{ urls: 'turn:x' }] });
+  } finally { globalThis.fetch = orig; }
 });

@@ -19,15 +19,21 @@ const TIMEOUT_MS = 6000;
 // シグナリングサーバーとの間だけの不調。つながったデータ通信には影響しない
 const SIGNAL_ERRORS = new Set(['network', 'server-error', 'socket-error', 'socket-closed', 'disconnected']);
 
-export async function iceConfig({ app, key } = {}) {
+const ICE_TIMEOUT_MS = 5000;   // TURN の設定サーバーが返事をしなければ、STUN だけでつなぐ(「準備しています…」のまま止まらないように)
+
+export async function iceConfig({ app, key } = {}, timeoutMs = ICE_TIMEOUT_MS) {
   if (!app || !key) return STUN;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const r = await fetch(`https://${encodeURIComponent(app)}.metered.live/api/v1/turn/credentials?apiKey=${encodeURIComponent(key)}`);
+    const r = await fetch(`https://${encodeURIComponent(app)}.metered.live/api/v1/turn/credentials?apiKey=${encodeURIComponent(key)}`, { signal: ctrl.signal });
     if (!r.ok) throw new Error(String(r.status));
     const servers = await r.json();
     return Array.isArray(servers) && servers.length ? { iceServers: servers } : STUN;
   } catch {
     return STUN;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
