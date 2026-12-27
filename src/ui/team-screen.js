@@ -13,10 +13,11 @@ export function openTeams({ getSave, setSave, audio, canEdit = () => true, goGac
   let slot = activeSlot(getSave());
   let draft = teamsOf(getSave())[slot] ? [...teamsOf(getSave())[slot]] : [];
   let msg = '';
+  let dirty = false;   // 選びかけ(保存していない入れ替え)がある
 
   // 長押しの詳細で、その場で Lv強化・覚醒・ステータス(画面は移らない。戦闘力の表示は育てたら描き直す。2026-12-18)
   const grow = { getSave, setSave, audio, onChange: () => render() };
-  const load = s => { slot = s; draft = teamsOf(getSave())[s] ? [...teamsOf(getSave())[s]] : []; msg = ''; };
+  const load = s => { slot = s; draft = teamsOf(getSave())[s] ? [...teamsOf(getSave())[s]] : []; msg = ''; dirty = false; };
 
   function toggle(id) {
     if (!canEdit()) return;
@@ -24,12 +25,14 @@ export function openTeams({ getSave, setSave, audio, canEdit = () => true, goGac
     else if (draft.length < 3) draft = [...draft, id];
     else { msg = '3人まで。外してから入れてください'; render(); return; }
     audio?.playSe('se-tap');
+    dirty = true;
     if (draft.length === 3) {
       const err = teamError(getSave(), draft);
       if (err) msg = err;
       else {
         if (!setSave(setTeam(getSave(), slot, draft)).ok) return false;
         msg = '保存しました';
+        dirty = false;
       }
     } else msg = '';
     render();
@@ -88,4 +91,10 @@ export function openTeams({ getSave, setSave, audio, canEdit = () => true, goGac
 
   $('teams-use').onclick = () => { if (!setSave(setActive(getSave(), slot)).ok) return false; msg = ''; render(); };
   render();
+  // 外(クラウド・別のタブ)でセーブが変わったら描き直す。選びかけはそのまま残す(手持ちから消えたキャラだけ外す)
+  return { refresh() {
+    if (dirty) draft = draft.filter(id => getSave().roster[id]);
+    else { const m = msg; load(slot); msg = m; }
+    render();
+  } };
 }

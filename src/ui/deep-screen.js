@@ -211,4 +211,5 @@ export function openDeep({ getSave, setSave, audio, canEdit = () => true, charId
   }
 
   render();
+  return { refresh: render };   // 選んでいるマスのまま描き直す
 }

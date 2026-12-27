@@ -194,6 +194,7 @@ export function installDom(t) {
     window: { addEventListener() {}, removeEventListener() {} },
     MutationObserver: class { observe() {} disconnect() {} },
     matchMedia: () => ({ matches: false }),
+    Image: function Image() { return doc.createElement('img'); },
   };
   for (const [k, v] of Object.entries(globals)) {
     saved[k] = Object.getOwnPropertyDescriptor(globalThis, k);
