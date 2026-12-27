@@ -11,7 +11,7 @@ const none = match => ({ match, out: [], result: null });
 // 知らないキャラ・理論値を超えるステータスをはじく検査は game/fighter-check.js(ここからも出す)
 export { knownFighter };
 
-export function createHost(hostTeam, now, rng) {
+export function createHost(hostTeam, rng) {
   return { phase: 'lobby', hostTeam, session: null, ready: { A: false, B: false }, resultAt: 0, draftB: null, rng };
 }
 

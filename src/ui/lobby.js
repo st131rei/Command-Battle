@@ -6,13 +6,14 @@ import { createGuest, guestHello, onHost, guestCommands, guestDraft, guestReady,
 import { $ } from './dom.js';
 
 
+const MISMATCH = '相手とゲームの版が違います。両方ともページを読み込み直してください';
 const REASONS = {
   'peer-unavailable': '部屋が見つかりません。コードを確かめてください',
   'unavailable-id': '部屋を作れませんでした。もう一度試してください',
   network: '通信できません。電波を確かめてください',
   'server-error': '接続サーバーにつながりません',
-  version: '相手とゲームの版が違います。両方ともページを読み込み直してください',
-  team: '相手とゲームの版が違います。両方ともページを読み込み直してください',
+  version: MISMATCH,
+  team: MISMATCH,
 };
 
 // 部屋を作る / 入る → 対戦 → 終了・切断 までの流れ。DOM と通信をつなぐだけで、進行の判断は host.js / guest.js
@@ -22,6 +23,7 @@ const REASONS = {
 export function startOnline(mode, { onBattle, team, turn, audio, getSettings, onSettings, onMatchStart, onMatchEnd, initialCode = '', title = '', onCode = null, onCleanup = null, back, helloExtra = null, onMatchVoid = null }) {
   let link = null, screen = null, loop = null, draftLoop = null;
   let ended = false, over = false;
+  const stopLoops = () => { clearInterval(loop); clearInterval(draftLoop); };
 
   const status = t => { $('lobby-status').textContent = t; };
   // 決着の結果を受け取ったら1試合に1回だけ知らせる(石・レベルの増減)。結果画面に出す1行を受け取る
@@ -47,7 +49,7 @@ export function startOnline(mode, { onBattle, team, turn, audio, getSettings, on
     ended = true;
     document.removeEventListener('visibilitychange', onHide);
     window.removeEventListener('pagehide', onHide);
-    clearInterval(loop); clearInterval(draftLoop);
+    stopLoops();
     try { link?.close(); } catch { /* 無視 */ }
     screen?.destroy(); screen = null;
     $('notice').hidden = true;
@@ -62,7 +64,7 @@ export function startOnline(mode, { onBattle, team, turn, audio, getSettings, on
   }
   function onClose(why) {
     if (ended || over) return;
-    clearInterval(loop); clearInterval(draftLoop);   // 切れた後は裏でターンを進めない
+    stopLoops();   // 切れた後は裏でターンを進めない
     if (screen && lastState) {
       // 途中切断は切断した側の負け。
       //  負け: 自分の回線が切れている・降参を送った後・対戦中に画面を裏に回した(戻ってきたら切れていた)
@@ -91,7 +93,7 @@ export function startOnline(mode, { onBattle, team, turn, audio, getSettings, on
   let surrendering = false, surrenderTimer = null;
   function endBySurrender(winner, reason) {
     if (over) return;
-    clearInterval(loop); clearInterval(draftLoop); clearTimeout(surrenderTimer);
+    stopLoops(); clearTimeout(surrenderTimer);
     matchOver({ ...lastState, winner }, mySide, winner !== mySide);
     screen?.endMatch(winner, reason);
   }
@@ -147,7 +149,7 @@ export function startOnline(mode, { onBattle, team, turn, audio, getSettings, on
   status(mode === 'host' ? '部屋を準備しています…' : '');
 
   if (mode === 'host') {
-    let match = createHost(team, Date.now(), Math.random);
+    let match = createHost(team, Math.random);
     const apply = r => {
       match = r.match;
       for (const m of r.out) link.send(m);
