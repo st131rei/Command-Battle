@@ -95,3 +95,16 @@ test('認証ページは各環境の Firebase に中継し、転送応答をそ�
     assert.equal(options.redirect, 'manual');
   }
 });
+
+test('見直し: 同時に来た2つの報告で、CORS の印が入れ替わらない', async t => {
+  let release;
+  const gate = new Promise(r => { release = r; });
+  t.mock.method(globalThis, 'fetch', async () => { await gate; return new Response(); });
+  const a = post({ text: 'a' }, env, 'https://st131rei.github.io');
+  const b = post({ text: 'b' }, env, origin);
+  await new Promise(r => setTimeout(r, 10));
+  release();
+  const [ra, rb] = await Promise.all([a, b]);
+  assert.equal(ra.headers.get('Access-Control-Allow-Origin'), 'https://st131rei.github.io');
+  assert.equal(rb.headers.get('Access-Control-Allow-Origin'), null);
+});
