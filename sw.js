@@ -11,7 +11,8 @@ async function install() {
   if (!response.ok) throw new Error('precache.json ' + response.status);
   const urls = await response.json();
   const cache = await caches.open(SHELL);
-  await cache.addAll(urls);
+  // ブラウザの HTTP キャッシュに残った古いもの(版の印の無い ./ や絵)を入れないように、取り直す
+  await cache.addAll(urls.map(u => new Request(u, { cache: 'reload' })));
   await self.skipWaiting();
 }
 
