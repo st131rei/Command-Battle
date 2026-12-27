@@ -110,11 +110,13 @@ function targetsOf(ctx, actor, skill, targetId) {
   }
 }
 
+// 単体の攻撃を代わりに受ける、target の味方のかばうの構えのキャラ(死ぬ気でかばうも)。いなければ null
+export const coverGuard = (state, target) => aliveUnits(state, target.side).find(u => u.id !== target.id && u.guarding) ?? null;
+
 // 単体の攻撃(attack / poison / refuse)は、相手側にかばうの構えの味方がいればそちらが受ける
 function coverTarget(ctx, actor, skill, target) {
   if (skill.target !== 'enemy' || !['attack', 'poison', 'refuse'].includes(skill.kind)) return target;
-  const mates = aliveUnits(ctx.state, target.side).filter(u => u.id !== target.id);
-  const guard = mates.find(u => u.guarding);
+  const guard = coverGuard(ctx.state, target);
   if (!guard) return target;
   ctx.events.push({ type: 'cover', guard: guard.id, for: target.id });
   return guard;

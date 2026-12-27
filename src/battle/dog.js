@@ -1,6 +1,6 @@
 import { BALANCE } from '../data/balance.js';
 import { strike } from './damage.js';
-import { addGauge, strikeUnit } from './effects.js';
+import { addGauge, strikeUnit, coverGuard } from './effects.js';
 
 export const canTargetDog = skill => skill.target === 'enemy' && skill.power > 0 && ['attack', 'poison'].includes(skill.kind);
 export const dogId = owner => owner.id + ':dog';
@@ -77,6 +77,7 @@ export const chase = (ctx, actor, t) => chaseAll(ctx, actor, [t]);
 
 // まとめて追撃(2026-12-26 ユーザー指示): マーキングのある敵全員に1回目を同時に入れ、2つ目のマーキングがある敵には続けて2回目…
 // 1回ごとに、追撃の知らせを全員ぶん出してから、ダメージを入れる。targets に同じ敵が何度あれば、その回数ぶん
+// 追撃は単体の攻撃なので、かばうの構えの味方が代わりに受ける(被ダメ倍率も乗る。2026-12-28 ユーザー指示)。知らせは追撃の知らせのあと
 export function chaseAll(ctx, actor, targets) {
   const owners = ctx.state.units.filter(o => o.side === actor.side && dogAlive(o));
   const queue = new Map();   // 敵 → 追撃する持ち主の列
@@ -90,15 +91,19 @@ export function chaseAll(ctx, actor, targets) {
     const round = [...queue].filter(([t, list]) => t.alive && list[k] && dogAlive(list[k])).map(([t, list]) => [t, list[k]]);
     if (!round.length) return;
     for (const [t, owner] of round) ctx.events.push({ type: 'chase', owner: owner.id, target: t.id });
-    for (const [t, owner] of round) {
-      if (!dogAlive(owner) || !t.alive) continue;   // 途中でアレンが倒れたら(再配達など)残りは追撃しない(2026-12-26)
-      dogStrike(ctx, owner, t, BALANCE.dog.chasePower);
-    }
+    const guards = round.map(([t]) => coverGuard(ctx.state, t));
+    guards.forEach((g, i) => { if (g) ctx.events.push({ type: 'cover', guard: g.id, for: round[i][0].id }); });
+    round.forEach(([t, owner], i) => {
+      if (!dogAlive(owner) || !t.alive) return;   // 途中でアレンが倒れたら(再配達など)残りは追撃しない(2026-12-26)
+      const g = guards[i];
+      if (g?.alive) dogStrike(ctx, owner, g, BALANCE.dog.chasePower, g.guardMult);
+      else if (!g) dogStrike(ctx, owner, t, BALANCE.dog.chasePower);
+    });
   }
 }
 
 // アレンの攻撃(ゴールデンタイム・追撃): まつむらの攻撃 × まての倍率(アンカーの倍率・かばったキャラの被ダメ倍率 extra も乗る)。反撃は起きない
-// ゴールデンタイムは全体攻撃なので死ぬ気でかばうだけがかばう(applyHit)。追撃はかばわれない
+// ゴールデンタイムは全体攻撃なので死ぬ気でかばうだけがかばう(applyHit)。追撃は単体の攻撃なので、ふつうのかばうでもかばう(chaseAll)
 // 倍率の順は extra × まて(変えると浮動小数の結果がずれる)
 export const dogStrike = (ctx, owner, t, power, extra = 1) =>
   strikeUnit(ctx, owner, t, power, extra * stayMult(owner), { as: allenAttacker(owner) });

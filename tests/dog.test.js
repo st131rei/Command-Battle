@@ -410,3 +410,47 @@ test('かばわれた攻撃でも、受けたキャラにマーキングがあ�
   assert.ok(ctx.events.some(e => e.type === 'cover' && e.guard === g.id));
   assert.deepEqual(ctx.events.filter(e => e.type === 'chase').map(e => e.target), [g.id]);
 });
+
+// 2026-12-28 ユーザー指示: アレンの追撃は単体の攻撃なので、かばう・死ぬ気でかばうでかばえる
+test('追撃: かばうの構えの味方が代わりに受ける(被ダメ倍率が乗る。かばうキャラにマーキングは要らない)', async () => {
+  const { chase } = await import('../src/battle/dog.js');
+  const base = () => {
+    const state = createBattle([trainer, mate], [foe, foe]);
+    const [a, ally, b0, b1] = state.units;
+    return { state, a, ally, b0, b1, ctx: { state, events: [], rng: () => 0.5 } };
+  };
+  // くらべる: 構えなしで B1 に追撃
+  const plain = base();
+  plain.b1.marks = [{ owner: plain.a.id, turns: 5 }];
+  chase(plain.ctx, plain.a, plain.b1);
+  const want = plain.ctx.events.find(e => e.type === 'damage').amount;
+  for (const wide of [false, true]) {
+    const { a, ally, b0, b1, ctx } = base();
+    b0.marks = [{ owner: a.id, turns: 5 }];
+    Object.assign(b1, { guarding: true, guardMult: 1.3, guardWide: wide });
+    applySkill(ctx, ally, { ...attack, target: 'enemyAll' });
+    const seq = ctx.events.filter(e => ['damage', 'chase', 'cover'].includes(e.type)).map(e => e.type + ':' + (e.target ?? e.guard + '>' + e.for));
+    // 全体攻撃は死ぬ気でかばうだけがかばう。追撃はどちらでもかばう
+    assert.deepEqual(seq, wide
+      ? ['cover:B1>B0', 'damage:B1', 'damage:B1']
+      : ['damage:B0', 'damage:B1', 'chase:B0', 'cover:B1>B0', 'damage:B1'], String(wide));
+    if (!wide) {
+      const got = ctx.events.filter(e => e.type === 'damage').at(-1).amount;
+      assert.ok(Math.abs(got - want * 1.3) <= 1, `${got} vs ${want}`);
+      assert.equal(ctx.events.some(e => e.type === 'counter'), false);
+    }
+  }
+});
+
+test('追撃: 死ぬ気でかばうでも代わりに受け、知らせは追撃の知らせのあと、ダメージの前に出る', async () => {
+  const { chaseAll } = await import('../src/battle/dog.js');
+  const state = createBattle([trainer, mate], [foe, foe, foe]);
+  const [a, , b0, b1, b2] = state.units;
+  const ctx = { state, events: [], rng: () => 0.5 };
+  b0.marks = [{ owner: a.id, turns: 5 }];
+  b1.marks = [{ owner: a.id, turns: 5 }];
+  Object.assign(b2, { guarding: true, guardMult: 1.2, guardWide: true });
+  chaseAll(ctx, a, [b0, b1]);
+  assert.deepEqual(ctx.events.filter(e => ['damage', 'chase', 'cover'].includes(e.type)).map(e => e.type + ':' + (e.target ?? e.guard + '>' + e.for)),
+    ['chase:B0', 'chase:B1', 'cover:B2>B0', 'cover:B2>B1', 'damage:B2', 'damage:B2']);
+});
