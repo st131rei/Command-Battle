@@ -1,7 +1,7 @@
 import { stonesOf } from '../game/awaken.js';
 import { CHARACTERS, displayName } from '../data/characters.js';
 import { COSMETICS } from '../data/cosmetics.js';
-import { eventState, evSave, bossFighter, bossHpLeft, visibleMissions, claimMission, claimAll, visibleExchange, exchangeMax, exchange } from '../game/event.js';
+import { eventState, eventStates, evSave, bossFighter, bossHpLeft, visibleMissions, claimMission, claimAll, visibleExchange, exchangeMax, exchange } from '../game/event.js';
 import { portrait } from './portrait.js';
 import { openModal } from './modal.js';
 import { $, el, amountEl } from './dom.js';
@@ -197,47 +197,50 @@ function drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canCh
 }
 
 // ショップの「交換所」タブ(イベント開催中と、その後の延長期間だけ)
+// 開催中のイベントと、前のイベントの交換所が重なったときは、イベントごとに分けて全部出す(2026-12-27)
 export function exchangeTab({ deepReady = false, getSave, setSave, audio, now = () => Date.now() }) {
-  const e = eventState(now());
-  if (!e) return null;
-  const { ev } = e;
+  const events = eventStates(now());
+  if (!events.length) return null;
   const nameOf = x => {
     if (x.kind === 'char') return `${displayName(CHARACTERS[x.target])}(${CHARACTERS[x.target].rank})`;
     if (x.kind === 'stone') return `${displayName(CHARACTERS[x.target])}の覚醒石`;
     if (x.kind === 'cosmetic') return `${{ title: '称号', bg: '背景', mat: 'プレイマット' }[COSMETICS[x.target].kind]}「${COSMETICS[x.target].name}」`;
     return { candy: `飴 ${x.amount}`, stones: `星片 ${x.amount}`, shards: `聖晶 ${x.amount}`, drops: `深層の雫 ${x.amount}` }[x.kind];
   };
+  const section = ({ ev, phase }, rerender) => {
+    const st = evSave(getSave(), ev);
+    const head = el('div', 'sh-ex-head');
+    head.append(amountEl('b', null, `${ev.medal.name} ${st.medals.toLocaleString('ja-JP')}`));
+    if (phase === 'shop') head.append(el('small', null, events.length > 1 ? `${ev.name}は終了しました` : 'イベントは終了しました'));
+    const list = el('div', 'sh-ex-list');
+    for (const x of visibleExchange(getSave(), ev)) {
+      if (!deepReady && x.kind === 'drops') continue;
+      const r = el('div', 'sh-ex');
+      r.append(amountEl('span', 'sh-ex-nm', nameOf(x)), Number.isFinite(x.left) ? el('small', null, `残り ${x.left}/${x.limit}`) : '', amountEl('b', null, `メダル ${x.price}`));
+      const b = el('button', 'n-btn', '交換');
+      b.disabled = st.medals < x.price;
+      b.onclick = () => {
+        const max = exchangeMax(x, st.medals);
+        const picker = exchangePicker(x, nameOf(x), getSave(), st.medals, max);
+        openModal({ title: '交換所', body: picker.body, actions: [
+          { label: '交換する', primary: true, onClick: () => {
+            const next = exchange(getSave(), ev, x.id, now(), picker.count(), { deepReady });
+            if (next !== getSave()) { if (!setSave(next).ok) return false; audio?.playSe('se-buff'); }
+            rerender();
+          } },
+          { label: 'キャンセル' },
+        ] });
+      };
+      r.append(b);
+      list.append(r);
+    }
+    if (!list.childElementCount) list.append('交換できるアイテムはありません');
+    return [head, list];
+  };
   return {
     id: 'exchange', name: '交換所',
     render(box, rerender) {
-      const st = evSave(getSave(), ev);
-      const head = el('div', 'sh-ex-head');
-      head.append(amountEl('b', null, `${ev.medal.name} ${st.medals.toLocaleString('ja-JP')}`));
-      if (e.phase === 'shop') head.append(el('small', null, 'イベントは終了しました'));
-      const list = el('div', 'sh-ex-list');
-      for (const x of visibleExchange(getSave(), ev)) {
-        if (!deepReady && x.kind === 'drops') continue;
-        const r = el('div', 'sh-ex');
-        r.append(amountEl('span', 'sh-ex-nm', nameOf(x)), Number.isFinite(x.left) ? el('small', null, `残り ${x.left}/${x.limit}`) : '', amountEl('b', null, `メダル ${x.price}`));
-        const b = el('button', 'n-btn', '交換');
-        b.disabled = st.medals < x.price;
-        b.onclick = () => {
-          const max = exchangeMax(x, st.medals);
-          const picker = exchangePicker(x, nameOf(x), getSave(), st.medals, max);
-          openModal({ title: '交換所', body: picker.body, actions: [
-            { label: '交換する', primary: true, onClick: () => {
-              const next = exchange(getSave(), ev, x.id, now(), picker.count());
-              if (next !== getSave()) { if (!setSave(next).ok) return false; audio?.playSe('se-buff'); }
-              rerender();
-            } },
-            { label: 'キャンセル' },
-          ] });
-        };
-        r.append(b);
-        list.append(r);
-      }
-      if (!list.childElementCount) list.append('交換できるアイテムはありません');
-      box.replaceChildren(head, list);
+      box.replaceChildren(...events.flatMap(e => section(e, rerender)));
     },
   };
 }

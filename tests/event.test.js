@@ -264,3 +264,27 @@ test('イベントのメダルが小数なら切り捨て(0 にしない)。負�
   assert.equal(normalize({ ...newSave(), events: { [ev.id]: { medals: -3 } } }).events[ev.id].medals, 0);
   assert.equal(normalize({ ...newSave(), events: { [ev.id]: { medals: NaN } } }).events[ev.id].medals, 0);
 });
+
+import { eventStates } from '../src/game/event.js';
+test('eventStates: 開催中と交換所だけのイベントを全部(新しい順)。重なっても前のイベントの交換所に行ける', () => {
+  const dog = { ...EVENTS[1], start: jst(2026, 12, 25) };
+  const list = [EV, dog];
+  const at = Date.parse('2026-12-27T12:00:00+09:00');   // w1 は交換所だけ、dog1 は開催中
+  assert.equal(eventState(at, list).ev.id, 'dog1');   // 画面のイベントは今までどおり開催中を優先
+  const all = eventStates(at, list);
+  assert.deepEqual(all.map(e => [e.ev.id, e.phase]), [['dog1', 'open'], ['w1', 'shop']]);
+  assert.equal(all[1].ends, START + 8 * DAY);
+  // w1 の交換所で交換できる
+  const s = exchange(rich(), EV, 'x-stones', at);
+  assert.notEqual(s, rich());
+  assert.deepEqual(eventStates(START - 1, list), []);
+  assert.deepEqual(eventStates(START + 8 * DAY, [EV]), []);
+});
+
+test('交換所: 深層解放がまだの版(deepReady: false)では雫を交換できない', () => {
+  const now = START + DAY;
+  const s = rich();
+  assert.equal(exchange(s, EV, 'x-drops', now, 1, { deepReady: false }), s);
+  assert.equal(exchange(s, EV, 'x-drops', now, 1, { deepReady: true }).drops, 1);
+  assert.notEqual(exchange(s, EV, 'x-stones', now, 1, { deepReady: false }), s);
+});
