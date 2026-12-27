@@ -1,4 +1,4 @@
-import { addSpots, banSkill, clearSpots, spotCount } from './spot.js';
+import { addSpots, banSkill, spotCount } from './spot.js';
 import { canTargetDog, dogAlive, dogId, dogOwner, addMark, chase, chaseAll, dogStrike, dogFaint, healDog, hitDog } from './dog.js';
 import { BALANCE } from '../data/balance.js';
 import { CHARACTERS } from '../data/characters.js';
@@ -187,7 +187,7 @@ function skillDamage(ctx, actor, t, skill, hit) {
   const { killed, crit } = dealDamage(ctx, actor, t, power, hit);
   if (skill.spots && !skill.perSpot && !given) addSpots(ctx, t, skill.spots);
   // 聖なる光の2回目も同じ技なので追撃する(2026-12-27 ユーザー指示)
-  if (killed || hit.isExtra || hit.isCounter || hit.isChase) return;
+  if (killed || hit.isExtra || hit.isCounter) return;
   // かばわれたら、受けたキャラのマーキングで追撃(2026-12-26 ユーザー指示)
   if (hit.chaseLater) hit.chaseLater.add(t);   // 必殺技・全体攻撃: 当て終わってからまとめて追撃
   else chase(ctx, actor, t);
@@ -351,7 +351,7 @@ function coverDog(ctx, actor, skill, owner, opts, announce) {
   const guard = aliveUnits(ctx.state, owner.side).find(u => u.guarding && (skill.target === 'enemy' || u.guardWide));
   if (!guard) return null;
   if (announce) ctx.events.push({ type: 'cover', guard: guard.id, for: dogId(owner) });
-  EFFECTS[skill.kind](ctx, actor, guard, skill, { ...opts, covered: true, takeMult: guard.guardMult, pierce: skill.pierce }, opts);
+  EFFECTS[skill.kind](ctx, actor, guard, skill, { ...opts, takeMult: guard.guardMult, pierce: skill.pierce }, opts);
   return guard;
 }
 
@@ -379,7 +379,7 @@ function applyHit(ctx, actor, skill, targetId, opts) {
     if (skill.target === 'enemy' || skill.target === 'ally') hitId = t.id;
     // かばった相手が受けるダメージの倍率(かばう SSR は 1.3、死ぬ気でかばうは 1.2)
     const takeMult = t !== t0 ? t.guardMult : 1;
-    const hit = { ...opts, covered: t !== t0, takeMult, pierce: skill.pierce, critMarks };
+    const hit = { ...opts, takeMult, pierce: skill.pierce, critMarks };
     if (Object.hasOwn(EFFECTS, skill.kind)) EFFECTS[skill.kind](ctx, actor, t, skill, hit, opts);   // 知らない種類は何もしない
   }
   for (const t of critMarks ?? []) if (t.alive) addMark(ctx, actor, t, skill.markOnCrit);
@@ -428,11 +428,6 @@ export function applySkill(ctx, actor, skill, targetId, opts = {}) {
     hitId = applyHit(ctx, actor, skill, targetId, opts);
   }
   if (chaseLater?.list.length) chaseAll(ctx, actor, chaseLater.list);
-  if (actor.alive && skill.selfCost) {
-    const amount = Math.ceil(actor.stats.hp * skill.selfCost);
-    ctx.events.push({ type: 'selfDamage', unit: actor.id, amount, hp: Math.max(0, actor.hp - amount) });
-    applyHpLoss(ctx, actor, amount);
-  }
   for (const extra of skill.also || []) {
     if (!actor.alive) break;
     // 本体と同じ種類の単体対象なら本体が実際に当たった相手へ(身代わりの判定はもうしない)

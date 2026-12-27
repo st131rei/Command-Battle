@@ -37,14 +37,13 @@ function checkSkill(s, where, errs, nested = false) {
   if (s.kind === 'healBlock' && !(Number.isInteger(s.turns) && s.turns > 0)) errs.push(`${where}: turns が不正`);
   if (s.kind === 'extendDots' && !(Number.isInteger(s.amount) && s.amount > 0)) errs.push(`${where}: amount が不正`);
   if (s.kind === 'poison' && s.turns !== undefined && !(Number.isInteger(s.turns) && s.turns > 0)) errs.push(`${where}: turns が不正`);
-  for (const f of ['mark', 'dogHit', 'needsDog', 'keepsake', 'sure', 'first', 'last']) if (s[f] !== undefined && typeof s[f] !== 'boolean') errs.push(`${where}: ${f} が不正`);
+  for (const f of ['mark', 'dogHit', 'needsDog', 'keepsake', 'sure', 'first']) if (s[f] !== undefined && typeof s[f] !== 'boolean') errs.push(`${where}: ${f} が不正`);
   if (s.takeMult !== undefined && !(isNum(s.takeMult) && s.takeMult > 0)) errs.push(`${where}: takeMult が不正`);
   if ((s.kind === 'revive') !== (s.target === 'allyDown')) errs.push(`${where}: revive の対象が不正`);
   if (['heal', 'revive'].includes(s.kind) && !(isNum(s.ratio) && s.ratio > 0 && s.ratio <= 1)) errs.push(`${where}: ratio が不正`);
   if (s.dot !== undefined && (s.kind !== 'poison' || !DOTS.includes(s.dot))) errs.push(`${where}: dot が不正`);
   if (s.cure !== undefined && typeof s.cure !== 'boolean') errs.push(`${where}: cure が不正`);
   for (const f of ['hits', 'markOnCrit']) if (s[f] !== undefined && !(Number.isInteger(s[f]) && s[f] > 0)) errs.push(where + ': ' + f + ' が不正');
-  if (s.selfCost !== undefined && !(isNum(s.selfCost) && s.selfCost > 0 && s.selfCost <= 1)) errs.push(where + ': selfCost が不正');
   if (s.combo !== undefined) {
     if (nested || !s.combo || typeof s.combo.text !== 'string' || !s.combo.text || !Array.isArray(s.combo.also) || (!s.combo.also.length && !s.combo.patch)) errs.push(`${where}: combo が不正`);
     else if (s.combo.patch && !(((s.perSpot && Number.isInteger(s.combo.patch.spots) && s.combo.patch.spots > 0) || (s.markOnCrit && Number.isInteger(s.combo.patch.markOnCrit) && s.combo.patch.markOnCrit > 0)) && Object.keys(s.combo.patch).length === 1)) errs.push(where + ": patch が不正");

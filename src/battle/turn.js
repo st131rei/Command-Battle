@@ -94,7 +94,7 @@ function act(ctx, id, cmd, opts = {}) {
     const again = target && !getUnit(state, target)?.alive && !dogAlive(dogOwner(state, target)) ? resolveTarget(state, u, skill, null, rng) : target;
     if (!target || again) {
       announceTrait(ctx, u, 'holyLight');
-      applySkill(ctx, u, skill, again, { ...opts, isRepeat: true });
+      applySkill(ctx, u, skill, again, { ...opts });
     }
   }
   addGauge(ctx, u, BALANCE.gauge.action);   // 技を使ったら(攻撃に限らず)+15(必殺技も、0 に戻したあと +15)
@@ -184,7 +184,7 @@ function actionSteps(state, norm, order) {
   // order ではかばうで先頭にいるので、2回目は素早さの順の位置に入れ直す(最後に動く組より前)
   const rest = order.filter(id => !firstOf(id, norm[id])).map(id => ({ id }));
   const spd = id => effectiveStat(getUnit(state, id), 'spd');
-  const lastBand = id => { const c = norm[id]; return !!c.anchor || !!skillsOf(getUnit(state, id))[c.skill]?.last; };
+  const lastBand = id => !!norm[id].anchor;
   for (const id of lateSecond) {
     const at = rest.findIndex(r => lastBand(r.id) || spd(r.id) < spd(id));
     rest.splice(at < 0 ? rest.length : at, 0, { id, onlySecond: true });

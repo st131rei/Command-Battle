@@ -13,12 +13,6 @@ export function addSpots(ctx, target, n) {
   ctx.events.push({ type: 'spot', unit: target.id, count: spots.length });
 }
 
-export function clearSpots(ctx, unit) {
-  if (!spotCount(unit)) return;
-  unit.spots = [];
-  ctx.events.push({ type: 'spotClear', unit: unit.id });
-}
-
 export function defaultBan(target) {
   const skills = nativeSkills(target).slice(0, 3);   // MP 不足で通常攻撃に替わっていても、もとの技を封じる
   const last = skills.findIndex(s => s.name === target.lastSkill && s.name !== '通常攻撃');
@@ -26,7 +20,7 @@ export function defaultBan(target) {
   return skills.reduce((best, s, i) => (s.mp ?? 0) > (skills[best].mp ?? 0) ? i : best, 0);
 }
 
-export function banSkill(ctx, actor, target, ban = defaultBan(target), name) {
+export function banSkill(ctx, actor, target, ban, name) {
   const skill = name ?? nativeSkills(target)[ban ?? defaultBan(target)].name;
   target.ban = { skill, turns: BALANCE.banTurns };
   ctx.events.push({ type: 'ban', unit: target.id, skill });
