@@ -8,7 +8,7 @@ const visibleNews = ctx => ALL_NEWS.filter(n => ctx.deepReady || !n.deep);
 
 export function drawNewsBadge(ctx, firstRun = false) {
   const news = visibleNews(ctx);
-  if (firstRun) writeText(ctx.storage, NEWS_KEY, news[0].id);
+  if (firstRun && news.length) writeText(ctx.storage, NEWS_KEY, news[0].id);
   const n = unreadCount(news, readText(ctx.storage, NEWS_KEY));
   for (const b of [$('news-badge'), $('menu-news-badge')]) { b.hidden = !n; b.textContent = String(n); }
 }
@@ -19,7 +19,7 @@ export default {
     const { storage, audio } = ctx;
     const NEWS = visibleNews(ctx);
     const unread = unreadCount(NEWS, readText(storage, NEWS_KEY));
-    writeText(storage, NEWS_KEY, NEWS[0].id);   // 覚えられなくても読める
+    if (NEWS.length) writeText(storage, NEWS_KEY, NEWS[0].id);   // 覚えられなくても読める(お知らせが0件でも落ちない)
     drawNewsBadge(ctx);
     const tabs = $('news-tabs'), body = $('news-body'), cats = $('news-cats');
     const fresh = new Set(NEWS.slice(0, unread).map(n => n.id));
