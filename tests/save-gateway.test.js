@@ -56,7 +56,7 @@ test('他タブは対象キーだけ読み直し、書き戻さない', () => {
 test('編集拒否・新しい版・容量不足を区別し、メモリ変更時だけ通知する', () => {
   for (const [options, reason, calls] of [
     [{ blocked: true }, 'blocked', []],
-    [{ stale: true }, 'stale', ['wallet', 'send', 'pending']],
+    [{ stale: true }, 'stale', []],   // 新しい版で保存されていたら、変えず・送らない(欠けた形でクラウドを上書きしないように)
   ]) {
     const g = setup(options);
     assert.deepEqual(g.setSave(g.next), { ok: false, reason });
@@ -69,4 +69,12 @@ test('編集拒否・新しい版・容量不足を区別し、メモリ変更�
   const g = setup({ full: true });
   assert.deepEqual(g.replaceSave(g.next), { ok: true, warning: 'storage' });
   assert.deepEqual(g.calls, [true, 'write', 'wallet', 'refresh', 'storage']);
+});
+
+test('見直し: 新しい版のセーブ(v が大きい)をもとにした変更は、クラウドへ送らない', () => {
+  const g = setup();
+  const newer = { ...g.next, v: SAVE_VERSION + 1 };
+  assert.deepEqual(g.setSave(newer), { ok: false, reason: 'stale' });
+  assert.ok(!g.calls.includes('send'));
+  assert.ok(!g.calls.includes('write'));
 });

@@ -2,6 +2,7 @@ import * as fb from '../net/firebase.js';
 import { PASSWORD_MIN, authMessage, cleanLoginName } from '../net/account.js';
 import { decide, cloudDoc, createSyncer, deviceId, loadSync, writeSync } from '../game/sync.js';
 import { PROFILE_NAME_MAX, rankOf } from '../game/profile.js';
+import { SAVE_VERSION, newerSaved } from '../game/save.js';
 import { openModal, toast } from './modal.js';
 import { $, el, amountEl } from './dom.js';
 
@@ -32,6 +33,8 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
       if ((await fb.currentUid()) !== rec?.uid) { syncer.stop(); live = false; return; }
       // 前の書き込みが、まだ Firebase の中で送られるのを待っている(圏外): 新しく積まない(レビュー2)。届いたら続きを送る
       if (pendingWrite) throw Object.assign(new Error('pending'), { code: 'pending' });
+      // 新しい版のページで保存された(このページは古い): 知らない項目を落とした形でクラウドを上書きしない
+      if (getSave().v > SAVE_VERSION || newerSaved(storage)) { syncer.stop(); return; }
       const doc = cloudDoc(getSave(), device, Date.now());
       const w = fb.writeCloudSave(doc);
       pendingWrite = w;

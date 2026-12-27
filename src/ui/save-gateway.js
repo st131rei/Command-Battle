@@ -5,6 +5,8 @@ export function createSaveGateway({ storage, getSave, apply, canEdit, drawWallet
   function commit(source, next, refreshCurrent = true) {
     const local = source === 'local';
     if (local && !canEdit()) return saveResult({ blocked: true });
+    // 新しい版のページで保存されている: この古いページは知らない項目を落としているので、変えず・クラウドへも送らない(読み込み直してもらう)
+    if (local && (next.v > SAVE_VERSION || newerSaved(storage))) return saveResult({ written: false, newer: true });
     const prev = getSave();
     const changed = saveDiffers(prev, next);
     if (source === 'cloud') received(changed);
