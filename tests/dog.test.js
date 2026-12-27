@@ -222,11 +222,12 @@ test('ターンの中で撃つ必殺技も、当て終わってから敵ごと�
   assert.equal(r.events.filter(e => e.type === 'chase').length, 4);
 });
 
-test('ゴールデンタイムはまての倍率が乗り、かばう・反撃は起きない', () => {
+// 死ぬ気でかばうはかばう(2026-12-28。golden-time-cover.test.js)
+test('ゴールデンタイムはまての倍率が乗り、ふつうのかばう・反撃は起きない', () => {
   const { a, b, ctx, use, events } = setup([foe, { ...foe }]);
   use(1); endOfTurn(ctx); endOfTurn(ctx);
   const [b0, b1] = ctx.state.units.filter(u => u.side === 'B');
-  b1.guarding = true; b1.guardWide = true;
+  b1.guarding = true;
   b0.countering = true;
   ctx.events.length = 0;
   use(3);

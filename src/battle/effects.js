@@ -166,7 +166,8 @@ function healUnit(ctx, unit, amount) {
 // 技の種類ごとの効果(t: 実際に受ける相手。hit: ダメージの倍率など。opts: applySkill に渡されたもの)
 function skillDamage(ctx, actor, t, skill, hit) {
   if (skill.dogHit) {   // アレンの攻撃(ゴールデンタイム): 会心のたびにマーキング
-    const { killed, crit } = dogStrike(ctx, actor, t, skill.power, hit.mult ?? 1);   // アンカーで最後に撃てば1.5倍(2026-12-26)
+    // アンカーで最後に撃てば1.5倍(2026-12-26)。死ぬ気でかばうで受けたら被ダメ倍率も(2026-12-28)
+    const { killed, crit } = dogStrike(ctx, actor, t, skill.power, (hit.mult ?? 1) * (hit.takeMult ?? 1));
     if (killed) return;
     if (hit.chaseLater) hit.chaseLater.add(t);
     else chase(ctx, actor, t);
@@ -373,7 +374,8 @@ function applyHit(ctx, actor, skill, targetId, opts) {
     // 全体攻撃の追加効果は、本体を実際に受けたキャラへ(途中でかばったキャラが倒れても、守られた味方には流さない)
     const took = opts.wideExtra?.get(t0);
     if (took && !took.alive) continue;
-    const t = took ?? (skill.dogHit ? t0 : skill.target === 'enemyAll' ? wideCover(ctx, skill, t0, !opts.isExtra) : opts.noCover ? t0 : coverTarget(ctx, actor, skill, t0));
+    // ゴールデンタイム(アレンの全体攻撃)も、ほかの全体攻撃と同じく死ぬ気でかばうだけがかばう(2026-12-28 ユーザー指示)
+    const t = took ?? (skill.target === 'enemyAll' ? wideCover(ctx, skill, t0, !opts.isExtra) : opts.noCover ? t0 : coverTarget(ctx, actor, skill, t0));
     if (opts.recipients && !opts.recipients.has(t0)) opts.recipients.set(t0, t);
     if (skill.target === 'enemy' || skill.target === 'ally') hitId = t.id;
     // かばった相手が受けるダメージの倍率(かばう SSR は 1.3、死ぬ気でかばうは 1.2)
@@ -387,8 +389,8 @@ function applyHit(ctx, actor, skill, targetId, opts) {
     for (const owner of aliveUnits(ctx.state, enemySide(actor.side))) {
       // 途中で攻撃した側が倒れたら(再配達など)、残りのアレンには当てない(2026-12-27)
       if (!actor.alive || (skill.dogHit && !dogAlive(actor))) break;
-      // ゴールデンタイム(アレンの攻撃)は敵のアレンにもかばわれず、まての倍率が乗る(2026-12-26)
-      if (!dogAlive(owner) || (!skill.dogHit && coverDog(ctx, actor, skill, owner, opts, true))) continue;
+      // 死ぬ気でかばうなら、ゴールデンタイムも敵のアレンへの分をかばう(2026-12-28 ユーザー指示)。ゴールデンタイムにはまての倍率が乗る(2026-12-26)
+      if (!dogAlive(owner) || coverDog(ctx, actor, skill, owner, opts, true)) continue;
       const mult = (opts.mult ?? 1) * (skill.dogHit ? stayMult(actor) : 1);
       hitDog(ctx, actor, owner, skill.power, { ...opts, mult, pierce: skill.pierce, asAllen: !!skill.dogHit });
     }

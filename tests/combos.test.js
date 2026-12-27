@@ -151,19 +151,18 @@ test('連携の最速の仲間が行動前に倒れたら生きている仲間�
     [['B0', 0], ['B1', 0], ['A1', 3], ['A2', 3]]);
 });
 
-test('敵のアレンへのゴールデンタイムにはまての倍率が乗り死ぬ気でかばうも効かない', () => {
-  const run = (stay, cover) => {
+// 死ぬ気でかばうならかばわれる(2026-12-28。golden-time-cover.test.js)
+test('敵のアレンへのゴールデンタイムにはまての倍率が乗る', () => {
+  const run = stay => {
     const ctx = battle([dog], [dog, guard]);
-    const [owner, enemy, g] = ctx.state.units;
+    const [owner, enemy] = ctx.state.units;
     owner.stay = stay;
-    if (cover) applySkill(ctx, g, skill(g, 1));
     applySkill(ctx, owner, skill(owner, 3));
     return ctx.events.filter(e => e.type === 'dogDamage' && e.owner === enemy.id).map(e => e.amount);
   };
-  const base = run(0, false), boosted = run(1, false);
+  const base = run(0), boosted = run(1);
   assert.ok(base.length && boosted.length);
   assert.ok(Math.abs(boosted[0] - base[0] * 1.3) <= 1);
-  assert.deepEqual(run(1, true), boosted);
 });
 
 test('まつむらの防御弱体と索敵はアレンへのダメージに影響しない', () => {

@@ -97,7 +97,8 @@ export function chaseAll(ctx, actor, targets) {
   }
 }
 
-// アレンの攻撃(ゴールデンタイム・追撃): まつむらの攻撃 × まての倍率(アンカーの倍率 extra も乗る)。かばう・反撃は起きない
+// アレンの攻撃(ゴールデンタイム・追撃): まつむらの攻撃 × まての倍率(アンカーの倍率・かばったキャラの被ダメ倍率 extra も乗る)。反撃は起きない
+// ゴールデンタイムは全体攻撃なので死ぬ気でかばうだけがかばう(applyHit)。追撃はかばわれない
 // 倍率の順は extra × まて(変えると浮動小数の結果がずれる)
 export const dogStrike = (ctx, owner, t, power, extra = 1) =>
   strikeUnit(ctx, owner, t, power, extra * stayMult(owner), { as: allenAttacker(owner) });
