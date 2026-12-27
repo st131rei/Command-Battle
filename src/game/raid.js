@@ -79,11 +79,13 @@ export function rankRows(top, myUid) {
 }
 
 // 順位の報酬をプレゼントBOXに積む(順位が決まったあと1回だけ)。rank 0(参加なし)は受け取った印だけ
+// ただし rank 0 でも、まだサーバーへ送れていない自分のダメージがあれば印を付けない(参加したのに報酬なしで閉じないように)
 export function rankGift(save, ev, rank, now) {
   const st = evSave(save, ev);
   if (now < rankFinalAt(ev) || st.rankClaimed) return save;
-  const s = putEv(save, ev, { ...st, rankClaimed: true });
   const items = rankReward(ev, rank);
+  if (!items && (st.pendingDamage > 0 || st.inflight)) return save;
+  const s = putEv(save, ev, { ...st, rankClaimed: true });
   if (!items) return s;
   const gift = { id: `rank-${ev.id}`, title: `ランキングの報酬(${rank}位)`, items };
   return { ...s, boxGifts: [...(s.boxGifts ?? []).filter(g => g.id !== gift.id), gift] };

@@ -94,3 +94,13 @@ test('rankGift: 確定前は何もしない。1位は表どおりの品物がBOX
   assert.equal(evSave(z, EV).rankClaimed, true);
   assert.equal(z.boxGifts, undefined);
 });
+
+test('rankGift: サーバーで 0 位でも、送れていない自分のダメージが残っていれば受け取った印を付けない', () => {
+  const at = rankFinalAt(EV);
+  const p = withDamage(300, { pendingDamage: 300 });
+  assert.equal(rankGift(p, EV, 0, at), p);
+  const f = withDamage(300, { inflight: { seq: 1, delta: 300 } });
+  assert.equal(rankGift(f, EV, 0, at), f);
+  // 順位が付いていれば、残っていても受け取れる
+  assert.equal(evSave(rankGift(p, EV, 5, at), EV).rankClaimed, true);
+});
