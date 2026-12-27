@@ -66,8 +66,20 @@ export async function fetchRanking(ev, n = 10) {
 }
 
 // 挑む: 先に合計を読み、今のボスの Lv と残りで始める。読めなければ挑めない
-export async function challengeRaid({ getSave, startRaid }, ev) {
-  const r = await fetchRaid(ev);
+// 読んでいる間は button を押せなくし、読み終わったときに押した画面(nav.current())から移っていれば始めない
+let challenging = false;
+export async function challengeRaid({ getSave, startRaid, nav = null, button = null }, ev) {
+  if (challenging) return;
+  challenging = true;
+  const from = nav?.current();
+  const label = button?.textContent;
+  if (button) { button.disabled = true; button.textContent = '読み込み中…'; }
+  let r;
+  try { r = await fetchRaid(ev); } finally {
+    challenging = false;
+    if (button) { button.disabled = false; button.textContent = label; }
+  }
+  if (nav && nav.current() !== from) return;
   if (!r) { toast('通信できないので挑戦できません'); return; }
   startRaid(ev, r.total + evSave(getSave(), ev).pendingDamage);
 }

@@ -17,6 +17,7 @@ import { settleRaidBattle, eventState, evSave, bossFighter, bossHpLeft } from '.
 import { raidBoss, raidFoes, settleSharedRaid } from '../game/raid.js';
 import { makeRng } from '../battle/rng.js';
 import { openModal } from './modal.js';
+import { challengeRaid } from './raid-net.js';
 import { activeTeam, fightersOf, onlineFightersOf, randomTeam } from '../game/teams.js';
 import { $ } from './dom.js';
 import { readText, writeText } from '../game/prefs.js';
@@ -217,7 +218,7 @@ export function createMatch(ctx) {
         ...(killed ? ['撃破！'] : [])].join('・');
     };
     runCpuBattle({
-      state, smart: 1, leaveLabel: 'イベントにもどる', retry: () => ctx.retryRaid?.(ev), retryLabel: 'もう一度挑む',
+      state, smart: 1, leaveLabel: 'イベントにもどる', retry: () => challengeRaid({ getSave, startRaid, nav, button: $('battle').querySelector('.result-btns .primary') }, ev), retryLabel: 'もう一度挑む',
       surrenderText: '挑戦をやめますか？ ここまでのボスへのダメージは数えます',
       onEnd: settle, onSurrender: settle,
     });
