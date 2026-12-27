@@ -217,9 +217,10 @@ export async function raidHigher(evId, damage) {
   const s = await F.getCountFromServer(F.query(raidPlayers(F, db, evId), F.where('damage', '>', damage)));
   return s.data().count;
 }
+// サーバーから読む(圏外で手元の書きかけを読むと、まだ届いていない分を「送れた」と思ってしまうので)
 export async function raidMine(evId) {
   const { F, db, uid } = await me();
-  const s = await F.getDoc(F.doc(raidPlayers(F, db, evId), uid));
+  const s = await F.getDocFromServer(F.doc(raidPlayers(F, db, evId), uid));
   return s.exists() ? { damage: s.data().damage || 0, seq: s.data().seq || 0, at: s.data().at?.toMillis?.() ?? 0 } : null;
 }
 // 順位が決まったか: raids/{evId} の final(終わったあと、ズルの記録を消してからコンソールで true にする)

@@ -23,6 +23,12 @@ async function raidProfile(save) {
   return { name, pub: pubOf(save), ...(p?.code ? { code: p.code } : {}) };
 }
 
+// 1回の通信の上限。Firestore の setDoc は圏外だと失敗せずに待ち続けるので、時間切れは失敗として扱う
+// (届いたかどうかは、次に送るときにサーバーの seq で確かめる)
+const NET_MS = 10000;
+const T = p => fb.withTimeout(p, NET_MS);
+const sendFb = { raidAdd: (...a) => T(fb.raidAdd(...a)), raidMine: id => T(fb.raidMine(id)) };
+
 // まだ送れていないダメージを送る。30秒あける決まりなので、待つときは後でもう一度
 let timer = null, sending = Promise.resolve();
 // 送っている最中に合計を読むと、自分の分を二重に数えて見えるので、読むのは送り終わってから(2026-12-25 レビュー)
@@ -33,7 +39,7 @@ export function sendRaid(args) {
 }
 async function sendOnce({ getSave, setSave, ev }) {
   clearTimeout(timer);
-  const r = await flushRaid({ getSave, setSave, fb, ev, profile: await raidProfile(getSave()).catch(() => null) ?? { name: 'ななし' } });
+  const r = await flushRaid({ getSave, setSave, fb: sendFb, ev, profile: await T(raidProfile(getSave())).catch(() => null) ?? { name: 'ななし' } });
   const st = evSave(getSave(), ev);
   // 待つとき・残りがあるときは間をあけて続きを、失敗したときは1分後にもう一度(2026-12-25 レビュー)
   if (r === 'wait' || (r === 'sent' && (st.pendingDamage > 0 || st.inflight))) {
@@ -44,10 +50,10 @@ async function sendOnce({ getSave, setSave, ev }) {
   return r;
 }
 
-// 全員の合計ダメージを読む。読めなければ null
+// 全員の合計ダメージを読む。読めなければ null。送っている途中なら終わるまで待つ(圏外で終わらないときは上限まで)
 export async function fetchRaid(ev) {
-  await sending;
-  try { return { total: await fb.raidTotal(ev.id) }; } catch { return null; }
+  await T(sending).catch(() => {});
+  try { return { total: await T(fb.raidTotal(ev.id)) }; } catch { return null; }
 }
 
 // ランキング: 上位 n 人と、自分の累計・順位(自分より多い人の数 + 1)
