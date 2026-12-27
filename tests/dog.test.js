@@ -109,7 +109,7 @@ test('まての倍率だけ追撃に乗り、3回で上限', () => {
   for (let k = 0; k < 2; k++) { use(1); endOfTurn(ctx); endOfTurn(ctx); }
   use(0);   // マーキングは3ターンなので、まてのあとに付ける
   use(0, { mult: 1.5 });
-  assert.equal(events('damage').at(-1).amount, calcDamage(a, b, 80, ctx.rng, { mult: 1.69 }).amount);   // 追撃は威力80(2026-12-26)
+  assert.equal(events('damage').at(-1).amount, calcDamage(a, b, BALANCE.dog.chasePower, ctx.rng, { mult: 1.69 }).amount);   // 追撃は威力 chasePower(2026-12-28 80→60)
 });
 
 test('まての次のターンだけ技2が取ってこい!、3回重ねたら取ってこい!だけ', () => {
@@ -263,8 +263,8 @@ function rageSetup() {
 
 test('逆鱗は強化と独立し、残り香は消えず増えない', () => {
   const { a, b, ctx, events } = rageSetup();
-  assert.equal(effectiveStat(a, 'atk'), 180);
-  assert.equal(effectiveStat(a, 'def'), Math.round(a.stats.def * 1.5 * 1e6) / 1e6);
+  assert.equal(effectiveStat(a, 'atk'), Math.round(120 * BALANCE.dog.rageStat * 1e6) / 1e6);
+  assert.equal(effectiveStat(a, 'def'), Math.round(a.stats.def * BALANCE.dog.rageStat * 1e6) / 1e6);
   assert.deepEqual(skillsOf(a).map(s => s.name), ['怒りの掌底', 'リベンジ', '咆哮', '逆鱗']);
   assert.equal(events('keepsake')[0].count, 2);
   endOfTurn(ctx);
@@ -350,7 +350,7 @@ test('逆鱗: 受けるダメージ(継続ダメージも)は0.4倍', () => {
   const { a, b, ctx } = rageSetup();
   assert.equal(damageTaken(a), 0.4);
   const r = makeRngFixed();
-  const plain = calcDamage(b, { ...a, rage: false, stats: { ...a.stats, def: a.stats.def * 1.5 } }, 100, r).amount;
+  const plain = calcDamage(b, { ...a, rage: false, stats: { ...a.stats, def: a.stats.def * BALANCE.dog.rageStat } }, 100, r).amount;
   assert.ok(Math.abs(calcDamage(b, a, 100, makeRngFixed()).amount - plain * 0.4) <= 1);
   a.hp = 100;
   a.dots.push({ kind: 'burn', dmg: 100, turns: 1, from: b.id });
@@ -358,7 +358,7 @@ test('逆鱗: 受けるダメージ(継続ダメージも)は0.4倍', () => {
   assert.equal(a.hp, 60);
 });
 
-test('逆鱗に入るとHP・MP(最大と今)も1.5倍', () => {
+test('逆鱗に入るとHP・MP(最大と今)も逆鱗の倍率(rageStat)', () => {
   const s = setup();
   const { a } = s;
   const hp = a.hp, mp = a.mp, max = a.stats.hp, maxMp = a.stats.mp;
@@ -367,9 +367,10 @@ test('逆鱗に入るとHP・MP(最大と今)も1.5倍', () => {
   a.dog.hp = 1;
   applySkill(s.ctx, s.b, { ...attack, target: 'enemyAll' });
   assert.equal(a.rage, true);
-  assert.equal(a.stats.hp, Math.round(max * 1.5));
-  assert.equal(a.stats.mp, Math.round(maxMp * 1.5));
-  assert.ok(a.mp === Math.round(mp2 * 1.5));
+  const k = BALANCE.dog.rageStat;
+  assert.equal(a.stats.hp, Math.round(max * k));
+  assert.equal(a.stats.mp, Math.round(maxMp * k));
+  assert.ok(a.mp === Math.round(mp2 * k));
 });
 
 test('死ぬ気でかばうはアレンへの単体攻撃と全体攻撃、ふつうのかばうは単体攻撃をかばう', () => {

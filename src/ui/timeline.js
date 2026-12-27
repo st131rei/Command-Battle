@@ -181,7 +181,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
         push(e, BEAT_MS.info, { patch: [set(e.unit, { stay: e.count })] });
         break;
       case 'rage':
-        push(e, BEAT_MS.hit, { patch: [set(e.unit, { rage: true, ...(e.stats ? { stats: e.stats, hp: e.hp, mp: e.mp } : {}) })], voice: voice(e.unit, 'rage') });   // HP・MP の1.5倍もその場で出す
+        push(e, BEAT_MS.hit, { patch: [set(e.unit, { rage: true, ...(e.stats ? { stats: e.stats, hp: e.hp, mp: e.mp } : {}) })], voice: voice(e.unit, 'rage') });   // HP・MP の逆鱗の倍率もその場で出す
         break;
       case 'selfDamage':
         push(e, BEAT_MS.hit, { patch: [set(e.unit, { hp: e.hp })], fx: [{ type: 'number', unit: e.unit, amount: e.amount, kind: 'damage' }] });
