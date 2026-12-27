@@ -7,6 +7,14 @@ const V = '12.12.0';
 const SDK = name => `https://www.gstatic.com/firebasejs/${V}/firebase-${name}.js`;
 const CONFIG = pickConfig(globalThis.location?.hostname);   // 本番 / 開発用(firebase-config.js)
 
+// 通信の時間切れ。Firestore は圏外だと失敗せずに待ち続けることがあるので、画面が止まらないように上限を付ける
+// 時間切れは code: 'network-timeout' のエラーで断る(元の処理は止まらず、後で届くこともある)
+export function withTimeout(p, ms) {
+  let timer;
+  const late = new Promise((_, no) => { timer = setTimeout(() => no(Object.assign(new Error('timeout'), { code: 'network-timeout' })), ms); });
+  return Promise.race([p, late]).finally(() => clearTimeout(timer));
+}
+
 const INTENT_KEY = 'googleRedirect';
 let redirectRead = null;
 let redirectResult = null;
