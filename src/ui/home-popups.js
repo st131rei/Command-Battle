@@ -13,7 +13,10 @@ import { $, el, amounts } from './dom.js';
 // ready(): ゲームに入った後か(同期中・タイトル画面では出さない)。openInvite: 招待リンクの部屋を開く
 export function createHomePopups({ getSave, setSave, canEdit, drawWallet, ready, openInvite }) {
   let invitePending = false;
-  let bonusShownOn = '';
+  // ログインボーナス: 受け取った日(受け取るまでは出す)。受け取らずに閉じたら、次にホームを出すまで出さない
+  let bonusShownOn = '', bonusSkipped = false;
+  // 誕生日のお祝いを閉じたあとの「プレゼントが届きました」(画面を移って閉じたときも、ホームに戻ったら出す)
+  let afterParty = null;
   const editable = () => canEdit() && getSave().v <= SAVE_VERSION;
 
   function drawGifts() {
@@ -44,14 +47,17 @@ export function createHomePopups({ getSave, setSave, canEdit, drawWallet, ready,
       body.append(cell);
     });
     function receive() {
-      if (!editable()) return;
-      const result = claimLoginBonus(getSave(), Date.now());
+      if (!editable()) return false;   // 同期中などで受け取れないときは閉じない
+      const now = Date.now();
+      const result = claimLoginBonus(getSave(), now);
       if (!result) return;
       if (!setSave(result.save, true).ok) return false;
+      bonusShownOn = dayKey(now);
       drawWallet();
       toast(bonusAmounts(result.reward).join('、') + ' を受け取りました');
     }
-    openModal({ title: 'ログインボーナス', body, actions: [{ label: '受け取る', primary: true, onClick: receive }] });
+    openModal({ title: 'ログインボーナス', body, actions: [{ label: '受け取る', primary: true, onClick: receive }],
+      onClose: () => { bonusSkipped = true; } });
   }
 
   function celebrate(gift) {
@@ -66,15 +72,19 @@ export function createHomePopups({ getSave, setSave, canEdit, drawWallet, ready,
       piece.style.cssText = `--i:${i};--x:${i * 37 % 100}%;--delay:-${i * 43 % 100 / 100}s`;
       body.append(piece);
     }
-    openModal({ title, body, celebration: true, onClose: () => {
-      openModal({ title: 'プレゼントが届きました', body: after, actions: [{ label: '閉じる', primary: true }] });
-    } });
+    openModal({ title, body, celebration: true, onClose: () => { afterParty = after; } });
   }
 
   // ホームが出ていて、ほかのポップアップが無いときに、出すものを1つだけ出す
   function check() {
     if (!ready() || hasModal()) return;
     drawGifts();
+    if (afterParty && !$('home').hidden) {
+      const body = afterParty;
+      afterParty = null;
+      openModal({ title: 'プレゼントが届きました', body, actions: [{ label: '閉じる', primary: true }] });
+      return;
+    }
     const save = getSave();
     const gift = nextCelebration(save);
     if (gift && !$('home').hidden && editable()) {
@@ -83,10 +93,9 @@ export function createHomePopups({ getSave, setSave, canEdit, drawWallet, ready,
       return;
     }
     const now = Date.now();
-    if (!$('home').hidden && editable() && bonusShownOn !== dayKey(now)) {
+    if (!$('home').hidden && editable() && !bonusSkipped && bonusShownOn !== dayKey(now)) {
       const today = loginBonusToday(save, now);
       if (today) {
-        bonusShownOn = dayKey(now);
         showLoginBonus(today);
         return;
       }
@@ -133,6 +142,8 @@ export function createHomePopups({ getSave, setSave, canEdit, drawWallet, ready,
 
   return {
     check, refreshGifts, drawGifts, openBox,
+    // ホームを出した: 受け取らずに閉じたログインボーナスも、もう一度出す
+    shown() { bonusSkipped = false; check(); },
     // 招待リンクは、ホームを出して前回の対戦を片付けた後で開く
     inviteLater() { invitePending = true; check(); },
   };

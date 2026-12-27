@@ -212,7 +212,7 @@ function render({ id, title, tabbar: tabbed, show, homeBar, neon = true, invites
   // メニューから戻るときも、保持した画面の表示だけは再開する。
   hideScreen?.();
   hideScreen = show?.(ctx);
-  if (id === 'home') queueMicrotask(home.check);
+  if (id === 'home') queueMicrotask(home.shown);
 }
 
 // 上の帯のタイトルの左の戻る矢印(2026-12-15)。fn が null なら隠す

@@ -37,6 +37,16 @@ test('Esc はいちばん上のポップアップだけを閉じる', t => {
   assert.deepEqual(closed, ['上', '下']);
 });
 
+test('画面を移って closeModals で閉じたときも onClose が呼ばれる', t => {
+  setup(t);
+  const closed = [];
+  openModal({ title: 'a', body: '', onClose: () => closed.push('a') });
+  openModal({ title: 'b', body: '', onClose: () => closed.push('b') });
+  closeModals();
+  assert.equal(hasModal(), false);
+  assert.deepEqual(closed, ['b', 'a']);
+});
+
 test('押せない主のボタンは、最初から押せないまま開く(フォーカスが当たらない)', t => {
   const doc = setup(t);
   const m = openModal({ title: '覚醒', body: '', actions: [{ label: '覚醒する', primary: true, disabled: true }, { label: 'キャンセル' }] });

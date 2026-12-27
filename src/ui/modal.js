@@ -3,7 +3,7 @@ import { icon } from './icons.js';
 
 // 共通のポップアップ(2026-12-15 UI 大改善): 上に題名の帯と ×、中身、下に横並びのボタン
 // actions: [{ label, primary, onClick, disabled }]。onClick が false を返したら閉じない
-// × ・背景・Esc で閉じると onClose
+// × ・背景・Esc で閉じると onClose。画面が変わって closeModals() で閉じたときも onClose(待っている処理が残らないように)
 // 開いているポップアップ(開いた順。最後がいちばん上)。画面が変わったら closeModals() で全部閉じる(部屋の画面などの上に残らないように)
 const open = new Set();
 // 開いた直後の背景と × の押しは無視する(ポップアップを出したタップの2回目で、すぐ閉じてしまわないように)
@@ -12,7 +12,7 @@ let seq = 0;
 const idleListeners = new Set();
 export function onModalsClosed(fn) { idleListeners.add(fn); }
 export const hasModal = () => open.size > 0;
-export function closeModals() { for (const m of [...open]) m.close(); }
+export function closeModals() { for (const m of [...open].reverse()) m.cancel(); }
 
 // 短い知らせ(2026-12-16 レビュー): 画面の上の方に2秒ほど出して消える。「Lv 33 になりました」など
 let toastTimer = null;
