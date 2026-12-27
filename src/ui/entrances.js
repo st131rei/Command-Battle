@@ -14,7 +14,7 @@ import { activeTeam, activeSlot } from '../game/teams.js';
 import { $, el } from './dom.js';
 
 export function bindEntrances(ctx) {
-  const { nav, audio, canEdit, getSave, myTotal, deepReady, friendsReady } = ctx;
+  const { nav, audio, canEdit, getSave, myTotal } = ctx;
   // ---- ホームのキャラとセリフ(2026-12-15 UI 大改善) ----
   // 開くたびにキャラを決め(プロフィールのアイコン → 無ければランダム)、絵を押すと次のセリフと声(声のファイルが無ければ文字だけ)
   let homeChar = null, homeLine = -1;
@@ -119,19 +119,15 @@ export function bindEntrances(ctx) {
     showTeam($('arena-cpu'));
     const best = getSave().tower?.best ?? 0;
     $('arena-tower').querySelector('small').textContent = best >= TOWER.floors ? '踏破' : `${best + 1}階`;
-    if (friendsReady) ctx.friends.refreshShown();
+    ctx.friends.refreshShown();
     drawEventBadge();
   }
-  $('arena-tower').hidden = !deepReady;
-  tapGo('arena-tower', () => { if (deepReady) nav.go('tower'); });
+  tapGo('arena-tower', () => nav.go('tower'));
   tapGo('arena-cpu', () => nav.go('practice'));
   tapGo('arena-friends', () => { if (canEdit()) nav.go('friends'); });
   tapGo('arena-event', () => { nav.go('event'); });
 
-  $('btn-friends').hidden = !friendsReady;
-  $('btn-friends-menu').hidden = !friendsReady;
   tapGo('btn-friends-menu', () => { if (canEdit()) nav.go('friends'); });
-  $('arena-friends').hidden = !friendsReady;
   tapGo('btn-friends', () => { if (canEdit()) nav.go('friends'); });
 
   $('btn-profile').addEventListener('click', () => nav.go('profile'));

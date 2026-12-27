@@ -16,7 +16,7 @@ import { $, el } from './dom.js';
 // Lv アップと覚醒はポップアップ
 const unitOf = id => ({ ...CHARACTERS[id], charId: id });
 
-export function openRoster({ getSave, setSave, audio, onDeep = null, start = null, goGacha = null }) {
+export function openRoster({ getSave, setSave, audio, onDeep, start = null, goGacha = null }) {
   let current = start && getSave().roster[start] ? start : null;   // null = 一覧
   let rageOn = false;   // 逆鱗モードの顔と技で見る(逆鱗のあるキャラだけ。2026-12-25)
   let deepOn = true;   // ステータス欄: 深層解放の効果を入れて見るか(ON/OFF で見比べる。2026-12-17)
@@ -55,7 +55,7 @@ export function openRoster({ getSave, setSave, audio, onDeep = null, start = nul
   function renderDetail(save) {
     const ids = byPower(save), at = ids.indexOf(current);
     const c = CHARACTERS[current], own = save.roster[current], lv = levelOf(own.exp);
-    const view = onDeep && !deepOn ? { ...own, deep: undefined } : own;   // OFF: 深層解放なし(オンライン対戦の強さ)
+    const view = !deepOn ? { ...own, deep: undefined } : own;   // OFF: 深層解放なし(オンライン対戦の強さ)
     const st = statsOf(current, view);
 
     // 左: 絵・レア度・属性・名前・前後
@@ -87,19 +87,17 @@ export function openRoster({ getSave, setSave, audio, onDeep = null, start = nul
     const top = el('div', 'cs-top');
     const big = (label, value, sub, cls = '') => { const d = el('div', `cs-num ${cls}`); d.append(el('span', null, label), el('b', null, value), el('small', null, sub)); return d; };
     top.append(big('Lv', `${lv.level}`, `/${GROWTH.maxLevel}`), big('覚醒', `${own.awaken}`, `/${MAX_AWAKEN}`, 'awk'));
-    if (onDeep) top.append(big('深層解放', `${deepOf(own).filter(Boolean).length}`, `/${DEEP.slots}`, 'deep'));
+    top.append(big('深層解放', `${deepOf(own).filter(Boolean).length}`, `/${DEEP.slots}`, 'deep'));
 
     // ステータス(見るだけ)
     const table = el('div', 'cs-stats n-frame');
     const row = (label, value, cls = '') => { const r = el('div', `cs-st ${cls}`); r.append(el('span', null, label), el('b', null, String(value))); return r; };
-    if (onDeep) {
-      const tg = el('div', 'cs-st-head cs-deep-tg');
-      const b = el('button', `n-btn cs-tg${deepOn ? ' on' : ''}`, `深層解放 ${deepOn ? 'ON' : 'OFF'}`);
-      b.setAttribute('aria-pressed', String(deepOn));
-      b.onclick = () => { audio?.playSe('se-tap'); deepOn = !deepOn; render(); };
-      tg.append(b, el('small', null, deepOn ? '深層解放の効果込み' : 'フレンド戦での強さ'));
-      table.append(tg);
-    }
+    const tg = el('div', 'cs-st-head cs-deep-tg');
+    const deepTg = el('button', `n-btn cs-tg${deepOn ? ' on' : ''}`, `深層解放 ${deepOn ? 'ON' : 'OFF'}`);
+    deepTg.setAttribute('aria-pressed', String(deepOn));
+    deepTg.onclick = () => { audio?.playSe('se-tap'); deepOn = !deepOn; render(); };
+    tg.append(deepTg, el('small', null, deepOn ? '深層解放の効果込み' : 'フレンド戦での強さ'));
+    table.append(tg);
     table.append(row('戦闘力', powerOf(current, view), 'pw'), ...STAT_KEYS.map(k => row(STAT_NAMES[k], st[k])));
 
     // 技と特性のアイコン(押すと説明)
@@ -144,7 +142,7 @@ export function openRoster({ getSave, setSave, audio, onDeep = null, start = nul
       act('Lv強化', () => openLevel(), { off: mk.levelOff, mark: mk.level }),
       act('覚醒', () => openAwaken(), { off: mk.awakenOff, mark: mk.awaken }),
       act('ステータス', () => openPoints(), { mark: mk.points }));
-    if (onDeep) foot.append(act('深層解放', () => { audio?.playSe('se-tap'); onDeep(current); }, { cls: 'primary' }));
+    foot.append(act('深層解放', () => { audio?.playSe('se-tap'); onDeep(current); }, { cls: 'primary' }));
 
     const right = el('div', 'cs-right');
     const mid = el('div', 'cs-mid');

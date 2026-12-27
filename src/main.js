@@ -125,7 +125,7 @@ const ctx = {
   errorLog,
   canEdit, getSave, setSave, audio,
   storage, cloud, get nav() { return nav; }, get friends() { return friends; },
-  get deepReady() { return DEEP_READY; },
+  deepReady: true,   // 深層は 2026-12-20 に公開済み。match.js と交換所(event-screen.js の exchangeTab)がまだ見ている
   get settings() { return settings; }, updateSettings,
   get liveTimer() { return match.liveTimer; }, get blocked() { return blockedNow; },
   onTabScreen,
@@ -161,9 +161,6 @@ const screens = {
 };
 const nav = createNav({ screens, render, ctx, canNavigate: id => !blockedNow || id === 'account' });
 function onTabScreen() { return screens[nav.current()?.id]?.tabbar; }
-// 深層解放(2026-12-15): 高難度コンテンツ(深層の雫が手に入る)と一緒に公開するまで隠す
-const DEEP_READY = true;   // 深層解放・深層の塔・交換所の雫を出す(2026-12-20 本番に公開。ユーザーの決定)
-const FRIENDS_READY = true;
 // 通常戦・塔・強敵戦に使うチーム。編成が無ければ null
 const myFighters = () => { const ids = activeTeam(save); return ids ? fightersOf(save, ids) : null; };
 const myTotal = () => (myFighters() || []).reduce((a, f) => a + powerOfStats(f.charId, f.stats, f.deep), 0);
@@ -239,7 +236,6 @@ document.addEventListener('pointerdown', () => {
   if (!$('boot-title') && onTabScreen()) audio.playBgm('bgm-home');
 }, { capture: true });
 
-ctx.friendsReady = FRIENDS_READY;
 ctx.practice = bindPractice(ctx);
 Object.assign(ctx, bindEntrances(ctx));
 
@@ -277,7 +273,7 @@ function enterGame() {
     const p = settleStale(save);
     if (p.note && setSave(p.save).ok) ctx.renderHomeTeam(p.note);
   }
-  if (FRIENDS_READY) friends.init();
+  friends.init();
   // みんなで倒すレイドの順位の報酬(順位が決まったあと1回だけ BOX へ。2026-12-25)
   ctx.claimRankGifts();
   // 招待リンクは、ホーム画面を出して前回の対戦を片付けた後で開く(先に開くと、ホームが部屋の画面を隠してしまう)
