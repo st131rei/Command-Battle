@@ -49,7 +49,7 @@ export function startOnline(mode, { onBattle, team, turn, audio, getSettings, on
     ended = true;
     document.removeEventListener('visibilitychange', onHide);
     window.removeEventListener('pagehide', onHide);
-    stopLoops();
+    stopLoops(); clearTimeout(surrenderTimer);   // 降参の返事を待つ間に離れても、後から負けを精算しない(次の対戦の印を消さないように)
     try { link?.close(); } catch { /* 無視 */ }
     screen?.destroy(); screen = null;
     $('notice').hidden = true;
@@ -92,7 +92,7 @@ export function startOnline(mode, { onBattle, team, turn, audio, getSettings, on
   //   ホストは決着した後に届いた降参は無視する(ゲストはその前に届く決着の結果で精算する)
   let surrendering = false, surrenderTimer = null;
   function endBySurrender(winner, reason) {
-    if (over) return;
+    if (ended || over) return;
     stopLoops(); clearTimeout(surrenderTimer);
     matchOver({ ...lastState, winner }, mySide, winner !== mySide);
     screen?.endMatch(winner, reason);
