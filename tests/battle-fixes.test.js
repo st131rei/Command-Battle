@@ -77,3 +77,26 @@ test('途中で MP が減って技1になっても、選んでいた敵を狙う
   assert.deepEqual([...hits], ['B1']);
 });
 
+test('倒れたキャラの全体攻撃は、残りのアレンに当たらない', () => {
+  const all = { name: '全体', kind: 'attack', target: 'enemyAll', power: 100, mp: 0 };
+  const setup = hp => {
+    const st = createBattle([f('p2-sr', { foc: 0, hp: 100 })],
+      [f('ogata-ssr-post', { hp: 99999 }), f('matsumura-ssr-dog', { hp: 99999 }), f('matsumura-ssr-dog', { hp: 99999 })]);
+    const [a, post] = st.units;
+    for (const u of st.units.slice(2)) u.dog.hp = u.dog.max = 99999;
+    Object.assign(post, { guarding: true, guardWide: true, guardMult: 1, hp: hp ?? post.hp });
+    st.parcels = [{ from: post.id, to: a.id, power: 99999, due: 99 }];
+    const ctx = { state: st, events: [], rng: () => 0.5 };
+    applySkill(ctx, a, all, null, {});
+    return { a, post, ctx };
+  };
+  // 1回目: 郵便屋さんが受けるダメージを測る(本体3回 → 1匹目のアレンの代わり)
+  const probe = setup().ctx.events.filter(e => e.type === 'damage' && e.target === 'B0').map(e => e.amount);
+  assert.equal(probe.length, 5);
+  // 2回目: 1匹目のアレンをかばったところで倒れ、再配達の荷物で攻撃した側も倒れる
+  const { a, post, ctx } = setup(probe[0] + probe[1] + probe[2] + 1);
+  assert.equal(post.alive, false);
+  assert.equal(a.alive, false);
+  assert.deepEqual(ctx.events.filter(e => e.type === 'dogDamage'), []);
+});
+

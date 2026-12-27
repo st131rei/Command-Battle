@@ -349,7 +349,7 @@ const EFFECTS = {
 // かばうの構えの味方が、アレンへの攻撃を代わりに受ける(2026-12-26 ユーザー指示)。全体攻撃は死ぬ気でかばうだけ
 function coverDog(ctx, actor, skill, owner, opts, announce) {
   const guard = aliveUnits(ctx.state, owner.side).find(u => u.guarding && (skill.target === 'enemy' || u.guardWide));
-  if (!guard || !actor.alive) return null;
+  if (!guard) return null;
   if (announce) ctx.events.push({ type: 'cover', guard: guard.id, for: dogId(owner) });
   EFFECTS[skill.kind](ctx, actor, guard, skill, { ...opts, covered: true, takeMult: guard.guardMult, pierce: skill.pierce }, opts);
   return guard;
@@ -386,7 +386,8 @@ function applyHit(ctx, actor, skill, targetId, opts) {
   // 追加効果: 本体のあとに、同じ対象指定で順に(アンカーの倍率などは本体だけ)
   if (actor.alive && !opts.isExtra && skill.target === 'enemyAll' && skill.power && ['attack', 'poison'].includes(skill.kind)) {
     for (const owner of aliveUnits(ctx.state, enemySide(actor.side))) {
-      if (skill.dogHit && !dogAlive(actor)) break;
+      // 途中で攻撃した側が倒れたら(再配達など)、残りのアレンには当てない(2026-12-27)
+      if (!actor.alive || (skill.dogHit && !dogAlive(actor))) break;
       // ゴールデンタイム(アレンの攻撃)は敵のアレンにもかばわれず、まての倍率が乗る(2026-12-26)
       if (!dogAlive(owner) || (!skill.dogHit && coverDog(ctx, actor, skill, owner, opts, true))) continue;
       const mult = (opts.mult ?? 1) * (skill.dogHit ? BALANCE.dog.stayMult ** actor.stay : 1);
