@@ -36,6 +36,10 @@ async function raidProfile(save) {
 // (届いたかどうかは、次に送るときにサーバーの seq で確かめる)
 const NET_MS = 10000;
 const T = p => fb.withTimeout(p, NET_MS);
+export const recordKill = (ev, lv, save) =>
+  T(fb.raidKill(ev.id, lv, (save.profile?.name || 'ななし').slice(0, 12))).catch(() => {});
+export const fetchKills = ev => T(fb.raidKills(ev.id)).catch(() => null);
+
 const sendFb = { raidAdd: (...a) => T(fb.raidAdd(...a)), raidMine: id => T(fb.raidMine(id)) };
 
 // まだ送れていないダメージを送る。30秒あける決まりなので、待つときは後でもう一度

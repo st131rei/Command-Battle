@@ -14,10 +14,10 @@ import { addResult, sendInvite, watchInvite, dropInvite } from '../net/firebase.
 import { pairId, winnerUid, INVITE_MS } from '../game/friends.js';
 import { aliveUnits } from '../battle/state.js';
 import { settleRaidBattle, eventState, evSave, bossFighter, bossHpLeft } from '../game/event.js';
-import { raidBoss, raidFoes, settleSharedRaid } from '../game/raid.js';
+import { raidOptions, raidBoss, raidFoes, settleSharedRaid } from '../game/raid.js';
 import { makeRng } from '../battle/rng.js';
-import { openModal } from './modal.js';
-import { challengeRaid } from './raid-net.js';
+import { toast, openModal } from './modal.js';
+import { recordKill, challengeRaid } from './raid-net.js';
 import { activeTeam, fightersOf, onlineFightersOf, randomTeam } from '../game/teams.js';
 import { $ } from './dom.js';
 import { readText, writeText } from '../game/prefs.js';
@@ -209,13 +209,16 @@ export function createMatch(ctx) {
     const { lv, left } = raidBoss(ev, Math.max(0, total || 0));
     const foes = raidFoes(ev, lv, left, makeRng((Date.now() >>> 0) ^ 0x5eed));
     const ids = mine.map(f => f.charId);
-    const state = createBattle(mine, foes, { lastTurn: ev.maxTurns, raid: true, exposedTake: ev.raid.exposedTake });
+    const opts = raidOptions(ev, lv, Date.now());
+    const state = createBattle(mine, foes, opts);
+    toast(`今日の弱点: ${opts.weakness} ×1.5`);
     const settle = st => {
       const { damage, killed, medals, save } = settleSharedRaid(getSave(), ev, st, left, ids);
       if (damage && !setSave(save).ok) return '';
+      if (killed) recordKill(ev, lv, save);
       ctx.onRaidDamage?.(ev);   // サーバーへ送る(Task 6)
-      return [`ボスに与えたダメージ ${damage.toLocaleString('ja-JP')}`, `${ev.medal.name} +${medals.total}${medals.bonusPct ? `・特効 +${medals.bonusPct}%` : ''}`,
-        ...(killed ? ['撃破！'] : [])].join('・');
+      return [`ボスに与えたダメージ ${damage.toLocaleString('ja-JP')}`, `${ev.medal.name} +${medals.total - (killed ? ev.medal.killBonus : 0)}${medals.bonusPct ? `・特効 +${medals.bonusPct}%` : ''}`,
+        ...(killed ? [`とどめボーナス メダル +${ev.medal.killBonus}・星片 +${ev.medal.killStones}`] : [])].join('・');
     };
     runCpuBattle({
       state, smart: 1, leaveLabel: 'イベントにもどる', retry: () => challengeRaid({ getSave, startRaid, nav, button: $('battle').querySelector('.result-btns .primary') }, ev), retryLabel: 'もう一度挑む',

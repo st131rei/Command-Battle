@@ -30,6 +30,14 @@ function makeUnit(f, side, i) {
 // opts(2026-12-16 強敵戦): lastTurn = このバトルの最終ターン、raid = 最終ターンの終わりに判定せず時間切れ(B の勝ち扱い)
 export function createBattle(teamA, teamB, opts = {}) {
   const units = [...teamA.map((f, i) => makeUnit(f, 'A', i)), ...teamB.map((f, i) => makeUnit(f, 'B', i))];
+  if (opts.raid && opts.raidTake) {
+    const boss = units.find(u => u.side === 'B' && CHARACTERS[u.charId].raidStrike);
+    if (boss) {
+      boss.stats.atk *= opts.raidAtk ?? 1;
+      boss.raidTake = opts.raidTake;
+      boss.weakness = opts.weakness;
+    }
+  }
   // 特性「予習済み」: その側の全員の必殺ゲージを最初からためておく(同じ側に何人いても1回)
   for (const side of ['A', 'B']) {
     const mine = units.filter(u => u.side === side);

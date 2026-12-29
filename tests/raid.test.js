@@ -138,3 +138,11 @@ test('Firestore の累計の作成・増分と best の上限は maxPerWrite', (
   assert.deepEqual(caps, Array(3).fill(EV.raid.maxPerWrite));
   assert.match(rules, /request\.resource\.data\.best >= resource\.data\.best/);
 });
+
+test('とどめの記録は本人が開催中に作成するだけ', () => {
+  const rules = readFileSync('firestore.rules', 'utf8').split('match /raids/{ev}/kills/{lv} {')[1].split('}')[0];
+  for (const clause of ['allow read: if signedIn();', 'allow create: if signedIn() && me() == request.resource.data.uid && raidOpen(ev)',
+    "keys().hasOnly(['uid', 'name', 'at'])", 'str(request.resource.data.name, 12)', 'request.resource.data.at == request.time',
+    'allow update, delete: if false;']) assert.ok(rules.includes(clause), clause);
+  assert.equal(EV.raid.maxPerWrite, 41000);
+});

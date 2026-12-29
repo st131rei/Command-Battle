@@ -5,9 +5,9 @@ import { eventState, eventStates, evSave, bossFighter, bossHpLeft, visibleMissio
 import { portrait } from './portrait.js';
 import { openModal } from './modal.js';
 import { $, el, amountEl } from './dom.js';
-import { raidBoss, commonStatus, claimCommon, rankRows, rankOf } from '../game/raid.js';
+import { raidOptions, raidBoss, commonStatus, claimCommon, rankRows, rankOf } from '../game/raid.js';
 import { itemsText } from '../game/tickets.js';
-import { fetchRaid, fetchRanking } from './raid-net.js';
+import { fetchKills, fetchRaid, fetchRanking } from './raid-net.js';
 import { onLongPress } from './char-detail.js';
 
 // イベント画面(2026-12-16): 強敵の残り HP・挑む・ミッション・交換所
@@ -79,7 +79,7 @@ function eventPanel({ e, save, now, audio, canChallenge, onChallenge, onExchange
   details.append(el('small', 'ev-stat', stat));
   panel.append(details, row);
   $('event').replaceChildren(pic, panel);
-  return { name, fill, num };
+  return { name, fill, num, details };
 }
 
 function missionsModal({ getSave, setSave, audio, ev, redraw }) {
@@ -120,10 +120,20 @@ function drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canCh
   cm.onclick = () => { audio?.playSe('se-tap'); commonModal(); };
   const rk = el('button', 'n-btn', 'ランキング');
   rk.onclick = () => { audio?.playSe('se-tap'); rankingModal(); };
-  const { name, fill, num } = eventPanel({ e, save, now, audio, canChallenge, onChallenge, onExchange, goLabel: 'ボスに挑む',
+  const { name, fill, num, details } = eventPanel({ e, save, now, audio, canChallenge, onChallenge, onExchange, goLabel: 'ボスに挑む',
     openMissions: () => missionsModal({ getSave, setSave, audio, ev, redraw }), extra: [cm, rk],
     stat: `挑戦 ${st.attempts}回・ボスへの累計ダメージ ${st.raidDamage.toLocaleString('ja-JP')}` });
   num.textContent = '読み込み中…';
+
+  const rates = el('small', 'ev-stat');
+  const kills = el('small', 'ev-stat', '読み込み中…');
+  name.after(rates);
+  details.prepend(el('b', null, `今日の弱点: ${raidOptions(ev, 1, now()).weakness} ×1.5`));
+  details.append(
+    el('b', null, 'とどめを刺した人'), kills);
+  fetchKills(ev).then(rows => {
+    kills.textContent = rows ? rows.map(r => `Lv${r.lv} ${r.name}`).join('・') || 'まだいません' : '読み込めませんでした';
+  });
 
   fetchRaid(ev).then(r => {
     if (!box.contains(num)) return;
@@ -133,6 +143,8 @@ function drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canCh
     name.textContent = `${boss.variant} ${boss.name}  Lv${lv}`;
     fill.style.width = `${Math.max(1, (100 * left) / full)}%`;
     num.textContent = `みんなで削った残りHP ${left.toLocaleString('ja-JP')} / ${full.toLocaleString('ja-JP')}`;
+    const { raidAtk, raidTake } = raidOptions(ev, lv, now());
+    rates.textContent = `攻撃 ×${raidAtk.toFixed(2)}・受けるダメージ ×${raidTake.toFixed(2)}`;
     const n = commonStatus(getSave(), ev, total).filter(c => c.done && !c.claimed).length;
     if (n) cm.append(el('span', 'n-badge', String(n)));
   });

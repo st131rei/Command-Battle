@@ -49,8 +49,9 @@ export const EVENTS = [{
   desc: '巨大わんこが町にあらわれた。みんなの力を合わせて削り切れ！',
   boss: 'boss-dog1', minions: ['dog-chihuahua', 'dog-shiba', 'dog-dachs', 'dog-pome'], maxTurns: 10,
   // hp: Lv1 の HP、grow: Lv ごとの HP の伸び、maxPerWrite: 1回に送れるダメージ、exposedTake: 子分を2匹倒したあとのボスの受けるダメージ
-  raid: { hp: 16000, grow: 1.3, maxPerWrite: 25000, exposedTake: 1.5 },
-  medal: { name: 'ほねメダル', per: 50, killBonus: 30 },
+  raid: { hp: 16000, grow: 1.1, atkStep: 0.05, takeStep: 0.1,
+    weaknesses: ['会心', '継続ダメージ', '必殺技', '単体攻撃', '全体攻撃'], maxPerWrite: 41000, exposedTake: 1.5 },
+  medal: { name: 'ほねメダル', per: 50, killBonus: 300, killStones: 50 },
   boost: { 'matsumura-ssr-dog': 0.5 }, boostPerAwaken: 0.05,
   missions: [
     ...[[1, 30], [3, 50], [5, 80], [10, 100], [20, 150], [30, 150], [50, 200]].map(([g, m]) => ({ id: `try-${g}`, kind: 'attempts', goal: g, reward: { medals: m } })),

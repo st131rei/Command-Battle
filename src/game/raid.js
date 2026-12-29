@@ -5,8 +5,17 @@ import { evSave, putEv, medalsFor } from './event.js';
 // みんなで倒すレイドボス(2026-12-25)の計算。DOM・通信に触れない
 // 設計: docs/superpowers/specs/2026-12-25-dog-raid-design.md
 
-// その Lv のボスの最大 HP。Lv で伸びるのは HP だけ
-const raidFullHp = (ev, lv) => Math.round(ev.raid.hp * ev.raid.grow ** (lv - 1));
+// 日本時間の挑戦開始日に固定する
+export function raidOptions(ev, lv, now) {
+  const { weaknesses, atkStep, takeStep, exposedTake } = ev.raid;
+  const day = ms => Math.floor((ms + 9 * 3600000) / DAY);
+  const elapsed = day(now) - day(ev.start ?? ev.devStart);
+  return { raid: true, lastTurn: ev.maxTurns, exposedTake,
+    raidAtk: 1 + atkStep * (lv - 1), raidTake: 1 + takeStep * (lv - 1),
+    weakness: weaknesses[((elapsed % weaknesses.length) + weaknesses.length) % weaknesses.length] };
+}
+
+export const raidFullHp = (ev, lv) => Math.round(ev.raid.hp * ev.raid.grow ** (lv - 1));
 // 全員の合計ダメージ total から、今のボスの Lv・その Lv の最大 HP・残り HP
 export function raidBoss(ev, total) {
   let rest = Math.max(0, Math.floor(total) || 0), lv = 1;
@@ -35,14 +44,20 @@ export function settleSharedRaid(save, ev, state, startHp, ids) {
   // 実際に削った量(回復で戻った分も数える)。倒したら少なくとも残り HP ぶん
   const lost = b?.lost ?? Math.max(0, startHp - (b?.hp ?? startHp));
   const damage = killed ? Math.max(startHp, lost) : lost;
-  const medals = medalsFor(save, ev, { damage, killed, ids });
+  const medals = medalsFor(save, ev, { damage, killed: false, ids });
+  if (killed) {
+    // とどめは特効にかかわらず固定
+    medals.base += ev.medal.killBonus;
+    medals.total += ev.medal.killBonus;
+  }
   if (damage <= 0) return { save, damage: 0, killed: false, medals };
   const st = evSave(save, ev);
   const next = { ...st, attempts: st.attempts + 1, damage: st.damage + damage, medals: st.medals + medals.total,
     kills: st.kills + (killed ? 1 : 0),
     withLimited: st.withLimited + ((ids || []).some(id => Object.hasOwn(ev.boost, id)) ? 1 : 0),
     raidDamage: st.raidDamage + damage, raidBest: Math.max(st.raidBest, damage), pendingDamage: st.pendingDamage + damage };
-  return { save: putEv(save, ev, next), damage, killed, medals };
+  const rewarded = killed ? { ...save, stones: (save.stones ?? 0) + ev.medal.killStones } : save;
+  return { save: putEv(rewarded, ev, next), damage, killed, medals };
 }
 
 // 順位 = 自分より多くダメージを与えた人の数 + 1。ダメージ 0 は参加していないので 0

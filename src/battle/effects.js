@@ -20,7 +20,8 @@ export function addGauge(ctx, unit, amount) {
 
 function reactToDamage(ctx, boss, before) {
   const unit = boss.id;
-  if (before < 300 && boss.lost >= 300) {
+  const threshold = n => Math.round(n * (boss.raidTake ?? 1));
+  if (before < threshold(300) && boss.lost >= threshold(300)) {
     // このターン末の減少後に2ターン残す。
     const mod = { stat: 'def', mult: 0.7, turns: 3 };
     boss.mods.push(mod);
@@ -31,8 +32,8 @@ function reactToDamage(ctx, boss, before) {
     boss.stuns = (boss.stuns || 0) + 1;
     ctx.events.push({ type: 'stun', unit, stuns: boss.stuns });
   };
-  if (before < 700 && boss.lost >= 700) stun();
-  for (let i = Math.max(2, Math.floor(before / 600) + 1); i * 600 <= boss.lost; i++) {
+  if (before < threshold(700) && boss.lost >= threshold(700)) stun();
+  for (let i = Math.max(2, Math.floor(before / threshold(600)) + 1); threshold(i * 600) <= boss.lost; i++) {
     if (i % 2) stun();
     else {
       boss.anger = Math.min(2, (boss.anger || 0) + 1);
@@ -193,6 +194,9 @@ function healUnit(ctx, unit, amount) {
 
 // 技の種類ごとの効果(t: 実際に受ける相手。hit: ダメージの倍率など。opts: applySkill に渡されたもの)
 function skillDamage(ctx, actor, t, skill, hit) {
+  if ((hit.ult && t.weakness === '必殺技') ||
+      (skill.target === 'enemy' && t.weakness === '単体攻撃') ||
+      (skill.target === 'enemyAll' && t.weakness === '全体攻撃')) hit.mult = (hit.mult ?? 1) * 1.5;
   if (skill.dogHit) {   // アレンの攻撃(ゴールデンタイム): 会心のたびにマーキング
     // アンカーで最後に撃てば1.5倍(2026-12-26)。死ぬ気でかばうで受けたら被ダメ倍率も(2026-12-28)
     const { killed, crit } = dogStrike(ctx, actor, t, skill.power, (hit.mult ?? 1) * (hit.takeMult ?? 1));
@@ -245,7 +249,9 @@ const EFFECTS = {
     else healUnit(ctx, t, t.stats.hp * 0.15);
   },
   refuse(ctx, actor, t, skill, hit, opts) {
-    const amount = Math.round((actor.takenThisTurn ?? 0) * skill.ratio * (opts.mult ?? 1) * (hit.takeMult ?? 1));   // かばった人は被ダメ倍率も(2026-12-26)
+    const take = t.raidTake ? damageTaken(t) : 1;
+    const weak = t.weakness === '単体攻撃' || (opts.ult && t.weakness === '必殺技');
+    const amount = Math.round((actor.takenThisTurn ?? 0) * take * (weak ? 1.5 : 1) * skill.ratio * (opts.mult ?? 1) * (hit.takeMult ?? 1));   // かばった人は被ダメ倍率も(2026-12-26)
     const mods = actor.mods.filter(m => m.mult < 1);
     const healBlock = actor.healBlock;
     if (!amount && !mods.length && !healBlock && !actor.dots.length) {
@@ -468,7 +474,7 @@ export function applySkill(ctx, actor, skill, targetId, opts = {}) {
 }
 
 // 継続ダメージ1つ分を与える(ターンの終わりと触媒で共用)。dotsAfter は表示用の、このあとの一覧
-const dotAmount = (u, d) => Math.max(1, Math.round(d.dmg * (u.trait === 'tough' ? BALANCE.toughRatio : 1) * damageTaken(u)));
+const dotAmount = (u, d) => Math.max(1, Math.round(d.dmg * (u.weakness === '継続ダメージ' ? 1.5 : 1) * (u.trait === 'tough' ? BALANCE.toughRatio : 1) * damageTaken(u) + (u.raidTake ? 1e-9 : 0)));
 
 function dotTick(ctx, u, d, dotsAfter) {
   const amount = dotAmount(u, d);

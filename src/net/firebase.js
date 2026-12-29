@@ -202,6 +202,16 @@ export async function raidAdd(evId, { name, pub, code }, delta, seq, best) {
   if (code) data.code = code;
   await F.setDoc(F.doc(raidPlayers(F, db, evId), uid), data, { merge: true });
 }
+export async function raidKill(evId, lv, name) {
+  const { F, db, uid } = await me();
+  await F.setDoc(F.doc(db, 'raids', evId, 'kills', String(lv)), { uid, name, at: F.serverTimestamp() });
+}
+export async function raidKills(evId) {
+  const { F, db } = await load();
+  const kills = F.collection(db, 'raids', evId, 'kills');
+  const snapshot = await F.getDocsFromServer(F.query(kills, F.orderBy('at', 'desc'), F.limit(5)));
+  return snapshot.docs.map(d => ({ lv: d.id, name: d.data().name }));
+}
 export async function raidTotal(evId) {
   const { F, db } = await load();
   const s = await F.getAggregateFromServer(raidPlayers(F, db, evId), { t: F.sum('damage') });

@@ -5,7 +5,7 @@ import { applySkill, applyDamage, endOfTurn } from '../src/battle/effects.js';
 import { EVENTS, jst } from '../src/data/events.js';
 import { newSave, newOwned } from '../src/game/save.js';
 import { evSave } from '../src/game/event.js';
-import { raidFoes, settleSharedRaid } from '../src/game/raid.js';
+import { raidOptions, raidFoes, settleSharedRaid } from '../src/game/raid.js';
 
 const EV = { ...EVENTS.find(e => e.id === 'dog1'), start: jst(2027, 1, 10) };
 const hero = { charId: 'p1-sr', stats: { hp: 5000, mp: 100, atk: 150, def: 100, spd: 100, foc: 50 } };
@@ -210,4 +210,71 @@ test('通常戦・別の強敵・撃破時は反応しない', () => {
     applyDamage(ctx, a, boss, 1200);
     assert.deepEqual(reactions(ctx), []);
   }
+});
+
+test('日本時間の開始日から日替わり。5日で一巡', () => {
+  const ev = { ...EV, start: EV.start + 3600000 };
+  const at = ms => raidOptions(ev, 1, ms).weakness;
+  assert.equal(at(EV.start + 86400000 - 1), '会心');
+  assert.equal(at(EV.start + 86400000), '継続ダメージ');
+  assert.equal(at(EV.start + 5 * 86400000), '会心');
+});
+
+function depth(opts) {
+  const state = createBattle([hero], raidFoes(EV, 5, 30000, () => 0), opts);
+  const [a, boss, minion] = state.units;
+  return { state, a, boss, minion, ctx: { state, events: [], rng: () => 0.5 } };
+}
+
+test('Lv5の倍率と反応。子分、通常戦、強敵には付かない', () => {
+  const opts = raidOptions(EV, 5, EV.start);
+  const { a, boss, ctx, minion } = depth(opts);
+  assert.equal(boss.stats.atk, 384);
+  assert.equal(boss.raidTake, 1.4);
+  assert.equal(minion.raidTake, undefined);
+  for (const other of [{ ...opts, raid: false }, { raid: true }]) {
+    const b = depth(other).boss;
+    assert.equal(b.stats.atk, 320);
+    assert.equal(b.weakness, undefined);
+    assert.equal(b.raidTake, undefined);
+  }
+  for (const [n, type] of [[420,'flinch'], [980,'stun'], [1680,'anger'], [2520,'stun']]) {
+    ctx.events.length = 0;
+    applyDamage(ctx, a, boss, n - 1 - (boss.lost || 0));
+    assert.ok(!ctx.events.some(e => e.type === type));
+    applyDamage(ctx, a, boss, 1);
+    assert.ok(ctx.events.some(e => e.type === type));
+  }
+});
+
+test('5種類の弱点は該当するダメージだけ1.5倍。Lvと無防備とも乗算', () => {
+  function damage(kind, weakness, lv = 1, exposed = false) {
+    const { ctx, a, boss } = depth({ ...raidOptions(EV, lv, EV.start), weakness });
+    if (exposed) Object.assign(boss, { exposed: true, exposedTake: 1.5 });
+    if (kind === '継続ダメージ') {
+      boss.dots.push({ kind: 'poison', dmg: 100, turns: 1, from: a.id });
+      endOfTurn(ctx);
+    } else {
+      if (kind === '会心') ctx.rng = () => 0;
+      applySkill(ctx, a, { ...hit, target: kind === '全体攻撃' ? 'enemyAll' : 'enemy' }, boss.id, { ult: kind === '必殺技' });
+    }
+    return boss.lost;
+  }
+  for (const kind of EV.raid.weaknesses) {
+    const base = damage(kind, null);
+    assert.ok(base > 0 && Math.abs(damage(kind, kind) - base * 1.5) <= 1, kind);
+    assert.equal(damage(kind, kind === '会心' ? '必殺技' : '会心'), base);
+  }
+  assert.equal(damage('継続ダメージ', '継続ダメージ', 5, true), 158); // タフネスで半減して157.5
+});
+
+test('とどめは特効のあとにメダル300と星片50を加算', () => {
+  const save = newSave(), { state, boss } = setup();
+  const settle = () => settleSharedRaid(save, EV, state, 100, ['matsumura-ssr-dog']);
+  boss.lost = 100;
+  const plain = settle();
+  boss.alive = false;
+  const killed = settle();
+  assert.equal(killed.medals.total - plain.medals.total, 300);
+  assert.equal(killed.save.stones - plain.save.stones, 50);
 });

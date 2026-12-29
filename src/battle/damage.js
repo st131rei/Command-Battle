@@ -20,7 +20,7 @@ export function calcDamage(attacker, defender, power, rng, opts = {}) {
   const crit = rng() < critRate;
   const variance = BALANCE.varianceMin + (1 - BALANCE.varianceMin) * rng();
   const deep = (1 + (attacker.deep?.dmgUp || 0)) * (1 - (defender.deep?.dmgDown || 0));   // 深層解放の与ダメ・被ダメ(最後に掛ける)
-  const amount = Math.max(1, Math.round(raw * (opts.mult ?? 1) * (crit ? BALANCE.critMultiplier : 1) * variance * deep * damageTaken(defender)));
+  const amount = Math.max(1, Math.round(raw * (opts.mult ?? 1) * (crit ? BALANCE.critMultiplier : 1) * variance * deep * (crit && defender.weakness === '会心' ? 1.5 : 1) * damageTaken(defender)));
   return { amount, crit };
 }
 
@@ -39,4 +39,4 @@ export function strike(ctx, attacker, defender, power, pre = 1, pierce) {
 
 // 受けるダメージの倍率(攻撃・継続ダメージ)。逆鱗モードは0.4倍(2026-12-25)。逆鱗の必殺で失うHPは含めない
 export const damageTaken = unit => (unit.trait === 'blessing' ? BALANCE.blessingTake : 1) * (unit.rage ? BALANCE.dog.rageTake : 1)
-  * (unit.exposed ? unit.exposedTake : 1);   // レイドのボスの無防備(2026-12-25)
+  * (unit.raidTake ?? 1) * (unit.exposed ? unit.exposedTake : 1);   // レイドのボスの無防備(2026-12-25)
