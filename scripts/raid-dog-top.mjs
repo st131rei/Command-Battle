@@ -13,8 +13,8 @@ const { raidFoes, raidOptions, raidFullHp, raidBoss } = await import(R + 'game/r
 const ev = EVENTS.find(e => e.id === 'dog1');
 const ids = Object.keys(CHARACTERS).filter(id => !CHARACTERS[id].hidden);
 const unit = (charId, lv = 50, aw = MAX_AWAKEN) => ({ charId, stats: statsOf(charId, autoOwn(charId, lv, aw)) });
-function fight(team, rng, lv = 1, left = raidFullHp(ev, lv), weakness = null) {
-  let s = createBattle(team, raidFoes(ev, lv, left, rng), { ...raidOptions(ev, lv, ev.devStart), weakness });
+function fight(team, rng, lv = 1, left = raidFullHp(ev, lv)) {
+  let s = createBattle(team, raidFoes(ev, lv, left, rng), raidOptions(ev, lv));
   while (!s.winner) {
     s = resolveTurn(s, { ...cpuCommands(s, 'A', rng, { smart: 1 }), ...cpuCommands(s, 'B', rng, { smart: 1 }) }, rng).state;
   }
@@ -58,16 +58,16 @@ for (const lv of [1, 5, 10]) for (const mid of [false, true]) {
   const ds = rs.map(r => r.damage), avg = mean(ds);
   console.log(lv, mid ? 'mid' : 'top', avg, avg * 100 / raidFullHp(ev, lv), Math.max(...ds), rs.filter(r => r.wiped).length / 5);
 }
-function clear(seed, weakness) {
+function clear(seed) {
   const rng = makeRng(seed);
   let total = 0;
   for (let count = 0; ; count++) {
     const { lv, left } = raidBoss(ev, total);
     if (lv > 10) return count;
-    total += fight(top, rng, lv, left, weakness).damage;
+    total += fight(top, rng, lv, left).damage;
   }
 }
-for (const weakness of [null, ...ev.raid.weaknesses]) {
-  const counts = Array.from({ length: 10 }, (_, i) => clear(8500 + i, weakness));
-  console.log(weakness, mean(counts), counts.join(','));
+{
+  const counts = Array.from({ length: 30 }, (_, i) => clear(8500 + i));
+  console.log(mean(counts), Math.min(...counts), Math.max(...counts), counts.join(','));
 }

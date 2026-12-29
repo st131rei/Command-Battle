@@ -137,12 +137,11 @@ function drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canCh
     stat: `挑戦 ${st.attempts}回・ボスへの累計ダメージ ${st.raidDamage.toLocaleString('ja-JP')}` });
   num.textContent = '読み込み中…';
 
-  const rates = el('small', 'ev-rates');
-  name.after(rates);
   const help = el('button', 'n-btn', '遊び方');
   help.onclick = () => showRaidGuide(ev);
   const head = el('div', 'ev-weakness');
-  head.append(el('b', null, `今日の弱点: ${raidOptions(ev, 1, now()).weakness} ×${BALANCE.raid.weakness}`), help);
+  const weakness = el('b');
+  head.append(weakness, help);
   details.prepend(head);
   if (!st.guideSeen) {
     showRaidGuide(ev);
@@ -157,10 +156,7 @@ function drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canCh
     name.textContent = `${boss.variant} ${boss.name}  Lv${lv}`;
     fill.style.width = `${Math.max(1, (100 * left) / full)}%`;
     num.textContent = `みんなで削った残りHP ${left.toLocaleString('ja-JP')} / ${full.toLocaleString('ja-JP')}`;
-    const { raidStats, raidTake } = raidOptions(ev, lv, now());
-    rates.textContent = Object.entries({ 攻: raidStats.atk, 防: raidStats.def, 速: raidStats.spd, 集: raidStats.foc, 被ダメ: raidTake })
-      .filter(([, value]) => value.toFixed(2) !== '1.00')
-      .map(([key, value]) => `${key}×${Number(value.toFixed(2))}`).join(' ');
+    weakness.textContent = `弱点: ${raidOptions(ev, lv).weakness} ×${BALANCE.raid.weakness}`;
     const n = commonStatus(getSave(), ev, total).filter(c => c.done && !c.claimed).length;
     if (n) cm.append(el('span', 'n-badge', String(n)));
   });

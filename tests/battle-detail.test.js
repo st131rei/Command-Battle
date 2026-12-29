@@ -77,13 +77,12 @@ test('荷物の表示: 出すと増え、届くと消え、宛先が倒れると
   assert.deepEqual(shown.parcels, []);
 });
 
-test('レイドの状態は索敵の残り時間別の個数と重なった攻撃倍率を示す', () => {
-  const boss = { alive: true, charId: 'boss-dog1', anger: 2, stuns: 1, exposed: true, exposedTake: 1.5,
+test('レイドの状態は索敵の残り時間別の個数と無防備を示す', () => {
+  const boss = { alive: true, charId: 'boss-dog1', exposed: true, exposedTake: 1.5,
     spots: [3, 4, 3, 4, 3].map(turns => ({ turns })) };
   assert.deepEqual(stateLines(boss), [
-    '索敵 ×5 あと4ターン×2・あと3ターン×3', '気絶 次の行動を休む', 'キレ 攻撃×1.69', '無防備 受けるダメージ×1.5',
+    '索敵 ×5 あと4ターン×2・あと3ターン×3', '無防備 受けるダメージ×1.5',
   ]);
-  assert.deepEqual(stateLines({ alive: true, charId: boss.charId, charging: true }), ['ため 次のターンにギガのしかかり']);
 });
 
 test('詳細の状態: 索敵・BAN・このキャラ宛ての荷物も出す', () => {

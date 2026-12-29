@@ -118,106 +118,8 @@ test('レビュー: 回復でボスのHPが戻っても、与えたダメージ�
   assert.equal(r.damage, 1000);
 });
 
-import { buildTimeline, iconsOf } from '../src/ui/timeline.js';
-
-test('dog1: 連携よりためを優先し、次に全体攻撃を1コマで見せて2ターン息切れ', () => {
-  const foes = raidFoes(EV, 1, EV.raid.hp, () => 0);
-  let s = createBattle([hero, hero, hero], foes, { raid: true, lastTurn: EV.maxTurns, exposedTake: EV.raid.exposedTake });
-  s.turn = 3;
-  for (const u of s.units.slice(3)) u.gauge = 200;
-  const boss = s.units[3].id;
-  const commands = Object.fromEntries(s.units.slice(3).map(u => [u.id, { skill: 3 }]));
-  for (const turn of [3, 4, 5, 6, 7, 8, 9, 10]) {
-    const result = resolveTurn(s, commands, () => 0.5);
-    const beats = buildTimeline(result.events, s, 'A');
-    s = result.state;
-    const b = s.units[3];
-    if (turn % 3 === 0) {
-      assert.equal(beats.filter(x => x.line?.text === 'ドン・バーナードが力をためている…!').length, 1);
-      assert.ok(iconsOf(b).some(i => i.label === '溜'));
-      assert.ok(!result.events.some(e => e.actor === boss && e.type === 'action'));
-      assert.ok(!b.mods.some(m => m.exhausted));
-    } else if (turn % 3 === 2) {
-      assert.equal(b.mods.find(m => m.exhausted).turns, 1);
-    } else {
-      assert.ok(!b.charging);
-      const strike = beats.findIndex(x => x.line?.text.includes('ギガのしかかり'));
-      assert.ok(strike >= 0);
-      assert.equal(beats[strike + 1].patch.filter(p => 'hp' in p.set).length, 3);
-      assert.equal(beats.filter(x => x.line?.text.includes('息切れ')).length, 1);
-      assert.ok(b.mods.some(m => m.stat === 'def' && m.mult === 0.7 && m.turns === 2));
-    }
-  }
-  assert.equal(s.winner, 'B');
-});
-
-test('通常戦・別の強敵・行動前に倒れたボスはためない', () => {
-  for (const mode of ['normal', 'other', 'down']) {
-    const { state, boss, a } = setup(mode !== 'normal');
-    state.turn = 3;
-    if (mode === 'other') boss.charId = 'boss-w1';
-    if (mode === 'down') boss.hp = 1;
-    const r = resolveTurn(state, { [a.id]: { skill: 0, target: boss.id } }, () => 0.5);
-    assert.ok(!r.events.some(e => e.type === 'charge' || e.raidStrike));
-  }
-});
-
-import { effectiveStat } from '../src/battle/damage.js';
-
-const reactions = ctx => ctx.events.map(e => e.type).filter(t => ['flinch', 'stun', 'anger'].includes(t));
-
-test('dog1: 閾値に達した順に全反応。キレは3回目も攻撃×1.69まで', () => {
-  const { ctx, a, boss } = setup();
-  const hitBoss = n => applyDamage(ctx, a, boss, n);
-  hitBoss(299);
-  assert.deepEqual(reactions(ctx), []);
-  hitBoss(1);
-  assert.deepEqual(reactions(ctx), ['flinch']);
-  endOfTurn(ctx);
-  assert.ok(boss.mods.some(m => m.stat === 'def' && m.mult === 0.7 && m.turns === 2));
-  hitBoss(900);
-  assert.deepEqual(reactions(ctx), ['flinch', 'stun', 'anger']);
-  assert.equal(effectiveStat(boss, 'atk'), boss.stats.atk * 1.3);
-  hitBoss(2400);
-  assert.deepEqual(reactions(ctx), ['flinch', 'stun', 'anger', 'stun', 'anger', 'stun', 'anger']);
-  assert.equal(boss.stuns, 3);
-  assert.ok(Math.abs(effectiveStat(boss, 'atk') - boss.stats.atk * 1.69) < 1e-8);
-  for (const label of ['怒', '絶']) assert.ok(iconsOf(boss).some(i => i.label === label));
-});
-
-test('dog1: ため中の気絶で4ターン目を休み、6ターン目にまたためる', () => {
-  const { state, ctx, a, boss } = setup();
-  state.turn = 4;
-  boss.charging = true;
-  applyDamage(ctx, a, boss, 700);
-  assert.ok(!boss.charging);
-  let s = state;
-  for (const turn of [4, 5, 6]) {
-    const r = resolveTurn(s, {}, ctx.rng);
-    assert.ok(!r.events.some(e => e.raidStrike));
-    assert.equal(r.events.some(e => e.type === 'charge'), turn === 6);
-    const beats = buildTimeline(r.events, s, 'A');
-    assert.equal(beats.some(b => b.line?.text === 'ドン・バーナードは気絶している!'), turn === 4);
-    s = r.state;
-  }
-});
-
-test('通常戦・別の強敵・撃破時は反応しない', () => {
-  for (const mode of ['normal', 'other', 'down']) {
-    const { ctx, a, boss } = setup(mode !== 'normal');
-    if (mode === 'other') boss.charId = 'boss-w1';
-    if (mode === 'down') boss.hp = 1200;
-    applyDamage(ctx, a, boss, 1200);
-    assert.deepEqual(reactions(ctx), []);
-  }
-});
-
-test('日本時間の開始日から日替わり。5日で一巡', () => {
-  const ev = { ...EV, start: EV.start + 3600000 };
-  const at = ms => raidOptions(ev, 1, ms).weakness;
-  assert.equal(at(EV.start + 86400000 - 1), '会心');
-  assert.equal(at(EV.start + 86400000), '継続ダメージ');
-  assert.equal(at(EV.start + 5 * 86400000), '会心');
+test('弱点はボスのLvごとに5種類を繰り返す', () => {
+  assert.deepEqual([1, 2, 5, 6, 10].map(lv => raidOptions(EV, lv).weakness), ['会心', '継続ダメージ', '全体攻撃', '会心', '全体攻撃']);
 });
 
 function depth(opts) {
@@ -226,9 +128,9 @@ function depth(opts) {
   return { state, a, boss, minion, ctx: { state, events: [], rng: () => 0.5 } };
 }
 
-test('Lv5の倍率と反応。子分、通常戦、強敵には付かない', () => {
-  const opts = raidOptions(EV, 5, EV.start);
-  const { a, boss, ctx, minion } = depth(opts);
+test('Lv5の倍率。子分、通常戦、強敵には付かない', () => {
+  const opts = raidOptions(EV, 5);
+  const { boss, minion } = depth(opts);
   const base = depth({});
   assert.deepEqual(opts.raidStats, { atk: 1.16, def: 1.12, spd: 1.08, foc: 1.08 });
   for (const [key, rate] of Object.entries(opts.raidStats)) {
@@ -243,18 +145,11 @@ test('Lv5の倍率と反応。子分、通常戦、強敵には付かない', ()
     assert.equal(b.weakness, undefined);
     assert.equal(b.raidTake, undefined);
   }
-  for (const [n, type] of [[492,'flinch'], [1148,'stun'], [1968,'anger'], [2952,'stun']]) {
-    ctx.events.length = 0;
-    applyDamage(ctx, a, boss, n - 1 - (boss.lost || 0));
-    assert.ok(!ctx.events.some(e => e.type === type));
-    applyDamage(ctx, a, boss, 1);
-    assert.ok(ctx.events.some(e => e.type === type));
-  }
 });
 
 test('5種類の弱点は該当するダメージだけ1.5倍。Lvと無防備とも乗算', () => {
   function damage(kind, weakness, lv = 1, exposed = false) {
-    const { ctx, a, boss } = depth({ ...raidOptions(EV, lv, EV.start), weakness });
+    const { ctx, a, boss } = depth({ ...raidOptions(EV, lv), weakness });
     if (exposed) Object.assign(boss, { exposed: true, exposedTake: 1.5 });
     if (kind === '継続ダメージ') {
       boss.dots.push({ kind: 'poison', dmg: 100, turns: 1, from: a.id });

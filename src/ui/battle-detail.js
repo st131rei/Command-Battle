@@ -15,7 +15,7 @@ export function stateLines(u, state = null) {
   for (const d of u.dots || []) states.push(`${BALANCE.dots[d.kind]?.name ?? d.kind} あと${d.turns}ターン(ターンの終わりに ${d.dmg} ダメージ${d.kind === 'devour' ? '・かけた相手が回復' : ''})`);
   for (const m of u.mods || []) {
     const label = statLines(u).find(l => l.key === m.stat)?.label ?? (m.stat === 'gauge' ? '必殺ゲージの上昇量' : m.stat);
-    states.push(`${m.exhausted ? '息切れ・' : ''}${label}×${m.mult} あと${m.turns}ターン`);
+    states.push(`${label}×${m.mult} あと${m.turns}ターン`);
   }
   if (u.healBlock > 0) states.push(`回復無効 あと${u.healBlock}ターン`);
   const timed = (u.marks || []).filter(m => !m.keep), kept = (u.marks || []).length - timed.length;
@@ -38,9 +38,6 @@ export function stateLines(u, state = null) {
   if (u.guarding) states.push('かばう構え(このターン)');
   if (u.countering) states.push('反撃の構え(このターン)');
   if (u.rage && u.alive) states.push('逆鱗モード');
-  if (u.stuns && u.alive) states.push('気絶 次の行動を休む');
-  if (u.anger && u.alive) states.push(`キレ 攻撃×${Number((BALANCE.raid.anger ** u.anger).toFixed(2))}`);
-  if (u.charging && u.alive) states.push(`ため 次のターンに${CHARACTERS[u.charId].raidStrike.name}`);
   if (u.exposed && u.alive) states.push(`無防備 受けるダメージ×${u.exposedTake}`);
   if (!u.alive) states.push('戦闘不能');
   return states;

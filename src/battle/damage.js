@@ -5,7 +5,6 @@ export function effectiveStat(unit, stat) {
   let up = 1, down = 1;
   for (const m of unit.mods) if (m.stat === stat) { if (m.mult > 1) up *= m.mult; else down *= m.mult; }
   if (stat === 'atk') up = Math.min(up, BALANCE.atkBuffCap);   // 攻撃の強化は重ねても上限まで
-  if (stat === 'atk' && unit.anger) up *= BALANCE.raid.anger ** unit.anger;
   if (unit.rage) up *= BALANCE.dog.rageStat;   // 逆鱗モードは全ステータス rageStat 倍(HP・MPは逆鱗に入るときに掛ける)
   if (stat === 'def' || stat === 'foc') down *= BALANCE.spot.mult ** spotCount(unit);   // 索敵: 1個につき集中と防御×0.85(2026-12-26)
   return unit.stats[stat] * up * down;

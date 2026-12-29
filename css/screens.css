@@ -1611,8 +1611,6 @@
 .ev-weakness button { flex:none; }
 .ev-guide b { color:var(--c-currency); }
 .ev-guide ul { margin:4px 0 12px; padding-left:1.4em; list-style:disc; }
-.ev-rates { display:block; font-size:1.22cqw; white-space:nowrap; }
-.ev-rates:empty { display:none; }
 #app #event .ev-details { grid-auto-rows:max-content; min-height:0; overflow-y:auto; }
 #event .ev-details:has(.ev-weakness) .ev-desc { display:none; }
 #event .ev-details:has(.ev-weakness) + .ev-btns { flex:none; }

@@ -220,9 +220,9 @@ export function createMatch(ctx) {
     const { lv, left } = raidBoss(ev, Math.max(0, total || 0));
     const foes = raidFoes(ev, lv, left, makeRng((Date.now() >>> 0) ^ 0x5eed));
     const ids = mine.map(f => f.charId);
-    const opts = raidOptions(ev, lv, Date.now());
+    const opts = raidOptions(ev, lv);
     const state = createBattle(mine, foes, opts);
-    toast(`今日の弱点: ${opts.weakness} ×${BALANCE.raid.weakness}`);
+    toast(`弱点: ${opts.weakness} ×${BALANCE.raid.weakness}`);
     const settle = st => {
       const { damage, killed, medals, save } = settleSharedRaid(getSave(), ev, st, left, ids);
       if (damage && !setSave(save).ok) return '';

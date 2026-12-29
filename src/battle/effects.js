@@ -18,39 +18,11 @@ export function addGauge(ctx, unit, amount) {
   ctx.events.push({ type: 'gauge', unit: unit.id, value: v });
 }
 
-function reactToDamage(ctx, boss, before) {
-  const unit = boss.id;
-  const raid = BALANCE.raid;
-  const threshold = n => Math.round(n * (boss.raidTake ?? 1));
-  if (before < threshold(raid.flinch) && boss.lost >= threshold(raid.flinch)) {
-    // このターン末の減少後に2ターン残す。
-    const mod = { stat: 'def', mult: raid.def, turns: raid.defTurns + 1 };
-    boss.mods.push(mod);
-    ctx.events.push({ type: 'flinch', unit, mod });
-  }
-  const stun = () => {
-    delete boss.charging;
-    boss.stuns = (boss.stuns || 0) + 1;
-    ctx.events.push({ type: 'stun', unit, stuns: boss.stuns });
-  };
-  if (before < threshold(raid.stun) && boss.lost >= threshold(raid.stun)) stun();
-  for (let i = Math.max(2, Math.floor(before / threshold(raid.repeat)) + 1); threshold(i * raid.repeat) <= boss.lost; i++) {
-    if (i % 2) stun();
-    else {
-      boss.anger = Math.min(raid.angerMax, (boss.anger || 0) + 1);
-      ctx.events.push({ type: 'anger', unit, anger: boss.anger });
-    }
-  }
-}
-
 function loseHp(ctx, unit, amount) {
   // みんなで倒すレイド: 実際に削った量を数える(回復で HP が戻っても、与えたダメージは消えない。2026-12-25 レビュー)
   const before = unit.lost || 0;
   if (ctx.state.exposedTake) unit.lost = before + Math.min(unit.hp, amount);
   unit.hp = Math.max(0, unit.hp - amount);
-  if (ctx.state.raid && unit.hp && unit.side === 'B' && unit.lost > before && CHARACTERS[unit.charId].raidStrike) {
-    reactToDamage(ctx, unit, before);
-  }
 }
 
 function applyHpLoss(ctx, unit, amount) {

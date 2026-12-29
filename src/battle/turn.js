@@ -45,28 +45,6 @@ function act(ctx, id, cmd, opts = {}) {
   const { state, events, rng } = ctx;
   const u = getUnit(state, id);
   if (!u.alive) return;
-  if (u.stuns) {
-    events.push({ type: 'stunned', unit: id, stuns: --u.stuns });
-    return;
-  }
-  if (cmd.raidMove) {
-    if (!u.charging) {
-      u.charging = true;
-      events.push({ type: 'charge', unit: id });
-      return;
-    }
-    delete u.charging;
-    const strike = CHARACTERS[u.charId].raidStrike;
-    events.push({ type: 'action', actor: id, skillIndex: 0, name: strike.name, mp: u.mp, raidStrike: true });
-    applySkill(ctx, u, strike, null);
-    if (u.alive) {
-      // このターン末にも 1 減るので、次の2ターンを残す。
-      const mod = { stat: 'def', mult: BALANCE.raid.def, turns: BALANCE.raid.defTurns + 1, exhausted: true };
-      u.mods.push(mod);
-      events.push({ type: 'exhausted', unit: id, mod });
-    }
-    return;
-  }
   if (u.ban && u.ban.skill === (cmd.basic ? '通常攻撃' : nativeSkills(u)[cmd.skill].name)) {
     // 選んでいた技が先に BAN されたら、MP を使わず通常攻撃になる(2026-12-26 ユーザー指示)。敵を狙っていればその敵、ほかはランダム
     events.push({ type: 'banned', unit: id, skill: u.ban.skill });
@@ -161,10 +139,9 @@ function transfer(ctx) {
 function fireSpecial(ctx, id, cmd, fired, count, extraMult) {
   const u = getUnit(ctx.state, id);
   if (!u.alive) return;
-  if (u.stuns) return act(ctx, id, cmd);
   const mine = fired[u.side];
   // 連携の人数: 必殺技を選んだ仲間のうち、もう撃った人と、まだ生きていてこれから撃つ人(撃つ前に倒れた人は数えない)
-  const n = Math.max(1, count[u.side].filter(x => mine.includes(x) || (getUnit(ctx.state, x).alive && !getUnit(ctx.state, x).stuns)).length);
+  const n = Math.max(1, count[u.side].filter(x => mine.includes(x) || getUnit(ctx.state, x).alive).length);
   const opts = extraMult === 1 ? {} : { mult: extraMult };
   if (n >= 2) {
     ctx.events.push({ type: 'combo', side: u.side, count: n });
@@ -226,12 +203,6 @@ export function resolveTurn(input, commands, rng) {
   announceLate(ctx);
   transfer(ctx);
   const norm = normalizeCommands(state, commands, rng);
-  // 連携を数える前に予告と大技を優先する。生存は行動順が来たときに判定。
-  if (state.raid) for (const u of aliveUnits(state, 'B')) {
-    if (CHARACTERS[u.charId].raidStrike && (u.stuns || u.charging || state.turn % BALANCE.raid.chargeEvery === 0)) {
-      norm[u.id] = { skill: 0, raidMove: true };
-    }
-  }
   const fired = { A: [], B: [] };
   const count = { A: [], B: [] };   // その側で必殺技を選んだキャラ(連携の倍率)
   for (const [id, c] of Object.entries(norm)) {

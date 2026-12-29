@@ -31,7 +31,7 @@ function makeUnit(f, side, i) {
 export function createBattle(teamA, teamB, opts = {}) {
   const units = [...teamA.map((f, i) => makeUnit(f, 'A', i)), ...teamB.map((f, i) => makeUnit(f, 'B', i))];
   if (opts.raid && opts.raidTake) {
-    const boss = units.find(u => u.side === 'B' && CHARACTERS[u.charId].raidStrike);
+    const boss = units.find(u => u.side === 'B' && CHARACTERS[u.charId].boss);
     if (boss) {
       for (const [key, rate] of Object.entries(opts.raidStats ?? {})) boss.stats[key] *= rate;
       boss.raidTake = opts.raidTake;

@@ -1,7 +1,6 @@
 // 調整用の数値。遊んでみて直すときはここだけ触る
 export const BALANCE = {
-  raid: { minions: 2, chargeEvery: 3, def: 0.7, defTurns: 2, weakness: 1.5,
-    flinch: 300, stun: 700, repeat: 600, anger: 1.3, angerMax: 2 },
+  raid: { minions: 2, weakness: 1.5 },
   spot: { mult: 0.85, turns: 5, max: 5 },
   banTurns: 3,   // BAN で技を封じるターン数(2026-12-26 ユーザー指示: 2→3)
   dog: { hpRatio: 0.6, chasePower: 60, stayMult: 1.3, stayMax: 3, rageStat: 1.2, keepsakeMult: 1.2, rageTake: 0.4, markTurns: 3 },
