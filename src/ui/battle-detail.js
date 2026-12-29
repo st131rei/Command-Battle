@@ -21,7 +21,13 @@ export function stateLines(u, state = null) {
   const timed = (u.marks || []).filter(m => !m.keep), kept = (u.marks || []).length - timed.length;
   if (timed.length) states.push(`マーキング ×${timed.length} あと${Math.max(...timed.map(m => m.turns))}ターン`);
   if (kept) states.push(`残り香 ×${kept}`);
-  if (u.spots?.length) states.push(`索敵 ×${u.spots.length} あと${Math.max(...u.spots.map(s => s.turns))}ターン`);
+  if (u.spots?.length) {
+    const counts = new Map();
+    for (const { turns } of u.spots) counts.set(turns, (counts.get(turns) ?? 0) + 1);
+    const durations = [...counts].sort(([a], [b]) => b - a).map(([turns, count]) =>
+      `あと${turns}ターン${counts.size > 1 && count > 1 ? '×' + count : ''}`);
+    states.push(`索敵 ×${u.spots.length} ${durations.join('・')}`);
+  }
   if (u.ban) states.push(`BAN「${u.ban.skill}」を使えない あと${u.ban.turns}ターン`);
   if (u.alive) for (const p of (state?.parcels ?? []).filter(p => p.to === u.id)) {
     const from = state.units.find(x => x.id === p.from)?.name ?? '';
@@ -32,10 +38,10 @@ export function stateLines(u, state = null) {
   if (u.guarding) states.push('かばう構え(このターン)');
   if (u.countering) states.push('反撃の構え(このターン)');
   if (u.rage && u.alive) states.push('逆鱗モード');
-  if (u.stuns && u.alive) states.push('気絶');
-  if (u.anger && u.alive) states.push('キレ');
-  if (u.charging && u.alive) states.push('ため');
-  if (u.exposed && u.alive) states.push('無防備');
+  if (u.stuns && u.alive) states.push('気絶 次の行動を休む');
+  if (u.anger && u.alive) states.push(`キレ 攻撃×${Number((BALANCE.raid.anger ** u.anger).toFixed(2))}`);
+  if (u.charging && u.alive) states.push(`ため 次のターンに${CHARACTERS[u.charId].raidStrike.name}`);
+  if (u.exposed && u.alive) states.push(`無防備 受けるダメージ×${u.exposedTake}`);
   if (!u.alive) states.push('戦闘不能');
   return states;
 }
@@ -75,6 +81,7 @@ export function detailNodes(u, { mySide, dogView = false, flip = null, state = n
 
 const bar = (label, cls, v, max) => {
   const row = el('div', 'd-bar');
+  if (cls === 'hp' && max >= 100000) row.classList.add('long-hp');
   const b = el('div', 'bar ' + cls); const i = el('i'); i.style.width = `${Math.max(0, Math.min(100, (100 * v) / max))}%`; b.append(i);
   row.append(el('span', 'k', label), b, el('span', 'v', `${v}/${max}`));
   return row;

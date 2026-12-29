@@ -1,3 +1,4 @@
+import { BALANCE } from '../data/balance.js';
 import { DAY } from '../data/events.js';
 import { CHARACTERS } from '../data/characters.js';
 import { evSave, putEv, medalsFor } from './event.js';
@@ -33,7 +34,7 @@ export function raidFoes(ev, lv, left, rng) {
   const full = raidFullHp(ev, lv);
   const boss = { charId: ev.boss, stats: { ...CHARACTERS[ev.boss].base, hp: full }, level: lv, hp: Math.max(1, Math.min(full, left)) };
   const pool = [...ev.minions], picked = [];
-  for (let i = 0; i < 2 && pool.length; i++) picked.push(pool.splice(Math.min(pool.length - 1, Math.floor(rng() * pool.length)), 1)[0]);
+  for (let i = 0; i < BALANCE.raid.minions && pool.length; i++) picked.push(pool.splice(Math.min(pool.length - 1, Math.floor(rng() * pool.length)), 1)[0]);
   return [boss, ...picked.map(id => ({ charId: id, stats: { ...CHARACTERS[id].base } }))];
 }
 

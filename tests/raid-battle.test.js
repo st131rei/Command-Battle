@@ -134,7 +134,7 @@ test('dog1: 連携よりためを優先し、次に全体攻撃を1コマで見�
     const b = s.units[3];
     if (turn % 3 === 0) {
       assert.equal(beats.filter(x => x.line?.text === 'ドン・バーナードが力をためている…!').length, 1);
-      assert.ok(iconsOf(b).some(i => i.label === 'ため'));
+      assert.ok(iconsOf(b).some(i => i.label === '溜'));
       assert.ok(!result.events.some(e => e.actor === boss && e.type === 'action'));
       assert.ok(!b.mods.some(m => m.exhausted));
     } else if (turn % 3 === 2) {
@@ -182,7 +182,7 @@ test('dog1: 閾値に達した順に全反応。キレは3回目も攻撃×1.69�
   assert.deepEqual(reactions(ctx), ['flinch', 'stun', 'anger', 'stun', 'anger', 'stun', 'anger']);
   assert.equal(boss.stuns, 3);
   assert.ok(Math.abs(effectiveStat(boss, 'atk') - boss.stats.atk * 1.69) < 1e-8);
-  for (const label of ['キレ', '気絶']) assert.ok(iconsOf(boss).some(i => i.label === label));
+  for (const label of ['怒', '絶']) assert.ok(iconsOf(boss).some(i => i.label === label));
 });
 
 test('dog1: ため中の気絶で4ターン目を休み、6ターン目にまたためる', () => {

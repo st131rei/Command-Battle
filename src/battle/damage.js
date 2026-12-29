@@ -5,7 +5,7 @@ export function effectiveStat(unit, stat) {
   let up = 1, down = 1;
   for (const m of unit.mods) if (m.stat === stat) { if (m.mult > 1) up *= m.mult; else down *= m.mult; }
   if (stat === 'atk') up = Math.min(up, BALANCE.atkBuffCap);   // 攻撃の強化は重ねても上限まで
-  if (stat === 'atk' && unit.anger) up *= 1.3 ** unit.anger;
+  if (stat === 'atk' && unit.anger) up *= BALANCE.raid.anger ** unit.anger;
   if (unit.rage) up *= BALANCE.dog.rageStat;   // 逆鱗モードは全ステータス rageStat 倍(HP・MPは逆鱗に入るときに掛ける)
   if (stat === 'def' || stat === 'foc') down *= BALANCE.spot.mult ** spotCount(unit);   // 索敵: 1個につき集中と防御×0.85(2026-12-26)
   return unit.stats[stat] * up * down;
@@ -20,7 +20,7 @@ export function calcDamage(attacker, defender, power, rng, opts = {}) {
   const crit = rng() < critRate;
   const variance = BALANCE.varianceMin + (1 - BALANCE.varianceMin) * rng();
   const deep = (1 + (attacker.deep?.dmgUp || 0)) * (1 - (defender.deep?.dmgDown || 0));   // 深層解放の与ダメ・被ダメ(最後に掛ける)
-  const amount = Math.max(1, Math.round(raw * (opts.mult ?? 1) * (crit ? BALANCE.critMultiplier : 1) * variance * deep * (crit && defender.weakness === '会心' ? 1.5 : 1) * damageTaken(defender)));
+  const amount = Math.max(1, Math.round(raw * (opts.mult ?? 1) * (crit ? BALANCE.critMultiplier : 1) * variance * deep * (crit && defender.weakness === '会心' ? BALANCE.raid.weakness : 1) * damageTaken(defender)));
   return { amount, crit };
 }
 

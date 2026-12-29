@@ -77,6 +77,15 @@ test('荷物の表示: 出すと増え、届くと消え、宛先が倒れると
   assert.deepEqual(shown.parcels, []);
 });
 
+test('レイドの状態は索敵の残り時間別の個数と重なった攻撃倍率を示す', () => {
+  const boss = { alive: true, charId: 'boss-dog1', anger: 2, stuns: 1, exposed: true, exposedTake: 1.5,
+    spots: [3, 4, 3, 4, 3].map(turns => ({ turns })) };
+  assert.deepEqual(stateLines(boss), [
+    '索敵 ×5 あと4ターン×2・あと3ターン×3', '気絶 次の行動を休む', 'キレ 攻撃×1.69', '無防備 受けるダメージ×1.5',
+  ]);
+  assert.deepEqual(stateLines({ alive: true, charId: boss.charId, charging: true }), ['ため 次のターンにギガのしかかり']);
+});
+
 test('詳細の状態: 索敵・BAN・このキャラ宛ての荷物も出す', () => {
   const s = battle([{ charId: 'matsumura-ssr-dog' }]), u = first(s);
   u.spots = [{ turns: 2 }, { turns: 4 }];
@@ -84,7 +93,7 @@ test('詳細の状態: 索敵・BAN・このキャラ宛ての荷物も出す', 
   const state = { turn: 5, units: s.units, parcels: [{ from: s.units[3].id, to: u.id, due: 7 }, { from: s.units[3].id, to: u.id, due: 5 }, { from: s.units[3].id, to: 'X', due: 6 }] };
   const name = s.units[3].name;
   assert.deepEqual(stateLines(u, state), [
-    '索敵 ×2 あと4ターン',
+    '索敵 ×2 あと4ターン・あと2ターン',
     'BAN「まて」を使えない あと3ターン',
     `${name}の荷物 あと2ターンで届く`,
     `${name}の荷物 このターンに届く`,

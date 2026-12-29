@@ -14,6 +14,7 @@ import { addResult, sendInvite, watchInvite, dropInvite } from '../net/firebase.
 import { pairId, winnerUid, INVITE_MS } from '../game/friends.js';
 import { aliveUnits } from '../battle/state.js';
 import { settleRaidBattle, eventState, evSave, bossFighter, bossHpLeft } from '../game/event.js';
+import { BALANCE } from '../data/balance.js';
 import { raidOptions, raidBoss, raidFoes, settleSharedRaid } from '../game/raid.js';
 import { makeRng } from '../battle/rng.js';
 import { toast, openModal } from './modal.js';
@@ -211,7 +212,7 @@ export function createMatch(ctx) {
     const ids = mine.map(f => f.charId);
     const opts = raidOptions(ev, lv, Date.now());
     const state = createBattle(mine, foes, opts);
-    toast(`今日の弱点: ${opts.weakness} ×1.5`);
+    toast(`今日の弱点: ${opts.weakness} ×${BALANCE.raid.weakness}`);
     const settle = st => {
       const { damage, killed, medals, save } = settleSharedRaid(getSave(), ev, st, left, ids);
       if (damage && !setSave(save).ok) return '';

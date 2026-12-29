@@ -118,7 +118,9 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
         }
       }
       const w = (v, max) => `${Math.max(0, Math.min(100, (100 * v) / max))}%`;
-      c.querySelector('.hp-num').textContent = `HP ${u.hp}/${u.stats.hp}`;
+      const hpNum = c.querySelector('.hp-num');
+      hpNum.textContent = `HP ${u.hp}/${u.stats.hp}`;
+      if (u.stats.hp >= 100000) hpNum.style.fontSize = `${14 / hpNum.textContent.length}cqw`;
       c.querySelector('.hp > i:not(.trail)').style.transform = `scaleX(${u.hp / u.stats.hp})`;
       c.querySelector('.mp-num').textContent = `MP ${u.mp}/${u.stats.mp}`;
       c.querySelector('.mp > i').style.width = w(u.mp, u.stats.mp);

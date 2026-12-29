@@ -61,7 +61,7 @@ function act(ctx, id, cmd, opts = {}) {
     applySkill(ctx, u, strike, null);
     if (u.alive) {
       // このターン末にも 1 減るので、次の2ターンを残す。
-      const mod = { stat: 'def', mult: 0.7, turns: 3, exhausted: true };
+      const mod = { stat: 'def', mult: BALANCE.raid.def, turns: BALANCE.raid.defTurns + 1, exhausted: true };
       u.mods.push(mod);
       events.push({ type: 'exhausted', unit: id, mod });
     }
@@ -228,7 +228,7 @@ export function resolveTurn(input, commands, rng) {
   const norm = normalizeCommands(state, commands, rng);
   // 連携を数える前に予告と大技を優先する。生存は行動順が来たときに判定。
   if (state.raid) for (const u of aliveUnits(state, 'B')) {
-    if (CHARACTERS[u.charId].raidStrike && (u.stuns || u.charging || state.turn % 3 === 0)) {
+    if (CHARACTERS[u.charId].raidStrike && (u.stuns || u.charging || state.turn % BALANCE.raid.chargeEvery === 0)) {
       norm[u.id] = { skill: 0, raidMove: true };
     }
   }

@@ -1,7 +1,9 @@
+import { eventBlocks } from './rulebook.js';
+import { BALANCE } from '../data/balance.js';
 import { stonesOf } from '../game/awaken.js';
 import { CHARACTERS, displayName } from '../data/characters.js';
 import { COSMETICS } from '../data/cosmetics.js';
-import { eventState, eventStates, evSave, bossFighter, bossHpLeft, visibleMissions, claimMission, claimAll, visibleExchange, exchangeMax, exchange } from '../game/event.js';
+import { eventState, eventStates, putEv, evSave, bossFighter, bossHpLeft, visibleMissions, claimMission, claimAll, visibleExchange, exchangeMax, exchange } from '../game/event.js';
 import { portrait } from './portrait.js';
 import { openModal } from './modal.js';
 import { $, el, amountEl } from './dom.js';
@@ -125,15 +127,26 @@ function drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canCh
     stat: `挑戦 ${st.attempts}回・ボスへの累計ダメージ ${st.raidDamage.toLocaleString('ja-JP')}` });
   num.textContent = '読み込み中…';
 
-  const rates = el('small', 'ev-stat');
-  const kills = el('small', 'ev-stat', '読み込み中…');
+  const rates = el('small', 'ev-rates');
   name.after(rates);
-  details.prepend(el('b', null, `今日の弱点: ${raidOptions(ev, 1, now()).weakness} ×1.5`));
-  details.append(
-    el('b', null, 'とどめを刺した人'), kills);
-  fetchKills(ev).then(rows => {
-    kills.textContent = rows ? rows.map(r => `Lv${r.lv} ${r.name}`).join('・') || 'まだいません' : '読み込めませんでした';
-  });
+  const help = el('button', 'n-btn', '遊び方');
+  help.onclick = showGuide;
+  function showGuide() {
+    const body = el('div', 'ev-guide');
+    for (const { h, p } of eventBlocks(ev)) {
+      const list = el('ul');
+      list.append(...p.map(line => el('li', null, line)));
+      body.append(el('b', null, h), list);
+    }
+    openModal({ title: '遊び方', body, actions: [{ label: '閉じる' }] });
+  }
+  const head = el('div', 'ev-weakness');
+  head.append(el('b', null, `今日の弱点: ${raidOptions(ev, 1, now()).weakness} ×${BALANCE.raid.weakness}`), help);
+  details.prepend(head);
+  if (!st.guideSeen) {
+    showGuide();
+    setSave(putEv(save, ev, { ...st, guideSeen: true }));
+  }
 
   fetchRaid(ev).then(r => {
     if (!box.contains(num)) return;
@@ -144,7 +157,9 @@ function drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canCh
     fill.style.width = `${Math.max(1, (100 * left) / full)}%`;
     num.textContent = `みんなで削った残りHP ${left.toLocaleString('ja-JP')} / ${full.toLocaleString('ja-JP')}`;
     const { raidStats, raidTake } = raidOptions(ev, lv, now());
-    rates.textContent = `攻撃 ×${raidStats.atk.toFixed(2)}・防御 ×${raidStats.def.toFixed(2)}・素早さ ×${raidStats.spd.toFixed(2)}・集中 ×${raidStats.foc.toFixed(2)}・受けるダメージ ×${raidTake.toFixed(2)}`;
+    rates.textContent = Object.entries({ 攻: raidStats.atk, 防: raidStats.def, 速: raidStats.spd, 集: raidStats.foc, 被ダメ: raidTake })
+      .filter(([, value]) => value.toFixed(2) !== '1.00')
+      .map(([key, value]) => `${key}×${Number(value.toFixed(2))}`).join(' ');
     const n = commonStatus(getSave(), ev, total).filter(c => c.done && !c.claimed).length;
     if (n) cm.append(el('span', 'n-badge', String(n)));
   });
@@ -171,7 +186,9 @@ function drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canCh
     const body = el('div', 'ev-rankbox'), list = el('div', 'ev-rank'), mineLine = el('div', 'ev-rmine');
     const total = el('button', 'n-btn', '累計'), best = el('button', 'n-btn', '1回の最高');
     const tabs = el('div');
-    tabs.append(total, best);
+    const kills = el('button', 'n-btn', 'とどめを刺した人');
+    kills.onclick = () => show('kills');
+    tabs.append(total, best, kills);
     body.append(tabs, list, mineLine);
     openModal({ title: 'ダメージランキング', body, actions: [{ label: '閉じる' }] });
     let request = 0;
@@ -184,6 +201,14 @@ function drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canCh
       best.disabled = field === 'best';
       list.textContent = '読み込み中…';
       mineLine.textContent = '';
+      kills.disabled = field === 'kills';
+      if (kills.disabled) {
+        const rows = await fetchKills(ev);
+        if (current !== request) return;
+        if (!rows?.length) list.textContent = rows ? 'まだいません' : '読み込めませんでした';
+        else list.replaceChildren(...rows.map(row => el('div', null, `Lv${row.lv}　${row.name}`)));
+        return;
+      }
       const r = await fetchRanking(ev, 10, field);
       if (current !== request) return;
       if (!r) { list.textContent = '読み込めませんでした'; return; }

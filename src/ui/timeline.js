@@ -28,9 +28,9 @@ const DOT_NAME = { poison: '毒', bruise: '打撲', shock: '電気', devour: '�
 
 export function badgesOf(unit) {
   const out = (unit.mods || []).map(m => (STAT_SHORT[m.stat] || m.stat) + (m.mult > 1 ? '↑' : '↓') + (m.turns ?? ''));
-  if (unit.stuns && unit.alive !== false) out.unshift('気絶');
-  if (unit.anger && unit.alive !== false) out.unshift('キレ');
-  if (unit.charging && unit.alive !== false) out.unshift('ため');
+  if (unit.stuns && unit.alive !== false) out.unshift('絶');
+  if (unit.anger && unit.alive !== false) out.unshift('怒');
+  if (unit.charging && unit.alive !== false) out.unshift('溜');
   // 継続ダメージ: 種類ごとに重なった数(1つなら名前だけ)
   const count = {};
   for (const d of unit.alive === false ? [] : unit.dots || []) count[d.kind] = (count[d.kind] || 0) + 1;
@@ -57,15 +57,15 @@ export function iconsOf(unit, shown = null) {
     label: STAT_SHORT[stat] || stat, arrow: (up ? '▲' : '▼') + turns,
     sub: n > 1 ? `×${n}` : '', cls: up ? 'up' : 'down',
   }));
-  if (unit.stuns) out.unshift({ label: '気絶', sub: '', cls: 'down' });
-  if (unit.anger) out.unshift({ label: 'キレ', sub: '', cls: 'up' });
-  if (unit.charging) out.unshift({ label: 'ため', sub: '', cls: 'up' });
+  if (unit.stuns) out.unshift({ label: '絶', sub: '', cls: 'down' });
+  if (unit.anger) out.unshift({ label: '怒', sub: '', cls: 'up' });
+  if (unit.charging) out.unshift({ label: '溜', sub: '', cls: 'up' });
   const count = {};
   for (const d of unit.dots || []) count[d.kind] = (count[d.kind] || 0) + 1;
   for (const [kind, n] of Object.entries(count)) out.push({ label: DOT_ICON[kind] || '毒', arrow: '', sub: n > 1 ? `×${n}` : '', cls: `dot ${kind}` });
   if (unit.healBlock > 0) out.push({ label: '癒', arrow: '✕', sub: unit.healBlock, cls: 'block' });
   if (unit.caffeine > 0) out.push({ label: 'カ', arrow: '', sub: `${unit.caffeine}/${BALANCE.caffeineLimit}`, cls: 'caffeine' });
-  if (unit.spots?.length) out.push({ label: '🎯', arrow: String(Math.max(...unit.spots.map(s => s.turns))), sub: '×' + unit.spots.length, cls: 'spot' });
+  if (unit.spots?.length) out.push({ label: '🎯', arrow: unit.spots.every(s => s.turns === unit.spots[0].turns) ? String(unit.spots[0].turns) : '', sub: '×' + unit.spots.length, cls: 'spot' });
   const marks = unit.marks ?? [];
   const timed = marks.filter(m => !m.keep);
   const kept = marks.length - timed.length;

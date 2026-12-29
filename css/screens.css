@@ -1601,3 +1601,15 @@
 @media (orientation: landscape) and (max-height: 340px), (orientation: portrait) and (max-width: 340px) {
   #practice .pt-info .nm,#teams .ts-name { font-size: var(--fs-body); }
 }
+
+.d-bar.long-hp { grid-template-columns: 5cqw minmax(0, 1fr) max-content; white-space: nowrap; }
+.d-bar.long-hp .v { font-size: 1.65cqw; }
+.ev-weakness { display:flex; align-items:center; justify-content:space-between; gap:4px; }
+.ev-weakness button { flex:none; }
+.ev-guide b { color:var(--c-currency); }
+.ev-guide ul { margin:4px 0 12px; padding-left:1.4em; list-style:disc; }
+.ev-rates { display:block; font-size:1.22cqw; white-space:nowrap; }
+.ev-rates:empty { display:none; }
+#app #event .ev-details:has(.ev-weakness) { grid-auto-rows:max-content; min-height:0; overflow-y:auto; }
+#event .ev-details:has(.ev-weakness) .ev-desc { display:none; }
+#event .ev-details:has(.ev-weakness) + .ev-btns { flex:none; }
