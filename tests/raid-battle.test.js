@@ -127,17 +127,17 @@ test('dog1: 連携よりためを優先し、次に全体攻撃を1コマで見�
   for (const u of s.units.slice(3)) u.gauge = 200;
   const boss = s.units[3].id;
   const commands = Object.fromEntries(s.units.slice(3).map(u => [u.id, { skill: 3 }]));
-  for (const turn of [3, 4, 5, 6, 7]) {
+  for (const turn of [3, 4, 5, 6, 7, 8, 9, 10]) {
     const result = resolveTurn(s, commands, () => 0.5);
     const beats = buildTimeline(result.events, s, 'A');
     s = result.state;
     const b = s.units[3];
-    if (turn === 3 || turn === 6) {
+    if (turn % 3 === 0) {
       assert.equal(beats.filter(x => x.line?.text === 'ドン・バーナードが力をためている…!').length, 1);
       assert.ok(iconsOf(b).some(i => i.label === 'ため'));
       assert.ok(!result.events.some(e => e.actor === boss && e.type === 'action'));
       assert.ok(!b.mods.some(m => m.exhausted));
-    } else if (turn === 5) {
+    } else if (turn % 3 === 2) {
       assert.equal(b.mods.find(m => m.exhausted).turns, 1);
     } else {
       assert.ok(!b.charging);
@@ -159,5 +159,55 @@ test('通常戦・別の強敵・行動前に倒れたボスはためない', ()
     if (mode === 'down') boss.hp = 1;
     const r = resolveTurn(state, { [a.id]: { skill: 0, target: boss.id } }, () => 0.5);
     assert.ok(!r.events.some(e => e.type === 'charge' || e.raidStrike));
+  }
+});
+
+import { effectiveStat } from '../src/battle/damage.js';
+
+const reactions = ctx => ctx.events.map(e => e.type).filter(t => ['flinch', 'stun', 'anger'].includes(t));
+
+test('dog1: 閾値に達した順に全反応。キレは3回目も攻撃×1.69まで', () => {
+  const { ctx, a, boss } = setup();
+  const hitBoss = n => applyDamage(ctx, a, boss, n);
+  hitBoss(299);
+  assert.deepEqual(reactions(ctx), []);
+  hitBoss(1);
+  assert.deepEqual(reactions(ctx), ['flinch']);
+  endOfTurn(ctx);
+  assert.ok(boss.mods.some(m => m.stat === 'def' && m.mult === 0.7 && m.turns === 2));
+  hitBoss(900);
+  assert.deepEqual(reactions(ctx), ['flinch', 'stun', 'anger']);
+  assert.equal(effectiveStat(boss, 'atk'), boss.stats.atk * 1.3);
+  hitBoss(2400);
+  assert.deepEqual(reactions(ctx), ['flinch', 'stun', 'anger', 'stun', 'anger', 'stun', 'anger']);
+  assert.equal(boss.stuns, 3);
+  assert.ok(Math.abs(effectiveStat(boss, 'atk') - boss.stats.atk * 1.69) < 1e-8);
+  for (const label of ['キレ', '気絶']) assert.ok(iconsOf(boss).some(i => i.label === label));
+});
+
+test('dog1: ため中の気絶で4ターン目を休み、6ターン目にまたためる', () => {
+  const { state, ctx, a, boss } = setup();
+  state.turn = 4;
+  boss.charging = true;
+  applyDamage(ctx, a, boss, 700);
+  assert.ok(!boss.charging);
+  let s = state;
+  for (const turn of [4, 5, 6]) {
+    const r = resolveTurn(s, {}, ctx.rng);
+    assert.ok(!r.events.some(e => e.raidStrike));
+    assert.equal(r.events.some(e => e.type === 'charge'), turn === 6);
+    const beats = buildTimeline(r.events, s, 'A');
+    assert.equal(beats.some(b => b.line?.text === 'ドン・バーナードは気絶している!'), turn === 4);
+    s = r.state;
+  }
+});
+
+test('通常戦・別の強敵・撃破時は反応しない', () => {
+  for (const mode of ['normal', 'other', 'down']) {
+    const { ctx, a, boss } = setup(mode !== 'normal');
+    if (mode === 'other') boss.charId = 'boss-w1';
+    if (mode === 'down') boss.hp = 1200;
+    applyDamage(ctx, a, boss, 1200);
+    assert.deepEqual(reactions(ctx), []);
   }
 });

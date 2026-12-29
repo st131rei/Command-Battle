@@ -95,12 +95,12 @@ test('見直し: 送っている途中の量が maxPerWrite を超えていて�
 
 test('まとめ送りを分割しても最高は1回分。古い記録なら0', async () => {
   for (const best of [0, 7500]) {
-    const e = env(15000);
+    const e = env(EV.raid.maxPerWrite + 4000);
     e.setSave(putEv(e.getSave(), EV, { ...e.st(), raidBest: best }));
     const sent = [];
     e.fb.raidAdd = async (id, p, delta, seq, score) => sent.push([delta, score]);
     await flushRaid({ ...e, now: NOW });
     await flushRaid({ ...e, now: e.st().lastSent + SEND_GAP_MS });
-    assert.deepEqual(sent, [[EV.raid.maxPerWrite, best], [15000 - EV.raid.maxPerWrite, best]]);
+    assert.deepEqual(sent, [[EV.raid.maxPerWrite, best], [4000, best]]);
   }
 });

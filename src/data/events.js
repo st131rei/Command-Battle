@@ -47,9 +47,9 @@ export const EVENTS = [{
   devStart: jst(2026, 12, 25),   // dev のサイトでだけ、この日から開く(確かめる用。2026-12-25 ユーザー指示。main.js が start に入れる)
   days: 7, shopDays: 3,
   desc: '巨大わんこが町にあらわれた。みんなの力を合わせて削り切れ！',
-  boss: 'boss-dog1', minions: ['dog-chihuahua', 'dog-shiba', 'dog-dachs', 'dog-pome'], maxTurns: 7,
+  boss: 'boss-dog1', minions: ['dog-chihuahua', 'dog-shiba', 'dog-dachs', 'dog-pome'], maxTurns: 10,
   // hp: Lv1 の HP、grow: Lv ごとの HP の伸び、maxPerWrite: 1回に送れるダメージ、exposedTake: 子分を2匹倒したあとのボスの受けるダメージ
-  raid: { hp: 8000, grow: 1.3, maxPerWrite: 11000, exposedTake: 1.5 },
+  raid: { hp: 16000, grow: 1.3, maxPerWrite: 25000, exposedTake: 1.5 },
   medal: { name: 'ほねメダル', per: 50, killBonus: 30 },
   boost: { 'matsumura-ssr-dog': 0.5 }, boostPerAwaken: 0.05,
   missions: [

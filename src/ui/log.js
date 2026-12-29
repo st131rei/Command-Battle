@@ -88,6 +88,10 @@ export function formatEvent(e, state, mySide) {
     case 'judge': return line(judgeText(e, mySide), 'combo');
     case 'timeUp': return line('時間切れ！', 'combo');
     case 'faint': return line(`${n(e.unit)}は倒れた`, 'bad');
+    case 'flinch': return line('ドン・バーナードはひるんだ! 防御×0.7', 'action');
+    case 'stun': return line('ドン・バーナードは気絶した!', 'action');
+    case 'stunned': return line('ドン・バーナードは気絶している!', 'action');
+    case 'anger': return line('ドン・バーナードがキレた! 攻撃×1.3', 'action');
     case 'charge': return line('ドン・バーナードが力をためている…!', 'action');
     case 'exhausted': return line('ドン・バーナードは息切れ! 防御×0.7', 'bad');
     case 'exposed': return line('ボスの守りが崩れた!', 'combo');

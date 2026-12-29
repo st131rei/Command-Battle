@@ -340,7 +340,7 @@ CHARACTERS['boss-w1'] = {
 // レイドボス dog1(2026-12-25)。ボスは Lv で HP だけ伸びる(data/events.js の raid.grow)。子分は挑戦ごとに2匹
 const dogChar = (id, name, base, trait, skills, more = {}) => ({ id, friend: id, name, rank: 'SR', hidden: true, enemy: true, base, gaugeMax: 150, trait, trait2: null, role: 'attack', skills, ...more });
 CHARACTERS['boss-dog1'] = {
-  ...dogChar('boss-dog1', 'ドン・バーナード', { hp: 8000, mp: 40, atk: 440, def: 100, spd: 50, foc: 40 }, 'tough', [
+  ...dogChar('boss-dog1', 'ドン・バーナード', { hp: 16000, mp: 40, atk: 320, def: 100, spd: 50, foc: 40 }, 'tough', [
     atk('のしかかり', 110),
     atk('ぶちかまし', 150, 'enemy', 15),
     atk('ごろごろ転がり', 90, 'enemyAll', 15),

@@ -32,6 +32,8 @@ export function stateLines(u, state = null) {
   if (u.guarding) states.push('かばう構え(このターン)');
   if (u.countering) states.push('反撃の構え(このターン)');
   if (u.rage && u.alive) states.push('逆鱗モード');
+  if (u.stuns && u.alive) states.push('気絶');
+  if (u.anger && u.alive) states.push('キレ');
   if (u.charging && u.alive) states.push('ため');
   if (u.exposed && u.alive) states.push('無防備');
   if (!u.alive) states.push('戦闘不能');

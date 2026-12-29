@@ -45,6 +45,10 @@ function act(ctx, id, cmd, opts = {}) {
   const { state, events, rng } = ctx;
   const u = getUnit(state, id);
   if (!u.alive) return;
+  if (u.stuns) {
+    events.push({ type: 'stunned', unit: id, stuns: --u.stuns });
+    return;
+  }
   if (cmd.raidMove) {
     if (!u.charging) {
       u.charging = true;
@@ -157,9 +161,10 @@ function transfer(ctx) {
 function fireSpecial(ctx, id, cmd, fired, count, extraMult) {
   const u = getUnit(ctx.state, id);
   if (!u.alive) return;
+  if (u.stuns) return act(ctx, id, cmd);
   const mine = fired[u.side];
   // 連携の人数: 必殺技を選んだ仲間のうち、もう撃った人と、まだ生きていてこれから撃つ人(撃つ前に倒れた人は数えない)
-  const n = Math.max(1, count[u.side].filter(x => getUnit(ctx.state, x).alive || mine.includes(x)).length);
+  const n = Math.max(1, count[u.side].filter(x => mine.includes(x) || (getUnit(ctx.state, x).alive && !getUnit(ctx.state, x).stuns)).length);
   const opts = extraMult === 1 ? {} : { mult: extraMult };
   if (n >= 2) {
     ctx.events.push({ type: 'combo', side: u.side, count: n });
@@ -223,7 +228,7 @@ export function resolveTurn(input, commands, rng) {
   const norm = normalizeCommands(state, commands, rng);
   // 連携を数える前に予告と大技を優先する。生存は行動順が来たときに判定。
   if (state.raid) for (const u of aliveUnits(state, 'B')) {
-    if (CHARACTERS[u.charId].raidStrike && (u.charging || state.turn % 3 === 0)) {
+    if (CHARACTERS[u.charId].raidStrike && (u.stuns || u.charging || state.turn % 3 === 0)) {
       norm[u.id] = { skill: 0, raidMove: true };
     }
   }
