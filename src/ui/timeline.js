@@ -28,6 +28,7 @@ const DOT_NAME = { poison: '毒', bruise: '打撲', shock: '電気', devour: '�
 
 export function badgesOf(unit) {
   const out = (unit.mods || []).map(m => (STAT_SHORT[m.stat] || m.stat) + (m.mult > 1 ? '↑' : '↓') + (m.turns ?? ''));
+  if (unit.charging && unit.alive !== false) out.unshift('ため');
   // 継続ダメージ: 種類ごとに重なった数(1つなら名前だけ)
   const count = {};
   for (const d of unit.alive === false ? [] : unit.dots || []) count[d.kind] = (count[d.kind] || 0) + 1;
@@ -54,6 +55,7 @@ export function iconsOf(unit, shown = null) {
     label: STAT_SHORT[stat] || stat, arrow: (up ? '▲' : '▼') + turns,
     sub: n > 1 ? `×${n}` : '', cls: up ? 'up' : 'down',
   }));
+  if (unit.charging) out.unshift({ label: 'ため', sub: '', cls: 'up' });
   const count = {};
   for (const d of unit.dots || []) count[d.kind] = (count[d.kind] || 0) + 1;
   for (const [kind, n] of Object.entries(count)) out.push({ label: DOT_ICON[kind] || '毒', arrow: '', sub: n > 1 ? `×${n}` : '', cls: `dot ${kind}` });
@@ -142,7 +144,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
     if (item.group) { pushGroup(item.group); continue; }
     const e = item;
     const lead = e.type === 'combo' || e.type === 'comboBonus' || (e.type === 'trait' && LEAD_IN_TRAITS.has(e.trait));
-    const starts = lead || e.type === 'action' || e.type === 'late' || e.type === 'judge' || e.type === 'timeUp' || e.type === 'end' || (e.type === 'dot' && prevType !== 'dot');
+    const starts = lead || e.type === 'charge' || e.type === 'action' || e.type === 'late' || e.type === 'judge' || e.type === 'timeUp' || e.type === 'end' || (e.type === 'dot' && prevType !== 'dot');
     if (starts && !leadIn) pendingHead = true;
     leadIn = lead;
     prevType = e.type;
@@ -204,6 +206,13 @@ export function buildTimeline(events, state, mySide, speed = 1) {
         });
         break;
       case 'combo': variant = 'combo'; break;
+      case 'charge':
+        lastActor = e.unit;
+        push(e, BEAT_MS.info, { patch: [set(e.unit, { charging: true })], fx: [{ type: 'aura', unit: e.unit, dir: 'up' }], se: 'se-buff' });
+        break;
+      case 'exhausted':
+        push(e, BEAT_MS.info, { patch: [set(e.unit, { mods: [...u(e.unit).mods, e.mod] })], fx: [{ type: 'aura', unit: e.unit, dir: 'down' }], se: 'se-debuff' });
+        break;
       case 'action': {
         if (e.skillIndex === 3) {
           inSpecial = true;
@@ -218,7 +227,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
           inSpecial = false;
           push(e, BEAT_MS.lunge, {
             fx: [{ type: 'lunge', unit: e.actor }],
-            patch: e.mp == null ? [] : [set(e.actor, { mp: e.mp })],
+            patch: e.mp == null ? [] : [set(e.actor, { mp: e.mp, ...(e.raidStrike ? { charging: false } : {}) })],
             voice: u(e.actor).rage ? alt(e.actor, 'rage-attack')
               : u(e.actor).dog && e.skillIndex === 2 ? voice(e.actor, 'allen-howl')
               : u(e.actor).dog && e.name === 'まて' ? voice(e.actor, 'heal') : alt(e.actor, 'attack'),   // まて: 「よし、まてだ。いい子だぞ。」

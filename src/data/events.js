@@ -47,9 +47,9 @@ export const EVENTS = [{
   devStart: jst(2026, 12, 25),   // dev のサイトでだけ、この日から開く(確かめる用。2026-12-25 ユーザー指示。main.js が start に入れる)
   days: 7, shopDays: 3,
   desc: '巨大わんこが町にあらわれた。みんなの力を合わせて削り切れ！',
-  boss: 'boss-dog1', minions: ['dog-chihuahua', 'dog-shiba', 'dog-dachs', 'dog-pome'], maxTurns: 10,
+  boss: 'boss-dog1', minions: ['dog-chihuahua', 'dog-shiba', 'dog-dachs', 'dog-pome'], maxTurns: 7,
   // hp: Lv1 の HP、grow: Lv ごとの HP の伸び、maxPerWrite: 1回に送れるダメージ、exposedTake: 子分を2匹倒したあとのボスの受けるダメージ
-  raid: { hp: 20000, grow: 1.3, maxPerWrite: 25000, exposedTake: 1.5 },
+  raid: { hp: 8000, grow: 1.3, maxPerWrite: 11000, exposedTake: 1.5 },
   medal: { name: 'ほねメダル', per: 50, killBonus: 30 },
   boost: { 'matsumura-ssr-dog': 0.5 }, boostPerAwaken: 0.05,
   missions: [
@@ -67,6 +67,12 @@ export const EVENTS = [{
     { id: 'x-candy', kind: 'candy', amount: 1, price: 1, limit: Infinity },
   ],
   // 順位の報酬(upTo 位まで)。someday = いつかのチケット、ssrTicket = SSR確定交換チケット、drops = 深層の雫
+  bestRewards: [
+    { upTo: 1, drops: 2, stones: 300 },
+    { upTo: 3, drops: 1, stones: 200 },
+    { upTo: 10, stones: 100 },
+    { upTo: Infinity, stones: 50 },
+  ],
   rankRewards: [
     { upTo: 1, someday: 1, ssrTicket: 1, drops: 3, stones: 500 },
     { upTo: 2, someday: 1, ssrTicket: 1, drops: 2, stones: 400 },

@@ -19,7 +19,7 @@ const done = (save, ev, seq, delta, now) => {
   return putEv(save, ev, { ...st, pendingDamage: Math.max(0, st.pendingDamage - delta), sentSeq: seq, inflight: null, lastSent: now });
 };
 
-// fb: { raidAdd(evId, profile, delta, seq), raidMine(evId) -> { seq } | null }。profile: { name, pub, code }
+// fb: { raidAdd(evId, profile, delta, seq, best), raidMine(evId) -> { seq } | null }。profile: { name, pub, code }
 export async function flushRaid({ getSave, setSave, fb, ev, now = Date.now(), profile }) {
   let st = evSave(getSave(), ev);
   if (!st.pendingDamage && !st.inflight) return 'none';
@@ -30,7 +30,7 @@ export async function flushRaid({ getSave, setSave, fb, ev, now = Date.now(), pr
   const job = st.inflight ?? { seq: st.sentSeq + 1, delta };
   if (!st.inflight && !setSave(putEv(getSave(), ev, { ...st, inflight: job })).ok) return 'error';
   try {
-    await fb.raidAdd(ev.id, profile, job.delta, job.seq);
+    await fb.raidAdd(ev.id, profile, job.delta, job.seq, Math.min(st.raidBest, ev.raid.maxPerWrite));
   } catch {
     // 断られた: 前に送れていたのか、番号がずれたのかをサーバーで確かめる
     const server = await fb.raidMine(ev.id).catch(() => undefined);
@@ -38,6 +38,7 @@ export async function flushRaid({ getSave, setSave, fb, ev, now = Date.now(), pr
     const seq = server?.seq || 0;
     if (seq >= job.seq) { setSave(done(getSave(), ev, job.seq, job.delta, now)); return 'sent'; }
     st = evSave(getSave(), ev);
+    st.raidBest = Math.max(st.raidBest, server?.best || 0);
     // まだ足されていない。1回の上限を超える量(途中で上限が下がった)は何度送っても断られるので、pending に戻して分けて送る
     const inflight = job.delta > ev.raid.maxPerWrite ? null : { seq: seq + 1, delta: job.delta };
     setSave(putEv(getSave(), ev, { ...st, sentSeq: seq, inflight, lastSent: now }));

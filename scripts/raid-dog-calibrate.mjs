@@ -1,7 +1,7 @@
 // みんなで倒すレイド dog1 の目盛り(2026-12-25): 恒常キャラの編成(まつむら〈ドッグトレーナー〉なし/あり)が
 // 1回の挑戦でボスに与えるダメージと、子分を2匹倒せた割合を自動対戦で測る
-// 使い方: node scripts/raid-dog-calibrate.mjs [人数=60]
-// 目安(設計の Claude の判断): まつむらなしの中くらいで、1回あたりボス Lv1 の HP の3〜8%。maxPerWrite は1回の最大の2倍
+// 使い方: node scripts/raid-dog-calibrate.mjs [各条件の試行回数=1000]
+// 目安(設計の Claude の判断): まつむらなしの中くらいで、1回あたりボス Lv1 の HP の約5%。maxPerWrite は1回の最大の2倍
 const R = new URL('../src/', import.meta.url).href;
 const { CHARACTERS, regularIds } = await import(R + 'data/characters.js');
 const { createBattle } = await import(R + 'battle/state.js');
@@ -13,8 +13,11 @@ const { statsOf } = await import(R + 'game/growth.js');
 const { EVENTS } = await import(R + 'data/events.js');
 const { raidFoes } = await import(R + 'game/raid.js');
 
-const N = +process.argv[2] || 60;
+const N = +process.argv[2] || 1000;
 const ev = EVENTS.find(e => e.id === 'dog1');
+console.log('各条件', N, '回・最大', ev.maxTurns, 'ターン');
+console.log('| 育成 | まつむら | 平均ダメージ | Lv1 HP比 | 最大 | 無防備 | 全滅 | 平均ターン |');
+console.log('|---|---|---:|---:|---:|---:|---:|---:|');
 const rng = makeRng(2027);
 const DOG = 'matsumura-ssr-dog';
 const ids = regularIds();
@@ -28,7 +31,7 @@ function attempt(team) {
   let s = createBattle(team, foes, { lastTurn: ev.maxTurns, raid: true, exposedTake: ev.raid.exposedTake });
   while (!s.winner) s = resolveTurn(s, { ...cpuCommands(s, 'A', rng, { smart: 1 }), ...cpuCommands(s, 'B', rng, { smart: 1 }) }, rng).state;
   const boss = s.units.find(u => u.charId === ev.boss);
-  return { damage: ev.raid.hp - boss.hp, exposed: !!boss.exposed, wiped: s.units.filter(u => u.side === 'A').every(u => !u.alive), turns: s.turn - 1 };
+  return { damage: boss.lost ?? 0, exposed: !!boss.exposed, wiped: s.units.filter(u => u.side === 'A').every(u => !u.alive), turns: s.turn - 1 };
 }
 for (const [label, level, awaken] of [['弱め(Lv15・覚醒0)', 15, 0], ['中くらい(Lv30・覚醒1)', 30, 1], ['強い(Lv50・覚醒3)', 50, 3]]) {
   for (const withDog of [false, true]) {
@@ -39,6 +42,6 @@ for (const [label, level, awaken] of [['弱め(Lv15・覚醒0)', 15, 0], ['中�
     }
     const avg = Math.round(rs.reduce((a, r) => a + r.damage, 0) / N), max = Math.max(...rs.map(r => r.damage));
     const pct = k => Math.round(100 * rs.filter(k).length / N);
-    console.log(`${label} ${withDog ? 'まつむらあり' : 'まつむらなし'}: 平均 ${avg}(Lv1 の ${(100 * avg / ev.raid.hp).toFixed(1)}%)・最大 ${max}・無防備 ${pct(r => r.exposed)}%・全滅 ${pct(r => r.wiped)}%・平均ターン ${(rs.reduce((a, r) => a + r.turns, 0) / N).toFixed(1)}`);
+    console.log(`| ${label} | ${withDog ? 'あり' : 'なし'} | ${avg} | ${(100 * avg / ev.raid.hp).toFixed(1)}% | ${max} | ${pct(r => r.exposed)}% | ${pct(r => r.wiped)}% | ${(rs.reduce((a, r) => a + r.turns, 0) / N).toFixed(1)} |`);
   }
 }

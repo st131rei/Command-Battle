@@ -45,6 +45,24 @@ function act(ctx, id, cmd, opts = {}) {
   const { state, events, rng } = ctx;
   const u = getUnit(state, id);
   if (!u.alive) return;
+  if (cmd.raidMove) {
+    if (!u.charging) {
+      u.charging = true;
+      events.push({ type: 'charge', unit: id });
+      return;
+    }
+    delete u.charging;
+    const strike = CHARACTERS[u.charId].raidStrike;
+    events.push({ type: 'action', actor: id, skillIndex: 0, name: strike.name, mp: u.mp, raidStrike: true });
+    applySkill(ctx, u, strike, null);
+    if (u.alive) {
+      // このターン末にも 1 減るので、次の2ターンを残す。
+      const mod = { stat: 'def', mult: 0.7, turns: 3, exhausted: true };
+      u.mods.push(mod);
+      events.push({ type: 'exhausted', unit: id, mod });
+    }
+    return;
+  }
   if (u.ban && u.ban.skill === (cmd.basic ? '通常攻撃' : nativeSkills(u)[cmd.skill].name)) {
     // 選んでいた技が先に BAN されたら、MP を使わず通常攻撃になる(2026-12-26 ユーザー指示)。敵を狙っていればその敵、ほかはランダム
     events.push({ type: 'banned', unit: id, skill: u.ban.skill });
@@ -203,6 +221,12 @@ export function resolveTurn(input, commands, rng) {
   announceLate(ctx);
   transfer(ctx);
   const norm = normalizeCommands(state, commands, rng);
+  // 連携を数える前に予告と大技を優先する。生存は行動順が来たときに判定。
+  if (state.raid) for (const u of aliveUnits(state, 'B')) {
+    if (CHARACTERS[u.charId].raidStrike && (u.charging || state.turn % 3 === 0)) {
+      norm[u.id] = { skill: 0, raidMove: true };
+    }
+  }
   const fired = { A: [], B: [] };
   const count = { A: [], B: [] };   // その側で必殺技を選んだキャラ(連携の倍率)
   for (const [id, c] of Object.entries(norm)) {

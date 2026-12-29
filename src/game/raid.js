@@ -41,7 +41,7 @@ export function settleSharedRaid(save, ev, state, startHp, ids) {
   const next = { ...st, attempts: st.attempts + 1, damage: st.damage + damage, medals: st.medals + medals.total,
     kills: st.kills + (killed ? 1 : 0),
     withLimited: st.withLimited + ((ids || []).some(id => Object.hasOwn(ev.boost, id)) ? 1 : 0),
-    raidDamage: st.raidDamage + damage, pendingDamage: st.pendingDamage + damage };
+    raidDamage: st.raidDamage + damage, raidBest: Math.max(st.raidBest, damage), pendingDamage: st.pendingDamage + damage };
   return { save: putEv(save, ev, next), damage, killed, medals };
 }
 
@@ -49,9 +49,9 @@ export function settleSharedRaid(save, ev, state, startHp, ids) {
 export const rankOf = (myDamage, higherCount) => (myDamage > 0 ? higherCount + 1 : 0);
 
 // 順位の報酬。参加していなければ null
-export function rankReward(ev, rank) {
+export function rankReward(ev, rank, field = 'damage') {
   if (!(rank >= 1)) return null;
-  const r = ev.rankRewards.find(x => rank <= x.upTo);
+  const r = (field === 'best' ? ev.bestRewards : ev.rankRewards).find(x => rank <= x.upTo);
   return { someday: r.someday || 0, ssrTicket: r.ssrTicket || 0, drops: r.drops || 0, stones: r.stones || 0 };
 }
 
@@ -72,23 +72,25 @@ export function claimCommon(save, ev, total, lv) {
 }
 
 // ランキングの行。top はダメージの多い順。同じダメージは同じ順位
-export function rankRows(top, myUid) {
-  return top.map((p, i) => ({
-    uid: p.uid,
-    rank: i > 0 && top[i - 1].damage === p.damage ? null : i + 1,
-    name: p.name || '名前なし', damage: p.damage, me: p.uid === myUid,
-  })).map((r, i, all) => ({ ...r, rank: r.rank ?? all.slice(0, i).reverse().find(x => x.rank != null).rank }));
+export function rankRows(top, myUid, field = 'damage') {
+  let rank = 0;
+  return top.filter(p => p[field] > 0).map((p, i, rows) => {
+    if (!i || rows[i - 1][field] !== p[field]) rank = i + 1;
+    return { uid: p.uid, rank, name: p.name || '名前なし', damage: p[field], me: p.uid === myUid };
+  });
 }
 
 // 順位の報酬をプレゼントBOXに積む(順位が決まったあと1回だけ)。rank 0(参加なし)は受け取った印だけ
 // ただし rank 0 でも、まだサーバーへ送れていない自分のダメージがあれば印を付けない(参加したのに報酬なしで閉じないように)
-export function rankGift(save, ev, rank, now) {
+export function rankGift(save, ev, rank, now, field = 'damage') {
+  const best = field === 'best';
+  const claimed = best ? 'bestClaimed' : 'rankClaimed';
   const st = evSave(save, ev);
-  if (now < rankFinalAt(ev) || st.rankClaimed) return save;
-  const items = rankReward(ev, rank);
+  if (now < rankFinalAt(ev) || st[claimed]) return save;
+  const items = rankReward(ev, rank, field);
   if (!items && (st.pendingDamage > 0 || st.inflight)) return save;
-  const s = putEv(save, ev, { ...st, rankClaimed: true });
+  const s = putEv(save, ev, { ...st, [claimed]: true });
   if (!items) return s;
-  const gift = { id: `rank-${ev.id}`, title: `ランキングの報酬(${rank}位)`, items };
+  const gift = { id: `${best ? 'best' : 'rank'}-${ev.id}`, title: `${best ? '1回の最高' : 'ランキング'}の報酬(${rank}位)`, items };
   return { ...s, boxGifts: [...(s.boxGifts ?? []).filter(g => g.id !== gift.id), gift] };
 }

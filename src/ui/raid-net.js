@@ -65,12 +65,13 @@ export async function fetchRaid(ev) {
   try { return { total: await T(fb.raidTotal(ev.id)) }; } catch { return null; }
 }
 
-// ランキング: 上位 n 人と、自分の累計・順位(自分より多い人の数 + 1)
-export async function fetchRanking(ev, n = 10) {
+// ランキング: 上位 n 人と、自分の記録・順位(自分より多い人の数 + 1)
+export async function fetchRanking(ev, n = 10, field = 'damage') {
   try {
-    const [top, uid, mine] = await Promise.all([fb.raidTop(ev.id, n), fb.currentUid(), fb.raidMine(ev.id)]);
-    const higher = mine?.damage > 0 ? await fb.raidHigher(ev.id, mine.damage) : 0;
-    return { top, uid, mine: mine?.damage || 0, higher };
+    const [top, uid, mine] = await Promise.all([fb.raidTop(ev.id, n, field), fb.currentUid(), fb.raidMine(ev.id)]);
+    const score = mine?.[field] || 0;
+    const higher = score > 0 ? await fb.raidHigher(ev.id, score, field) : 0;
+    return { top, uid, mine: score, higher };
   } catch { return null; }
 }
 
@@ -124,15 +125,23 @@ export async function showRaidProfile(p, { goFriends }) {
 // 順位の報酬: 順位が決まったあと、まだ受け取っていなければ自分の順位を読んで BOX に積む(起動時に呼ぶ)
 export async function claimRankGifts({ getSave, setSave, canEdit, onGift }, now = Date.now()) {
   for (const ev of EVENTS) {
-    if (ev.kind !== 'raid' || !Number.isFinite(ev.start) || now < rankFinalAt(ev) || evSave(getSave(), ev).rankClaimed) continue;
+    if (ev.kind !== 'raid' || !Number.isFinite(ev.start) || now < rankFinalAt(ev)) continue;
+    const st = evSave(getSave(), ev);
+    const fields = [];
+    if (!st.rankClaimed) fields.push('damage');
+    if (ev.bestRewards && !st.bestClaimed) fields.push('best');
+    if (!fields.length) continue;
     try {
       // 順位が決まったかはサーバーの印で見る(端末の時計を進めても途中の順位で受け取れないように。2026-12-25 レビュー)
       if (!await fb.raidFinal(ev.id)) continue;
       const mine = await fb.raidMine(ev.id);
-      const rank = rankFrom(mine?.damage || 0, mine?.damage > 0 ? await fb.raidHigher(ev.id, mine.damage) : 0);
-      if (!canEdit()) return;
-      const next = rankGift(getSave(), ev, rank, now);
-      if (next !== getSave() && setSave(next).ok && rank) onGift?.();
+      for (const field of fields) {
+        const score = mine?.[field] || 0;
+        const rank = rankFrom(score, score > 0 ? await fb.raidHigher(ev.id, score, field) : 0);
+        if (!canEdit()) return;
+        const next = rankGift(getSave(), ev, rank, now, field);
+        if (next !== getSave() && setSave(next).ok && rank) onGift?.();
+      }
     } catch { /* 読めなければ次の起動で */ }
   }
 }

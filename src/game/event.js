@@ -47,9 +47,9 @@ function normalizeOne(raw) {
     bought,
     firstKills: Array.isArray(r.firstKills) ? [...new Set(r.firstKills.filter(x => Number.isInteger(x) && x >= 1))] : [],
     // みんなで倒すレイド(2026-12-25): 自分の累計・まだ送れていない分・受け取ったみんなの報酬の Lv・順位の報酬を受け取ったか・最後に送った時刻
-    raidDamage: nat(r.raidDamage), pendingDamage: nat(r.pendingDamage),
+    raidDamage: nat(r.raidDamage), raidBest: nat(r.raidBest), pendingDamage: nat(r.pendingDamage),
     commonClaimed: Array.isArray(r.commonClaimed) ? [...new Set(r.commonClaimed.filter(x => Number.isInteger(x) && x >= 1))] : [],
-    rankClaimed: r.rankClaimed === true, lastSent: nat(r.lastSent),
+    rankClaimed: r.rankClaimed === true, bestClaimed: r.bestClaimed === true, lastSent: nat(r.lastSent),
     // 送った回数(サーバーの seq と同じ)と、送っている途中の分(二重に足さないため)
     sentSeq: nat(r.sentSeq),
     inflight: isObj(r.inflight) && Number.isInteger(r.inflight.seq) && r.inflight.seq >= 1 && Number.isInteger(r.inflight.delta) && r.inflight.delta >= 1

@@ -157,12 +157,25 @@ function drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canCh
 
   function rankingModal() {
     const body = el('div', 'ev-rankbox'), list = el('div', 'ev-rank'), mineLine = el('div', 'ev-rmine');
-    list.textContent = '読み込み中…';
-    body.append(list, mineLine);
+    const total = el('button', 'n-btn', '累計'), best = el('button', 'n-btn', '1回の最高');
+    const tabs = el('div');
+    tabs.append(total, best);
+    body.append(tabs, list, mineLine);
     openModal({ title: 'ダメージランキング', body, actions: [{ label: '閉じる' }] });
-    fetchRanking(ev, 10).then(r => {
+    let request = 0;
+    total.onclick = () => show('damage');
+    best.onclick = () => show('best');
+    show('damage');
+    async function show(field) {
+      const current = ++request;
+      total.disabled = field === 'damage';
+      best.disabled = field === 'best';
+      list.textContent = '読み込み中…';
+      mineLine.textContent = '';
+      const r = await fetchRanking(ev, 10, field);
+      if (current !== request) return;
       if (!r) { list.textContent = '読み込めませんでした'; return; }
-      const rows = rankRows(r.top, r.uid);
+      const rows = rankRows(r.top, r.uid, field);
       list.replaceChildren(...rows.map(x => {
         const d = el('div', 'ev-rrow' + (x.me ? ' is-me' : '') + (x.rank <= 3 ? ` top${x.rank}` : ''));
         d.append(el('b', 'ev-rno', `${x.rank}位`), el('span', 'ev-rname', x.name), el('span', 'ev-rdmg', x.damage.toLocaleString('ja-JP')));
@@ -171,8 +184,8 @@ function drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canCh
       }));
       if (!rows.length) list.append(el('p', 'note', 'まだだれも挑戦していません'));
       const myRank = rankOf(r.mine, r.higher);
-      mineLine.textContent = myRank ? `あなた ${myRank}位・${r.mine.toLocaleString('ja-JP')}` : 'あなたはまだ挑戦していません';
-    });
+      mineLine.textContent = myRank ? `あなた ${myRank}位・${r.mine.toLocaleString('ja-JP')}` : 'あなたの記録はありません';
+    }
   }
 }
 

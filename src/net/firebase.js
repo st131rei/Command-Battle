@@ -192,12 +192,12 @@ export async function addResult(pair, { winner }) {
 }
 
 // ---- みんなで倒すレイド(2026-12-25) ----
-// raids/{evId}/players/{uid} = { name, damage, at, pub, code }。damage は自分の累計(ルールで増えるだけ)
+// raids/{evId}/players/{uid} = { name, damage, best, seq, at, pub, code }。damage は自分の累計(ルールで増えるだけ)
 const raidPlayers = (F, db, evId) => F.collection(db, 'raids', evId, 'players');
 // seq: 送った回数(1, 2, 3…)。ルールで1つずつしか進められないので、同じ分を二重に足せない
-export async function raidAdd(evId, { name, pub, code }, delta, seq) {
+export async function raidAdd(evId, { name, pub, code }, delta, seq, best) {
   const { F, db, uid } = await me();
-  const data = { name, damage: F.increment(delta), seq, at: F.serverTimestamp() };
+  const data = { name, damage: F.increment(delta), best, seq, at: F.serverTimestamp() };
   if (pub) data.pub = pub;
   if (code) data.code = code;
   await F.setDoc(F.doc(raidPlayers(F, db, evId), uid), data, { merge: true });
@@ -207,14 +207,14 @@ export async function raidTotal(evId) {
   const s = await F.getAggregateFromServer(raidPlayers(F, db, evId), { t: F.sum('damage') });
   return Number(s.data().t) || 0;
 }
-export async function raidTop(evId, n) {
+export async function raidTop(evId, n, field = 'damage') {
   const { F, db } = await load();
-  const s = await F.getDocs(F.query(raidPlayers(F, db, evId), F.orderBy('damage', 'desc'), F.limit(n)));
-  return s.docs.map(d => ({ uid: d.id, name: d.data().name, damage: d.data().damage, pub: d.data().pub || {}, code: d.data().code || '' }));
+  const s = await F.getDocs(F.query(raidPlayers(F, db, evId), F.where(field, '>', 0), F.orderBy(field, 'desc'), F.limit(n)));
+  return s.docs.map(d => ({ uid: d.id, name: d.data().name, damage: d.data().damage, best: d.data().best, pub: d.data().pub || {}, code: d.data().code || '' }));
 }
-export async function raidHigher(evId, damage) {
+export async function raidHigher(evId, damage, field = 'damage') {
   const { F, db } = await load();
-  const s = await F.getCountFromServer(F.query(raidPlayers(F, db, evId), F.where('damage', '>', damage)));
+  const s = await F.getCountFromServer(F.query(raidPlayers(F, db, evId), F.where(field, '>', damage)));
   return s.data().count;
 }
 // サーバーから読む(圏外で手元の書きかけを読むと、まだ届いていない分を「送れた」と思ってしまうので)

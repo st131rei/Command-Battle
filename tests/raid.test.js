@@ -104,3 +104,37 @@ test('rankGift: サーバーで 0 位でも、送れていない自分のダメ�
   // 順位が付いていれば、残っていても受け取れる
   assert.equal(evSave(rankGift(p, EV, 5, at), EV).rankClaimed, true);
 });
+
+import { readFileSync } from 'node:fs';
+
+test('best: 壊れた値を整え、0・記録なしを除き同点は同順位', () => {
+  for (const raw of [-1, NaN, '500', undefined]) {
+    const st = normalizeEvents({ dog1: { raidBest: raw, bestClaimed: 'yes' } }).dog1;
+    assert.deepEqual([st.raidBest, st.bestClaimed], [0, false]);
+  }
+  assert.equal(normalizeEvents({ dog1: { raidBest: 42.9 } }).dog1.raidBest, 42);
+  const top = [900, 900, 500, 0, undefined].map((best, uid) => ({ best, uid, damage: uid + 1 }));
+  assert.deepEqual(rankRows(top, 2, 'best').map(r => [r.rank, r.damage, r.me]), [[1, 900, false], [1, 900, false], [3, 500, true]]);
+});
+
+test('最高の報酬は累計と別に確定後1回。未参加は印だけ', () => {
+  for (const [rank, drops, stones] of [[1,2,300], [2,1,200], [3,1,200], [4,0,100], [10,0,100], [11,0,50]]) {
+    assert.deepEqual(rankReward(EV, rank, 'best'), { drops, stones, someday: 0, ssrTicket: 0 });
+  }
+  const at = rankFinalAt(EV), s = withDamage(200);
+  assert.equal(rankGift(s, EV, 2, at - 1, 'best'), s);
+  const both = rankGift(rankGift(s, EV, 5, at), EV, 2, at, 'best');
+  assert.deepEqual(both.boxGifts.map(g => g.id), ['rank-dog1', 'best-dog1']);
+  assert.equal(both.boxGifts[1].title, '1回の最高の報酬(2位)');
+  assert.equal(rankGift(both, EV, 2, at, 'best'), both);
+  const zero = rankGift(s, EV, 0, at, 'best');
+  assert.ok(evSave(zero, EV).bestClaimed && !evSave(zero, EV).rankClaimed);
+  assert.equal(zero.boxGifts?.length || 0, 0);
+});
+
+test('Firestore の累計の作成・増分と best の上限は maxPerWrite', () => {
+  const rules = readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8');
+  const caps = [...rules.matchAll(/\.(?:damage|best) <= (\d+)/g)].map(m => Number(m[1]));
+  assert.deepEqual(caps, Array(3).fill(EV.raid.maxPerWrite));
+  assert.match(rules, /request\.resource\.data\.best >= resource\.data\.best/);
+});

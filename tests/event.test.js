@@ -231,7 +231,7 @@ test('dog1: 7日+3日、未開催、ボスと子分4種、報酬の表が設計�
   assert.ok(ev);
   assert.equal(ev.kind, 'raid');
   assert.equal(ev.start, null);
-  assert.deepEqual([ev.days, ev.shopDays, ev.maxTurns], [7, 3, 10]);
+  assert.deepEqual([ev.days, ev.shopDays, ev.maxTurns], [7, 3, 7]);
   assert.equal(eventState(Date.now())?.ev.id === 'dog1', false);
   assert.ok(CHARACTERS[ev.boss]?.hidden && CHARACTERS[ev.boss].boss);
   assert.deepEqual(ev.minions, ['dog-chihuahua', 'dog-shiba', 'dog-dachs', 'dog-pome']);

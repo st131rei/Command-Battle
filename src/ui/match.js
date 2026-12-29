@@ -214,7 +214,7 @@ export function createMatch(ctx) {
       const { damage, killed, medals, save } = settleSharedRaid(getSave(), ev, st, left, ids);
       if (damage && !setSave(save).ok) return '';
       ctx.onRaidDamage?.(ev);   // サーバーへ送る(Task 6)
-      return [`ボスに与えたダメージ ${damage.toLocaleString('ja-JP')}`, `${ev.medal.name} +${medals.total}${medals.bonusPct ? `(特効 +${medals.bonusPct}%)` : ''}`,
+      return [`ボスに与えたダメージ ${damage.toLocaleString('ja-JP')}`, `${ev.medal.name} +${medals.total}${medals.bonusPct ? `・特効 +${medals.bonusPct}%` : ''}`,
         ...(killed ? ['撃破！'] : [])].join('・');
     };
     runCpuBattle({

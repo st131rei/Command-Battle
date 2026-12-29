@@ -340,12 +340,12 @@ CHARACTERS['boss-w1'] = {
 // レイドボス dog1(2026-12-25)。ボスは Lv で HP だけ伸びる(data/events.js の raid.grow)。子分は挑戦ごとに2匹
 const dogChar = (id, name, base, trait, skills, more = {}) => ({ id, friend: id, name, rank: 'SR', hidden: true, enemy: true, base, gaugeMax: 150, trait, trait2: null, role: 'attack', skills, ...more });
 CHARACTERS['boss-dog1'] = {
-  ...dogChar('boss-dog1', 'ドン・バーナード', { hp: 20000, mp: 40, atk: 240, def: 100, spd: 50, foc: 40 }, 'tough', [
+  ...dogChar('boss-dog1', 'ドン・バーナード', { hp: 8000, mp: 40, atk: 440, def: 100, spd: 50, foc: 40 }, 'tough', [
     atk('のしかかり', 110),
-    atk('大あくび', 60, 'enemyAll', 15),
-    buff('ふんばり', 'self', 'def', 1.3, 15),
+    atk('ぶちかまし', 150, 'enemy', 15),
+    atk('ごろごろ転がり', 90, 'enemyAll', 15),
     atk('大地をゆるがす咆哮', 130, 'enemyAll', 0, [debuff('すくみ', 'enemyAll', 'spd', 0.8, 0.7)]),
-  ], { rank: 'SSR', boss: true, variant: '巨大わんこ', role: 'defense', gaugeMax: 200 }),
+  ], { rank: 'SSR', boss: true, raidStrike: atk('ギガのしかかり', 220, 'enemyAll'), variant: '巨大わんこ', role: 'defense', gaugeMax: 200 }),
 };
 CHARACTERS['dog-chihuahua'] = dogChar('dog-chihuahua', 'チワワ', { hp: 900, mp: 30, atk: 130, def: 50, spd: 140, foc: 60 }, 'counterChance', [
   atk('キャンキャン', 90), debuff('ふるえる目', 'enemy', 'atk', 0.8, 0.7, 10), atk('すばやいかみつき', 70, 'enemyAll', 15), atk('猛ダッシュ', 180),
@@ -357,7 +357,7 @@ CHARACTERS['dog-dachs'] = dogChar('dog-dachs', 'ダックスフンド', { hp: 11
   atk('ころがる', 90), { ...guard('胴長ガード'), wide: true }, buff('ほえる', 'allyAll', 'atk', 1.2, 15), atk('ロングタックル', 180),
 ]);
 CHARACTERS['dog-pome'] = dogChar('dog-pome', 'ポメラニアン', { hp: 1000, mp: 40, atk: 100, def: 70, spd: 100, foc: 50 }, 'regen', [
-  atk('もふパンチ', 80), heal('もふもふ', 'allyAll', 0.15, 15), buff('ふわふわ', 'allyAll', 'def', 1.2, 15), atk('ポメ旋風', 160, 'enemyAll'),
+  atk('もふパンチ', 80), buff('応援わんわん', 'allyAll', 'atk', 1.2, 15), buff('ふわふわ', 'allyAll', 'def', 1.2, 15), atk('ポメ旋風', 160, 'enemyAll'),
 ]);
 
 // 遊べるキャラ(仮キャラを除く)。ガチャ・練習の相手はここから
