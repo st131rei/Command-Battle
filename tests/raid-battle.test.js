@@ -229,16 +229,21 @@ function depth(opts) {
 test('Lv5の倍率と反応。子分、通常戦、強敵には付かない', () => {
   const opts = raidOptions(EV, 5, EV.start);
   const { a, boss, ctx, minion } = depth(opts);
-  assert.equal(boss.stats.atk, 384);
-  assert.equal(boss.raidTake, 1.4);
+  const base = depth({});
+  assert.deepEqual(opts.raidStats, { atk: 1.16, def: 1.12, spd: 1.08, foc: 1.08 });
+  for (const [key, rate] of Object.entries(opts.raidStats)) {
+    assert.equal(boss.stats[key], base.boss.stats[key] * rate);
+  }
+  assert.deepEqual(minion.stats, base.minion.stats);
+  assert.ok(Math.abs(boss.raidTake - 1.64) < 1e-12);
   assert.equal(minion.raidTake, undefined);
   for (const other of [{ ...opts, raid: false }, { raid: true }]) {
     const b = depth(other).boss;
-    assert.equal(b.stats.atk, 320);
+    assert.deepEqual(b.stats, base.boss.stats);
     assert.equal(b.weakness, undefined);
     assert.equal(b.raidTake, undefined);
   }
-  for (const [n, type] of [[420,'flinch'], [980,'stun'], [1680,'anger'], [2520,'stun']]) {
+  for (const [n, type] of [[492,'flinch'], [1148,'stun'], [1968,'anger'], [2952,'stun']]) {
     ctx.events.length = 0;
     applyDamage(ctx, a, boss, n - 1 - (boss.lost || 0));
     assert.ok(!ctx.events.some(e => e.type === type));
@@ -265,7 +270,7 @@ test('5種類の弱点は該当するダメージだけ1.5倍。Lvと無防備�
     assert.ok(base > 0 && Math.abs(damage(kind, kind) - base * 1.5) <= 1, kind);
     assert.equal(damage(kind, kind === '会心' ? '必殺技' : '会心'), base);
   }
-  assert.equal(damage('継続ダメージ', '継続ダメージ', 5, true), 158); // タフネスで半減して157.5
+  assert.equal(damage('継続ダメージ', '継続ダメージ', 5, true), 185); // タフネスで半減して184.5
 });
 
 test('とどめは特効のあとにメダル300と星片50を加算', () => {

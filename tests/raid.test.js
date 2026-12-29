@@ -144,5 +144,5 @@ test('とどめの記録は本人が開催中に作成するだけ', () => {
   for (const clause of ['allow read: if signedIn();', 'allow create: if signedIn() && me() == request.resource.data.uid && raidOpen(ev)',
     "keys().hasOnly(['uid', 'name', 'at'])", 'str(request.resource.data.name, 12)', 'request.resource.data.at == request.time',
     'allow update, delete: if false;']) assert.ok(rules.includes(clause), clause);
-  assert.equal(EV.raid.maxPerWrite, 41000);
+  assert.equal(EV.raid.maxPerWrite, 44000);
 });

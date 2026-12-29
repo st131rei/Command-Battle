@@ -33,7 +33,7 @@ export function createBattle(teamA, teamB, opts = {}) {
   if (opts.raid && opts.raidTake) {
     const boss = units.find(u => u.side === 'B' && CHARACTERS[u.charId].raidStrike);
     if (boss) {
-      boss.stats.atk *= opts.raidAtk ?? 1;
+      for (const [key, rate] of Object.entries(opts.raidStats ?? {})) boss.stats[key] *= rate;
       boss.raidTake = opts.raidTake;
       boss.weakness = opts.weakness;
     }

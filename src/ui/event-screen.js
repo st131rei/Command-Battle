@@ -143,8 +143,8 @@ function drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canCh
     name.textContent = `${boss.variant} ${boss.name}  Lv${lv}`;
     fill.style.width = `${Math.max(1, (100 * left) / full)}%`;
     num.textContent = `みんなで削った残りHP ${left.toLocaleString('ja-JP')} / ${full.toLocaleString('ja-JP')}`;
-    const { raidAtk, raidTake } = raidOptions(ev, lv, now());
-    rates.textContent = `攻撃 ×${raidAtk.toFixed(2)}・受けるダメージ ×${raidTake.toFixed(2)}`;
+    const { raidStats, raidTake } = raidOptions(ev, lv, now());
+    rates.textContent = `攻撃 ×${raidStats.atk.toFixed(2)}・防御 ×${raidStats.def.toFixed(2)}・素早さ ×${raidStats.spd.toFixed(2)}・集中 ×${raidStats.foc.toFixed(2)}・受けるダメージ ×${raidTake.toFixed(2)}`;
     const n = commonStatus(getSave(), ev, total).filter(c => c.done && !c.claimed).length;
     if (n) cm.append(el('span', 'n-badge', String(n)));
   });

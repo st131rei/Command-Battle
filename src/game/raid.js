@@ -7,11 +7,12 @@ import { evSave, putEv, medalsFor } from './event.js';
 
 // 日本時間の挑戦開始日に固定する
 export function raidOptions(ev, lv, now) {
-  const { weaknesses, atkStep, takeStep, exposedTake } = ev.raid;
+  const { weaknesses, statStep, takeStep, exposedTake } = ev.raid;
   const day = ms => Math.floor((ms + 9 * 3600000) / DAY);
   const elapsed = day(now) - day(ev.start ?? ev.devStart);
   return { raid: true, lastTurn: ev.maxTurns, exposedTake,
-    raidAtk: 1 + atkStep * (lv - 1), raidTake: 1 + takeStep * (lv - 1),
+    raidStats: Object.fromEntries(Object.entries(statStep).map(([key, step]) => [key, 1 + step * (lv - 1)])),
+    raidTake: 1 + takeStep * (lv - 1),
     weakness: weaknesses[((elapsed % weaknesses.length) + weaknesses.length) % weaknesses.length] };
 }
 

@@ -1,7 +1,7 @@
 // みんなで倒すレイド dog1 の目盛り(2026-12-25): 恒常キャラの編成(まつむら〈ドッグトレーナー〉なし/あり)が
 // 1回の挑戦でボスに与えるダメージと、子分を2匹倒せた割合を自動対戦で測る
 // 使い方: node scripts/raid-dog-calibrate.mjs [各条件の試行回数=1000]
-// 目安(設計の Claude の判断): まつむらなしの中くらいで、1回あたりボス Lv1 の HP の約5%。maxPerWrite は1回の最大の2倍
+// TOP 編成の探索と Lv10 撃破までの測定は raid-dog-top.mjs を使う
 const R = new URL('../src/', import.meta.url).href;
 const { CHARACTERS, regularIds } = await import(R + 'data/characters.js');
 const { createBattle } = await import(R + 'battle/state.js');
