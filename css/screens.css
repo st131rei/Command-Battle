@@ -1468,9 +1468,12 @@
 .ev-rmine { margin-top: 6px; padding: 6px 10px; text-align: center; font-weight: 800; border-top: 1px solid var(--c-line); }
 @media (orientation: landscape) and (max-height: 340px), (orientation: portrait) and (max-width: 340px) { .ev-title { font-size: var(--fs-h); } .ev-desc { display: none; } .ev-btns .ev-go { min-height: var(--btn-h-primary); } }
 #event .ev-panel { width:min(52%,440px); padding:var(--gap-l); gap:var(--gap); height:96%; }
-#event .ev-btns { flex-wrap:nowrap; }
-#event .ev-btns .n-btn { white-space:normal; flex:1 1 auto; font-size:var(--fs-body); padding:4px; }
-#event .ev-btns .ev-go { order:1; }
+#event .ev-btns { display:grid; grid-template-columns:repeat(2,1fr); }
+#event .ev-btns:has(.n-btn:nth-child(4)) { grid-template-columns:1.12fr 1.18fr 1fr .72fr; }
+#event .ev-btns .n-btn { font-size:min(var(--fs-body),1.65cqw); padding:2px; }
+#event .ev-btns .ev-go { order:1; grid-column:1/-1; font-size:var(--fs-btn); }
+#event .ev-btns .n-badge { top:0; right:0; }
+#battle .chips .chip { white-space:nowrap; }
 #event .ev-desc { display:block; }
 
 /* ===== shop ===== */
@@ -1610,6 +1613,6 @@
 .ev-guide ul { margin:4px 0 12px; padding-left:1.4em; list-style:disc; }
 .ev-rates { display:block; font-size:1.22cqw; white-space:nowrap; }
 .ev-rates:empty { display:none; }
-#app #event .ev-details:has(.ev-weakness) { grid-auto-rows:max-content; min-height:0; overflow-y:auto; }
+#app #event .ev-details { grid-auto-rows:max-content; min-height:0; overflow-y:auto; }
 #event .ev-details:has(.ev-weakness) .ev-desc { display:none; }
 #event .ev-details:has(.ev-weakness) + .ev-btns { flex:none; }

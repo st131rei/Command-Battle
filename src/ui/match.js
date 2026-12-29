@@ -1,6 +1,7 @@
 import { createBattle } from '../battle/state.js';
 import { CHARACTERS } from '../data/characters.js';
 import { createSession, submit, tick, remainingMs, restartTimer } from '../battle/session.js';
+import { showRaidGuide } from './event-screen.js';
 import { mountBattle } from './battle-screen.js';
 import { parseInvite } from '../net/protocol.js';
 import { buildTowerTeam, finishTowerMatch, towerProblem } from '../game/tower.js';
@@ -134,10 +135,11 @@ export function createMatch(ctx) {
     if (nav.current().id === 'battle') nav.replace('battle', { cpu });
     else nav.go('battle', { cpu });
   }
-  function openCpuBattle({ state, smart, onEnd, onSurrender, leaveLabel = 'もどる', retry = null, retryLabel, surrenderText }) {
+  function openCpuBattle({ raidEvent, state, smart, onEnd, onSurrender, leaveLabel = 'もどる', retry = null, retryLabel, surrenderText }) {
     // 相手(CPU)は必殺技が撃てれば撃ち、それ以外は使える技からランダム
     const cpu = s => submit(s, 'B', cpuCommands(s.state, 'B', Math.random, { smart }), Date.now()).session;
     let session = cpu(createSession(state, Date.now()));
+    let guideSince = null;
     let playing = false, note = '';
     audio.playBgm('bgm-battle');
 
@@ -148,13 +150,21 @@ export function createMatch(ctx) {
       if (r.result.state.winner) note = onEnd(r.result.state) || '';
       screen.showTurn(r.result, () => {
         playing = false;
-        session = restartTimer(session, Date.now());
+        session = restartTimer(session, guideSince ?? Date.now());
         if (!session.state.winner) session = cpu(session);
       });
     };
 
     const screen = mountBattle($('battle'), {
-      state, mySide: 'A', audio, settings: ctx.settings,
+      state, mySide: 'A', audio,
+      onGuide: raidEvent && (() => {
+        guideSince = Date.now();
+        showRaidGuide(raidEvent, () => {
+          session = { ...session, deadline: session.deadline + (Date.now() - guideSince) };
+          guideSince = null;
+        });
+      }),
+      settings: ctx.settings,
       onSettings: updateSettings,
       onSubmit: cmds => handle(submit(session, 'A', cmds, Date.now())),
       resultNote: () => note,
@@ -171,7 +181,7 @@ export function createMatch(ctx) {
       ...(surrenderText ? { surrenderText } : {}),
     });
     const loop = setInterval(() => {
-      if (playing) return;
+      if (playing || guideSince !== null) return;
       handle(tick(session, Date.now(), { A: screen.currentCommands() }));
       screen.setRemaining(remainingMs(session, Date.now()));
     }, 250);
@@ -222,7 +232,7 @@ export function createMatch(ctx) {
         ...(killed ? [`とどめボーナス メダル +${ev.medal.killBonus}・星片 +${ev.medal.killStones}`] : [])].join('・');
     };
     runCpuBattle({
-      state, smart: 1, leaveLabel: 'イベントにもどる', retry: () => challengeRaid({ getSave, startRaid, nav, button: $('battle').querySelector('.result-btns .primary') }, ev), retryLabel: 'もう一度挑む',
+      raidEvent: ev, state, smart: 1, leaveLabel: 'イベントにもどる', retry: () => challengeRaid({ getSave, startRaid, nav, button: $('battle').querySelector('.result-btns .primary') }, ev), retryLabel: 'もう一度挑む',
       surrenderText: '挑戦をやめますか？ ここまでのボスへのダメージは数えます',
       onEnd: settle, onSurrender: settle,
     });

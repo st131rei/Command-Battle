@@ -109,6 +109,16 @@ function missionsModal({ getSave, setSave, audio, ev, redraw }) {
   }
 }
 
+export function showRaidGuide(ev, onClose = null) {
+  const body = el('div', 'ev-guide');
+  for (const { h, p } of eventBlocks(ev)) {
+    const list = el('ul');
+    list.append(...p.map(line => el('li', null, line)));
+    body.append(el('b', null, h), list);
+  }
+  openModal({ title: '遊び方', body, onClose, actions: [{ label: '閉じる', onClick: onClose }] });
+}
+
 // みんなで倒すレイド(2026-12-25): 全員で削る残り HP・みんなの報酬・ランキング
 // onChallenge(ev, total): 挑む。onHold(row): ランキングの行の長押し(プロフィール)
 function drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canChallenge, onHold }, e) {
@@ -130,21 +140,12 @@ function drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canCh
   const rates = el('small', 'ev-rates');
   name.after(rates);
   const help = el('button', 'n-btn', '遊び方');
-  help.onclick = showGuide;
-  function showGuide() {
-    const body = el('div', 'ev-guide');
-    for (const { h, p } of eventBlocks(ev)) {
-      const list = el('ul');
-      list.append(...p.map(line => el('li', null, line)));
-      body.append(el('b', null, h), list);
-    }
-    openModal({ title: '遊び方', body, actions: [{ label: '閉じる' }] });
-  }
+  help.onclick = () => showRaidGuide(ev);
   const head = el('div', 'ev-weakness');
   head.append(el('b', null, `今日の弱点: ${raidOptions(ev, 1, now()).weakness} ×${BALANCE.raid.weakness}`), help);
   details.prepend(head);
   if (!st.guideSeen) {
-    showGuide();
+    showRaidGuide(ev);
     setSave(putEv(save, ev, { ...st, guideSeen: true }));
   }
 

@@ -22,7 +22,7 @@ const restart = (node, cls) => { node.classList.remove(cls); void node.offsetWid
 
 // バトル画面。shown は表示の基準、picker は自分の選択。
 // 再生中(play)は、canSkip(練習)ならタップで今のキャラの行動を飛ばす。オンライン対戦は飛ばさない
-export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = null, settings = { speed: 1, muted: false }, onSettings = () => {}, canSkip = true, canSpeed = true, resultNote = () => '', onSurrender = null, surrenderText = '降参しますか？ 負けになります', leaveLabel = 'もどる', onRetry = null, retryLabel = 'もう一度戦う' }) {
+export function mountBattle(root, { state, mySide, onGuide, onSubmit, onLeave, audio = null, settings = { speed: 1, muted: false }, onSettings = () => {}, canSkip = true, canSpeed = true, resultNote = () => '', onSurrender = null, surrenderText = '降参しますか？ 負けになります', leaveLabel = 'もどる', onRetry = null, retryLabel = 'もう一度戦う' }) {
   let shown = state;
   let picker = createPicker(state, mySide);
   let phase = 'pick';               // pick | wait | play | over
@@ -42,6 +42,11 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
   const giveUpBtn = el('button', 'chip give-up', '降参');
   const chips = el('div', 'chips');
   chips.append(...(canSpeed ? [speedBtn] : []), logBtn, muteBtn);
+  if (onGuide) {
+    const guide = el('button', 'chip', '遊び方');
+    guide.onclick = onGuide;
+    chips.append(guide);
+  }
   if (onSurrender) chips.append(giveUpBtn);
   top.append(turnEl, timerEl, chips);
 
@@ -119,8 +124,9 @@ export function mountBattle(root, { state, mySide, onSubmit, onLeave, audio = nu
       }
       const w = (v, max) => `${Math.max(0, Math.min(100, (100 * v) / max))}%`;
       const hpNum = c.querySelector('.hp-num');
-      hpNum.textContent = `HP ${u.hp}/${u.stats.hp}`;
-      if (u.stats.hp >= 100000) hpNum.style.fontSize = `${14 / hpNum.textContent.length}cqw`;
+      // 6桁の HP(レイドのボス)は万の単位で短く。正確な値はキャラクター状況で(2026-12-30)
+      const man = v => `${(Math.floor(v / 1000) / 10).toFixed(1)}万`;
+      hpNum.textContent = u.stats.hp >= 100000 ? `HP ${man(u.hp)}/${man(u.stats.hp)}` : `HP ${u.hp}/${u.stats.hp}`;
       c.querySelector('.hp > i:not(.trail)').style.transform = `scaleX(${u.hp / u.stats.hp})`;
       c.querySelector('.mp-num').textContent = `MP ${u.mp}/${u.stats.mp}`;
       c.querySelector('.mp > i').style.width = w(u.mp, u.stats.mp);
