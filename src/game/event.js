@@ -121,13 +121,14 @@ export const countGachaPulls = (save, ev, n) => { const st = evSave(save, ev); r
 
 // ---- ミッション ----
 const progressOf = (st, kind) => ({ attempts: st.attempts, beaten: st.boss.lv - 1, damage: st.damage, withLimited: st.withLimited, gachaPulls: st.gachaPulls }[kind] ?? 0);
-const MISSION_TEXT = { attempts: n => `強敵に ${n}回 挑む`, beaten: n => `強敵 Lv${n} を倒す`, damage: n => `累計 ${n.toLocaleString('ja-JP')} ダメージ`,
+// レイドは相手を「ボス」と呼ぶ(2026-12-30)
+const MISSION_TEXT = { attempts: (n, foe) => `${foe}に ${n}回 挑む`, beaten: (n, foe) => `${foe} Lv${n} を倒す`, damage: n => `累計 ${n.toLocaleString('ja-JP')} ダメージ`,
   withLimited: n => `限定キャラを編成して ${n}回 挑む`, gachaPulls: n => `限定ガチャを ${n}回 引く` };
 export function missionStatus(save, ev) {
   const st = evSave(save, ev);
   return ev.missions.map(m => {
     const p = progressOf(st, m.kind);
-    return { ...m, text: MISSION_TEXT[m.kind](m.goal), progress: Math.min(p, m.goal), done: p >= m.goal, claimed: st.claimed.includes(m.id) };
+    return { ...m, text: MISSION_TEXT[m.kind](m.goal, ev.kind === 'raid' ? 'ボス' : '強敵'), progress: Math.min(p, m.goal), done: p >= m.goal, claimed: st.claimed.includes(m.id) };
   });
 }
 function giveReward(save, ev, reward) {

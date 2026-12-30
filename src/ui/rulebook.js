@@ -45,7 +45,8 @@ export function eventBlocks(EV) {
       `ボスへの累計ダメージと1回の最高ダメージで順位を競おう。とどめも狙おう！`] },
     { h: 'ボスの仕掛け', p: [
       `子分${r.minions}匹を倒すとボスは無防備。戦闘終了まで受けるダメージ×${EV.raid.exposedTake}。`,
-      `弱点を突くとダメージ×${r.weakness}。倒すたびにLvが上がり、ボスが強くなって弱点も変わる。`] },
+      `弱点を突くとダメージ×${r.weakness}。倒すたびにLvが上がり、ボスが強くなって弱点も変わる。`,
+      `弱点の順番: ${EV.raid.weaknesses.join(' → ')}(くり返し)。`] },
     { h: '報酬', p: [`ボスに与えたダメージ ${EV.medal.per} ごとにメダル 1。とどめでメダル +${EV.medal.killBonus}・星片 +${EV.medal.killStones}。`,
       `メダル特効: ${boostText(EV)}。ミッションやランキングでも報酬を獲得。ボスにダメージを与えると、討伐ごとに「みんなの報酬」がもらえる。`] },
     shop,

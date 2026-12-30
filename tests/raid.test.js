@@ -146,3 +146,10 @@ test('とどめの記録は本人が開催中に作成するだけ', () => {
     'allow update, delete: if false;']) assert.ok(rules.includes(clause), clause);
   assert.equal(EV.raid.maxPerWrite, 52000);
 });
+
+test('ミッションの文: レイドは「ボス」と呼ぶ', async () => {
+  const { missionStatus } = await import('../src/game/event.js');
+  const texts = missionStatus(newSave(), EV).map(m => m.text);
+  assert.ok(texts.includes('ボスに 1回 挑む'));
+  assert.ok(!texts.some(t => t.includes('強敵')));
+});

@@ -135,7 +135,7 @@ export function createMatch(ctx) {
     if (nav.current().id === 'battle') nav.replace('battle', { cpu });
     else nav.go('battle', { cpu });
   }
-  function openCpuBattle({ raidEvent, state, smart, onEnd, onSurrender, leaveLabel = 'もどる', retry = null, retryLabel, surrenderText }) {
+  function openCpuBattle({ raidEvent, tally = null, state, smart, onEnd, onSurrender, leaveLabel = 'もどる', retry = null, retryLabel, surrenderText }) {
     // 相手(CPU)は必殺技が撃てれば撃ち、それ以外は使える技からランダム
     const cpu = s => submit(s, 'B', cpuCommands(s.state, 'B', Math.random, { smart }), Date.now()).session;
     let session = cpu(createSession(state, Date.now()));
@@ -156,7 +156,7 @@ export function createMatch(ctx) {
     };
 
     const screen = mountBattle($('battle'), {
-      state, mySide: 'A', audio,
+      state, mySide: 'A', audio, tally,
       onGuide: raidEvent && (() => {
         guideSince = Date.now();
         showRaidGuide(raidEvent, () => {
@@ -215,6 +215,11 @@ export function createMatch(ctx) {
     });
   }
 
+  // 次の累計ダメージのミッションまでの残り(なければ出さない)
+  const nextGoal = (ev, damage) => {
+    const m = ev.missions.find(x => x.kind === 'damage' && x.goal > damage);
+    return m ? [`累計 ${m.goal.toLocaleString('ja-JP')} まであと ${(m.goal - damage).toLocaleString('ja-JP')}`] : [];
+  };
   // みんなで倒すレイド(2026-12-25): ボス+子分2匹。数えるのはボスへのダメージだけ。子分を2匹倒すとボスが無防備
   function startSharedRaid(ev, mine, total) {
     const { lv, left } = raidBoss(ev, Math.max(0, total || 0));
@@ -223,16 +228,21 @@ export function createMatch(ctx) {
     const opts = raidOptions(ev, lv);
     const state = createBattle(mine, foes, opts);
     toast(`弱点: ${opts.weakness} ×${BALANCE.raid.weakness}`);
+    const before = evSave(getSave(), ev);
+    const tally = { unit: state.units.find(u => u.charId === ev.boss).id, start: left, best: before.raidBest };
     const settle = st => {
       const { damage, killed, medals, save } = settleSharedRaid(getSave(), ev, st, left, ids);
       if (damage && !setSave(save).ok) return '';
       if (killed) recordKill(ev, lv, save);
       ctx.onRaidDamage?.(ev);   // サーバーへ送る(Task 6)
-      return [`ボスに与えたダメージ ${damage.toLocaleString('ja-JP')}`, `${ev.medal.name} +${medals.total - (killed ? ev.medal.killBonus : 0)}${medals.bonusPct ? `・特効 +${medals.bonusPct}%` : ''}`,
-        ...(killed ? [`とどめボーナス メダル +${ev.medal.killBonus}・星片 +${ev.medal.killStones}`] : [])].join('・');
+      // 1行目: ダメージとメダル / とどめ / 自己ベスト・次のミッションまで(2026-12-30)
+      const goal = [...(before.raidBest > 0 && damage > before.raidBest ? ['自己ベスト更新！'] : []), ...nextGoal(ev, before.damage + damage)];
+      return [[`ボスに与えたダメージ ${damage.toLocaleString('ja-JP')}`, `${ev.medal.name} +${medals.total - (killed ? ev.medal.killBonus : 0)}${medals.bonusPct ? `・特効 +${medals.bonusPct}%` : ''}`].join('・'),
+        ...(killed ? [`とどめボーナス メダル +${ev.medal.killBonus}・星片 +${ev.medal.killStones}`] : []),
+        ...(goal.length ? [goal.join('・')] : [])].join('\n');
     };
     runCpuBattle({
-      raidEvent: ev, state, smart: 1, leaveLabel: 'イベントにもどる', retry: () => challengeRaid({ getSave, startRaid, nav, button: $('battle').querySelector('.result-btns .primary') }, ev), retryLabel: 'もう一度挑む',
+      raidEvent: ev, tally, state, smart: 1, leaveLabel: 'イベントにもどる', retry: () => challengeRaid({ getSave, startRaid, nav, button: $('battle').querySelector('.result-btns .primary') }, ev), retryLabel: 'もう一度挑む',
       surrenderText: '挑戦をやめますか？ ここまでのボスへのダメージは数えます',
       onEnd: settle, onSurrender: settle,
     });

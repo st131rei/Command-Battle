@@ -33,6 +33,7 @@
 .unit .pick { font-size: max(1.1cqw, 8px); font-weight: 800; background: rgba(0,0,0,.55); border-radius: .5cqw; padding: 0 .5cqw; min-height: 3.2cqh; line-height: 3.2cqh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .unit .pick.none { visibility: hidden; }
 .unit .num { font-size: max(1.25cqw, 8.5px); }
+.unit .num.long { white-space: nowrap; letter-spacing: -.02em; }   /* レイドのボスの HP(万の単位)を1行に */
 .unit .mp-num { color: #9bd3ff; }
 .unit .bar { margin: .2cqh 0 .3cqh; }
 .num { font-weight: 900; font-size: 1.6cqw; line-height: 1.1; text-shadow: 0 .2cqw 0 #000; font-variant-numeric: tabular-nums; }
@@ -165,7 +166,7 @@
 .result.win { color: #ffd24a; } .result.lose { color: #9aa4c0; }
 .result button { font-size: 2.4cqw; }
 
-.result .result-note { font-size: 3cqw; color: var(--c-currency); }
+.result .result-note { font-size: 3cqw; color: var(--c-currency); white-space: pre-line; }
 
 /* 降参 */
 .chip.give-up { color: #ffb4b4; border-color: #ff5a5a88; }
@@ -221,6 +222,7 @@
 /* バトル: 待っている間の大きな名前は消す(絵と一緒に薄くなって読めなかった)。「未選択」を読める色に。右上のボタンを押しやすく */
 #battle:not(.playing) .hero-name { opacity: 0; }
 .unit .pick.empty { opacity: 1; color: #c8d2f5; }
+.unit .pick.best { color: var(--c-currency); }
 #battle .chip { min-height: max(7cqh, 34px); }
 #battle .top { top: max(1.5cqh, 6px); }   /* 右上のボタンが上の端に付かないように */
 .result-btns { display: flex; gap: 2cqw; }

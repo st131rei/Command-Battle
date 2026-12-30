@@ -22,7 +22,7 @@ const restart = (node, cls) => { node.classList.remove(cls); void node.offsetWid
 
 // バトル画面。shown は表示の基準、picker は自分の選択。
 // 再生中(play)は、canSkip(練習)ならタップで今のキャラの行動を飛ばす。オンライン対戦は飛ばさない
-export function mountBattle(root, { state, mySide, onGuide, onSubmit, onLeave, audio = null, settings = { speed: 1, muted: false }, onSettings = () => {}, canSkip = true, canSpeed = true, resultNote = () => '', onSurrender = null, surrenderText = '降参しますか？ 負けになります', leaveLabel = 'もどる', onRetry = null, retryLabel = 'もう一度戦う' }) {
+export function mountBattle(root, { state, mySide, onGuide, onSubmit, onLeave, audio = null, settings = { speed: 1, muted: false }, onSettings = () => {}, canSkip = true, canSpeed = true, resultNote = () => '', onSurrender = null, surrenderText = '降参しますか？ 負けになります', leaveLabel = 'もどる', onRetry = null, retryLabel = 'もう一度戦う', tally = null }) {
   let shown = state;
   let picker = createPicker(state, mySide);
   let phase = 'pick';               // pick | wait | play | over
@@ -126,7 +126,9 @@ export function mountBattle(root, { state, mySide, onGuide, onSubmit, onLeave, a
       const hpNum = c.querySelector('.hp-num');
       // 6桁の HP(レイドのボス)は万の単位で短く。正確な値はキャラクター状況で(2026-12-30)
       const man = v => `${(Math.floor(v / 1000) / 10).toFixed(1)}万`;
-      hpNum.textContent = u.stats.hp >= 100000 ? `HP ${man(u.hp)}/${man(u.stats.hp)}` : `HP ${u.hp}/${u.stats.hp}`;
+      const long = u.stats.hp >= 100000;
+      hpNum.textContent = long ? `${man(u.hp)}/${man(u.stats.hp)}` : `HP ${u.hp}/${u.stats.hp}`;
+      hpNum.classList.toggle('long', long);
       c.querySelector('.hp > i:not(.trail)').style.transform = `scaleX(${u.hp / u.stats.hp})`;
       c.querySelector('.mp-num').textContent = `MP ${u.mp}/${u.stats.mp}`;
       c.querySelector('.mp > i').style.width = w(u.mp, u.stats.mp);
@@ -148,6 +150,13 @@ export function mountBattle(root, { state, mySide, onGuide, onSubmit, onLeave, a
           pickEl.textContent = (picker.anchors?.[u.id] ? '[最後] ' : '') + one(pk) + (pk.second ? ` / ${one(pk.second)}` : '');
         } else pickEl.textContent = '未選択';
         pickEl.classList.toggle('empty', !pk);
+      } else if (tally && u.id === tally.unit) {
+        // レイド: ボスの札の技の欄に、この挑戦でボスに与えたダメージ。自己ベストを超えたら光らせる(2026-12-30)
+        const pickEl = c.querySelector('.pick'), n = Math.max(u.lost ?? 0, tally.start - u.hp);
+        pickEl.classList.remove('none');
+        const best = tally.best > 0 && n > tally.best;
+        pickEl.textContent = `${best ? '新記録' : '今回'} ${n.toLocaleString('ja-JP')}`;
+        pickEl.classList.toggle('best', best);
       }
       drawIcons(c, u);
       c.classList.toggle('down', !u.alive);

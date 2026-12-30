@@ -209,7 +209,7 @@ export async function raidKill(evId, lv, name) {
 export async function raidKills(evId) {
   const { F, db } = await load();
   const kills = F.collection(db, 'raids', evId, 'kills');
-  const snapshot = await F.getDocsFromServer(F.query(kills, F.orderBy('at', 'desc'), F.limit(5)));
+  const snapshot = await F.getDocsFromServer(F.query(kills, F.orderBy('at', 'desc'), F.limit(30)));
   return snapshot.docs.map(d => ({ lv: d.id, name: d.data().name }));
 }
 export async function raidTotal(evId) {

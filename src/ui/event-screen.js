@@ -127,6 +127,7 @@ function drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canCh
   const boss = CHARACTERS[ev.boss];
   const redraw = () => drawEvent({ getSave, setSave, audio, now, onChallenge, onExchange, canChallenge, onHold });
   let total = null;   // サーバーの合計(表示の残り HP には、まだ送れていない自分の分も足す)
+  let loading = true, onLoaded = null;   // 読み終わったら、開いている「みんなの報酬」を描き直す
 
   const cm = el('button', 'n-btn', 'みんなの報酬');
   cm.onclick = () => { audio?.playSe('se-tap'); commonModal(); };
@@ -149,9 +150,11 @@ function drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canCh
   }
 
   fetchRaid(ev).then(r => {
+    loading = false;
+    if (r) total = r.total;   // みんなの報酬はサーバーで足された分だけで見る
+    onLoaded?.();
     if (!box.contains(num)) return;
     if (!r) { num.textContent = '読み込めませんでした'; return; }
-    total = r.total;   // みんなの報酬はサーバーで足された分だけで見る
     const { lv, full, left } = raidBoss(ev, total + evSave(getSave(), ev).pendingDamage);
     name.textContent = `${boss.variant} ${boss.name}  Lv${lv}`;
     fill.style.width = `${Math.max(1, (100 * left) / full)}%`;
@@ -163,9 +166,10 @@ function drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canCh
 
   function commonModal() {
     const list = el('div', 'ev-missions');
-    openModal({ title: 'みんなの報酬', body: list, actions: [{ label: '閉じる' }], onClose: () => redraw() });
+    openModal({ title: 'みんなの報酬', body: list, actions: [{ label: '閉じる' }], onClose: () => { onLoaded = null; redraw(); } });
+    onLoaded = draw;
     function draw() {
-      if (total == null) { list.textContent = '読み込めませんでした'; return; }
+      if (total == null) { list.textContent = loading ? '読み込み中…' : '読み込めませんでした'; return; }
       list.replaceChildren(...commonStatus(getSave(), ev, total).map(c => {
         const r = el('div', 'ev-m' + (c.done ? ' is-done' : '') + (c.claimed ? ' is-got' : ''));
         r.append(el('span', 'ev-mt', `Lv${c.lv} を倒す`), el('small', null, ''), amountEl('span', 'ev-mr', itemsText(c)));
