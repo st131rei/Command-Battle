@@ -104,3 +104,17 @@ test('まとめ送りを分割しても最高は1回分。古い記録なら0', 
     assert.deepEqual(sent, [[EV.raid.maxPerWrite, best], [4000, best]]);
   }
 });
+
+test('flushRaid: 別の端末の最高のほうが高くて断られたら、サーバーの最高に合わせて次は送れる', async () => {
+  let save = putEv(newSave(), EV, { ...evSave(newSave(), EV), pendingDamage: 500, raidDamage: 500, raidBest: 500, sentSeq: 2 });
+  const server = { seq: 2, best: 9000 };
+  const fb = {
+    raidAdd: async (id, p, d, seq, best) => { if (seq !== server.seq + 1 || best < server.best) throw new Error('rule'); server.seq = seq; server.best = best; },
+    raidMine: async () => ({ damage: 0, best: server.best, seq: server.seq }),
+  };
+  const e = { getSave: () => save, setSave: s => { save = s; return { ok: true }; }, fb, ev: EV, profile };
+  assert.equal(await flushRaid({ ...e, now: NOW }), 'error');
+  assert.equal(evSave(save, EV).raidBest, 9000);
+  assert.equal(await flushRaid({ ...e, now: NOW + SEND_GAP_MS }), 'sent');
+  assert.equal(server.seq, 3);
+});
