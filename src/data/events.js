@@ -55,7 +55,7 @@ export const EVENTS = [{
   boost: { 'matsumura-ssr-dog': 0.5 }, boostPerAwaken: 0.05,
   missions: [
     ...[[1, 30], [3, 50], [5, 80], [10, 100], [20, 150], [30, 150], [50, 200]].map(([g, m]) => ({ id: `try-${g}`, kind: 'attempts', goal: g, reward: { medals: m } })),
-    ...[[10000, 50, 0], [30000, 80, 0], [50000, 100, 100], [100000, 200, 100], [200000, 300, 200]].map(([g, m, s]) => ({ id: `dmg-${g}`, kind: 'damage', goal: g, reward: { medals: m, ...(s ? { stones: s } : {}) } })),
+    ...[[30000, 50, 0], [100000, 80, 0], [300000, 100, 100], [600000, 200, 100], [1000000, 300, 200]].map(([g, m, s]) => ({ id: `dmg-${g}`, kind: 'damage', goal: g, reward: { medals: m, ...(s ? { stones: s } : {}) } })),
     { id: 'ltd-1', kind: 'withLimited', goal: 1, reward: { medals: 50 } },
     { id: 'ltd-10', kind: 'withLimited', goal: 10, reward: { medals: 100 } },
   ],
