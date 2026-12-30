@@ -217,10 +217,21 @@ export async function raidTotal(evId) {
   const s = await F.getAggregateFromServer(raidPlayers(F, db, evId), { t: F.sum('damage') });
   return Number(s.data().t) || 0;
 }
+const raidRow = d => ({ uid: d.id, name: d.data().name, damage: d.data().damage, best: d.data().best, pub: d.data().pub || {}, code: d.data().code || '' });
 export async function raidTop(evId, n, field = 'damage') {
   const { F, db } = await load();
   const s = await F.getDocs(F.query(raidPlayers(F, db, evId), F.where(field, '>', 0), F.orderBy(field, 'desc'), F.limit(n)));
-  return s.docs.map(d => ({ uid: d.id, name: d.data().name, damage: d.data().damage, best: d.data().best, pub: d.data().pub || {}, code: d.data().code || '' }));
+  return s.docs.map(raidRow);
+}
+// 自分のすぐ上と下の n 人ずつ(多い順)。ランキングの11位より下で、近いライバルを見せる(2026-12-30)
+export async function raidNear(evId, score, n, field = 'damage') {
+  const { F, db } = await load();
+  const col = raidPlayers(F, db, evId);
+  const [up, down] = await Promise.all([
+    F.getDocs(F.query(col, F.where(field, '>', score), F.orderBy(field, 'asc'), F.limit(n))),
+    F.getDocs(F.query(col, F.where(field, '<', score), F.where(field, '>', 0), F.orderBy(field, 'desc'), F.limit(n))),
+  ]);
+  return { above: up.docs.map(raidRow).reverse(), below: down.docs.map(raidRow) };
 }
 export async function raidHigher(evId, damage, field = 'damage') {
   const { F, db } = await load();
@@ -231,7 +242,7 @@ export async function raidHigher(evId, damage, field = 'damage') {
 export async function raidMine(evId) {
   const { F, db, uid } = await me();
   const s = await F.getDocFromServer(F.doc(raidPlayers(F, db, evId), uid));
-  return s.exists() ? { damage: s.data().damage || 0, seq: s.data().seq || 0, at: s.data().at?.toMillis?.() ?? 0 } : null;
+  return s.exists() ? { damage: s.data().damage || 0, best: s.data().best || 0, seq: s.data().seq || 0, at: s.data().at?.toMillis?.() ?? 0 } : null;
 }
 // 順位が決まったか: raids/{evId} の final(終わったあと、ズルの記録を消してからコンソールで true にする)
 export async function raidFinal(evId) {

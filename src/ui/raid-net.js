@@ -70,12 +70,21 @@ export async function fetchRaid(ev) {
 }
 
 // ランキング: 上位 n 人と、自分の記録・順位(自分より多い人の数 + 1)
-export async function fetchRanking(ev, n = 10, field = 'damage') {
+export async function fetchRanking(ev, n = 10, field = 'damage', mineName = '') {
   try {
     const [top, uid, mine] = await Promise.all([fb.raidTop(ev.id, n, field), fb.currentUid(), fb.raidMine(ev.id)]);
     const score = mine?.[field] || 0;
     const higher = score > 0 ? await fb.raidHigher(ev.id, score, field) : 0;
-    return { top, uid, mine: score, higher };
+    // 上位に入っていなければ、自分の前後2人ずつ(順位は1人ずつ数える)
+    let near = null;
+    if (score > 0 && higher >= n) {
+      const { above, below } = await fb.raidNear(ev.id, score, 2, field);
+      const me = { uid, name: top.find(p => p.uid === uid)?.name ?? mineName, [field]: score, pub: {}, code: '' };
+      const rows = [...above, me, ...below];
+      const ranks = await Promise.all(rows.map(p => (p === me ? higher : fb.raidHigher(ev.id, p[field], field))));
+      near = rows.map((p, i) => ({ ...p, rank: ranks[i] + 1 }));
+    }
+    return { top, uid, mine: score, higher, near };
   } catch { return null; }
 }
 

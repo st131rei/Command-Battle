@@ -158,7 +158,10 @@ function drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canCh
     const { lv, full, left } = raidBoss(ev, total + evSave(getSave(), ev).pendingDamage);
     name.textContent = `${boss.variant} ${boss.name}  Lv${lv}`;
     fill.style.width = `${Math.max(1, (100 * left) / full)}%`;
-    num.textContent = `みんなで削った残りHP ${left.toLocaleString('ja-JP')} / ${full.toLocaleString('ja-JP')}`;
+    // 残りが少ないときは、とどめ(ボーナスあり)を狙えると知らせる(2026-12-30)
+    const chance = left <= full * 0.05;
+    num.textContent = `${chance ? 'とどめのチャンス！ 残りHP' : 'みんなで削った残りHP'} ${left.toLocaleString('ja-JP')} / ${full.toLocaleString('ja-JP')}`;
+    num.classList.toggle('chance', chance);
     weakness.textContent = `弱点: ${raidOptions(ev, lv).weakness} ×${BALANCE.raid.weakness}`;
     const n = commonStatus(getSave(), ev, total).filter(c => c.done && !c.claimed).length;
     if (n) cm.append(el('span', 'n-badge', String(n)));
@@ -210,16 +213,22 @@ function drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canCh
         else list.replaceChildren(...rows.map(row => el('div', null, `Lv${row.lv}　${row.name}`)));
         return;
       }
-      const r = await fetchRanking(ev, 10, field);
+      const r = await fetchRanking(ev, 10, field, getSave().profile?.name || 'ななし');
       if (current !== request) return;
       if (!r) { list.textContent = '読み込めませんでした'; return; }
       const rows = rankRows(r.top, r.uid, field);
-      list.replaceChildren(...rows.map(x => {
+      const rowEl = (x, p) => {
         const d = el('div', 'ev-rrow' + (x.me ? ' is-me' : '') + (x.rank <= 3 ? ` top${x.rank}` : ''));
-        d.append(el('b', 'ev-rno', `${x.rank}位`), el('span', 'ev-rname', x.name), el('span', 'ev-rdmg', x.damage.toLocaleString('ja-JP')));
-        if (onHold && !x.me) onLongPress(d, () => onHold(r.top.find(p => p.uid === x.uid)));
+        d.append(el('b', 'ev-rno', `${x.rank}位`), el('span', 'ev-rname', x.name || '名前なし'), el('span', 'ev-rdmg', x.damage.toLocaleString('ja-JP')));
+        if (onHold && !x.me) onLongPress(d, () => onHold(p));
         return d;
-      }));
+      };
+      list.replaceChildren(...rows.map(x => rowEl(x, r.top.find(p => p.uid === x.uid))));
+      // 11位より下: 自分の前後(2026-12-30)
+      if (r.near) {
+        list.append(el('div', 'ev-rgap', '…'));
+        list.append(...r.near.map(p => rowEl({ rank: p.rank, name: p.name, damage: p[field], me: p.uid === r.uid }, p)));
+      }
       if (!rows.length) list.append(el('p', 'note', 'まだだれも挑戦していません'));
       const myRank = rankOf(r.mine, r.higher);
       mineLine.textContent = myRank ? `あなた ${myRank}位・${r.mine.toLocaleString('ja-JP')}` : 'あなたの記録はありません';
