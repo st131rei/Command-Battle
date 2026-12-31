@@ -35,7 +35,7 @@ export const BALANCE = {
   advanceScore: 10,
   wallMaxHits: 3,
   homeRunHp: 0.3,
-  homeRunPower: 260,
+  homeRunPower: 300,
   holyChance: 0.2,           // 特性「聖なる光」: 攻撃の技のあと同じ技をもう1回の確率
   smallHp: 0.8,              // 特性「スモール」: ターンの始めに HP がこの割合以上なら2回行動
   statusChanceFocus: 1 / 200, statusChanceMin: 0.1, statusChanceMax: 0.95,

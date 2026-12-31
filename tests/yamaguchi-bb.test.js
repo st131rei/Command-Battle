@@ -128,10 +128,10 @@ test('盗塁は強化をランダムに1つだけ移し、弱体とほかの強�
   }
 });
 
-test('盗塁は強化がなければ威力70で攻撃し味方に進塁を付ける', () => {
+test('盗塁は強化がなければ威力100で攻撃し味方に進塁を付ける', () => {
   const c = setup(), { a, b, x } = c;
   a.hp = 100;
-  const damage = strike(c, a, x, 70).amount;
+  const damage = strike(c, a, x, 100).amount;
   c.left = { [b.id]: 1 };
   applySkill(c, a, skills[0], x.id);
   assert.equal(a.hp, 100);
@@ -188,9 +188,9 @@ test('ファインプレーは自分・味方の攻撃ダメージだけを1タ�
   for (const smart of [0, 1]) assert.notEqual(cpuCommands(state, 'A', rng, { smart })[a.id].skill, 2);
 });
 
-test('逆転満塁ホームランはHP30%以下で威力160から260に変わる', () => {
+test('逆転満塁ホームランはHP30%以下で威力180から300に変わる', () => {
   const c = setup(), { a, x } = c;
-  for (const [hp, power] of [[301, 160], [300, 260], [1, 260]]) {
+  for (const [hp, power] of [[301, 180], [300, 300], [1, 300]]) {
     a.hp = hp;
     applySkill(c, a, skills[3]);
     assert.equal(hits(c, a).at(-1).amount, strike(c, a, x, power).amount);

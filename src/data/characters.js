@@ -229,11 +229,11 @@ for (const c of REAL) CHARACTERS[c.id] = { ...c, trait2: PERK[c.friend], role: R
 const limited = (evId, variant, role, c) => ({ ...c, id: `${c.id}-${evId}`, variant, limited: evId, trait2: PERK[c.friend], role, voice: `${c.friend}-${evId}` });
 const lottery = odds => ({ name: '年賀くじ', kind: 'lottery', target: 'allyAll', mp: 0, odds });
 const LIMITED = [
-  { ...limited('bb', '1番セカンド', 'attack', char('yamaguchi', 'やまぐち', 'SSR', b(520, 60, 130, 85, 120, 70), 120, 'speedStar', [
-    { ...atk('盗塁', 70), stealOne: true },
-    { ...atk('壁当て', 80, 'enemy', 10), wall: true },
+  { ...limited('bb', '1番セカンド', 'attack', char('yamaguchi', 'やまぐち', 'SSR', b(580, 60, 150, 90, 120, 70), 120, 'speedStar', [
+    { ...atk('盗塁', 100), stealOne: true },
+    { ...atk('壁当て', 100, 'enemy', 10), wall: true },
     { name: 'ファインプレー', kind: 'finePlay', target: 'ally', mp: 20, first: true },
-    combo({ ...atk('逆転満塁ホームラン', 160, 'enemyAll'), homeRun: true }, '味方全体の攻撃 ×1.2', buff('ベンチ総立ち', 'allyAll', 'atk', 1.2)),
+    combo({ ...atk('逆転満塁ホームラン', 180, 'enemyAll'), homeRun: true }, '味方全体の攻撃 ×1.2', buff('ベンチ総立ち', 'allyAll', 'atk', 1.2)),
   ])), voice: 'yamaguchi', trait2: 'fielder', spec: [
     { h: '盗塁の受け手', p: ['強化を渡すのは、自分以外で生きている味方のうち、強化・弱体を含めて攻撃が最も高い人。同じなら並び順で先の人。その人がこのターンにもう動いていたら、残りターンが1つ増える。ほかに味方がいなければ自分。強化がないときに上げる攻撃は重ならず、付け直しになる。'] },
     { h: 'スピードスター', p: ['かばう・ファインプレーなど、もともと先に動く技よりは後になる。ファインプレーを選んだターンは発動しない。'] },
