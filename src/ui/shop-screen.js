@@ -3,6 +3,7 @@ import { shopItems, shelfItems, owns, buyCosmetic, equipCosmetic, equipped, equi
 import { CHARACTERS, displayName } from '../data/characters.js';
 import { openModal, closeModals } from './modal.js';
 import { $, el, amountEl } from './dom.js';
+import { lookView } from './look-preview.js';
 
 // ショップ(2026-12-16): 飴で見た目(称号・背景・プレイマット…)を買う・使う。勝敗に影響しない
 // extraTabs: [{ id, name, render(box) }] 飴の売り場のほかに足すタブ(イベントの交換所など)
@@ -26,8 +27,7 @@ export function openShop({ getSave, setSave, audio, tab = null, extraTabs = [] }
   function ask(id) {
     const save = getSave(), c = COSMETICS[id], have = owns(save, id), using = inUse(save, id);
     const title = c.kind === COSTUME_KIND ? `${displayName(CHARACTERS[c.charId])}　${c.name}` : COSMETIC_KIND_NAMES[c.kind];
-    const preview = sample(c);
-    if (c.kind === COSTUME_KIND) preview.classList.add('costume');
+    const preview = lookView(c, { name: save.profile?.name });   // 使ったときの見た目(2026-12-31)
     const body = [preview, amountEl('p', 'sh-ask', have
       ? (c.kind === 'voice' ? `「${c.name}」を持っています` : using ? `「${c.name}」を使っています` : `「${c.name}」を使いますか？`)
       : save.candy >= c.price ? `「${c.name}」を 飴 ${c.price} で買いますか？ 飴 ${save.candy} → 飴 ${save.candy - c.price}` : `飴があと ${(c.price - save.candy).toLocaleString('ja-JP')} 足りません`)];

@@ -10,7 +10,8 @@ import { $, el, amountEl } from './dom.js';
 import { raidOptions, raidBoss, commonStatus, claimCommon, rankRows, rankOf, rankReward } from '../game/raid.js';
 import { itemsText } from '../game/tickets.js';
 import { fetchKills, fetchRaid, fetchRanking } from './raid-net.js';
-import { onLongPress } from './char-detail.js';
+import { onLongPress, showCharDetail } from './char-detail.js';
+import { lookView, lookThumb, openLook } from './look-preview.js';
 
 // イベント画面(2026-12-16): 強敵の残り HP・挑む・ミッション・交換所
 // now: 時刻を返す関数。onChallenge(ev): 強敵戦を始める。onExchange(): ショップの交換所タブを開く
@@ -278,7 +279,12 @@ export function exchangeTab({ deepReady = false, getSave, setSave, audio, now = 
     for (const x of visibleExchange(getSave(), ev)) {
       if (!deepReady && x.kind === 'drops') continue;
       const r = el('div', 'sh-ex');
-      r.append(amountEl('span', 'sh-ex-nm', nameOf(x)), Number.isFinite(x.left) ? el('small', null, `残り ${x.left}/${x.limit}`) : '', amountEl('b', null, `メダル ${x.price}`));
+      // 見本: 押すと大きく見る(キャラ・覚醒石はキャラの詳細)。2026-12-31
+      const thumb = lookThumb(x);
+      const look = x.kind === 'char' || x.kind === 'stone' ? () => showCharDetail(x.target)
+        : x.kind === 'cosmetic' ? () => openLook(COSMETICS[x.target], { name: getSave().profile?.name }) : null;
+      if (look) { thumb.classList.add('tap'); thumb.onclick = () => { audio?.playSe('se-tap'); look(); }; }
+      r.append(thumb, amountEl('span', 'sh-ex-nm', nameOf(x)), Number.isFinite(x.left) ? el('small', null, `残り ${x.left}/${x.limit}`) : '', amountEl('b', null, `メダル ${x.price}`));
       const b = el('button', 'n-btn', '交換');
       b.disabled = st.medals < x.price;
       b.onclick = () => {
@@ -312,16 +318,8 @@ function exchangePicker(x, name, save, medals, max) {
   const item = el('div', 'ex-item');
   if (x.kind === 'char' || x.kind === 'stone') {
     item.append(portrait({ ...CHARACTERS[x.target], charId: x.target }, 'face'));
-  } else if (x.kind === 'cosmetic' && COSMETICS[x.target].kind === 'costume') {
-    const c = COSMETICS[x.target];
-    item.append(portrait({ ...CHARACTERS[c.charId], charId: c.charId }, 'bust', { src: c.img, face: x.target }));
-  } else if (x.kind === 'cosmetic') {
-    const c = COSMETICS[x.target];
-    const sample = el('div', 'sh-sample' + (c.kind === 'title' ? ' title' : ''));
-    if (c.kind === 'title') sample.textContent = c.text;
-    else sample.style.background = c.css;
-    item.append(sample);
   }
+  const look = x.kind === 'cosmetic' ? lookView(COSMETICS[x.target], { name: save.profile?.name }) : null;   // 交換したときの見た目(2026-12-31)
   const label = amountEl('b', null, name);
   const icon = label.querySelector('img');
   if (icon) {
@@ -333,7 +331,7 @@ function exchangePicker(x, name, save, medals, max) {
   const [reset, minus, plus, all] = ['リセット', '−', '+', '最大'].map(label => el('button', 'n-btn', label));
   const value = el('b');
   controls.append(reset, minus, value, plus, all);
-  body.append(el('div', null, '以下のアイテムを交換しますか?'), item, controls);
+  body.append(...(look ? [look] : []), el('div', null, '以下のアイテムを交換しますか?'), item, controls);
 
   let count = 1;
   function balance(label, before, delta) {
