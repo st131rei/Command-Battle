@@ -71,9 +71,16 @@ export const COSMETICS = {
   'c-sugai-ssr-suit': costume('sugai-ssr', '勝負スーツ', 2000),
   'c-ogata-ssr-jockey': costume('ogata-ssr', '騎手の勝負服', 2000),
   'c-nakata-ssr-barista': costume('nakata-ssr', 'バリスタ', 2000),
+  // レイド dog1 の交換所でだけ(2026-12-31)。逆鱗の絵も持つ(rage: 'assets/chars/<id>-rage.jpg'。逆鱗ではアレンはいない)
+  'c-matsumura-ssr-dog-kigurumi': { ...costume('matsumura-ssr-dog', 'わんこの着ぐるみ', 2000), source: 'event', rage: true },
+  'c-matsumura-ssr-dog-showdog': { ...costume('matsumura-ssr-dog', 'ドッグショーの正装', 2000), source: 'event', rage: true },
+  'c-matsumura-ssr-dog-reverse': { ...costume('matsumura-ssr-dog', '今日はアレンが先生', 2000), source: 'event', rage: true },
 };
 
 // コスチュームの絵: 絵の場所は 'assets/chars/<コスチュームの id>.jpg'
-for (const [id, c] of Object.entries(COSMETICS)) if (c.kind === 'costume') c.img = `assets/chars/${id}.jpg`;
+for (const [id, c] of Object.entries(COSMETICS)) if (c.kind === 'costume') {
+  c.img = `assets/chars/${id}.jpg`;
+  c.rage = c.rage ? `assets/chars/${id}-rage.jpg` : '';
+}
 // そのカード用のコスチュームなら絵の場所、違えば ''(通信で来た id もこれで確かめる)
-export const costumeImg = (id, charId) => (typeof id === 'string' && Object.hasOwn(COSMETICS, id) && COSMETICS[id].kind === 'costume' && COSMETICS[id].charId === charId ? COSMETICS[id].img : '');
+export const costumeImg = (id, charId, rage = false) => (typeof id === 'string' && Object.hasOwn(COSMETICS, id) && COSMETICS[id].kind === 'costume' && COSMETICS[id].charId === charId ? (rage ? COSMETICS[id].rage : COSMETICS[id].img) : '');

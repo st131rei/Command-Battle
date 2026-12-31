@@ -266,7 +266,7 @@ export function exchangeTab({ deepReady = false, getSave, setSave, audio, now = 
   const nameOf = x => {
     if (x.kind === 'char') return `${displayName(CHARACTERS[x.target])}(${CHARACTERS[x.target].rank})`;
     if (x.kind === 'stone') return `${displayName(CHARACTERS[x.target])}の覚醒石`;
-    if (x.kind === 'cosmetic') return `${{ title: '称号', bg: '背景', mat: 'プレイマット' }[COSMETICS[x.target].kind]}「${COSMETICS[x.target].name}」`;
+    if (x.kind === 'cosmetic') return `${{ title: '称号', bg: '背景', mat: 'プレイマット', costume: 'コスチューム' }[COSMETICS[x.target].kind]}「${COSMETICS[x.target].name}」`;
     return { candy: `飴 ${x.amount}`, stones: `星片 ${x.amount}`, shards: `聖晶 ${x.amount}`, drops: `深層の雫 ${x.amount}` }[x.kind];
   };
   const section = ({ ev, phase }, rerender) => {
@@ -312,6 +312,9 @@ function exchangePicker(x, name, save, medals, max) {
   const item = el('div', 'ex-item');
   if (x.kind === 'char' || x.kind === 'stone') {
     item.append(portrait({ ...CHARACTERS[x.target], charId: x.target }, 'face'));
+  } else if (x.kind === 'cosmetic' && COSMETICS[x.target].kind === 'costume') {
+    const c = COSMETICS[x.target];
+    item.append(portrait({ ...CHARACTERS[c.charId], charId: c.charId }, 'bust', { src: c.img, face: x.target }));
   } else if (x.kind === 'cosmetic') {
     const c = COSMETICS[x.target];
     const sample = el('div', 'sh-sample' + (c.kind === 'title' ? ' title' : ''));

@@ -19,7 +19,7 @@ const withTeam = (ids, extra = s => s) => {
 };
 
 test('コスチューム: 人気の SSR 数枚。決まった1枚のカード用・飴 2000 以上・絵があって売り場に出ている', () => {
-  const list = costumes();
+  const list = costumes().filter(([, c]) => c.source !== 'event');
   assert.ok(list.length >= 3 && list.length <= 5);
   for (const [id, c] of list) {
     assert.match(c.charId, /-ssr$/, id);
@@ -71,4 +71,17 @@ test('コスチューム: バトルの札の絵は、そのユニットのコス
   assert.equal(portraitSrc({ charId: c.charId, side: 'B', costume: id }), c.img);
   assert.equal(portraitSrc({ charId: c.charId, side: 'B' }), `assets/chars/${c.charId}.jpg`);
   assert.equal(portraitSrc({ charId: c.charId, side: 'B', costume: 'nope' }), `assets/chars/${c.charId}.jpg`);
+});
+
+test('イベントのコスチューム: まつむら〈ドッグトレーナー〉の3着は交換所だけ。普通の絵と逆鱗の絵がある', () => {
+  const ev = costumes().filter(([, c]) => c.source === 'event');
+  assert.equal(ev.length, 3);
+  for (const [id, c] of ev) {
+    assert.equal(c.charId, 'matsumura-ssr-dog');
+    for (const img of [c.img, c.rage]) assert.ok(existsSync(new URL(`../${img}`, import.meta.url)), img);
+    assert.equal(portraitSrc({ charId: c.charId, side: 'A', costume: id }), c.img);
+    assert.equal(portraitSrc({ charId: c.charId, side: 'A', costume: id, rage: true }), c.rage);
+  }
+  assert.equal(portraitSrc({ charId: 'matsumura-ssr-dog', side: 'A', rage: true }), 'assets/chars/matsumura-ssr-dog-rage.jpg');
+  assert.equal(shopItems('costume').some(id => COSMETICS[id].source === 'event'), false);
 });

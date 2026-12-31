@@ -16,6 +16,10 @@ const FACES = {
   // 限定キャラ(2026-12-16): 絵が来るまで元のキャラと同じ位置。絵を置いたら見て直す
   'sugai-ssr-w1': [61, 15], 'kinpara-sr-w1': [60, 21],
   // レイド dog1 の犬(2026-12-25)
+  // まつむら〈ドッグトレーナー〉のコスチューム(2026-12-31。絵を見て決めた)
+  'c-matsumura-ssr-dog-kigurumi': [33, 17], 'c-matsumura-ssr-dog-kigurumi-rage': [56, 34],
+  'c-matsumura-ssr-dog-showdog': [55, 39], 'c-matsumura-ssr-dog-showdog-rage': [57, 25],
+  'c-matsumura-ssr-dog-reverse': [31, 28], 'c-matsumura-ssr-dog-reverse-rage': [48, 31],
   'boss-dog1': [56, 20], 'dog-chihuahua': [50, 28], 'dog-shiba': [46, 20], 'dog-dachs': [52, 17], 'dog-pome': [55, 24],
 };
 const FACE_ZOOM = 2.2;    // 顔アイコンは幅の 2.2 倍に拡大(2.5 だと顎が切れた)
@@ -46,7 +50,11 @@ let costumeSource = () => '';
 export const setCostumeSource = fn => { costumeSource = typeof fn === 'function' ? fn : () => ''; };
 
 // 絵の場所: バトルの札(side がある)はそのユニットのコスチューム、メニューの画面は自分が使っているコスチューム、無ければ元の絵
-export const portraitSrc = unit => unit.rage ? 'assets/chars/matsumura-ssr-dog-rage.jpg' : (unit.side ? costumeImg(unit.costume, unit.charId) : costumeSource(unit.charId)) || `assets/chars/${unit.charId}.jpg`;
+// 逆鱗: コスチュームに逆鱗の絵があればそれ(2026-12-31)
+export const portraitSrc = unit => unit.rage ? (unit.side && costumeImg(unit.costume, unit.charId, true)) || 'assets/chars/matsumura-ssr-dog-rage.jpg'
+  : (unit.side ? costumeImg(unit.costume, unit.charId) : costumeSource(unit.charId)) || `assets/chars/${unit.charId}.jpg`;
+// 顔の位置: 絵ごとの位置(コスチューム)があればそれ
+const srcKey = src => /^assets\/chars\/(.+)\.jpg$/.exec(src)?.[1];
 
 // opts.face = 顔の位置のキー(FACES)、opts.src = 絵の場所(アレンは普通の絵から犬を切り抜く)
 export function portrait(unit, mode = 'bust', opts = {}) {
@@ -57,7 +65,7 @@ export function portrait(unit, mode = 'bust', opts = {}) {
   box.append(pic);
 
   const src = opts.src ?? portraitSrc(unit);
-  const faceKey = opts.face ?? (unit.rage ? 'matsumura-ssr-dog-rage' : unit.charId);
+  const faceKey = opts.face ?? (FACES[srcKey(src)] ? srcKey(src) : unit.rage ? 'matsumura-ssr-dog-rage' : unit.charId);
   const probe = new Image();
   probe.addEventListener('load', () => {
     pic.style.backgroundImage = `url("${src}")`;
