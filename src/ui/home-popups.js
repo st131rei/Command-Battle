@@ -1,3 +1,5 @@
+import { nextIntro, markIntroSeen } from '../data/intros.js';
+import { playIntro } from './fx/intro.js';
 import { CHARACTERS, displayName } from '../data/characters.js';
 import { claimGifts, pendingGifts, nextCelebration, markGiftSeen } from '../game/gifts.js';
 import { itemsText } from '../game/tickets.js';
@@ -11,7 +13,8 @@ import { $, el, amounts } from './dom.js';
 
 // ホームで出すポップアップ: 誕生日のお祝い・ログインボーナス・招待リンク、とプレゼントBOX(main.js から分けた)
 // ready(): ゲームに入った後か(同期中・タイトル画面では出さない)。openInvite: 招待リンクの部屋を開く
-export function createHomePopups({ getSave, setSave, canEdit, drawWallet, ready, openInvite }) {
+export function createHomePopups({ audio, getSave, setSave, canEdit, drawWallet, ready, openInvite }) {
+  let introController;
   let invitePending = false;
   // ログインボーナス: 受け取った日(受け取るまでは出す)。受け取らずに閉じたら、次にホームを出すまで出さない
   let bonusShownOn = '', bonusSkipped = false;
@@ -77,7 +80,7 @@ export function createHomePopups({ getSave, setSave, canEdit, drawWallet, ready,
 
   // ホームが出ていて、ほかのポップアップが無いときに、出すものを1つだけ出す
   function check() {
-    if (!ready() || hasModal()) return;
+    if (introController || !ready() || hasModal()) return;
     drawGifts();
     if (afterParty && !$('home').hidden) {
       const body = afterParty;
@@ -93,6 +96,16 @@ export function createHomePopups({ getSave, setSave, canEdit, drawWallet, ready,
       return;
     }
     const now = Date.now();
+    const intro = nextIntro(save, now);
+    if (intro && !$('home').hidden && editable()) {
+      if (!setSave(markIntroSeen(save, intro.id), true).ok) return;
+      introController = new AbortController();
+      playIntro(intro, audio, introController.signal).finally(() => {
+        introController = null;
+        check();
+      });
+      return;
+    }
     if (!$('home').hidden && editable() && !bonusSkipped && bonusShownOn !== dayKey(now)) {
       const today = loginBonusToday(save, now);
       if (today) {
@@ -141,6 +154,7 @@ export function createHomePopups({ getSave, setSave, canEdit, drawWallet, ready,
   }
 
   return {
+    cancelIntro() { introController?.abort(); },
     check, refreshGifts, drawGifts, openBox,
     // ホームを出した: 受け取らずに閉じたログインボーナスも、もう一度出す
     shown() { bonusSkipped = false; check(); },

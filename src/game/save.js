@@ -94,6 +94,7 @@ export function normalize(raw) {
     awakenStones,
     ...('gifts' in raw ? { gifts: uniqueIds(raw.gifts) } : {}),
     ...('giftsSeen' in raw ? { giftsSeen: uniqueIds(raw.giftsSeen) } : {}),
+    ...('introsSeen' in raw ? { introsSeen: uniqueIds(raw.introsSeen) } : {}),
     ...('boxGifts' in raw ? { boxGifts: normalizeBoxGifts(raw.boxGifts) } : {}),
     // チケット(2026-12-25): someday = いつかのチケット、ssr = SSR確定交換チケット
     ...('tickets' in raw ? { tickets: { someday: natFloor(raw.tickets?.someday), ssr: natFloor(raw.tickets?.ssr) } } : {}),

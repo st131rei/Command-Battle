@@ -133,6 +133,8 @@ export function createAudio({ settings, makeAudio = src => new Audio(src), ctx =
 
   // 勝利・敗北のジングルは自前で合成した wav(scripts/make-jingles.py)
   const bgmUrl = name => `assets/sound/${name}.${WAV_BGM.has(name) ? 'wav' : 'mp3'}`;
+  let ducked = false;
+  const bgmVolume = () => s.bgm * MIX.bgm * (ducked ? 0.22 : 1);
   let fading = null;
   function stopFade() {
     fading?.stop();
@@ -149,13 +151,13 @@ export function createAudio({ settings, makeAudio = src => new Audio(src), ctx =
       for (let i = 1; i <= steps; i++) {
         setTimeout(() => {
           if (fading !== old) return;
-          old.setVolume(s.bgm * MIX.bgm * (1 - i / steps));
+          old.setVolume(bgmVolume() * (1 - i / steps));
           if (i === steps) stopFade();
         }, fadeMs * i / steps);
       }
     } else old?.stop();
     if (!bgmName) return;
-    const h = out.play(bgmUrl(bgmName), s.bgm * MIX.bgm, bgmLoop);
+    const h = out.play(bgmUrl(bgmName), bgmVolume(), bgmLoop);
     bgm = h;
     if (!bgmLoop) h.onEnd(() => { if (bgm === h) { bgm = null; bgmName = null; } });
   }
@@ -163,11 +165,12 @@ export function createAudio({ settings, makeAudio = src => new Audio(src), ctx =
   return {
     unlock() { out.unlock(); },
     // 先に読んで解いておく(オープニングの曲がタップから遅れて始まっていた。2026-12-24)
+    duckBgm(value) { ducked = value; bgm?.setVolume(bgmVolume()); },
     preloadBgm(name) { out.preload?.(bgmUrl(name)); },
     suspended() { return !!out.suspended?.(); },
     playSe(name) {
       if (s.muted) return;
-      out.play(`assets/sound/${name}.mp3`, s.se * MIX.se, false);
+      return out.play(`assets/sound/${name}.mp3`, s.se * MIX.se, false);
     },
     // 鳴らした声の取っ手(onEnd で終わりを待てる)を返す。鳴らさなかったら null
     // keep: ほかの声を止めても止めず、最後まで鳴らす(ガチャの確定演出の咆哮。2026-12-23 途中で切れると違和感があるため)
@@ -198,7 +201,7 @@ export function createAudio({ settings, makeAudio = src => new Audio(src), ctx =
       s = { ...next };
       if (s.muted) { stopFade(); bgm?.stop(); bgm = null; stopVoice(); return; }
       if (wasMuted && bgmName) startBgm();
-      else bgm?.setVolume(s.bgm * MIX.bgm);
+      else bgm?.setVolume(bgmVolume());
     },
     settings: () => ({ ...s }),
   };

@@ -1,0 +1,42 @@
+.char-intro {
+  position: fixed; inset: 0; z-index: 10000; overflow: hidden; background: black;
+  color: white; text-align: center; font-family: "Yu Mincho","Hiragino Mincho ProN",serif;
+  user-select: none; touch-action: none; cursor: pointer;
+}
+.ci-stage { position: absolute; inset: 0; margin: auto; max-width: 75vh; overflow: hidden; animation: ci-shake .32s 11.45s; }
+.ci-stage > * { position: absolute; }
+.ci-stage img, .ci-flash, .ci-quote { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.char-intro .ci-skip {
+  position: absolute; top: calc(env(safe-area-inset-top) + 12px); right: 14px;
+  padding: 6px 12px; color: white; font-size: 12px; background: #0008; border: 1px solid #fff6; border-radius: 20px;
+}
+.ci-line { top: 50%; left: 8%; width: 84%; height: 2px; background: white; box-shadow: 0 0 9px #def; transform-origin: left; animation: ci-draw 1.5s both; }
+.ci-shade { inset-block: 0; width: 25.2%; background: black; animation: ci-light .18s both; }
+.ci-ball { top: 54%; left: 0; width: 60%; height: 6px; border-radius: 50%; background: linear-gradient(90deg,transparent,white); animation: ci-pitch .38s 1.28s linear both; }
+.ci-ball::after { content: ""; position: absolute; right: 0; top: -5px; background: white; border-radius: 50%; width: 16px; height: 16px; box-shadow: 0 0 16px 5px #bcf; }
+.ci-dot { width: 3px; height: 3px; background: #fff9c5; box-shadow: 0 0 7px 2px #ffae36; border-radius: 50%; animation: ci-rise 2s linear infinite; }
+.ci-quote { display: grid; align-content: center; background: #010512ce; font-size: min(7vw,4.5vh); line-height: 2; letter-spacing: .09em; text-shadow: 0 0 12px #a8dfff; }
+.ci-quote span { animation: ci-light .2s reverse both; }
+.ci-eyes { animation: ci-zoom 1.5s linear forwards; }
+.ci-glint { left: 76%; top: 55%; width: 32%; height: 3px; background: white; box-shadow: 0 0 12px 4px #93dbff; animation: ci-spark .55s .68s both; }
+.ci-glint::after { content: ""; position: absolute; inset: 0; background: white; transform: rotate(90deg) scaleX(.42); }
+.ci-flash { background: white; animation: ci-light .35s .15s both; }
+.ci-card { object-position: 62% 23%; animation: ci-impact .46s cubic-bezier(.1,.8,.16,1); }
+.ci-plate {
+  bottom: 8%; width: 100%; padding: 1.6vh 0; display: grid; gap: .5vh;
+  background: linear-gradient(100deg,transparent,#030f29ed 24% 76%,transparent);
+  border-block: 1px solid; border-image: linear-gradient(90deg,transparent,#ffe397,transparent) 1;
+  font-size: min(6vw,3.6vh); letter-spacing: .15em; text-shadow: 0 0 10px #187eff;
+  animation: ci-enter .65s .55s both;
+}
+.ci-plate small { color: #ffe082; letter-spacing: .35em; text-shadow: 0 0 8px #fa5; }
+.ci-plate strong { font-size: 1.8em; letter-spacing: .05em; }
+@keyframes ci-draw { 0%,15% { transform: scaleX(0); } 55%,85% { transform: scaleX(1); opacity: 1; } to { opacity: 0; } }
+@keyframes ci-light { from { opacity: 1; } to { opacity: 0; } }
+@keyframes ci-pitch { from { transform: translate(-110%,10vh) rotate(-16deg); } to { transform: translate(180%,-10vh) rotate(-16deg); } }
+@keyframes ci-rise { from { opacity: 0; } 35% { opacity: 1; } to { transform: translate(6vw,-32vh); opacity: 0; } }
+@keyframes ci-zoom { to { transform: scale(1.14); } }
+@keyframes ci-spark { 0%,100% { transform: translateX(-50%) scale(0); } 45% { transform: translateX(-50%) rotate(-14deg); } }
+@keyframes ci-impact { from { transform: scale(1.85); } }
+@keyframes ci-enter { from { transform: translateY(165%); opacity: 0; } }
+@keyframes ci-shake { 20%,60% { transform: translate(3px,-2px); } 40%,80% { transform: translate(-3px,2px); } }

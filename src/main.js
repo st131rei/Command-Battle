@@ -172,7 +172,7 @@ const match = createMatch(ctx);
 const { startPractice, startTower, startRaid, openCpuBattle, loadTurn, saveTurn, openInvite, settleStale } = match;
 Object.assign(ctx, { myTotal, startPractice, startTower, startRaid, openCpuBattle, loadTurn, saveTurn });
 // ホームのポップアップ(誕生日のお祝い・ログインボーナス・招待リンク)とプレゼントBOX
-const home = createHomePopups({ getSave, setSave, canEdit, drawWallet, ready: () => !syncing && !$('boot-title'), openInvite: () => openInvite() });
+const home = createHomePopups({ audio, getSave, setSave, canEdit, drawWallet, ready: () => !syncing && !$('boot-title'), openInvite: () => openInvite() });
 const refreshGifts = () => home.refreshGifts();
 // 上の帯の数(星片・飴)。お金が動く所の後でも呼ぶ
 function drawWallet() {
@@ -209,6 +209,7 @@ function render({ id, title, tabbar: tabbed, show, homeBar, neon = true, invites
   hideScreen?.();
   hideScreen = show?.(ctx);
   if (id === 'home') queueMicrotask(home.shown);
+  else home.cancelIntro();
 }
 
 // 上の帯のタイトルの左の戻る矢印(2026-12-15)。fn が null なら隠す
