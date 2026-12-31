@@ -6,7 +6,7 @@ import { powerOf } from './power.js';
 export const HARD_UNLOCK_LEVEL = 7;
 export const HARD_STONE_MULT = 1.5;
 
-const healer = id => CHARACTERS[id].skills.some(sk => sk.kind === 'heal' || sk.stealOne);
+const healer = id => CHARACTERS[id].skills.some(sk => sk.kind === 'heal');
 const guarder = id => CHARACTERS[id].skills.some(sk => sk.kind === 'guard');
 
 // check(save, ids) → 合っていなければ理由の文、合っていれば ''

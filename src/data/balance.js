@@ -30,6 +30,9 @@ export const BALANCE = {
   fielderTake: 0.7,
   finePlayTake: 0.3,
   finePlayLimit: 3,
+  advanceMult: 1.5,    // 盗塁の進塁(攻撃の強いアタッカーと組むと輝く。2027-01-01 自動対戦で 1.15→1.5)
+  advanceTurns: 2,
+  advanceScore: 10,
   wallMaxHits: 3,
   homeRunHp: 0.3,
   homeRunPower: 260,

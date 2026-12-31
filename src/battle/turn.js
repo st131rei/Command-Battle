@@ -220,7 +220,10 @@ export function resolveTurn(input, commands, rng) {
   const specialOf = id => norm[id].skill === 3 ? norm[id] : norm[id].second?.skill === 3 ? norm[id].second : null;
   const grouped = id => !!specialOf(id) && !anchoredOf(id);
   const specialDone = new Set();
+  // このターンにまだ残っている行動の数(盗塁の受け手を「まだ動いていない味方」から選ぶ。2027-01-01)
+  ctx.left = Object.fromEntries(Object.entries(norm).map(([id, c]) => [id, c.second ? 2 : 1]));
   const runCmd = (id, cmd) => {
+    ctx.left[id] = Math.max(0, (ctx.left[id] ?? 1) - 1);
     const extraMult = anchoredOf(id) ? BALANCE.anchorMult : 1;
     if (cmd.skill === 3) fireSpecial(ctx, id, cmd, fired, count, extraMult);
     else act(ctx, id, cmd, extraMult === 1 ? {} : { mult: extraMult });

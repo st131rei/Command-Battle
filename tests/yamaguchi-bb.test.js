@@ -25,7 +25,7 @@ function setup(ally = 'ogata-ssr-post', enemy = 'ogata-ssr-post') {
 }
 const hits = (ctx, actor) => ctx.events.filter(e => e.type === 'damage' && e.actor === actor.id);
 
-test('盗塁の回復は実際に受けた相手の残りHPまで', () => {
+test('盗塁は通常・かばう・アレンのどの場合も回復せず進塁を付ける', () => {
   for (const mode of ['direct', 'guard', 'dog']) {
     const c = setup(undefined, mode === 'dog' ? 'matsumura-ssr-dog' : undefined), { a, b, x } = c;
     const before = x.hp;
@@ -40,14 +40,15 @@ test('盗塁の回復は実際に受けた相手の残りHPまで', () => {
       x.hp = 7;
     }
     applySkill(c, a, skills[0], mode === 'dog' ? dogId(x) : x.id);
-    assert.equal(a.hp, 107, mode);
+    assert.equal(a.hp, 100, mode);
+    assert.equal((mode === 'guard' ? a : b).mods[0].modName, '進塁', mode);
     if (mode === 'guard') assert.equal(x.hp, before);
     if (mode === 'dog') assert.equal(x.dog.hp, 0);
   }
 });
 
-test('回復なしでは盗塁を持つやまぐちを選べない', () => {
-  assert.match(hardRule('no-heal').check({}, [id]), /回復の技/);
+test('回復なしでは盗塁を持つやまぐちを選べる', () => {
+  assert.equal(hardRule('no-heal').check({}, [id]), '');
 });
 
 test('蘇生はファインプレーの効果だけを消し、使用回数を残す', () => {
@@ -117,19 +118,40 @@ test('盗塁は強化をランダムに1つだけ移し、弱体とほかの強�
     const mods = [1.2, 0.8, 1.4].map(mult => ({ stat: 'atk', mult, turns: 2 }));
     x.mods = [...mods];
     c.rng = () => roll;
+    c.left = { [c.b.id]: 1 };
     applySkill(c, a, skills[0], x.id);
-    assert.deepEqual(a.mods, [mods[roll ? 2 : 0]]);
+    assert.deepEqual(c.b.mods, [mods[roll ? 2 : 0]]);
+    assert.deepEqual(a.mods, []);
+    assert.ok(formatEvent(c.events.at(-1), c.state, 'A').text.includes(c.b.name));
     assert.deepEqual(x.mods, roll ? mods.slice(0, 2) : mods.slice(1));
     assert.equal(hits(c, a).length, 0);
   }
 });
 
-test('盗塁は強化がなければ威力60で攻撃し同量回復', () => {
-  const c = setup(), { a, x } = c;
+test('盗塁は強化がなければ威力70で攻撃し味方に進塁を付ける', () => {
+  const c = setup(), { a, b, x } = c;
   a.hp = 100;
+  const damage = strike(c, a, x, 70).amount;
+  c.left = { [b.id]: 1 };
   applySkill(c, a, skills[0], x.id);
-  assert.equal(a.hp - 100, strike(c, a, x, 60).amount);
-  assert.equal(a.hp - 100, 1000 - x.hp);
+  assert.equal(a.hp, 100);
+  assert.equal(1000 - x.hp, damage);
+  assert.deepEqual(b.mods, [{ modName: '進塁', stat: 'atk', mult: 1.5, turns: 2 }]);
+});
+
+test('盗塁は自分を除く実効攻撃の最大、同値なら先頭、単独なら自分に渡す', () => {
+  const c = setup(), { a, b, x } = c;
+  const other = { ...b, id: 'A2', stats: { ...b.stats, atk: 80 }, mods: [] };
+  c.state.units.splice(2, 0, other);
+  a.stats.atk = 300;
+  b.stats.atk = 100;
+  for (const [mult, recipient] of [[1.5, other], [1.25, b], [1, a]]) {
+    if (recipient === a) b.alive = other.alive = false;
+    other.mods = [{ stat: 'atk', mult, turns: 2 }];
+    x.mods = [{ stat: 'def', mult: 1.3, turns: 1 }];
+    applySkill(c, a, skills[0], x.id);
+    assert.equal(recipient.mods.at(-1).stat, 'def');
+  }
 });
 
 test('壁当ては前ターンのヒット数＋1回、最大3回。継続ダメージは含めない', () => {
@@ -194,4 +216,18 @@ test('やまぐちピックアップは日本時間の12/31から1/3まで', () 
   assert.ok(open('2026-12-31T00:00:00'));
   assert.ok(open('2027-01-03T23:59:59'));
   assert.ok(!open('2027-01-04T00:00:00'));
+});
+
+test('盗塁は攻撃が最も高い味方に渡し、もう動いていたら残りターンを1つ足す。進塁は重ならない', () => {
+  const c = setup(), { a, b, x } = c;
+  const other = { ...b, id: 'A2', stats: { ...b.stats, atk: 50 }, mods: [] };
+  c.state.units.splice(2, 0, other);
+  b.stats.atk = 200;
+  c.left = { [other.id]: 1, [b.id]: 1 };
+  applySkill(c, a, skills[0], x.id);
+  assert.deepEqual(b.mods, [{ modName: '進塁', stat: 'atk', mult: 1.5, turns: 2 }]);
+  c.left = { [other.id]: 1, [b.id]: 0 };
+  applySkill(c, a, skills[0], x.id);
+  assert.deepEqual(b.mods, [{ modName: '進塁', stat: 'atk', mult: 1.5, turns: 3 }]);
+  assert.deepEqual(other.mods, []);
 });

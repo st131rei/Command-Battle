@@ -87,7 +87,7 @@ function thinkFor(state, u, rng) {
       case 'finePlay': return hpRate(protect) < 0.5 ? 125 : 35;
       case 'attack':
         if (sk.wall) return sk.power * Math.min(BALANCE.wallMaxHits, (u.lastHits ?? 0) + 1);
-        if (sk.stealOne && buffTargets(state, u, sk).length) return 135;
+        if (sk.stealOne) return buffTargets(state, u, sk).length ? 135 : sk.power + (allies.length > 1 ? BALANCE.advanceScore : 0);
         return (sk.power || 100) * (sk.target === 'enemyAll' ? 0.6 * n : 1) + (weakest && hpRate(weakest) < 0.3 ? 30 : 0);
       case 'poison': {
         const fresh = sk.target === 'enemy' ? !weakest?.dots.some(d => d.kind === (sk.dot || 'poison')) : true;

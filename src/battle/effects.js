@@ -149,8 +149,31 @@ function maybeCounter(ctx, attacker, target, skill, opts) {
 }
 
 function addMod(ctx, unit, skill) {
-  unit.mods.push({ stat: skill.stat, mult: skill.mult, turns: skill.turns });
-  ctx.events.push({ type: 'mod', unit: unit.id, stat: skill.stat, mult: skill.mult, turns: skill.turns });
+  const mod = { stat: skill.stat, mult: skill.mult, turns: skill.turns };
+  if (skill.modName) mod.modName = skill.modName;
+  unit.mods.push(mod);
+  ctx.events.push({ type: 'mod', unit: unit.id, ...mod });
+}
+
+// 盗塁の受け手: 自分以外で攻撃が最も高い味方。このターンにもう動き終わっていたら残りターンを1つ足す
+// (速さに関係なく、使えるターン数が同じになる。2027-01-01)。ほかに味方がいなければ自分
+function stealRecipient(ctx, actor) {
+  const unit = aliveUnits(ctx.state, actor.side).filter(a => a !== actor)
+    .reduce((b, a) => (!b || effectiveStat(a, 'atk') > effectiveStat(b, 'atk') ? a : b), null);
+  if (!unit) return { unit: actor, extra: 0 };
+  return { unit, extra: (ctx.left?.[unit.id] ?? 0) > 0 ? 0 : 1 };
+}
+
+function passTo(ctx, actor, mod) {
+  const { unit, extra } = stealRecipient(ctx, actor);
+  addMod(ctx, unit, { ...mod, turns: mod.turns + extra });
+}
+
+function advance(ctx, actor) {
+  // 進塁は重ねない: 受け手に前の進塁が残っていれば付け直す
+  const { unit } = stealRecipient(ctx, actor);
+  unit.mods = unit.mods.filter(m => m.modName !== '進塁');
+  passTo(ctx, actor, { modName: '進塁', stat: 'atk', mult: BALANCE.advanceMult, turns: BALANCE.advanceTurns });
 }
 
 // 継続ダメージの一覧(表示・イベント用のコピー)
@@ -191,9 +214,7 @@ function skillDamage(ctx, actor, t, skill, hit) {
   const given = hit.spotsFirst;
   if (skill.perSpot && !given) addSpots(ctx, t, skill.spots);
   const power = skill.perSpot ? skill.power * spotCount(t) : skill.power + (skill.spotBonus ?? 0) * spotCount(t);
-  const hpBefore = t.hp;
-  const { amount, killed, crit } = dealDamage(ctx, actor, t, power, hit);
-  if (skill.stealOne) healUnit(ctx, actor, Math.min(hpBefore, amount));
+  const { killed, crit } = dealDamage(ctx, actor, t, power, hit);
   if (skill.spots && !skill.perSpot && !given) addSpots(ctx, t, skill.spots);
   // 聖なる光の2回目も同じ技なので追撃する(2026-12-27 ユーザー指示)
   if (killed || hit.isExtra || hit.isCounter) return;
@@ -263,6 +284,7 @@ const EFFECTS = {
   attack(ctx, actor, t, skill, hit, opts) {
     if (skill.stealOne && t.mods.some(m => m.mult > 1)) return EFFECTS.stealBuffs(ctx, actor, t, skill);
     skillDamage(ctx, actor, t, skill, hit);
+    if (skill.stealOne) advance(ctx, actor);
     if (!skill.dogHit) maybeCounter(ctx, actor, t, skill, opts);
   },
   // 継続ダメージ(毒・打撲・電気・食撃・やけど)。skill.dot が種類(省略時は毒)
@@ -292,7 +314,7 @@ const EFFECTS = {
     const stolen = skill.stealOne ? [pick(ctx.rng, buffs)] : buffs;
     t.mods = t.mods.filter(m => !stolen.includes(m));
     ctx.events.push({ type: 'stealBuffs', one: skill.stealOne, unit: t.id, actor: actor.id, mods: [...t.mods] });
-    for (const buff of stolen) addMod(ctx, actor, buff);
+    for (const buff of stolen) skill.stealOne ? passTo(ctx, actor, buff) : addMod(ctx, actor, buff);
   },
   revive(ctx, actor, t, skill) {
     // 倒れる前の継続ダメージ・強化・弱体は消して蘇らせる(蘇った直後に前の毒で削られないように)
@@ -381,8 +403,8 @@ function applyHit(ctx, actor, skill, targetId, opts) {
       if (!dogAlive(owner)) return targetId;
       const guard = coverDog(ctx, actor, skill, owner, opts, true);
       if (guard) return guard.id;
-      const amount = hitDog(ctx, actor, owner, skill.power, { ...opts, pierce: skill.pierce });
-      if (skill.stealOne && amount) healUnit(ctx, actor, amount);
+      hitDog(ctx, actor, owner, skill.power, { ...opts, pierce: skill.pierce });
+      if (skill.stealOne) advance(ctx, actor);
       return targetId;
     }
   }

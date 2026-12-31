@@ -49,7 +49,7 @@ export function skillSummary(sk) {
   if (sk.spotBonus) s += '+索敵数×' + sk.spotBonus;
   if (sk.markFirst) s = 'マーキング・' + s;
   if (sk.mark) s += '・マーキング';
-  if (sk.stealOne) s = `${t}・強化を1つ奪うか威力${sk.power}で吸収`;
+  if (sk.stealOne) s = `${t}・強化を1つ味方に移すか威力${sk.power}で攻撃して進塁`;
   if (sk.wall) s += `×1〜${BALANCE.wallMaxHits}回`;
   if (sk.homeRun) s += `・HP${pct(BALANCE.homeRunHp)}以下で${BALANCE.homeRunPower}`;
   if (sk.kind === 'finePlay') s = `先制・味方1体の被ダメージ×${BALANCE.finePlayTake}・${BALANCE.finePlayLimit}回まで`;
@@ -107,7 +107,7 @@ export function describeSkill(sk) {
   if (sk.spotBonus) s += '。索敵1個につき威力+' + sk.spotBonus;
   if (sk.markFirst) s = BALANCE.dog.markTurns + 'ターンのマーキングを付けてから、' + s;
   if (sk.mark) s += '。' + BALANCE.dog.markTurns + 'ターンのマーキングを付ける';
-  if (sk.stealOne) s = `敵1体の強化をランダムに1つ奪う。強化がなければ威力${sk.power}で攻撃し、与えたダメージ分だけ自分のHPを回復`;
+  if (sk.stealOne) s = `敵1体の強化をランダムに1つ味方に移す。強化がなければ威力${sk.power}で攻撃し、進塁で味方の攻撃を${BALANCE.advanceTurns}ターン×${BALANCE.advanceMult}`;
   if (sk.wall) s += `を前のターンに受けた攻撃のヒット数＋1回。最大${BALANCE.wallMaxHits}回`;
   if (sk.homeRun) s += `。使う時に自分のHPが最大の${pct(BALANCE.homeRunHp)}以下なら威力${BALANCE.homeRunPower}`;
   if (sk.kind === 'finePlay') s = `先に動き、このターン味方1体が敵の攻撃で受けるダメージ×${BALANCE.finePlayTake}。自分も選べる。1試合${BALANCE.finePlayLimit}回まで`;
