@@ -76,7 +76,7 @@ export function formatEvent(e, state, mySide) {
     case 'damage':
       return line(`${e.crit ? '会心! ' : ''}${n(e.target)}に ${e.amount} ダメージ`, e.crit ? 'crit' : 'damage');
     case 'dispel': return line(n(e.unit) + 'の強化を1つ解除');
-    case 'stealBuffs': return line(n(e.actor) + 'が' + n(e.unit) + 'の強化をすべて奪った');
+    case 'stealBuffs': return line(n(e.actor) + 'が' + n(e.unit) + (e.one ? 'の強化を1つ奪った' : 'の強化をすべて奪った'));
     case 'revive': return line(n(e.unit) + 'がHP' + e.hp + 'で復活!', 'good');
     case 'heal': return line(`${n(e.unit)}の HP が ${e.amount} 回復`, 'good');
     case 'cure': return line(`${n(e.unit)}の継続ダメージが治った`, 'good');
@@ -116,6 +116,7 @@ export function formatEvent(e, state, mySide) {
       const t = {
         reviveOnce: '{u}は立ち上がった!', poisonImmune: '{u}は毒を受けつけない',
         counterChance: '{u}の特性:反撃', anchor: '{u}の特性:アンカー',
+        speedStar: '{u}のスピードスター！',
         holyLight: '{u}の特性:聖なる光! もう一度', small: '{u}の特性:スモール! もう一度動く',
         mpRegen: '{u}の特性:MP回復+'
       }[e.trait];

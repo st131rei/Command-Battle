@@ -49,6 +49,10 @@ export function skillSummary(sk) {
   if (sk.spotBonus) s += '+索敵数×' + sk.spotBonus;
   if (sk.markFirst) s = 'マーキング・' + s;
   if (sk.mark) s += '・マーキング';
+  if (sk.stealOne) s = `${t}・強化を1つ奪うか威力${sk.power}で吸収`;
+  if (sk.wall) s += `×1〜${BALANCE.wallMaxHits}回`;
+  if (sk.homeRun) s += `・HP${pct(BALANCE.homeRunHp)}以下で${BALANCE.homeRunPower}`;
+  if (sk.kind === 'finePlay') s = `先制・味方1体の被ダメージ×${BALANCE.finePlayTake}・${BALANCE.finePlayLimit}回まで`;
   if (sk.markOnCrit) s += '×' + sk.hits + '・会心でマーキング';
   if (sk.dogHit) s = 'アレン・' + s;
   if (sk.keepsake) s += '・残り香ごとに×1.2';
@@ -103,6 +107,10 @@ export function describeSkill(sk) {
   if (sk.spotBonus) s += '。索敵1個につき威力+' + sk.spotBonus;
   if (sk.markFirst) s = BALANCE.dog.markTurns + 'ターンのマーキングを付けてから、' + s;
   if (sk.mark) s += '。' + BALANCE.dog.markTurns + 'ターンのマーキングを付ける';
+  if (sk.stealOne) s = `敵1体の強化をランダムに1つ奪う。強化がなければ威力${sk.power}で攻撃し、与えたダメージ分だけ自分のHPを回復`;
+  if (sk.wall) s += `を前のターンに受けた攻撃のヒット数＋1回。最大${BALANCE.wallMaxHits}回`;
+  if (sk.homeRun) s += `。使う時に自分のHPが最大の${pct(BALANCE.homeRunHp)}以下なら威力${BALANCE.homeRunPower}`;
+  if (sk.kind === 'finePlay') s = `先に動き、このターン味方1体が敵の攻撃で受けるダメージ×${BALANCE.finePlayTake}。自分も選べる。1試合${BALANCE.finePlayLimit}回まで`;
   if (sk.markOnCrit) s += 'を' + sk.hits + '回。会心のたびに' + sk.markOnCrit + 'ターンのマーキングを付ける';
   if (sk.dogHit) s = 'アレンが' + s;
   if (sk.keepsake) s += '。相手の残り香1つにつき威力が1.2倍になる';
@@ -128,6 +136,8 @@ export function traitInfo(trait) {
     case 'tough': return { name: 'タフネス', text: `受ける継続ダメージが${pct(BALANCE.toughRatio)}になる` };
     case 'cleanse': return { name: '浄化', text: '生きている間、味方の継続ダメージが1ターン早く切れる' };
     case 'anchor': return { name: 'アンカー', text: `技を選ぶとき「最後に動く」にすると、全員の後に動いてダメージが${BALANCE.anchorMult}倍` };
+    case 'speedStar': return { name: 'スピードスター', text: `毎ターン${pct(BALANCE.speedStarChance)}で先制技のあと、通常行動の先頭に出る` };
+    case 'fielder': return { name: '守備職人', text: `敵の全体攻撃で受けるダメージ×${BALANCE.fielderTake}` };
     case 'holyLight': return { name: '聖なる光', text: `攻撃の技(必殺技を除く)のあと、${pct(BALANCE.holyChance)}の確率で同じ技をもう1回` };
     case 'small': return { name: 'スモール', text: `ターンの始めにHPが最大の${pct(BALANCE.smallHp)}以上なら、技を2つ選んで続けて2回動く` };
     case 'prepared': return { name: '予習済み', text: `試合開始時、味方全員の必殺ゲージが+${BALANCE.preparedGauge}` };

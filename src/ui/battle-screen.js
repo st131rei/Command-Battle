@@ -214,12 +214,17 @@ export function mountBattle(root, { state, mySide, onGuide, onSubmit, onLeave, a
       const u = getUnit(shown, cur);
       for (const o of skillOptions(shown, picker)) {
         const sp = o.index === 3;
+        const skill = skillsOf(u)[o.index];
+        const remaining = BALANCE.finePlayLimit - (u.finePlayUses ?? 0);
+        const summary = skill.kind === 'finePlay'
+          ? remaining > 0 ? `先制・被ダメージ×${BALANCE.finePlayTake}・残り${remaining}回` : '使用回数の上限に達しました'
+          : skillSummary(skill);
         const b = el('button', 'skill' + (sp ? ' sp' : ''));
         const cost = sp ? (o.enabled ? 'MAX' : `${u.gauge}/${u.gaugeMax}`) : o.mp ? String(o.mp) : '—';
         const txt = el('span', 'txt');
         // 対象のない技は1回目のタップで「選んだ」状態になり、もう一度タップで決定
         const armed = picker.pendingSkill === o.index && !targetOptions(shown, picker).length;
-        txt.append(el('span', 'nm', (sp ? '必殺 ' : '') + o.name), el('span', 'sub' + (armed ? ' again' : ''), armed ? 'もう一度タップで決定' : skillSummary(skillsOf(u)[o.index])));
+        txt.append(el('span', 'nm', (sp ? '必殺 ' : '') + o.name), el('span', 'sub' + (armed ? ' again' : ''), armed ? 'もう一度タップで決定' : summary));
         b.append(txt, el('span', 'cost', cost));
         b.disabled = !o.enabled;
         if (u.ban?.skill === o.name) b.classList.add('banned');

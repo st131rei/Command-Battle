@@ -76,6 +76,7 @@ export const downAllies = (state, side) => state.units.filter(u => u.side === si
 export function canUseSkill(unit, i, state) {
   const skill = skillsOf(unit)[i];
   if (skill && unit.ban?.skill === skill.name) return false;
+  if (skill?.kind === 'finePlay' && unit.finePlayUses >= BALANCE.finePlayLimit) return false;
   if (skill?.needsDog && !dogAlive(unit)) return false;
   if (skill?.kind === 'stay' && unit.stay >= BALANCE.dog.stayMax) return false;
   if (skill?.target === 'allyDown' && !skill.fallback && (!state || !downAllies(state, unit.side).length)) return false;

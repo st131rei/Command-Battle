@@ -86,8 +86,19 @@ test('格下補正は85%以上で等倍、60%以下で下限、その間は直�
   for (const p of [0, -1, NaN, Infinity, '9000']) assert.equal(cpuUnderMult(10, p), 1);
 });
 
-test('強い組み合わせ: 672組すべて・同じ友人なし・edge の大きい順。高い Lv の CPU はその上位から選ぶ', () => {
-  assert.equal(META_TEAMS.length, 672);
+test('強い組み合わせ: 全組み合わせ・同じ友人なし・edge の大きい順。高い Lv の CPU はその上位から選ぶ', () => {
+  const ids = Object.keys(CHARACTERS).filter(id => !CHARACTERS[id].hidden);
+  const expected = new Set();
+  for (const [i, a] of ids.entries()) {
+    for (let j = i + 1; j < ids.length; j++) {
+      for (const c of ids.slice(j + 1)) {
+        const team = [a, ids[j], c];
+        if (new Set(team.map(id => CHARACTERS[id].friend)).size === 3) expected.add(team.sort().join());
+      }
+    }
+  }
+  assert.equal(META_TEAMS.length, expected.size);
+  assert.deepEqual(new Set(META_TEAMS.map(({ team }) => [...team].sort().join())), expected);
   for (let i = 1; i < META_TEAMS.length; i++) assert.ok(META_TEAMS[i].edge <= META_TEAMS[i - 1].edge);
   const rng = makeRng(9);
   for (const lv of [CPU_LEVELS[0], CPU_LEVELS[5], CPU_LEVELS[9], { band: HARD_BAND }]) {
@@ -97,7 +108,7 @@ test('強い組み合わせ: 672組すべて・同じ友人なし・edge の大�
       assert.ok(allowed.has(t.map(f => f.charId).join()), t.map(f => f.charId).join());
     }
   }
-  assert.equal(bandPool(CPU_LEVELS[9].band).length, Math.ceil(0.02 * 672));
+  assert.equal(bandPool(CPU_LEVELS[9].band).length, Math.ceil(0.02 * META_TEAMS.length));
 });
 
 test('見直し: 裏モードの範囲は、その Lv の範囲より弱くならない', async () => {

@@ -17,7 +17,7 @@ export function cpuCommands(state, side, rng, { smart = 0 } = {}) {
 }
 
 function buffTargets(state, u, sk) {
-  if (sk.kind !== 'stealBuffs' && sk.kind !== 'dispel' && !sk.also?.some(a => a.kind === 'dispel')) return [];
+  if (!sk.stealOne && sk.kind !== 'stealBuffs' && sk.kind !== 'dispel' && !sk.also?.some(a => a.kind === 'dispel')) return [];
   return aliveUnits(state, enemySide(u.side)).filter(t => t.mods.some(m => m.mult > 1));
 }
 
@@ -81,7 +81,11 @@ function thinkFor(state, u, rng) {
       case 'stay': return state.turn <= 3 ? 125 : 40;
       case 'mpDrain': return foes.some(t => t.mp >= 15) ? 120 : 35;
       case 'parcel': return sk.powers[2];
-      case 'attack': return (sk.power || 100) * (sk.target === 'enemyAll' ? 0.6 * n : 1) + (weakest && hpRate(weakest) < 0.3 ? 30 : 0);
+      case 'finePlay': return hpRate(hurt) < 0.5 ? 125 : 35;
+      case 'attack':
+        if (sk.wall) return sk.power * Math.min(BALANCE.wallMaxHits, (u.lastHits ?? 0) + 1);
+        if (sk.stealOne && buffTargets(state, u, sk).length) return 135;
+        return (sk.power || 100) * (sk.target === 'enemyAll' ? 0.6 * n : 1) + (weakest && hpRate(weakest) < 0.3 ? 30 : 0);
       case 'poison': {
         const fresh = sk.target === 'enemy' ? !weakest?.dots.some(d => d.kind === (sk.dot || 'poison')) : true;
         return (sk.power || 0) + (fresh ? 70 : 20) * (sk.target === 'enemyAll' ? 0.7 * n : 1);

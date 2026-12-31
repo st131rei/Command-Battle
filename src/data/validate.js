@@ -1,8 +1,8 @@
 import { isNum } from './is.js';
-export const TRAITS = ['reviveOnce', 'poisonImmune', 'counterChance', 'regen', 'tough', 'blessing', 'cleanse', 'prepared', 'transfer', 'redeliver', 'loyalDog', 'fury'];
-const TRAITS2 = ['anchor', 'holyLight', 'small', 'mpRegen'];
+export const TRAITS = ['reviveOnce', 'poisonImmune', 'counterChance', 'regen', 'tough', 'blessing', 'cleanse', 'prepared', 'transfer', 'redeliver', 'loyalDog', 'fury', 'speedStar'];
+const TRAITS2 = ['anchor', 'holyLight', 'small', 'mpRegen', 'fielder'];
 const DOTS = ['poison', 'bruise', 'shock', 'devour', 'burn'];
-export const KINDS = ['attack', 'buff', 'debuff', 'poison', 'guard', 'counter', 'gauge', 'heal', 'mp', 'healBlock', 'catalyst', 'extendDots', 'dispel', 'stealBuffs', 'revive', 'parcel', 'refuse', 'lottery', 'stay', 'mpDrain', 'ban'];
+export const KINDS = ['attack', 'buff', 'debuff', 'poison', 'guard', 'counter', 'gauge', 'heal', 'mp', 'healBlock', 'catalyst', 'extendDots', 'dispel', 'stealBuffs', 'revive', 'parcel', 'refuse', 'lottery', 'stay', 'mpDrain', 'ban', 'finePlay'];
 const TARGETS = ['enemy', 'enemyAll', 'ally', 'allyAll', 'allyDown', 'self'];
 const STATS = ['hp', 'mp', 'atk', 'def', 'spd', 'foc'];
 const MOD_STATS = ['atk', 'def', 'spd', 'foc'];

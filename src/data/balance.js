@@ -26,6 +26,13 @@ export const BALANCE = {
   mpScale: 0.5,    // キャラの MP を元の値の何倍にするか(2026-12-14 半分に。最も多いかずま SSR が最大育成で 100)
   mpStart: 0.5,    // 試合開始時の MP = 最大 MP × これ(2026-12-14)
   anchorMult: 1.5,           // 特性「アンカー」: 最後に動いたときのダメージ倍率
+  speedStarChance: 0.3,
+  fielderTake: 0.7,
+  finePlayTake: 0.3,
+  finePlayLimit: 3,
+  wallMaxHits: 3,
+  homeRunHp: 0.3,
+  homeRunPower: 260,
   holyChance: 0.2,           // 特性「聖なる光」: 攻撃の技のあと同じ技をもう1回の確率
   smallHp: 0.8,              // 特性「スモール」: ターンの始めに HP がこの割合以上なら2回行動
   statusChanceFocus: 1 / 200, statusChanceMin: 0.1, statusChanceMax: 0.95,

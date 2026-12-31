@@ -76,8 +76,8 @@ export { lateMultiplier };
 
 // ユニットへの攻撃1回: 計算して反映する。as: 計算に使う攻める側の能力(アレンの攻撃は allenAttacker)。倒したら killed
 export function strikeUnit(ctx, actor, target, power, pre = 1, { as = actor, pierce } = {}) {
-  const { amount, crit } = strike(ctx, as, target, power, pre, pierce);
-  return { killed: applyDamage(ctx, actor, target, amount, crit), crit };
+  const { amount, crit } = strike(ctx, as, target, power, target.finePlay ? pre * BALANCE.finePlayTake : pre, pierce);
+  return { amount, killed: applyDamage(ctx, actor, target, amount, crit), crit };
 }
 
 // キャラの攻撃: 倍率はアンカーなど(mult)× かばったキャラの被ダメ倍率(takeMult)
@@ -86,6 +86,7 @@ const dealDamage = (ctx, actor, target, power, opts = {}) =>
 
 // 計算済みの攻撃ダメージを反映する。継続ダメージは受取拒否に含めない
 export function applyDamage(ctx, actor, target, amount, crit) {
+  if (target.trait2 === 'fielder' && actor.side !== target.side) target.hitsTaken = (target.hitsTaken ?? 0) + 1;
   if (target.takenThisTurn !== undefined) target.takenThisTurn += amount;
   ctx.events.push({ type: 'damage', actor: actor.id, target: target.id, amount, crit, hp: Math.max(0, target.hp - amount) });
   const killed = applyHpLoss(ctx, target, amount);
@@ -167,6 +168,7 @@ function healUnit(ctx, unit, amount) {
 
 // 技の種類ごとの効果(t: 実際に受ける相手。hit: ダメージの倍率など。opts: applySkill に渡されたもの)
 function skillDamage(ctx, actor, t, skill, hit) {
+  if (skill.target === 'enemyAll' && t.trait2 === 'fielder') hit.takeMult = (hit.takeMult ?? 1) * BALANCE.fielderTake;
   if ((hit.ult && t.weakness === '必殺技') ||
       (skill.target === 'enemy' && t.weakness === '単体攻撃') ||
       (skill.target === 'enemyAll' && t.weakness === '全体攻撃')) hit.mult = (hit.mult ?? 1) * BALANCE.raid.weakness;
@@ -189,7 +191,8 @@ function skillDamage(ctx, actor, t, skill, hit) {
   const given = hit.spotsFirst;
   if (skill.perSpot && !given) addSpots(ctx, t, skill.spots);
   const power = skill.perSpot ? skill.power * spotCount(t) : skill.power + (skill.spotBonus ?? 0) * spotCount(t);
-  const { killed, crit } = dealDamage(ctx, actor, t, power, hit);
+  const { amount, killed, crit } = dealDamage(ctx, actor, t, power, hit);
+  if (skill.stealOne) healUnit(ctx, actor, amount);
   if (skill.spots && !skill.perSpot && !given) addSpots(ctx, t, skill.spots);
   // 聖なる光の2回目も同じ技なので追撃する(2026-12-27 ユーザー指示)
   if (killed || hit.isExtra || hit.isCounter) return;
@@ -222,7 +225,7 @@ const EFFECTS = {
     else healUnit(ctx, t, t.stats.hp * 0.15);
   },
   refuse(ctx, actor, t, skill, hit, opts) {
-    const take = t.raidTake ? damageTaken(t) : 1;
+    const take = (t.raidTake ? damageTaken(t) : 1) * (t.finePlay ? BALANCE.finePlayTake : 1);
     const weak = t.weakness === '単体攻撃' || (opts.ult && t.weakness === '必殺技');
     const amount = Math.round((actor.takenThisTurn ?? 0) * take * (weak ? BALANCE.raid.weakness : 1) * skill.ratio * (opts.mult ?? 1) * (hit.takeMult ?? 1));   // かばった人は被ダメ倍率も(2026-12-26)
     const mods = actor.mods.filter(m => m.mult < 1);
@@ -251,7 +254,12 @@ const EFFECTS = {
     ctx.state.parcels.push({ from: actor.id, to: t.id, power: skill.powers[delay], due });
     ctx.events.push({ type: 'parcel', actor: actor.id, target: t.id, delay, due });
   },
+  finePlay(ctx, actor, t) {
+    actor.finePlayUses = (actor.finePlayUses ?? 0) + 1;
+    t.finePlay = true;
+  },
   attack(ctx, actor, t, skill, hit, opts) {
+    if (skill.stealOne && t.mods.some(m => m.mult > 1)) return EFFECTS.stealBuffs(ctx, actor, t, skill);
     skillDamage(ctx, actor, t, skill, hit);
     if (!skill.dogHit) maybeCounter(ctx, actor, t, skill, opts);
   },
@@ -276,12 +284,13 @@ const EFFECTS = {
     t.mods.splice(t.mods.indexOf(removed), 1);
     ctx.events.push({ type: 'dispel', unit: t.id, mods: [...t.mods] });
   },
-  stealBuffs(ctx, actor, t) {
+  stealBuffs(ctx, actor, t, skill) {
     const buffs = t.mods.filter(m => m.mult > 1);
     if (!buffs.length) { ctx.events.push({ type: 'noEffect', actor: actor.id }); return; }
-    t.mods = t.mods.filter(m => m.mult <= 1);
-    ctx.events.push({ type: 'stealBuffs', unit: t.id, actor: actor.id, mods: [...t.mods] });
-    for (const buff of buffs) addMod(ctx, actor, buff);
+    const stolen = skill.stealOne ? [pick(ctx.rng, buffs)] : buffs;
+    t.mods = t.mods.filter(m => !stolen.includes(m));
+    ctx.events.push({ type: 'stealBuffs', one: skill.stealOne, unit: t.id, actor: actor.id, mods: [...t.mods] });
+    for (const buff of stolen) addMod(ctx, actor, buff);
   },
   revive(ctx, actor, t, skill) {
     // 倒れる前の継続ダメージ・強化・弱体は消して蘇らせる(蘇った直後に前の毒で削られないように)
@@ -369,7 +378,8 @@ function applyHit(ctx, actor, skill, targetId, opts) {
       if (!dogAlive(owner)) return targetId;
       const guard = coverDog(ctx, actor, skill, owner, opts, true);
       if (guard) return guard.id;
-      hitDog(ctx, actor, owner, skill.power, { ...opts, pierce: skill.pierce });
+      const amount = hitDog(ctx, actor, owner, skill.power, { ...opts, pierce: skill.pierce });
+      if (skill.stealOne && amount) healUnit(ctx, actor, amount);
       return targetId;
     }
   }
@@ -409,6 +419,8 @@ function applyHit(ctx, actor, skill, targetId, opts) {
 const later = once => ({ list: [], add(t) { if (!once || !this.list.includes(t)) this.list.push(t); } });
 
 export function applySkill(ctx, actor, skill, targetId, opts = {}) {
+  if (skill.wall) skill = { ...skill, hits: Math.min(BALANCE.wallMaxHits, (actor.lastHits ?? 0) + 1) };
+  if (skill.homeRun && actor.hp <= actor.stats.hp * BALANCE.homeRunHp) skill = { ...skill, power: BALANCE.homeRunPower };
   // 必殺技と全体攻撃(2026-12-25 ユーザー指示): 当てている途中では追撃せず、当て終わってからまとめて追撃する
   // 必殺技は当たった敵ごとにマーキングの数だけ(ヒット数は数えない)。必殺技でない全体攻撃は当たった回数 × マーキングの数
   const chaseLater = (opts.ult || skill.target === 'enemyAll') && !opts.chaseLater ? later(opts.ult) : null;
@@ -507,6 +519,11 @@ export function endOfTurn(ctx) {
     if (u.healBlock > 0) u.healBlock -= 1;
     if (!u.healBlock && u.addicted) u.addicted = false;   // 回復無効が切れたらカフェイン中毒も終わる(2026-12-26)
     if (u.fetch > 0) u.fetch -= 1;
+    if (u.finePlay) delete u.finePlay;
+    if (u.trait2 === 'fielder') {
+      u.lastHits = u.hitsTaken ?? 0;
+      u.hitsTaken = 0;
+    }
     u.guarding = false;
     u.guardMult = 1;
     u.guardWide = false;

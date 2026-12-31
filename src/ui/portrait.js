@@ -12,7 +12,7 @@ const FACES = {
   'matsumura-sr': [59, 15], 'matsumura-ssr': [62, 14], 'nakata-sr': [64, 17], 'nakata-ssr': [44, 17],
   'naoto-sr': [59, 21], 'naoto-ssr': [61, 15], 'naoto-ssr-bd': [57, 21], 'ogata-sr': [47, 18], 'ogata-ssr': [50, 19], 'ogata-ssr-post': [56, 17],
   'sugai-sr': [59, 22], 'sugai-ssr': [61, 15], 'usukura-sr': [57, 20], 'usukura-ssr': [56, 15],
-  'yamaguchi-sr': [57, 22], 'yamaguchi-ssr': [50, 20],
+  'yamaguchi-sr': [57, 22], 'yamaguchi-ssr': [50, 20], 'yamaguchi-ssr-bb': [62, 23],
   // 限定キャラ(2026-12-16): 絵が来るまで元のキャラと同じ位置。絵を置いたら見て直す
   'sugai-ssr-w1': [61, 15], 'kinpara-sr-w1': [60, 21],
   // レイド dog1 の犬(2026-12-25)

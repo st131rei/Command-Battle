@@ -172,7 +172,7 @@ function announceLate(ctx) {
 // 動く順の並べ替え。order は actionOrder の結果。{ steps: [{ id, onlySecond? }], earlySecond: 2回目だけ最初に動くキャラ, lateSecond: 1回目だけ最初に動くキャラ }
 // スモールの2回目に「誰よりも先に動く」技(かばう SSR)を選んだら、2回目だけ最初に動く(1回目は自分の番)
 // 動く順: 最初に動く組(1回目が最初に動く技のキャラと、2回目だけ最初に動くキャラを素早さ順)→ 残りの順番
-function actionSteps(state, norm, order) {
+function actionSteps(state, norm, order, rng) {
   const firstOf = (id, cmd) => !!skillsOf(getUnit(state, id))[cmd.skill]?.first;
   const earlySecond = new Set(order.filter(id => norm[id].second && firstOf(id, norm[id].second) && !firstOf(id, norm[id])));
   const front = order.filter(id => firstOf(id, norm[id]) || earlySecond.has(id))
@@ -189,7 +189,10 @@ function actionSteps(state, norm, order) {
     const at = rest.findIndex(r => lastBand(r.id) || spd(r.id) < spd(id));
     rest.splice(at < 0 ? rest.length : at, 0, { id, onlySecond: true });
   }
-  const steps = [...front, ...rest];
+  for (const step of rest) {
+    if (getUnit(state, step.id).trait === 'speedStar' && rng() < BALANCE.speedStarChance) step.speedStar = true;
+  }
+  const steps = [...front, ...rest.filter(s => s.speedStar), ...rest.filter(s => !s.speedStar)];
   return { steps, earlySecond, lateSecond };
 }
 
@@ -222,7 +225,7 @@ export function resolveTurn(input, commands, rng) {
     if (cmd.skill === 3) fireSpecial(ctx, id, cmd, fired, count, extraMult);
     else act(ctx, id, cmd, extraMult === 1 ? {} : { mult: extraMult });
   };
-  const { steps, earlySecond, lateSecond } = actionSteps(state, norm, order);
+  const { steps, earlySecond, lateSecond } = actionSteps(state, norm, order, rng);
   // 必殺技を撃つ番: 1回目の必殺技は自分の番、2回目の必殺技は2回目を動く番
   const specialStep = s => grouped(s.id) && (norm[s.id].skill === 3 ? !s.onlySecond : s.onlySecond ? lateSecond.has(s.id) : !lateSecond.has(s.id));
   const chain = steps.filter(specialStep).map(s => s.id);
@@ -240,6 +243,7 @@ export function resolveTurn(input, commands, rng) {
     const { id, onlySecond } = step;
     const u = getUnit(state, id);
     const c = norm[id];
+    if (step.speedStar && u.alive) announceTrait(ctx, u, 'speedStar');
     if (specialStep(step)) {
       // 必殺技の番。まだ撃っていなければ、ここで連携をまとめて撃つ。1回目がふつうの技なら先に動く
       if (!onlySecond && c.skill !== 3) {

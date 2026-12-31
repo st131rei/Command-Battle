@@ -1,0 +1,131 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { CHARACTERS } from '../src/data/characters.js';
+import { createBattle, canUseSkill } from '../src/battle/state.js';
+import { applySkill, endOfTurn } from '../src/battle/effects.js';
+import { resolveTurn } from '../src/battle/turn.js';
+import { strike } from '../src/battle/damage.js';
+import { normalizeCommands } from '../src/battle/commands.js';
+import { cpuCommands } from '../src/battle/ai.js';
+import { createPicker, skillOptions } from '../src/ui/picker.js';
+import { banners } from '../src/game/gacha.js';
+
+const id = 'yamaguchi-ssr-bb';
+const { skills } = CHARACTERS[id];
+const rng = () => 0.99;
+const attack = { kind: 'attack', target: 'enemy', power: 60 };
+function setup() {
+  const f = (charId, spd) => ({ charId, stats: { ...CHARACTERS[charId].base, hp: 1000, spd } });
+  const state = createBattle([f(id, 10), f('ogata-ssr-post', 50)], [f('ogata-ssr-post', 150)]);
+  const [a, b, x] = state.units;
+  return { state, a, b, x, rng, events: [] };
+}
+const hits = (ctx, actor) => ctx.events.filter(e => e.type === 'damage' && e.actor === actor.id);
+
+test('スピードスターは30%未満で先制技の直後に動き、知らせは1回', () => {
+  for (const roll of [0.299, 0.3]) {
+    const { a, b, x } = setup();
+    const guard = { charId: id, stats: { ...a.stats } };
+    const s = createBattle([guard, guard], [{ charId: x.charId, stats: x.stats }]);
+    s.units[1].mp = 20;
+    const { events } = resolveTurn(s, {
+      [a.id]: { skill: 1, target: x.id }, [b.id]: { skill: 2, target: a.id }, [x.id]: { skill: 0, target: a.id },
+    }, () => roll);
+    assert.deepEqual(events.filter(e => e.type === 'action').map(e => e.actor),
+      roll < 0.3 ? [b.id, a.id, x.id] : [b.id, x.id, a.id]);
+    assert.equal(events.filter(e => e.trait === 'speedStar').length, Number(roll < 0.3));
+  }
+});
+
+test('守備職人は全体攻撃だけを軽減する', () => {
+  const c = setup(), { a, x } = c;
+  applySkill(c, x, attack, a.id);
+  applySkill(c, x, { ...attack, target: 'enemyAll' });
+  assert.deepEqual(hits(c, x).filter(e => e.target === a.id).map(e => e.amount),
+    [1, 0.7].map(m => strike(c, x, a, 60, m).amount));
+});
+
+test('盗塁は強化をランダムに1つだけ移し、弱体とほかの強化を残す', () => {
+  for (const roll of [0, 0.99]) {
+    const c = setup(), { a, x } = c;
+    const mods = [1.2, 0.8, 1.4].map(mult => ({ stat: 'atk', mult, turns: 2 }));
+    x.mods = [...mods];
+    c.rng = () => roll;
+    applySkill(c, a, skills[0], x.id);
+    assert.deepEqual(a.mods, [mods[roll ? 2 : 0]]);
+    assert.deepEqual(x.mods, roll ? mods.slice(0, 2) : mods.slice(1));
+    assert.equal(hits(c, a).length, 0);
+  }
+});
+
+test('盗塁は強化がなければ威力60で攻撃し同量回復', () => {
+  const c = setup(), { a, x } = c;
+  a.hp = 100;
+  applySkill(c, a, skills[0], x.id);
+  assert.equal(a.hp - 100, strike(c, a, x, 60).amount);
+  assert.equal(a.hp - 100, 1000 - x.hp);
+});
+
+test('壁当ては前ターンのヒット数＋1回、最大3回。継続ダメージは含めない', () => {
+  const c = setup(), { a, x } = c;
+  for (const [incoming, expected] of [[1, 1], [3, 2], [0, 3], [0, 1]]) {
+    c.events = [];
+    if (incoming) applySkill(c, x, { ...attack, hits: incoming }, a.id);
+    applySkill(c, a, skills[1], x.id);
+    assert.equal(hits(c, a).length, expected);
+    a.dots = [{ kind: 'poison', dmg: 10, turns: 1, from: x.id }];
+    endOfTurn(c);
+  }
+});
+
+test('ファインプレーは自分・味方の攻撃ダメージだけを1ターン軽減し、3回で選択不可', () => {
+  const c = setup(), { state, a, b, x } = c;
+  for (const t of [a, b, a]) {
+    a.mp = a.stats.mp;
+    assert.ok(canUseSkill(a, 2, state));
+    t.dots = [{ kind: 'poison', dmg: 20, turns: 1, from: x.id }];
+    applySkill(c, a, skills[2], t.id);
+    const before = t.hp;
+    applySkill(c, x, attack, t.id);
+    endOfTurn(c);
+    assert.equal(before - t.hp, strike(c, x, t, 60, 0.3).amount + 20);
+    applySkill(c, x, attack, t.id);
+    assert.equal(hits(c, x).at(-1).amount, strike(c, x, t, 60).amount);
+  }
+  assert.equal(canUseSkill(a, 2, state), false);
+  const invalid = { [a.id]: { skill: 2, target: b.id } };
+  assert.equal(normalizeCommands(state, invalid, rng)[a.id].skill, 0);
+  assert.equal(skillOptions(state, createPicker(state, 'A'))[2].enabled, false);
+  a.hp = 100;
+  for (const smart of [0, 1]) assert.notEqual(cpuCommands(state, 'A', rng, { smart })[a.id].skill, 2);
+});
+
+test('逆転満塁ホームランはHP30%以下で威力160から260に変わる', () => {
+  const c = setup(), { a, x } = c;
+  for (const [hp, power] of [[301, 160], [300, 260], [1, 260]]) {
+    a.hp = hp;
+    applySkill(c, a, skills[3]);
+    assert.equal(hits(c, a).at(-1).amount, strike(c, a, x, power).amount);
+  }
+});
+
+test('必殺の連携ボーナスは味方全員の攻撃を1.2倍にする', () => {
+  const { state, a, b, x } = setup();
+  a.gauge = a.gaugeMax;
+  b.gauge = b.gaugeMax;
+  const { events } = resolveTurn(state, {
+    [a.id]: { skill: 3 }, [b.id]: { skill: 3 }, [x.id]: { skill: 0, target: a.id },
+  }, rng);
+  const bonus = events.find(e => e.type === 'comboBonus' && e.unit === a.id);
+  assert.equal(bonus.text, '味方全体の攻撃 ×1.2');
+  const boosts = events.slice(events.indexOf(bonus)).filter(e => e.type === 'mod' && e.stat === 'atk' && e.mult === 1.2);
+  assert.deepEqual(boosts.map(e => e.unit), [a.id, b.id]);
+});
+
+test('やまぐちピックアップは日本時間の12/31から1/3まで', () => {
+  const open = time => banners(Date.parse(time + '+09:00')).some(b => b.id === 'pu-yamaguchi' && b.pickup === id);
+  assert.ok(!open('2026-12-30T23:59:59'));
+  assert.ok(open('2026-12-31T00:00:00'));
+  assert.ok(open('2027-01-03T23:59:59'));
+  assert.ok(!open('2027-01-04T00:00:00'));
+});

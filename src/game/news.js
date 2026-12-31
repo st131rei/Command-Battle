@@ -5,6 +5,10 @@ export const NEWS_CATS = { feature: '新機能', event: '開催情報', fix: '�
 export const newsOf = (news, cat) => (cat === 'all' ? news : news.filter(n => n.cat === cat));
 
 export const NEWS = [
+  { id: '2026-12-31-yamaguchi-bb', date: '2026-12-31', cat: 'event', title: 'やまぐち SSR〈1番セカンド〉が登場！', body: [
+    '12月31日から1月3日まで「やまぐちピックアップガチャ」を開催します。',
+    '「盗塁」で敵の強化を奪い、「ファインプレー」で味方を守る。HPが30%以下なら「逆転満塁ホームラン」の威力が260に！',
+  ] },
   { id: '2026-12-31-dog1-costume', date: '2026-12-31', cat: 'event', title: 'レイドの交換所に、まつむら〈ドッグトレーナー〉のコスチュームを追加', body: [
     '「わんこの着ぐるみ」「ドッグショーの正装」「今日はアレンが先生」の3着。ほねメダル 10,000 ずつです。',
     '逆鱗モードの絵も、コスチュームごとに変わります。',
