@@ -13,7 +13,7 @@ import { $, el, amounts } from './dom.js';
 
 // ホームで出すポップアップ: 誕生日のお祝い・ログインボーナス・招待リンク、とプレゼントBOX(main.js から分けた)
 // ready(): ゲームに入った後か(同期中・タイトル画面では出さない)。openInvite: 招待リンクの部屋を開く
-export function createHomePopups({ audio, getSave, setSave, canEdit, drawWallet, ready, openInvite }) {
+export function createHomePopups({ audio, getSave, setSave, canEdit, drawWallet, ready, openInvite, goGacha }) {
   let introController;
   let invitePending = false;
   // ログインボーナス: 受け取った日(受け取るまでは出す)。受け取らずに閉じたら、次にホームを出すまで出さない
@@ -100,9 +100,10 @@ export function createHomePopups({ audio, getSave, setSave, canEdit, drawWallet,
     if (intro && !$('home').hidden && editable()) {
       if (!setSave(markIntroSeen(save, intro.id), true).ok) return;
       introController = new AbortController();
-      playIntro(intro, audio, introController.signal).finally(() => {
+      playIntro(intro, audio, introController.signal).then(bannerId => {
         introController = null;
-        check();
+        if (bannerId) goGacha(bannerId);
+        else check();
       });
       return;
     }

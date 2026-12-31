@@ -7,7 +7,7 @@ export function playIntro(intro, audio, signal) {
     const ch = CHARACTERS[intro.char];
     const root = el('div', 'char-intro');
     const stage = el('div', 'ci-stage');
-    const skip = el('button', 'ci-skip', 'スキップ');
+    root.tabIndex = -1;
     const timers = [], sounds = [];
     const at = (ms, fn) => timers.push(setTimeout(fn, ms));
     const art = 'assets/ui/intro/' + intro.id;
@@ -30,22 +30,22 @@ export function playIntro(intro, audio, signal) {
         stage.append(dot);
       }
     }
-    function end() {
+    function end(bannerId) {
       timers.forEach(clearTimeout);
-      signal.removeEventListener('abort', end);
-      root.onclick = null;
+      signal.removeEventListener('abort', cancel);
+
       root.remove();
       sounds.forEach(h => h?.stop());
       audio.stopVoice();
       audio.duckBgm(false);
-      resolve();
+      resolve(bannerId);
     }
-    signal.addEventListener('abort', end);
-    root.onclick = end;
+    const cancel = () => end();
+    signal.addEventListener('abort', cancel);
     stage.append(el('div', 'ci-line'));
-    root.append(stage, skip);
+    root.append(stage);
     document.body.append(root);
-    skip.focus({ preventScroll: true });
+    root.focus({ preventScroll: true });
     audio.duckBgm(true);
     for (const [ms, cue] of intro.sounds) at(ms, () => sounds.push(audio.playSe(cue)));
 
@@ -62,30 +62,43 @@ export function playIntro(intro, audio, signal) {
     });
     at(3500, () => {
       const quote = el('div', 'ci-quote');
-      let delay = 0;
-      for (const line of intro.quote) {
+      audio.playVoice(intro.id, 'intro-quote');
+      for (const [i, line] of intro.quote.entries()) {
+        let delay = i === 0 ? 300 : 1800;
         const row = el('div');
         for (const letter of line) {
           const span = el('span', '', letter);
           span.style.animationDelay = delay + 'ms';
           row.append(span);
-          delay += 125;
+          delay += i === 0 ? 325 : 200;
         }
         quote.append(row);
-        delay += 250;
       }
       stage.append(quote);
     });
-    at(6500, () => stage.replaceChildren(eyes, el('div', 'ci-glint')));
-    at(8000, () => stage.replaceChildren(el('div', 'ci-flash')));
-    at(8500, () => {
+    at(7700, () => stage.replaceChildren(eyes, el('div', 'ci-glint')));
+    at(9200, () => stage.replaceChildren(el('div', 'ci-flash')));
+    at(9700, () => {
       stage.replaceChildren(card);
       particles(false);
       const plate = el('div', 'ci-plate');
       plate.append(el('small', '', ch.rank), el('strong', '', ch.variant), el('span', '', ch.name));
       stage.append(plate);
-      audio.playVoice(ch.friend, intro.voice);
+      audio.playVoice(intro.id, 'intro-call');
     });
-    at(12000, end);
+    at(13200, () => {
+      const close = el('button', 'ci-close', '×');
+      close.setAttribute('aria-label', '閉じる');
+      close.onclick = () => end();
+      const gacha = el('button', 'ci-gacha');
+      const last = new Date(intro.banner.end - 1 + 9 * 3600000);
+      const until = last.getUTCMonth() + 1 + '/' + last.getUTCDate() + ' まで';
+      const info = el('small');
+      info.append(el('b', '', '期間限定'), until);
+      gacha.append(info, el('span', '', intro.banner.name), el('strong', '', '限定ガチャを回す'));
+      gacha.onclick = () => end(intro.banner.id);
+      root.append(close, gacha);
+      close.focus({ preventScroll: true });
+    });
   });
 }

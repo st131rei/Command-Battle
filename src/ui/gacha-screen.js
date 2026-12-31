@@ -105,9 +105,9 @@ function showRates(b) {
   document.getElementById('app').append(ov);
 }
 
-export function openGacha({ getSave, setSave, audio, canEdit = () => true, goTeams = null, needTeam = () => false }) {
+export function openGacha({ getSave, setSave, audio, canEdit = () => true, goTeams = null, needTeam = () => false }, bannerId) {
   cardSave = getSave;
-  let list = banners(), cur = list[0];
+  let list = banners(), cur = list.find(b => b.id === bannerId) || list[0];
   const drawBanner = () => {
     list = banners();
     cur = list.find(b => b.id === cur.id) || list[0];
