@@ -25,7 +25,7 @@ function setup(ally = 'ogata-ssr-post', enemy = 'ogata-ssr-post') {
 }
 const hits = (ctx, actor) => ctx.events.filter(e => e.type === 'damage' && e.actor === actor.id);
 
-test('盗塁は通常・かばう・アレンのどの場合も回復せず進塁を付ける', () => {
+test('盗塁は通常・かばう・アレンのどの場合も回復せず味方の攻撃を上げる', () => {
   for (const mode of ['direct', 'guard', 'dog']) {
     const c = setup(undefined, mode === 'dog' ? 'matsumura-ssr-dog' : undefined), { a, b, x } = c;
     const before = x.hp;
@@ -41,7 +41,8 @@ test('盗塁は通常・かばう・アレンのどの場合も回復せず進�
     }
     applySkill(c, a, skills[0], mode === 'dog' ? dogId(x) : x.id);
     assert.equal(a.hp, 100, mode);
-    assert.equal((mode === 'guard' ? a : b).mods[0].modName, '進塁', mode);
+    const m = (mode === 'guard' ? a : b).mods[0];
+    assert.deepEqual([m.stat, m.mult], ['atk', 1.3], mode);
     if (mode === 'guard') assert.equal(x.hp, before);
     if (mode === 'dog') assert.equal(x.dog.hp, 0);
   }
@@ -128,7 +129,7 @@ test('盗塁は強化をランダムに1つだけ移し、弱体とほかの強�
   }
 });
 
-test('盗塁は強化がなければ威力100で攻撃し味方に進塁を付ける', () => {
+test('盗塁は強化がなければ威力100で攻撃し味方の攻撃を上げる', () => {
   const c = setup(), { a, b, x } = c;
   a.hp = 100;
   const damage = strike(c, a, x, 100).amount;
@@ -136,7 +137,7 @@ test('盗塁は強化がなければ威力100で攻撃し味方に進塁を付�
   applySkill(c, a, skills[0], x.id);
   assert.equal(a.hp, 100);
   assert.equal(1000 - x.hp, damage);
-  assert.deepEqual(b.mods, [{ modName: '進塁', stat: 'atk', mult: 1.5, turns: 2 }]);
+  assert.deepEqual(b.mods, [{ stat: 'atk', mult: 1.3, turns: 2 }]);
 });
 
 test('盗塁は自分を除く実効攻撃の最大、同値なら先頭、単独なら自分に渡す', () => {
@@ -218,16 +219,16 @@ test('やまぐちピックアップは日本時間の12/31から1/3まで', () 
   assert.ok(!open('2027-01-04T00:00:00'));
 });
 
-test('盗塁は攻撃が最も高い味方に渡し、もう動いていたら残りターンを1つ足す。進塁は重ならない', () => {
+test('盗塁は攻撃が最も高い味方に渡し、もう動いていたら残りターンを1つ足す。攻撃の強化は重ねがけできる', () => {
   const c = setup(), { a, b, x } = c;
   const other = { ...b, id: 'A2', stats: { ...b.stats, atk: 50 }, mods: [] };
   c.state.units.splice(2, 0, other);
   b.stats.atk = 200;
   c.left = { [other.id]: 1, [b.id]: 1 };
   applySkill(c, a, skills[0], x.id);
-  assert.deepEqual(b.mods, [{ modName: '進塁', stat: 'atk', mult: 1.5, turns: 2 }]);
+  assert.deepEqual(b.mods, [{ stat: 'atk', mult: 1.3, turns: 2 }]);
   c.left = { [other.id]: 1, [b.id]: 0 };
   applySkill(c, a, skills[0], x.id);
-  assert.deepEqual(b.mods, [{ modName: '進塁', stat: 'atk', mult: 1.5, turns: 3 }]);
+  assert.deepEqual(b.mods, [{ stat: 'atk', mult: 1.3, turns: 2 }, { stat: 'atk', mult: 1.3, turns: 3 }]);
   assert.deepEqual(other.mods, []);
 });

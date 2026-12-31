@@ -170,10 +170,7 @@ function passTo(ctx, actor, mod) {
 }
 
 function advance(ctx, actor) {
-  // 進塁は重ねない: 受け手に前の進塁が残っていれば付け直す
-  const { unit } = stealRecipient(ctx, actor);
-  unit.mods = unit.mods.filter(m => m.modName !== '進塁');
-  passTo(ctx, actor, { modName: '進塁', stat: 'atk', mult: BALANCE.advanceMult, turns: BALANCE.advanceTurns });
+  passTo(ctx, actor, { stat: 'atk', mult: BALANCE.advanceMult, turns: BALANCE.advanceTurns });
 }
 
 // 継続ダメージの一覧(表示・イベント用のコピー)
