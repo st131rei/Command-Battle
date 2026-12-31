@@ -12,7 +12,7 @@ export function introForChar(charId) {
   return INTROS.find(i => i.char === charId);
 }
 
-// again: 見たことがあっても出す(dev の ?intro で確かめるとき)
+// again: 見たことがあっても出す(dev で確かめるとき)
 export function nextIntro(save, now, again = false) {
   return INTROS.find(i => i.start <= now && now < i.end && (again || !save.introsSeen?.includes(i.id)));
 }

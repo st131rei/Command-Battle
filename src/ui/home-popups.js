@@ -16,8 +16,8 @@ import { $, el, amounts } from './dom.js';
 // ready(): ゲームに入った後か(同期中・タイトル画面では出さない)。openInvite: 招待リンクの部屋を開く
 export function createHomePopups({ audio, getSave, setSave, canEdit, drawWallet, ready, openInvite, goGacha }) {
   let introController;
-  // dev で ?intro を付けて開いたら、見たことがあっても1回だけ登場ムービーを流す(確かめる用)
-  let introAgain = typeof location !== 'undefined' && isDevSite(location.hostname) && new URLSearchParams(location.search).has('intro');
+  // dev では、見たことがあってもアプリを開くたびに1回、登場ムービーを流す(確かめる用。2027-01-01)
+  let introAgain = typeof location !== 'undefined' && isDevSite(location.hostname);
   let invitePending = false;
   // ログインボーナス: 受け取った日(受け取るまでは出す)。受け取らずに閉じたら、次にホームを出すまで出さない
   let bonusShownOn = '', bonusSkipped = false;
