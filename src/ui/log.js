@@ -104,6 +104,7 @@ export function formatEvent(e, state, mySide) {
     case 'cover': return line(`${n(e.guard)}が${n(e.for)}をかばった`, 'info');
     case 'counter': return line(`${n(e.unit)}の反撃!`, 'action');
     case 'stance':
+      if (e.stance === 'finePlay') return line(`${n(e.unit)}はファインプレーで受けるダメージが減った`, 'info');
       return line(e.stance === 'guard' ? `${n(e.unit)}は味方をかばう構え` : `${n(e.unit)}は反撃の構え`, 'info');
     case 'combo': return line(`${e.side === mySide ? '' : '相手の'}連携!`, 'combo');
     case 'comboBonus': return line(`${n(e.unit)}の連携ボーナス: ${e.text}`, 'friendship');

@@ -51,13 +51,16 @@ function thinkFor(state, u, rng) {
   const allies = aliveUnits(state, u.side), foes = aliveUnits(state, enemySide(u.side));
   const weakest = [...foes].sort((a, b) => a.hp - b.hp)[0];
   const healable = allies.filter(a => !a.rage);   // 逆鱗モードは回復を受けない
-  const hurt = [...(healable.length ? healable : allies)].sort((a, b) => hpRate(a) - hpRate(b))[0];
+  const lowestHpRate = units => [...units].sort((a, b) => hpRate(a) - hpRate(b))[0];
+  const protect = lowestHpRate(allies);
+  const hurt = healable.length ? lowestHpRate(healable) : protect;
   // 触媒: 継続ダメージ(1ターン分の合計)が一番多い敵
   const dotSum = x => x.dots.reduce((a, d) => a + d.dmg, 0);
   const soaked = [...foes].sort((a, b) => dotSum(b) - dotSum(a))[0];
   const spotted = foes.reduce((a, b) => spotCount(a) >= spotCount(b) ? a : b, weakest);
   const threat = t => t.gauge / t.gaugeMax + Number(skillsOf(t).some(s => s.kind === 'heal')) - Number(!!t.ban);
   const target = sk => {
+    if (sk.kind === 'finePlay') return protect.id;
     if (sk.spotBonus) return spotted?.id;
     if (sk.kind === 'ban') return [...foes].sort((a, b) => threat(b) - threat(a))[0]?.id;
     if (sk.target === 'allyDown') return downAllies(state, u.side)[0]?.id;
@@ -81,7 +84,7 @@ function thinkFor(state, u, rng) {
       case 'stay': return state.turn <= 3 ? 125 : 40;
       case 'mpDrain': return foes.some(t => t.mp >= 15) ? 120 : 35;
       case 'parcel': return sk.powers[2];
-      case 'finePlay': return hpRate(hurt) < 0.5 ? 125 : 35;
+      case 'finePlay': return hpRate(protect) < 0.5 ? 125 : 35;
       case 'attack':
         if (sk.wall) return sk.power * Math.min(BALANCE.wallMaxHits, (u.lastHits ?? 0) + 1);
         if (sk.stealOne && buffTargets(state, u, sk).length) return 135;

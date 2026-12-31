@@ -235,6 +235,7 @@ const LIMITED = [
     { name: 'ファインプレー', kind: 'finePlay', target: 'ally', mp: 20, first: true },
     combo({ ...atk('逆転満塁ホームラン', 160, 'enemyAll'), homeRun: true }, '味方全体の攻撃 ×1.2', buff('ベンチ総立ち', 'allyAll', 'atk', 1.2)),
   ])), voice: 'yamaguchi', trait2: 'fielder', spec: [
+    { h: 'スピードスター', p: ['ファインプレーなど先に動く技を選んだターンは発動しない。'] },
     { h: '壁当ての攻撃回数', p: [`前のターンに受けた敵の攻撃のヒット数＋1回、最大${BALANCE.wallMaxHits}回。1ターン目は1回。継続ダメージは数えない。`] },
     { h: 'ファインプレーの回数制限', p: [`1試合に${BALANCE.finePlayLimit}回まで。自分も選べる。継続ダメージと状態異常はそのまま受ける。`] },
   ] },

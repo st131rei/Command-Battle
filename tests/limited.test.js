@@ -68,7 +68,7 @@ test('限定キャラ: CPU のランダムな相手・編成なしのランダ�
   assert.equal(teamError(own, ['sugai-ssr-w1', 'kinpara-sr-w1', 'nakata-sr']), null);
   assert.ok(knownFighter({ charId: 'sugai-ssr-w1', stats: { ...CHARACTERS['sugai-ssr-w1'].base } }));
   assert.ok(!knownFighter({ charId: 'boss-w1', stats: { ...CHARACTERS['boss-w1'].base } }));
-  assert.equal(PROTOCOL, 8);
+  assert.equal(PROTOCOL, 9);
 });
 
 // 限定キャラは別の声(2026-12-17 ユーザー指示): assets/voice/<友人>-<イベント id>/。恒常キャラは今まで通り友人のフォルダ

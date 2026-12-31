@@ -44,8 +44,9 @@ export const stayMult = owner => BALANCE.dog.stayMult ** owner.stay;
 export function hitDog(ctx, actor, owner, power, opts = {}) {
   if (!dogAlive(owner)) return;
   const { amount, crit } = strike(ctx, opts.asAllen ? allenAttacker(actor) : actor, allenBody(owner), power, opts.mult ?? 1, opts.pierce);
+  const dealt = Math.min(owner.dog.hp, amount);
   applyDogDamage(ctx, actor, owner, amount, crit);
-  return amount;
+  return dealt;
 }
 
 // 計算済みのダメージをアレンに反映する。受けてもゲージは増えず、倒したら攻めた側に撃破のゲージ

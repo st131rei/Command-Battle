@@ -191,8 +191,9 @@ function skillDamage(ctx, actor, t, skill, hit) {
   const given = hit.spotsFirst;
   if (skill.perSpot && !given) addSpots(ctx, t, skill.spots);
   const power = skill.perSpot ? skill.power * spotCount(t) : skill.power + (skill.spotBonus ?? 0) * spotCount(t);
+  const hpBefore = t.hp;
   const { amount, killed, crit } = dealDamage(ctx, actor, t, power, hit);
-  if (skill.stealOne) healUnit(ctx, actor, amount);
+  if (skill.stealOne) healUnit(ctx, actor, Math.min(hpBefore, amount));
   if (skill.spots && !skill.perSpot && !given) addSpots(ctx, t, skill.spots);
   // 聖なる光の2回目も同じ技なので追撃する(2026-12-27 ユーザー指示)
   if (killed || hit.isExtra || hit.isCounter) return;
@@ -257,6 +258,7 @@ const EFFECTS = {
   finePlay(ctx, actor, t) {
     actor.finePlayUses = (actor.finePlayUses ?? 0) + 1;
     t.finePlay = true;
+    ctx.events.push({ type: 'stance', unit: t.id, stance: 'finePlay' });
   },
   attack(ctx, actor, t, skill, hit, opts) {
     if (skill.stealOne && t.mods.some(m => m.mult > 1)) return EFFECTS.stealBuffs(ctx, actor, t, skill);
@@ -303,6 +305,7 @@ const EFFECTS = {
     t.healBlock = 0; t.addicted = false; t.caffeine = 0;
     // かばう・反撃の構えも解く(倒れる前の構えで、蘇ったそのターンにかばわない。2026-12-27)
     t.guarding = false; t.guardMult = 1; t.guardWide = false; t.countering = false;
+    delete t.finePlay;
     ctx.events.push({ type: 'revive', unit: t.id, hp: t.hp });
   },
   buff(ctx, actor, t, skill) {

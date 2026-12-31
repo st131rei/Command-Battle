@@ -9,18 +9,84 @@ import { normalizeCommands } from '../src/battle/commands.js';
 import { cpuCommands } from '../src/battle/ai.js';
 import { createPicker, skillOptions } from '../src/ui/picker.js';
 import { banners } from '../src/game/gacha.js';
+import { hardRule } from '../src/game/hard.js';
+import { dogId } from '../src/battle/dog.js';
+import { formatEvent } from '../src/ui/log.js';
 
 const id = 'yamaguchi-ssr-bb';
 const { skills } = CHARACTERS[id];
 const rng = () => 0.99;
 const attack = { kind: 'attack', target: 'enemy', power: 60 };
-function setup() {
+function setup(ally = 'ogata-ssr-post', enemy = 'ogata-ssr-post') {
   const f = (charId, spd) => ({ charId, stats: { ...CHARACTERS[charId].base, hp: 1000, spd } });
-  const state = createBattle([f(id, 10), f('ogata-ssr-post', 50)], [f('ogata-ssr-post', 150)]);
+  const state = createBattle([f(id, 10), f(ally, 50)], [f(enemy, 150)]);
   const [a, b, x] = state.units;
   return { state, a, b, x, rng, events: [] };
 }
 const hits = (ctx, actor) => ctx.events.filter(e => e.type === 'damage' && e.actor === actor.id);
+
+test('盗塁の回復は実際に受けた相手の残りHPまで', () => {
+  for (const mode of ['direct', 'guard', 'dog']) {
+    const c = setup(undefined, mode === 'dog' ? 'matsumura-ssr-dog' : undefined), { a, b, x } = c;
+    const before = x.hp;
+    a.hp = 100;
+    if (mode === 'guard') {
+      b.side = x.side;
+      b.guarding = true;
+      b.hp = 7;
+    } else if (mode === 'dog') {
+      x.dog.hp = 7;
+    } else {
+      x.hp = 7;
+    }
+    applySkill(c, a, skills[0], mode === 'dog' ? dogId(x) : x.id);
+    assert.equal(a.hp, 107, mode);
+    if (mode === 'guard') assert.equal(x.hp, before);
+    if (mode === 'dog') assert.equal(x.dog.hp, 0);
+  }
+});
+
+test('回復なしでは盗塁を持つやまぐちを選べない', () => {
+  assert.match(hardRule('no-heal').check({}, [id]), /回復の技/);
+});
+
+test('蘇生はファインプレーの効果だけを消し、使用回数を残す', () => {
+  const c = setup(), { a, b } = c;
+  applySkill(c, a, skills[2], a.id);
+  a.hp = 0;
+  a.alive = false;
+  applySkill(c, b, { kind: 'revive', target: 'allyDown', ratio: 0.5 }, a.id);
+  assert.ok(a.alive);
+  assert.equal(a.finePlay, undefined);
+  assert.equal(a.finePlayUses, 1);
+});
+
+test('CPUは逆鱗中の味方も自分もファインプレーで守る', () => {
+  const { state, a, b } = setup('matsumura-ssr-dog');
+  a.mp = 20;
+  b.dog.alive = false;
+  b.rage = true;
+  for (const t of [b, a]) {
+    t.hp = 100;
+    assert.deepEqual(cpuCommands(state, 'A', rng, { smart: 1 })[a.id], { skill: 2, target: t.id });
+    t.hp = 1000;
+  }
+});
+
+test('ファインプレーの戦闘ログに対象の名前が出る', () => {
+  const c = setup(), { a, b, state } = c;
+  for (const t of [a, b]) {
+    applySkill(c, a, skills[2], t.id);
+    const line = formatEvent(c.events.at(-1), state, 'A');
+    assert.ok(line.text.includes(t.name));
+    assert.match(line.text, /ファインプレー/);
+  }
+});
+
+test('スピードスターの説明に先制技を選んだ場合の例外がある', () => {
+  const spec = CHARACTERS[id].spec.find(s => s.h === 'スピードスター');
+  assert.match(spec.p.join(''), /先に動く技.*発動しない/);
+});
 
 test('スピードスターは30%未満で先制技の直後に動き、知らせは1回', () => {
   for (const roll of [0.299, 0.3]) {
