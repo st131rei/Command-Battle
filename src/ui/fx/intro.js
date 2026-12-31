@@ -1,9 +1,10 @@
 import { CHARACTERS } from '../../data/characters.js';
 import { el } from '../dom.js';
 
-export function playIntro(intro, audio, signal) {
+export function playIntro(intro, audio, signal, { gacha = false } = {}) {
   return new Promise(resolve => {
-    if (signal.aborted) return resolve();
+    if (signal?.aborted) return resolve();
+    let done = false;
     const ch = CHARACTERS[intro.char];
     const root = el('div', 'char-intro');
     const stage = el('div', 'ci-stage');
@@ -31,23 +32,29 @@ export function playIntro(intro, audio, signal) {
       }
     }
     function end(bannerId) {
+      if (done) return;
+      done = true;
       timers.forEach(clearTimeout);
-      signal.removeEventListener('abort', cancel);
+      signal?.removeEventListener('abort', cancel);
 
       root.remove();
       sounds.forEach(h => h?.stop());
-      audio.stopVoice();
-      audio.duckBgm(false);
+      audio?.stopVoice?.();
+      if (!gacha) audio.duckBgm(false);
       resolve(bannerId);
     }
     const cancel = () => end();
-    signal.addEventListener('abort', cancel);
+    signal?.addEventListener('abort', cancel);
     stage.append(el('div', 'ci-line'));
     root.append(stage);
+    if (gacha) {
+      root.append(el('button', 'ci-skip', 'スキップ'));
+      root.onclick = cancel;
+    }
     document.body.append(root);
     root.focus({ preventScroll: true });
-    audio.duckBgm(true);
-    for (const [ms, cue] of intro.sounds) at(ms, () => sounds.push(audio.playSe(cue)));
+    if (!gacha) audio.duckBgm(true);
+    for (const [ms, cue] of intro.sounds) at(ms, () => sounds.push(audio?.playSe(cue)));
 
     at(1500, () => {
       stage.replaceChildren(field);
@@ -62,7 +69,7 @@ export function playIntro(intro, audio, signal) {
     });
     at(3500, () => {
       const quote = el('div', 'ci-quote');
-      audio.playVoice(intro.id, 'intro-quote');
+      audio?.playVoice(intro.id, 'intro-quote');
       for (const [i, line] of intro.quote.entries()) {
         let delay = i === 0 ? 300 : 1800;
         const row = el('div');
@@ -84,8 +91,18 @@ export function playIntro(intro, audio, signal) {
       const plate = el('div', 'ci-plate');
       plate.append(el('small', '', ch.rank), el('strong', '', ch.variant), el('span', '', ch.name));
       stage.append(plate);
-      audio.playVoice(intro.id, 'intro-call');
+      const voice = audio?.playVoice(intro.id, 'intro-call');
+      if (gacha) {
+        // 札の登場(.55s + .65s)と声の両方が終わってから1秒待つ。
+        let plateReady = false, voiceEnded = !voice;
+        function advance() {
+          if (!done && plateReady && voiceEnded) at(1000, cancel);
+        }
+        at(1200, () => { plateReady = true; advance(); });
+        voice?.onEnd(() => { voiceEnded = true; advance(); });
+      }
     });
+    if (gacha) return;
     at(13200, () => {
       const close = el('button', 'ci-close', '×');
       close.setAttribute('aria-label', '閉じる');

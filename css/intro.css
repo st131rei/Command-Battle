@@ -13,6 +13,10 @@
   box-shadow: 0 3px 12px #0009, inset 0 0 8px #ffda7744;
 }
 .ci-close { top: calc(env(safe-area-inset-top) + 12px); left: calc(env(safe-area-inset-left) + 14px); width: 46px; height: 46px; font-size: 26px; }
+.char-intro .ci-skip {
+  top: calc(env(safe-area-inset-top) + 10px); right: calc(env(safe-area-inset-right) + 12px);
+  font-size: 13px; padding: 6px 12px; border-radius: 20px;
+}
 .char-intro .ci-gacha {
   inset-inline: 0; margin: auto; bottom: calc(2vh + env(safe-area-inset-bottom));
   width: min(92%, 380px); height: max(84px, 16vh); max-height: 130px;

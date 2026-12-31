@@ -1,8 +1,13 @@
 import { CHARACTERS, displayName } from '../../data/characters.js';
 import { el } from '../dom.js';
 import { portrait } from '../portrait.js';
+import { introForChar } from '../../data/intros.js';
+import { playIntro } from './intro.js';
 
 export function ssrShow({ layer, charId, audio, signal }) {
+  const intro = introForChar(charId);
+  if (intro) return playIntro(intro, audio, signal, { gacha: true });
+
   return new Promise(resolve => {
     if (signal?.aborted) return resolve();
     const ch = CHARACTERS[charId];

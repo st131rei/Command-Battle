@@ -1,4 +1,5 @@
 import { nextIntro, markIntroSeen } from '../data/intros.js';
+import { isDevSite } from '../net/firebase-config.js';
 import { playIntro } from './fx/intro.js';
 import { CHARACTERS, displayName } from '../data/characters.js';
 import { claimGifts, pendingGifts, nextCelebration, markGiftSeen } from '../game/gifts.js';
@@ -15,6 +16,8 @@ import { $, el, amounts } from './dom.js';
 // ready(): ゲームに入った後か(同期中・タイトル画面では出さない)。openInvite: 招待リンクの部屋を開く
 export function createHomePopups({ audio, getSave, setSave, canEdit, drawWallet, ready, openInvite, goGacha }) {
   let introController;
+  // dev で ?intro を付けて開いたら、見たことがあっても1回だけ登場ムービーを流す(確かめる用)
+  let introAgain = typeof location !== 'undefined' && isDevSite(location.hostname) && new URLSearchParams(location.search).has('intro');
   let invitePending = false;
   // ログインボーナス: 受け取った日(受け取るまでは出す)。受け取らずに閉じたら、次にホームを出すまで出さない
   let bonusShownOn = '', bonusSkipped = false;
@@ -96,9 +99,10 @@ export function createHomePopups({ audio, getSave, setSave, canEdit, drawWallet,
       return;
     }
     const now = Date.now();
-    const intro = nextIntro(save, now);
+    const intro = nextIntro(save, now, introAgain);
     if (intro && !$('home').hidden && editable()) {
       if (!setSave(markIntroSeen(save, intro.id), true).ok) return;
+      introAgain = false;
       introController = new AbortController();
       playIntro(intro, audio, introController.signal).then(bannerId => {
         introController = null;
