@@ -1,9 +1,10 @@
+/* 縦持ちでは画面ごと回すので、vh・vw・safe-area は base.css の --vh・--vw・--sa-* を使う(2027-01-01) */
 .char-intro {
   position: fixed; inset: 0; z-index: 10000; overflow: hidden; background: black;
   color: white; text-align: center; font-family: "Yu Mincho","Hiragino Mincho ProN",serif;
   user-select: none; touch-action: none;
 }
-.ci-stage { position: absolute; inset: 0; margin: auto; max-width: 75vh; overflow: hidden; animation: ci-shake .32s 12.65s; }
+.ci-stage { position: absolute; inset: 0; margin: auto; max-width: calc(var(--vh) * 75); overflow: hidden; animation: ci-shake .32s 12.65s; }
 .ci-stage > * { position: absolute; }
 .ci-stage img, .ci-flash, .ci-quote { inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .char-intro button {
@@ -12,17 +13,17 @@
   background: linear-gradient(#263552,#071329) !important;
   box-shadow: 0 3px 12px #0009, inset 0 0 8px #ffda7744;
 }
-.ci-close { top: calc(env(safe-area-inset-top) + 12px); left: calc(env(safe-area-inset-left) + 14px); width: 46px; height: 46px; font-size: 26px; }
+.ci-close { top: calc(var(--sa-t) + 12px); left: calc(var(--sa-l) + 14px); width: 46px; height: 46px; font-size: 26px; }
 .char-intro .ci-skip {
-  top: calc(env(safe-area-inset-top) + 10px); right: calc(env(safe-area-inset-right) + 12px);
+  top: calc(var(--sa-t) + 10px); right: calc(var(--sa-r) + 12px);
   font-size: 13px; padding: 6px 12px; border-radius: 20px;
 }
 .char-intro .ci-gacha {
-  inset-inline: 0; margin: auto; bottom: calc(2vh + env(safe-area-inset-bottom));
-  width: min(92%, 380px); height: clamp(58px, 15vh, 76px);
-  display: grid; place-content: center; gap: .4vh; line-height: 1.2;
+  inset-inline: 0; margin: auto; bottom: calc(calc(var(--vh) * 2) + var(--sa-b));
+  width: min(92%, 380px); height: clamp(58px, calc(var(--vh) * 15), 76px);
+  display: grid; place-content: center; gap: calc(var(--vh) * .4); line-height: 1.2;
   background: linear-gradient(#fff7ca,#ffce59 65%,#e99a28) !important;
-  color: #492403 !important; font-size: clamp(13px,2.2vh,18px); font-weight: 800;
+  color: #492403 !important; font-size: clamp(13px,calc(var(--vh) * 2.2),18px); font-weight: 800;
 }
 .ci-gacha b { margin-right: .7em; padding: 1px 7px; background: #9c2023; color: white; border-radius: 4px; }
 .ci-gacha strong { font-size: 1.4em; }
@@ -32,7 +33,7 @@
 .ci-ball { top: 54%; left: 0; width: 60%; height: 6px; border-radius: 50%; background: linear-gradient(90deg,transparent,white); animation: ci-pitch .38s 1.28s linear both; }
 .ci-ball::after { content: ""; position: absolute; right: 0; top: -5px; background: white; border-radius: 50%; width: 16px; height: 16px; box-shadow: 0 0 16px 5px #bcf; }
 .ci-dot { width: 3px; height: 3px; background: #fff9c5; box-shadow: 0 0 7px 2px #ffae36; border-radius: 50%; animation: ci-rise 2s linear infinite; }
-.ci-quote { display: grid; align-content: center; background: #010512ce; font-size: min(7vw,4.5vh); line-height: 2; letter-spacing: .09em; text-shadow: 0 0 12px #a8dfff; }
+.ci-quote { display: grid; align-content: center; background: #010512ce; font-size: min(calc(var(--vw) * 7),calc(var(--vh) * 4.5)); line-height: 2; letter-spacing: .09em; text-shadow: 0 0 12px #a8dfff; }
 .ci-quote span { animation: ci-light .2s reverse both; }
 .ci-eyes { animation: ci-zoom 1.5s linear forwards; }
 .ci-glint { left: 76%; top: 55%; width: 32%; height: 3px; background: white; box-shadow: 0 0 12px 4px #93dbff; animation: ci-spark .55s .68s both; }
@@ -40,21 +41,21 @@
 .ci-flash { background: white; animation: ci-light .35s .15s both; }
 .ci-card { object-position: 62% 23%; animation: ci-impact .46s cubic-bezier(.1,.8,.16,1); }
 .ci-plate {
-  bottom: calc(2vh + clamp(58px,15vh,76px) + 10px + env(safe-area-inset-bottom)); width: 100%; padding: .9vh 0; display: grid; gap: .2vh;
+  bottom: calc(calc(var(--vh) * 2) + clamp(58px,calc(var(--vh) * 15),76px) + 10px + var(--sa-b)); width: 100%; padding: calc(var(--vh) * .9) 0; display: grid; gap: calc(var(--vh) * .2);
   background: linear-gradient(100deg,transparent,#030f29ed 24% 76%,transparent);
   border-block: 1px solid; border-image: linear-gradient(90deg,transparent,#ffe397,transparent) 1;
-  font-size: min(5vw,3vh); letter-spacing: .15em; text-shadow: 0 0 10px #187eff;
+  font-size: min(calc(var(--vw) * 5),calc(var(--vh) * 3)); letter-spacing: .15em; text-shadow: 0 0 10px #187eff;
   animation: ci-enter .65s .55s both;
 }
 .ci-plate small { color: #ffe082; letter-spacing: .35em; text-shadow: 0 0 8px #fa5; }
 .ci-plate strong { font-size: 1.6em; letter-spacing: .05em; line-height: 1.25; }
 /* 名前の札は顔にかからないよう下に寄せる。ガチャのときはボタンが無いので一番下(2027-01-01) */
-.ci-from-gacha .ci-plate { bottom: calc(3vh + env(safe-area-inset-bottom)); }
+.ci-from-gacha .ci-plate { bottom: calc(calc(var(--vh) * 3) + var(--sa-b)); }
 .ci-stage .ci-card { object-position: 62% 12%; }
 @keyframes ci-draw { 0%,15% { transform: scaleX(0); } 55%,85% { transform: scaleX(1); opacity: 1; } to { opacity: 0; } }
 @keyframes ci-light { from { opacity: 1; } to { opacity: 0; } }
-@keyframes ci-pitch { from { transform: translate(-110%,10vh) rotate(-16deg); } to { transform: translate(180%,-10vh) rotate(-16deg); } }
-@keyframes ci-rise { from { opacity: 0; } 35% { opacity: 1; } to { transform: translate(6vw,-32vh); opacity: 0; } }
+@keyframes ci-pitch { from { transform: translate(-110%,calc(var(--vh) * 10)) rotate(-16deg); } to { transform: translate(180%,calc(var(--vh) * -10)) rotate(-16deg); } }
+@keyframes ci-rise { from { opacity: 0; } 35% { opacity: 1; } to { transform: translate(calc(var(--vw) * 6),calc(var(--vh) * -32)); opacity: 0; } }
 @keyframes ci-zoom { to { transform: scale(1.14); } }
 @keyframes ci-spark { 0%,100% { transform: translateX(-50%) scale(0); } 45% { transform: translateX(-50%) rotate(-14deg); } }
 @keyframes ci-impact { from { transform: scale(1.85); } }
