@@ -3,11 +3,11 @@ import { BALANCE } from '../data/balance.js';
 import { stonesOf } from '../game/awaken.js';
 import { CHARACTERS, displayName } from '../data/characters.js';
 import { COSMETICS } from '../data/cosmetics.js';
-import { eventState, eventStates, putEv, evSave, bossFighter, bossHpLeft, visibleMissions, claimMission, claimAll, visibleExchange, exchangeMax, exchange } from '../game/event.js';
+import { eventState, eventStates, putEv, evSave, bossFighter, bossHpLeft, visibleMissions, claimMission, claimAll, visibleExchange, exchangeMax, exchangeCost, exchange } from '../game/event.js';
 import { portrait } from './portrait.js';
 import { openModal } from './modal.js';
 import { $, el, amountEl } from './dom.js';
-import { raidOptions, raidBoss, commonStatus, claimCommon, rankRows, rankOf } from '../game/raid.js';
+import { raidOptions, raidBoss, commonStatus, claimCommon, rankRows, rankOf, rankReward } from '../game/raid.js';
 import { itemsText } from '../game/tickets.js';
 import { fetchKills, fetchRaid, fetchRanking } from './raid-net.js';
 import { onLongPress } from './char-detail.js';
@@ -191,8 +191,10 @@ function drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canCh
     const total = el('button', 'n-btn', '累計'), best = el('button', 'n-btn', '1回の最高');
     const tabs = el('div');
     const kills = el('button', 'n-btn', 'とどめを刺した人');
+    const prizes = el('button', 'n-btn', '報酬');
     kills.onclick = () => show('kills');
-    tabs.append(total, best, kills);
+    prizes.onclick = () => show('prizes');
+    tabs.append(total, best, kills, prizes);
     body.append(tabs, list, mineLine);
     openModal({ title: 'ダメージランキング', body, actions: [{ label: '閉じる' }] });
     let request = 0;
@@ -206,6 +208,8 @@ function drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canCh
       list.textContent = '読み込み中…';
       mineLine.textContent = '';
       kills.disabled = field === 'kills';
+      prizes.disabled = field === 'prizes';
+      if (prizes.disabled) { list.replaceChildren(...prizeRows()); return; }
       if (kills.disabled) {
         const rows = await fetchKills(ev);
         if (current !== request) return;
@@ -232,6 +236,23 @@ function drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canCh
       if (!rows.length) list.append(el('p', 'note', 'まだだれも挑戦していません'));
       const myRank = rankOf(r.mine, r.higher);
       mineLine.textContent = myRank ? `あなた ${myRank}位・${r.mine.toLocaleString('ja-JP')}` : 'あなたの記録はありません';
+      if (myRank) mineLine.append(amountEl('div', 'ev-mr', `報酬 ${itemsText(rankReward(ev, myRank, field))}`));
+    }
+    // 順位の報酬の一覧(累計・1回の最高)。終わってから1日後にプレゼントBOXへ
+    function prizeRows() {
+      const out = [];
+      for (const [field, name, table] of [['damage', '累計', ev.rankRewards], ['best', '1回の最高', ev.bestRewards]]) {
+        out.push(el('div', 'ev-rhead', `${name}の順位`));
+        table.forEach((x, i) => {
+          const from = i ? table[i - 1].upTo + 1 : 1;
+          const label = x.upTo === Infinity ? `${from}位〜` : from === x.upTo ? `${from}位` : `${from}〜${x.upTo}位`;
+          const d = el('div', 'ev-rrow ev-prize');
+          d.append(el('b', 'ev-rno', label), amountEl('span', 'ev-mr', itemsText(rankReward(ev, from, field))));
+          out.push(d);
+        });
+      }
+      out.push(el('p', 'note', '終わってから1日後にプレゼントBOXへ'));
+      return out;
     }
   }
 }
@@ -316,11 +337,11 @@ function exchangePicker(x, name, save, medals, max) {
     const after = el('b');
     row.append(label, el('span', null, before.toLocaleString('ja-JP')), '▶', after);
     body.append(row);
-    return () => { after.textContent = (before + delta * count).toLocaleString('ja-JP'); };
+    return () => { after.textContent = (before + (typeof delta === 'function' ? delta(count) : delta * count)).toLocaleString('ja-JP'); };
   }
   const owned = x.kind === 'stone' ? balance('所持数', stonesOf(save, x.target), 1)
     : x.amount ? balance('所持数', save[x.kind] || 0, x.amount) : null;
-  const cost = balance('メダル', medals, -x.price);
+  const cost = balance('メダル', medals, n => -exchangeCost(x, n));
   function select(n) {
     count = Math.max(1, Math.min(max, n));
     value.textContent = `${count} / ${max}`;

@@ -29,6 +29,7 @@ export const COSMETICS = {
   // ---- イベントの交換所・ミッションでだけ手に入る(source: 'event') ----
   't-w1-breaker': { ...title('鉄壁を破りし者', 500), source: 'event' },
   't-w1-entry': { ...title('ウィンターカップ参戦', 100), source: 'event' },
+  't-dog1-tamer': { ...title('巨大わんこの飼い主', 500), source: 'event' },
   // ---- ホームの背景 ----
   'bg-night': look('bg', '星降る夜空', 500,
     'radial-gradient(1px 1px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 70% 20%, #fff, transparent), radial-gradient(1.5px 1.5px at 85% 55%, #cfe6ff, transparent), radial-gradient(1px 1px at 40% 75%, #fff, transparent), radial-gradient(120% 80% at 50% 120%, #1d3b7a, transparent 60%), linear-gradient(180deg, #030614, #0b1638 70%, #173064)'),
@@ -40,6 +41,8 @@ export const COSMETICS = {
     'radial-gradient(30% 25% at 15% 5%, rgba(255,255,230,.8), transparent 70%), radial-gradient(30% 25% at 85% 5%, rgba(255,255,230,.8), transparent 70%), repeating-linear-gradient(90deg, #1f6b33 0 60px, #237a3a 60px 120px), linear-gradient(180deg, #0a0f24, #0a0f24)'),
   'bg-w1': { ...look('bg', '雪のピッチ', 400,
     'radial-gradient(2px 2px at 12% 18%, #fff, transparent), radial-gradient(2px 2px at 48% 10%, #fff, transparent), radial-gradient(1.5px 1.5px at 78% 26%, #fff, transparent), radial-gradient(2px 2px at 30% 40%, #fff, transparent), linear-gradient(180deg, #24324f 0%, #53698f 45%, #e8eef8 46%, #b9d7bf 100%)'), source: 'event' },
+  'bg-dog1': { ...look('bg', 'わんこの夕焼け公園', 400,
+    'radial-gradient(35% 45% at 78% 72%, rgba(255,200,120,.85), transparent 70%), radial-gradient(6px 4px at 20% 88%, #f3e6cf, transparent), radial-gradient(6px 4px at 34% 92%, #f3e6cf, transparent), linear-gradient(180deg, #3a2457 0%, #a04a5c 45%, #f09a5a 68%, #5f8a3e 69%, #476d2e 100%)'), source: 'event' },
   // ---- バトルのプレイマット ----
   'mat-pitch': look('mat', '芝のピッチ', 1000,
     'radial-gradient(circle at 50% 50%, transparent 0 13%, rgba(255,255,255,.35) 13% 13.6%, transparent 13.6%), linear-gradient(90deg, transparent 49.7%, rgba(255,255,255,.35) 49.7% 50.3%, transparent 50.3%), repeating-linear-gradient(90deg, #1d6a30 0 8%, #22793a 8% 16%)'),
@@ -51,6 +54,8 @@ export const COSMETICS = {
     'radial-gradient(1px 1px at 10% 20%, #fff, transparent), radial-gradient(1px 1px at 30% 80%, #fff, transparent), radial-gradient(1.5px 1.5px at 60% 40%, #fff, transparent), radial-gradient(1px 1px at 90% 70%, #fff, transparent), radial-gradient(35% 45% at 80% 30%, rgba(180,90,255,.35), transparent 70%), radial-gradient(40% 50% at 20% 70%, rgba(60,160,255,.3), transparent 70%), #04040e'),
   'mat-w1': { ...look('mat', '冬の決勝スタジアム', 400,
     'radial-gradient(1.5px 1.5px at 20% 20%, #fff, transparent), radial-gradient(1.5px 1.5px at 70% 35%, #fff, transparent), radial-gradient(circle at 50% 55%, transparent 0 12%, rgba(255,255,255,.4) 12% 12.6%, transparent 12.6%), linear-gradient(90deg, transparent 49.7%, rgba(255,255,255,.4) 49.7% 50.3%, transparent 50.3%), repeating-linear-gradient(90deg, #2e6b44 0 8%, #357a4d 8% 16%)'), source: 'event' },
+  'mat-dog1': { ...look('mat', 'ほねの散歩道', 400,
+    'radial-gradient(8px 4px at 15% 25%, #f1e4c8, transparent), radial-gradient(8px 4px at 62% 70%, #f1e4c8, transparent), radial-gradient(8px 4px at 85% 30%, #f1e4c8, transparent), linear-gradient(180deg, transparent 40%, rgba(150,110,70,.55) 40% 60%, transparent 60%), repeating-linear-gradient(90deg, #3f7a36 0 8%, #468640 8% 16%)'), source: 'event' },
   // ---- ボイス(友人ごとの追加セリフ。声は assets/voice/<friend>/home6〜10.mp3) ----
   'v-nakata': { kind: 'voice', name: 'なかたの追加ボイス', friend: 'nakata', price: 800 },
   'v-ogata': { kind: 'voice', name: 'おがたの追加ボイス', friend: 'ogata', price: 800 },

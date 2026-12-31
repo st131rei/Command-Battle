@@ -50,7 +50,7 @@ export const EVENTS = [{
   boss: 'boss-dog1', minions: ['dog-chihuahua', 'dog-shiba', 'dog-dachs', 'dog-pome'], maxTurns: 10,
   // hp: Lv1 の HP、grow: Lv ごとの HP の伸び、maxPerWrite: 1回に送れるダメージ、exposedTake: 子分を2匹倒したあとのボスの受けるダメージ
   raid: { hp: 410000, grow: 1.1, statStep: { atk: 0.04, def: 0.03, spd: 0.02, foc: 0.02 }, takeStep: 0.16,
-    weaknesses: ['会心', '継続ダメージ', '必殺技', '単体攻撃', '全体攻撃'], maxPerWrite: 52000, exposedTake: 1.5 },
+    weaknesses: ['会心', '毒', 'やけど', '電気', '単体攻撃'], maxPerWrite: 52000, exposedTake: 1.5 },
   medal: { name: 'ほねメダル', per: 50, killBonus: 300, killStones: 50 },
   boost: { 'matsumura-ssr-dog': 0.5 }, boostPerAwaken: 0.05,
   missions: [
@@ -60,11 +60,15 @@ export const EVENTS = [{
     { id: 'ltd-10', kind: 'withLimited', goal: 10, reward: { medals: 100 } },
   ],
   exchange: [
+    // step: 1回交換するごとに値段が上がる量(2026-12-31 ユーザー指示: 雫を多く、交換するほど高く)
     { id: 'x-matsumura', kind: 'char', target: 'matsumura-ssr-dog', price: 3000, limit: 1 },
-    { id: 'x-matsumura-stone', kind: 'stone', target: 'matsumura-ssr-dog', price: 800, limit: 3 },
-    { id: 'x-drops', kind: 'drops', amount: 1, price: 300, limit: 3 },
-    { id: 'x-stones', kind: 'stones', amount: 100, price: 40, limit: 20 },
-    { id: 'x-shards', kind: 'shards', amount: 10, price: 50, limit: 10 },
+    { id: 'x-matsumura-stone', kind: 'stone', target: 'matsumura-ssr-dog', price: 600, step: 200, limit: 5 },
+    { id: 'x-drops', kind: 'drops', amount: 1, price: 300, step: 100, limit: 12 },
+    { id: 'x-title', kind: 'cosmetic', target: 't-dog1-tamer', price: 500, limit: 1 },
+    { id: 'x-bg', kind: 'cosmetic', target: 'bg-dog1', price: 400, limit: 1 },
+    { id: 'x-mat', kind: 'cosmetic', target: 'mat-dog1', price: 400, limit: 1 },
+    { id: 'x-stones', kind: 'stones', amount: 100, price: 30, step: 5, limit: 30 },
+    { id: 'x-shards', kind: 'shards', amount: 10, price: 40, step: 5, limit: 20 },
     { id: 'x-candy', kind: 'candy', amount: 1, price: 1, limit: Infinity },
   ],
   // 順位の報酬(upTo 位まで)。someday = いつかのチケット、ssrTicket = SSR確定交換チケット、drops = 深層の雫

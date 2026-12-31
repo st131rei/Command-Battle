@@ -280,6 +280,7 @@
 .home-total b { display:block; color:var(--c-text); font-size:var(--fs-num); }
 #home-event { display:block; isolation:isolate; text-align:left; min-height:54px; padding:4px 8px; font-size:var(--fs-body); overflow:hidden; }
 .event-tag { background:var(--c-notice); color:var(--c-on-accent); font-size:12px; padding:3px 8px; border-radius:var(--radius); margin-right:8px; }
+#home-event .ev-name { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:-.02em; }
 #home-event small { display:block; margin-top:3px; font-size:var(--fs-sub); color:var(--c-text-sub); }
 #home .h-bubble p { font-size:var(--fs-body); }
 #home .h-bubble { left: 2%; width: auto; max-width: min(46%,400px,calc(98% - 306px)); /* 左の 2% と右の札(幅290px+余白)にすき間 8px を残す */ padding: 7px 12px; background: rgba(11,18,38,.88); border-radius: var(--radius); pointer-events: none; }
@@ -1469,6 +1470,9 @@
 .ev-rname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ev-rdmg { font-variant-numeric: tabular-nums; }
 .ev-rmine:empty { display: none; }
+.ev-rhead { margin-top: 4px; font-weight: 800; font-size: var(--fs-sub); }
+.ev-rrow.ev-prize { grid-template-columns: 5em minmax(0, 1fr); }
+.ev-prize .ev-mr { white-space: normal; }
 .ev-rmine { margin-top: 6px; padding: 6px 10px; text-align: center; font-weight: 800; border-top: 1px solid var(--c-line); }
 @media (orientation: landscape) and (max-height: 340px), (orientation: portrait) and (max-width: 340px) { .ev-title { font-size: var(--fs-h); } .ev-desc { display: none; } .ev-btns .ev-go { min-height: var(--btn-h-primary); } }
 #event .ev-panel { width:min(52%,440px); padding:var(--gap-l); gap:var(--gap); height:96%; }

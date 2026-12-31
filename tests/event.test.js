@@ -296,3 +296,21 @@ test('settleAttempt: 初撃破の報酬が無いイベントでも、撃破を�
   assert.equal(evSave(r.save, noFirst).kills, 1);
   assert.equal(evSave(r.save, noFirst).boss.lv, 2);
 });
+
+test('交換所: step のある品は交換するほど値上がり', () => {
+  const ev = EVENTS.find(e => e.id === 'dog1');
+  const x = exchangeItems(newSave(), ev).find(i => i.id === 'x-drops');
+  assert.equal(x.price, 300);
+  assert.equal(exchangeMax(x, 300 + 400 + 500), 3);
+  assert.equal(exchangeMax(x, 300 + 400 + 499), 2);
+});
+
+test('交換所: 値上がりする品をまとめて交換するとメダルは合計を引く', () => {
+  const ev = EVENTS.find(e => e.id === 'dog1');
+  let s = { ...newSave(), events: { dog1: { ...evSave(newSave(), ev), medals: 5000 } } };
+  const now = Number.isFinite(ev.start) ? ev.start + 1000 : ev.devStart + 1000;
+  const run = { ...ev, start: ev.start ?? ev.devStart };
+  s = exchange(s, run, 'x-drops', now, 3);
+  assert.equal(evSave(s, run).medals, 5000 - 1200);
+  assert.equal(exchangeItems(s, run).find(i => i.id === 'x-drops').price, 600);
+});

@@ -101,7 +101,8 @@ export function bindEntrances(ctx) {
       month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tokyo',
     });
     status.textContent = e?.phase === 'open' ? time : label + ' ' + time;
-    banner.replaceChildren(el('span', 'event-tag', label), ev.name, el('small', null, time));
+    banner.replaceChildren(el('span', 'ev-name', ev.name), el('small', null, ''));
+    banner.lastChild.append(el('span', 'event-tag', label), time);   // 名前は1行に(2026-12-31)
     banner.style.setProperty('--art', art);
   }
   drawEventBadge();

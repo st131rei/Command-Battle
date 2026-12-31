@@ -447,7 +447,8 @@ export function applySkill(ctx, actor, skill, targetId, opts = {}) {
 }
 
 // 継続ダメージ1つ分を与える(ターンの終わりと触媒で共用)。dotsAfter は表示用の、このあとの一覧
-const dotAmount = (u, d) => Math.max(1, Math.round(d.dmg * (u.weakness === '継続ダメージ' ? BALANCE.raid.weakness : 1) * (u.trait === 'tough' ? BALANCE.toughRatio : 1) * damageTaken(u) + (u.raidTake ? 1e-9 : 0)));
+// レイドの弱点「毒・やけど・電気」は、その種類の継続ダメージだけ(2026-12-31)
+const dotAmount = (u, d) => Math.max(1, Math.round(d.dmg * (u.weakness && u.weakness === BALANCE.dots[d.kind]?.name ? BALANCE.raid.weakness : 1) * (u.trait === 'tough' ? BALANCE.toughRatio : 1) * damageTaken(u) + (u.raidTake ? 1e-9 : 0)));
 
 function dotTick(ctx, u, d, dotsAfter) {
   const amount = dotAmount(u, d);

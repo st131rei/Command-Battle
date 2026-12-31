@@ -153,12 +153,22 @@ export function claimAll(save, ev) {
 // ---- 交換所 ----
 export function exchangeItems(save, ev) {
   const st = evSave(save, ev);
-  return ev.exchange.map(x => ({ ...x, left: Math.max(0, x.limit - (st.bought[x.id] || 0)) }));
+  return ev.exchange.map(x => {
+    const bought = st.bought[x.id] || 0;
+    return { ...x, base: x.price, bought, price: x.price + (x.step || 0) * bought, left: Math.max(0, x.limit - bought) };
+  });
 }
+// count 個まとめて交換したときのメダル(step があれば1個ごとに値上がり)
+export const exchangeCost = (x, count) => count * x.price + (x.step || 0) * count * (count - 1) / 2;
 export const visibleMissions = (save, ev) => missionStatus(save, ev).filter(m => !m.claimed);
 export const visibleExchange = (save, ev) => exchangeItems(save, ev).filter(x => x.left > 0);
 
-export const exchangeMax = (x, medals) => Math.min(x.left, Math.floor(medals / x.price));
+export function exchangeMax(x, medals) {
+  if (!x.step) return Math.min(x.left, Math.floor(medals / x.price));
+  let n = 0;
+  while (n < x.left && exchangeCost(x, n + 1) <= medals) n++;
+  return n;
+}
 
 // 交換する。交換所が閉じている・メダル不足・上限なら同じ save
 // deepReady: false = 深層解放を出していない版(深層の雫は交換できない。画面でも出さない)
@@ -168,7 +178,7 @@ export function exchange(save, ev, id, now, count = 1, { deepReady = true } = {}
   if (x?.kind === 'drops' && !deepReady) return save;
   const st = evSave(save, ev);
   if (!x || !Number.isSafeInteger(count) || count < 1 || count > exchangeMax(x, st.medals)) return save;
-  let s = putEv(save, ev, { ...st, medals: st.medals - x.price * count, bought: { ...st.bought, [id]: (st.bought[id] || 0) + count } });
+  let s = putEv(save, ev, { ...st, medals: st.medals - exchangeCost(x, count), bought: { ...st.bought, [id]: (st.bought[id] || 0) + count } });
   if (x.kind === 'char') s = grantCharacter(s, x.target);
   else if (x.kind === 'stone') s = addStone(s, x.target, count);
   else if (x.kind === 'candy') s = { ...s, candy: (s.candy || 0) + x.amount * count };

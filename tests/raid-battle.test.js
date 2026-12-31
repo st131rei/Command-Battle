@@ -119,7 +119,7 @@ test('レビュー: 回復でボスのHPが戻っても、与えたダメージ�
 });
 
 test('弱点はボスのLvごとに5種類を繰り返す', () => {
-  assert.deepEqual([1, 2, 5, 6, 10].map(lv => raidOptions(EV, lv).weakness), ['会心', '継続ダメージ', '全体攻撃', '会心', '全体攻撃']);
+  assert.deepEqual([1, 2, 5, 6, 10].map(lv => raidOptions(EV, lv).weakness), ['会心', '毒', '単体攻撃', '会心', '単体攻撃']);
 });
 
 function depth(opts) {
@@ -147,12 +147,13 @@ test('Lv5の倍率。子分、通常戦、強敵には付かない', () => {
   }
 });
 
-test('5種類の弱点は該当するダメージだけ1.5倍。Lvと無防備とも乗算', () => {
+test('5種類の弱点(会心・毒・やけど・電気・単体攻撃)は該当するダメージだけ1.5倍。Lvと無防備とも乗算', () => {
   function damage(kind, weakness, lv = 1, exposed = false) {
     const { ctx, a, boss } = depth({ ...raidOptions(EV, lv), weakness });
     if (exposed) Object.assign(boss, { exposed: true, exposedTake: 1.5 });
-    if (kind === '継続ダメージ') {
-      boss.dots.push({ kind: 'poison', dmg: 100, turns: 1, from: a.id });
+    const dot = { 毒: 'poison', やけど: 'burn', 電気: 'shock' }[kind];
+    if (dot) {
+      boss.dots.push({ kind: dot, dmg: 100, turns: 1, from: a.id });
       endOfTurn(ctx);
     } else {
       if (kind === '会心') ctx.rng = () => 0;
@@ -163,9 +164,10 @@ test('5種類の弱点は該当するダメージだけ1.5倍。Lvと無防備�
   for (const kind of EV.raid.weaknesses) {
     const base = damage(kind, null);
     assert.ok(base > 0 && Math.abs(damage(kind, kind) - base * 1.5) <= 1, kind);
-    assert.equal(damage(kind, kind === '会心' ? '必殺技' : '会心'), base);
+    assert.equal(damage(kind, kind === '会心' ? '毒' : '会心'), base);
   }
-  assert.equal(damage('継続ダメージ', '継続ダメージ', 5, true), 185); // タフネスで半減して184.5
+  assert.equal(damage('毒', 'やけど'), damage('毒', null));   // 別の種類の継続ダメージには付かない
+  assert.equal(damage('毒', '毒', 5, true), 185); // タフネスで半減して184.5
 });
 
 test('とどめは特効のあとにメダル300と星片50を加算', () => {
