@@ -209,6 +209,7 @@ function drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canCh
       mineLine.textContent = '';
       kills.disabled = field === 'kills';
       prizes.disabled = field === 'prizes';
+      list.scrollTop = 0;
       if (prizes.disabled) { list.replaceChildren(...prizeRows()); return; }
       if (kills.disabled) {
         const rows = await fetchKills(ev);
