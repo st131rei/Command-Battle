@@ -43,14 +43,14 @@ export const EVENTS = [{
 }, {
   // みんなで倒すレイドボス(2026-12-25)。設計: docs/superpowers/specs/2026-12-25-dog-raid-design.md
   // 全員のボスへのダメージの合計で1体を削る。サーバーは Firestore の raids/dog1/players/{uid}
-  id: 'dog1', kind: 'raid', name: 'みんなで倒せ!ドン・バーナード', start: null,   // 開始日は作り終えてから決める
+  id: 'dog1', kind: 'raid', name: 'みんなで倒せ!ドン・バーナード', start: jst(2026, 12, 31),   // 12/31 に出してすぐ開く、1/7 の終わりまで(2026-12-31 ユーザー指示)
   devStart: jst(2026, 12, 25),   // dev のサイトでだけ、この日から開く(確かめる用。2026-12-25 ユーザー指示。main.js が start に入れる)
-  days: 7, shopDays: 3,
+  days: 8, shopDays: 3,
   desc: '巨大わんこが町にあらわれた。みんなの力を合わせて削り切れ！',
-  boss: 'boss-dog1', minions: ['dog-chihuahua', 'dog-shiba', 'dog-dachs', 'dog-pome'], maxTurns: 10,
-  // hp: Lv1 の HP、grow: Lv ごとの HP の伸び、maxPerWrite: 1回に送れるダメージ、exposedTake: 子分を2匹倒したあとのボスの受けるダメージ
-  raid: { hp: 410000, grow: 1.1, statStep: { atk: 0.04, def: 0.03, spd: 0.02, foc: 0.02 }, takeStep: 0.16,
-    weaknesses: ['会心', '毒', 'やけど', '電気', '単体攻撃'], maxPerWrite: 52000, exposedTake: 1.5 },
+  boss: 'boss-dog1', minions: ['dog-chihuahua', 'dog-shiba', 'dog-dachs', 'dog-pome'], maxTurns: 15,
+  // hp: Lv1 の HP、grow: Lv ごとの HP の伸び、maxPerWrite: 1回に送れるダメージ(上限なし。2026-12-31 ユーザー指示: 最大ダメージのチェックは無し)、exposedTake: 子分を2匹倒したあとのボスの受けるダメージ
+  raid: { hp: 640000, grow: 1.1, statStep: { atk: 0.04, def: 0.03, spd: 0.02, foc: 0.02 }, takeStep: 0.16,
+    weaknesses: ['会心', '毒', 'やけど', '電気', '単体攻撃'], maxPerWrite: Infinity, exposedTake: 1.5 },
   medal: { name: 'ほねメダル', per: 50, killBonus: 300, killStones: 50 },
   boost: { 'matsumura-ssr-dog': 0.5 }, boostPerAwaken: 0.05,
   missions: [
@@ -63,7 +63,7 @@ export const EVENTS = [{
     // step: 1回交換するごとに値段が上がる量(2026-12-31 ユーザー指示: 雫を多く、交換するほど高く)
     { id: 'x-matsumura', kind: 'char', target: 'matsumura-ssr-dog', price: 3000, limit: 1 },
     { id: 'x-matsumura-stone', kind: 'stone', target: 'matsumura-ssr-dog', price: 600, step: 200, limit: 5 },
-    { id: 'x-drops', kind: 'drops', amount: 1, price: 300, step: 100, limit: 12 },
+    { id: 'x-drops', kind: 'drops', amount: 1, price: 300, step: 100, limit: 30 },
     { id: 'x-title', kind: 'cosmetic', target: 't-dog1-tamer', price: 500, limit: 1 },
     { id: 'x-bg', kind: 'cosmetic', target: 'bg-dog1', price: 400, limit: 1 },
     { id: 'x-mat', kind: 'cosmetic', target: 'mat-dog1', price: 400, limit: 1 },

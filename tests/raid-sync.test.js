@@ -5,7 +5,9 @@ import { newSave } from '../src/game/save.js';
 import { evSave, putEv } from '../src/game/event.js';
 import { nextSend, flushRaid, SEND_GAP_MS } from '../src/game/raid-sync.js';
 
-const EV = { ...EVENTS.find(e => e.id === 'dog1'), start: jst(2027, 1, 10) };
+const DOG = EVENTS.find(e => e.id === 'dog1');
+// 分けて送るしくみの確かめ用に、1回に送れる量を 52000 にする(本番の dog1 は上限なし)
+const EV = { ...DOG, start: jst(2027, 1, 10), raid: { ...DOG.raid, maxPerWrite: 52000 } };
 const NOW = EV.start + DAY;
 const profile = { name: 'あ', pub: {}, code: 'ABC' };
 function env(pending, lastSent = 0, fail = false) {

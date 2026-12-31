@@ -51,12 +51,12 @@ service cloud.firestore {
     }
 
     function raidOpen(ev) {
-      return ev == 'dog1' && request.time.toMillis() >= 1798124400000 && request.time.toMillis() < 1798729200000;
+      return ev == 'dog1' && request.time.toMillis() >= 1798642800000 && request.time.toMillis() < 1799334000000;
     }
     function validRaid(d) {
       return d.keys().hasOnly(['name', 'damage', 'best', 'seq', 'at', 'pub', 'code'])
         && str(d.name, 12) && d.name.size() > 0
-        && (!('best' in d) || (d.best is int && d.best >= 0 && d.best <= 52000))
+        && (!('best' in d) || (d.best is int && d.best >= 0))
         && d.damage is int && d.seq is int && d.at == request.time
         && (!('pub' in d) || validPub(d.pub))
         && (!('code' in d) || get(/databases/$(database)/documents/codes/$(d.code)).data.uid == me());
@@ -67,7 +67,7 @@ service cloud.firestore {
     }
     match /raids/{ev}/kills/{lv} {
       allow read: if signedIn();
-      allow create: if signedIn() && me() == request.resource.data.uid && raidOpen(ev)
+      allow create: if signedIn() && me() == request.resource.data.uid && raidOpen(ev) && lv.matches('^[1-9][0-9]?[0-9]?$')
         && request.resource.data.keys().hasOnly(['uid', 'name', 'at'])
         && str(request.resource.data.name, 12) && request.resource.data.name.size() > 0
         && request.resource.data.at == request.time;
@@ -77,12 +77,11 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create: if signedIn() && me() == uid && raidOpen(ev) && validRaid(request.resource.data)
         && request.resource.data.seq == 1
-        && request.resource.data.damage > 0 && request.resource.data.damage <= 52000;
+        && request.resource.data.damage > 0;
       allow update: if signedIn() && me() == uid && raidOpen(ev) && validRaid(request.resource.data)
         && request.resource.data.seq == resource.data.seq + 1
         && (!('best' in resource.data) || request.resource.data.best >= resource.data.best)
         && request.resource.data.damage > resource.data.damage
-        && request.resource.data.damage - resource.data.damage <= 52000
         && request.time >= resource.data.at + duration.value(30, 's');
       allow delete: if false;
     }

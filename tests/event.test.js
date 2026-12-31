@@ -226,13 +226,13 @@ test('受取済みと交換上限の品だけを隠す', () => {
 // ---- みんなで倒すレイドボス dog1(2026-12-25) ----
 import { validateData } from '../src/data/validate.js';
 import { banners } from '../src/game/gacha.js';
-test('dog1: 7日+3日、未開催、ボスと子分4種、報酬の表が設計どおり', () => {
+test('dog1: 12/31 から8日+3日、ボスと子分4種、報酬の表が設計どおり', () => {
   const ev = EVENTS.find(e => e.id === 'dog1');
   assert.ok(ev);
   assert.equal(ev.kind, 'raid');
-  assert.equal(ev.start, null);
-  assert.deepEqual([ev.days, ev.shopDays, ev.maxTurns], [7, 3, 10]);
-  assert.equal(eventState(Date.now())?.ev.id === 'dog1', false);
+  assert.equal(ev.start, jst(2026, 12, 31));
+  assert.deepEqual([ev.days, ev.shopDays, ev.maxTurns], [8, 3, 15]);
+  assert.equal(ev.start + ev.days * DAY, jst(2027, 1, 8));
   assert.ok(CHARACTERS[ev.boss]?.hidden && CHARACTERS[ev.boss].boss);
   assert.deepEqual(ev.minions, ['dog-chihuahua', 'dog-shiba', 'dog-dachs', 'dog-pome']);
   for (const id of ev.minions) assert.ok(CHARACTERS[id]?.hidden, id);

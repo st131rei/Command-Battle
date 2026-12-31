@@ -60,7 +60,7 @@ test('claimCommon: 星片と雫が増え、二重には受け取れない', () =
 });
 
 test('rankFinalAt: 開催の終わりの翌日0:00', () => {
-  assert.equal(rankFinalAt(EV), jst(2027, 1, 18));
+  assert.equal(rankFinalAt(EV), jst(2027, 1, 19));
 });
 
 test('レイドの進み具合はセーブで整えられる', () => {
@@ -132,10 +132,10 @@ test('最高の報酬は累計と別に確定後1回。未参加は印だけ', (
   assert.equal(zero.boxGifts?.length || 0, 0);
 });
 
-test('Firestore の累計の作成・増分と best の上限は maxPerWrite', () => {
+test('Firestore の累計と best に上限は付けない(2026-12-31)', () => {
   const rules = readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8');
-  const caps = [...rules.matchAll(/\.(?:damage|best) <= (\d+)/g)].map(m => Number(m[1]));
-  assert.deepEqual(caps, Array(3).fill(EV.raid.maxPerWrite));
+  assert.equal([...rules.matchAll(/\.(?:damage|best) <= (\d+)/g)].length, 0);
+  assert.equal(EV.raid.maxPerWrite, Infinity);
   assert.match(rules, /request\.resource\.data\.best >= resource\.data\.best/);
 });
 
@@ -144,7 +144,6 @@ test('とどめの記録は本人が開催中に作成するだけ', () => {
   for (const clause of ['allow read: if signedIn();', 'allow create: if signedIn() && me() == request.resource.data.uid && raidOpen(ev)',
     "keys().hasOnly(['uid', 'name', 'at'])", 'str(request.resource.data.name, 12)', 'request.resource.data.at == request.time',
     'allow update, delete: if false;']) assert.ok(rules.includes(clause), clause);
-  assert.equal(EV.raid.maxPerWrite, 52000);
 });
 
 test('ミッションの文: レイドは「ボス」と呼ぶ', async () => {
