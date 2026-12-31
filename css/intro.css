@@ -4,7 +4,7 @@
   color: white; text-align: center; font-family: "Yu Mincho","Hiragino Mincho ProN",serif;
   user-select: none; touch-action: none;
 }
-.ci-stage { position: absolute; inset: 0; margin: auto; max-width: calc(var(--vh) * 75); overflow: hidden; animation: ci-shake .32s 12.65s; }
+.ci-stage { position: absolute; inset: 0; margin: auto; overflow: hidden; animation: ci-shake .32s 12.65s; }
 .ci-stage > * { position: absolute; }
 .ci-stage img, .ci-flash, .ci-quote { inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .char-intro button {
@@ -33,7 +33,7 @@
 .ci-ball { top: 54%; left: 0; width: 60%; height: 6px; border-radius: 50%; background: linear-gradient(90deg,transparent,white); animation: ci-pitch .38s 1.28s linear both; }
 .ci-ball::after { content: ""; position: absolute; right: 0; top: -5px; background: white; border-radius: 50%; width: 16px; height: 16px; box-shadow: 0 0 16px 5px #bcf; }
 .ci-dot { width: 3px; height: 3px; background: #fff9c5; box-shadow: 0 0 7px 2px #ffae36; border-radius: 50%; animation: ci-rise 2s linear infinite; }
-.ci-quote { display: grid; align-content: center; background: #010512ce; font-size: min(calc(var(--vw) * 7),calc(var(--vh) * 4.5)); line-height: 2; letter-spacing: .09em; text-shadow: 0 0 12px #a8dfff; }
+.ci-quote { display: grid; align-content: center; background: #010512ce; font-size: min(calc(var(--vw) * 4.6),calc(var(--vh) * 8)); line-height: 2; letter-spacing: .09em; text-shadow: 0 0 12px #a8dfff; }
 .ci-quote span { animation: ci-light .2s reverse both; }
 .ci-eyes { animation: ci-zoom 1.5s linear forwards; }
 .ci-glint { left: 76%; top: 55%; width: 32%; height: 3px; background: white; box-shadow: 0 0 12px 4px #93dbff; animation: ci-spark .55s .68s both; }
@@ -61,3 +61,23 @@
 @keyframes ci-impact { from { transform: scale(1.85); } }
 @keyframes ci-enter { from { transform: translateY(165%); opacity: 0; } }
 @keyframes ci-shake { 20%,60% { transform: translate(3px,-2px); } 40%,80% { transform: translate(-3px,2px); } }
+
+/* 横長の画面を広く使う(2027-01-01): 球場・目元は横いっぱい、登場は左に大きく絵・右に札とボタン */
+.ci-stage .ci-field { object-position: 50% 62%; }
+.ci-stage .ci-eyes { object-position: 50% 52%; }
+.ci-stage .ci-card-bg { filter: blur(16px) brightness(.4) saturate(1.2); transform: scale(1.15); }
+.ci-stage .ci-card {
+  inset: 0 auto 0 3%; width: 50%; object-position: 62% 10%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8% 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8% 88%, transparent);
+}
+.ci-reveal .ci-plate {
+  left: 51%; right: calc(var(--sa-r) + 3%); width: auto; top: 18%; bottom: auto;
+  padding: calc(var(--vh) * 2.2) 0; gap: calc(var(--vh) * .8); font-size: min(calc(var(--vh) * 5), calc(var(--vw) * 2.6));
+}
+.ci-reveal.ci-from-gacha .ci-plate { top: 32%; bottom: auto; }
+.ci-reveal .ci-plate strong { font-size: 1.9em; }
+.char-intro.ci-reveal .ci-gacha {
+  inset-inline: 51% calc(var(--sa-r) + 3%); margin: 0; width: auto;
+  bottom: calc(var(--sa-b) + var(--vh) * 7); height: clamp(64px, calc(var(--vh) * 20), 96px);
+  font-size: clamp(13px, calc(var(--vh) * 3), 20px);
+}

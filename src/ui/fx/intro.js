@@ -21,6 +21,7 @@ export function playIntro(intro, audio, signal, { gacha = false } = {}) {
     const field = picture('ci-field', art + '-stadium.jpg');
     const eyes = picture('ci-eyes', art + '-eyes.jpg');
     const card = picture('ci-card', 'assets/chars/' + ch.id + '.jpg');
+    const cardBg = picture('ci-card-bg', 'assets/chars/' + ch.id + '.jpg');
 
     function particles(dust) {
       for (let i = 0; i < 26; i++) {
@@ -86,7 +87,8 @@ export function playIntro(intro, audio, signal, { gacha = false } = {}) {
     at(7700, () => stage.replaceChildren(eyes, el('div', 'ci-glint')));
     at(9200, () => stage.replaceChildren(el('div', 'ci-flash')));
     at(9700, () => {
-      stage.replaceChildren(card);
+      root.classList.add('ci-reveal');
+      stage.replaceChildren(cardBg, card);
       particles(false);
       const plate = el('div', 'ci-plate');
       plate.append(el('small', '', ch.rank), el('strong', '', ch.variant), el('span', '', ch.name));
