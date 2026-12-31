@@ -6,7 +6,7 @@ export function playIntro(intro, audio, signal, { gacha = false } = {}) {
     if (signal?.aborted) return resolve();
     let done = false;
     const ch = CHARACTERS[intro.char];
-    const root = el('div', 'char-intro');
+    const root = el('div', gacha ? 'char-intro ci-from-gacha' : 'char-intro');
     const stage = el('div', 'ci-stage');
     root.tabIndex = -1;
     const timers = [], sounds = [];

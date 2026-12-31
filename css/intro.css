@@ -19,7 +19,7 @@
 }
 .char-intro .ci-gacha {
   inset-inline: 0; margin: auto; bottom: calc(2vh + env(safe-area-inset-bottom));
-  width: min(92%, 380px); height: max(84px, 16vh); max-height: 130px;
+  width: min(92%, 380px); height: clamp(58px, 15vh, 76px);
   display: grid; place-content: center; gap: .4vh; line-height: 1.2;
   background: linear-gradient(#fff7ca,#ffce59 65%,#e99a28) !important;
   color: #492403 !important; font-size: clamp(13px,2.2vh,18px); font-weight: 800;
@@ -40,14 +40,17 @@
 .ci-flash { background: white; animation: ci-light .35s .15s both; }
 .ci-card { object-position: 62% 23%; animation: ci-impact .46s cubic-bezier(.1,.8,.16,1); }
 .ci-plate {
-  bottom: calc(4vh + clamp(84px,16vh,130px) + env(safe-area-inset-bottom)); width: 100%; padding: 1.6vh 0; display: grid; gap: .5vh;
+  bottom: calc(2vh + clamp(58px,15vh,76px) + 10px + env(safe-area-inset-bottom)); width: 100%; padding: .9vh 0; display: grid; gap: .2vh;
   background: linear-gradient(100deg,transparent,#030f29ed 24% 76%,transparent);
   border-block: 1px solid; border-image: linear-gradient(90deg,transparent,#ffe397,transparent) 1;
-  font-size: min(6vw,3.6vh); letter-spacing: .15em; text-shadow: 0 0 10px #187eff;
+  font-size: min(5vw,3vh); letter-spacing: .15em; text-shadow: 0 0 10px #187eff;
   animation: ci-enter .65s .55s both;
 }
 .ci-plate small { color: #ffe082; letter-spacing: .35em; text-shadow: 0 0 8px #fa5; }
-.ci-plate strong { font-size: 1.8em; letter-spacing: .05em; }
+.ci-plate strong { font-size: 1.6em; letter-spacing: .05em; line-height: 1.25; }
+/* 名前の札は顔にかからないよう下に寄せる。ガチャのときはボタンが無いので一番下(2027-01-01) */
+.ci-from-gacha .ci-plate { bottom: calc(3vh + env(safe-area-inset-bottom)); }
+.ci-stage .ci-card { object-position: 62% 12%; }
 @keyframes ci-draw { 0%,15% { transform: scaleX(0); } 55%,85% { transform: scaleX(1); opacity: 1; } to { opacity: 0; } }
 @keyframes ci-light { from { opacity: 1; } to { opacity: 0; } }
 @keyframes ci-pitch { from { transform: translate(-110%,10vh) rotate(-16deg); } to { transform: translate(180%,-10vh) rotate(-16deg); } }
