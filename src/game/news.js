@@ -5,6 +5,9 @@ export const NEWS_CATS = { feature: '新機能', event: '開催情報', fix: '�
 export const newsOf = (news, cat) => (cat === 'all' ? news : news.filter(n => n.cat === cat));
 
 export const NEWS = [
+  { id: '2027-01-01-yamaguchi-bb-stats', date: '2027-01-01', cat: 'change', title: 'やまぐち SSR〈1番セカンド〉のステータスを調整', body: [
+    '攻撃を下げ、HP・防御・集中を上げました。',
+  ] },
   { id: '2026-12-31-yamaguchi-bb', date: '2026-12-31', cat: 'event', title: 'やまぐち SSR〈1番セカンド〉が登場！', body: [
     '12月31日から1月3日まで「やまぐちピックアップガチャ」を開催します。',
     '「盗塁」で敵の強化を奪って味方に渡し、「ファインプレー」で味方を守る。HPが30%以下なら「逆転満塁ホームラン」の威力が300に！',

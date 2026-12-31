@@ -229,7 +229,7 @@ for (const c of REAL) CHARACTERS[c.id] = { ...c, trait2: PERK[c.friend], role: R
 const limited = (evId, variant, role, c) => ({ ...c, id: `${c.id}-${evId}`, variant, limited: evId, trait2: PERK[c.friend], role, voice: `${c.friend}-${evId}` });
 const lottery = odds => ({ name: '年賀くじ', kind: 'lottery', target: 'allyAll', mp: 0, odds });
 const LIMITED = [
-  { ...limited('bb', '1番セカンド', 'attack', char('yamaguchi', 'やまぐち', 'SSR', b(580, 60, 150, 90, 120, 70), 120, 'speedStar', [
+  { ...limited('bb', '1番セカンド', 'attack', char('yamaguchi', 'やまぐち', 'SSR', b(630, 60, 128, 105, 120, 82), 120, 'speedStar', [
     { ...atk('盗塁', 100), stealOne: true },
     { ...atk('壁当て', 100, 'enemy', 10), wall: true },
     { name: 'ファインプレー', kind: 'finePlay', target: 'ally', mp: 20, first: true },
