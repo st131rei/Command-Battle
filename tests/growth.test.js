@@ -30,7 +30,7 @@ test('定数', () => {
   assert.equal(GROWTH.expPerCandy, 100);
   assert.equal(GROWTH.maxLevel, 50);
   assert.equal(GROWTH.pointsPerLevel, 3);
-  assert.deepEqual(GROWTH.perPoint, { hp: 8, mp: 2, atk: 2, def: 3, spd: 2, foc: 3 });
+  assert.deepEqual(GROWTH.perPoint, { hp: 8, mp: 2, atk: 2, def: 3, spd: 2, foc: 4 });
   assert.deepEqual(GROWTH.capRate, { SR: 1.8, SSR: 2.0 });
 });
 

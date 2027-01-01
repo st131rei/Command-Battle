@@ -21,15 +21,15 @@ test('集中292では1.5倍だけで確定せず、1.2倍を重ねると会心�
   const hit = (roll, ...buffs) => calcDamage(unit({
     stats: { foc: 292 }, mods: buffs.map(mult => ({ stat: 'foc', mult })),
   }), unit(), 100, () => roll).crit;
-  assert.equal(hit(0.648), true);
-  assert.equal(hit(0.649), false);
-  assert.equal(hit(0.973, 1.5), true);
-  assert.equal(hit(0.974, 1.5), false);
+  assert.equal(hit(0.583), true);
+  assert.equal(hit(0.584), false);
+  assert.equal(hit(0.875, 1.5), true);
+  assert.equal(hit(0.876, 1.5), false);
   assert.equal(hit(0.999999, 1.5, 1.2), true);
 });
 
 test('深層解放で会心率が100%を超えても会心倍率は1回だけ掛かる', () => {
-  const hit = crit => calcDamage(unit({ stats: { foc: 450 }, deep: { crit, dmgUp: 0 } }), unit(), 100, hi);
+  const hit = crit => calcDamage(unit({ stats: { foc: 500 }, deep: { crit, dmgUp: 0 } }), unit(), 100, hi);
   assert.equal(hit(0).crit, true);
   assert.deepEqual(hit(0.1), hit(0));
 });

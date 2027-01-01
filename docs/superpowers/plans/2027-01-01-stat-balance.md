@@ -65,5 +65,5 @@
 
 - [ ] `node scripts/power-calibrate.mjs`・`node scripts/meta-teams.mjs` を流して書き出す
 - [ ] `src/game/news.js` にお知らせ(防御・集中・HP が強くなった。振り直しは無料)。説明の括弧書きは入れない
-- [ ] 版の印を `20270101c` に(index.html の `?v=` をすべて)
+- [ ] 版の印を `20270101d` に(index.html の `?v=` をすべて)
 - [ ] `npm test` が通る。コミット、dev に push

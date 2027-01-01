@@ -15,7 +15,7 @@ const ofType = (ctx, type) => ctx.events.filter(e => e.type === type);
 
 function setup(t) {
   // 威力200で100ダメージになるようにして、受取拒否などの期待値を固定する。
-  const stats = { hp: 1000, mp: 100, atk: 250, def: 110, spd: 100, foc: 1 };
+  const stats = { hp: 1000, mp: 100, atk: 250, def: 130, spd: 100, foc: 1 };
   const char = { id: 'test-post', hidden: true, friend: 'test', rank: 'SSR', base: stats, gaugeMax: 120,
     trait: 'redeliver', trait2: 'anchor', skills: [attack, parcel, refuse, attack] };
   CHARACTERS[char.id] = char;

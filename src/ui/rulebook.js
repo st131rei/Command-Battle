@@ -143,7 +143,7 @@ export function rulebook(now = Date.now()) {
     ] },
     { id: 'grow', title: '育成', blocks: [
       { h: 'レベル', p: [`キャラの経験値は飴で上がる(1個で +${GROWTH.expPerCandy})。バトルではキャラの経験値は入らない。最大 Lv${GROWTH.maxLevel}。飴はガチャで出る(1回 1〜10個)。`,
-        `Lv が1上がるごとにポイント ${GROWTH.pointsPerLevel}。好きなステータスに振れる(1ポイントで HP +${GROWTH.perPoint.hp}、防御・集中 +${GROWTH.perPoint.def}、ほかは +${GROWTH.perPoint.atk})。振ったポイントはいつでも戻して振り直せる。`,
+        `Lv が1上がるごとにポイント ${GROWTH.pointsPerLevel}。好きなステータスに振れる(1ポイントで HP +${GROWTH.perPoint.hp}、防御 +${GROWTH.perPoint.def}、集中 +${GROWTH.perPoint.foc}、ほかは +${GROWTH.perPoint.atk})。振ったポイントはいつでも戻して振り直せる。`,
         `ステータスごとに上限があり、Lv1 の値の約 ${GROWTH.capRate.SR} 倍(SR)・${GROWTH.capRate.SSR} 倍(SSR)まで。`] },
       { h: '覚醒', p: [`同じキャラがガチャで出ると、そのキャラの「覚醒石」+1。覚醒石を使って覚醒する(最大 ${MAX_AWAKEN})。`,
         `必要な覚醒石は 1段階目から ${AWAKEN_COST.join('・')} 個。覚醒1段階ごとに全ステータス +${pct(GROWTH.awakenBonus)}。`,
