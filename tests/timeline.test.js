@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildTimeline, badgesOf, BEAT_MS, scheduleBeat, VOICE_WAIT_MAX_MS } from '../src/ui/timeline.js';
+import { buildTimeline, BEAT_MS, scheduleBeat, VOICE_WAIT_MAX_MS } from '../src/ui/timeline.js';
 import { battle } from './helpers.js';
 
 // A0 = 仮A(p1-ssr, friend p1) / A1 = 仮B(p2-sr) / A2 = 仮C(p3-ssr) / B0..B2 = 仮B(p2-sr, friend p2)
@@ -155,13 +155,6 @@ test('入力の state を書き換えない', () => {
   const before = JSON.stringify(s);
   buildTimeline([act('A0'), dmg('B0'), { type: 'faint', unit: 'B0' }, { type: 'mod', unit: 'A1', stat: 'atk', mult: 1.2, turns: 2 }], s, 'A');
   assert.equal(JSON.stringify(s), before);
-});
-
-test('badgesOf: 攻↑・防↓に残りターン、継続ダメージは種類ごとに重なった数', () => {
-  const d = kind => ({ kind, dmg: 10, turns: 2, from: 'A0' });
-  assert.deepEqual(badgesOf({ mods: [{ stat: 'atk', mult: 1.2, turns: 2 }, { stat: 'def', mult: 0.7, turns: 1 }], dots: [d('poison'), d('poison'), d('burn')] }), ['攻↑2', '防↓1', '毒×2', 'やけど']);
-  assert.deepEqual(badgesOf({ mods: [{ stat: 'spd', mult: 1.1, turns: 2 }, { stat: 'foc', mult: 0.8, turns: 2 }], dots: [] }), ['速↑2', '集↓2']);
-  assert.deepEqual(badgesOf({ mods: [], dots: [] }), []);
 });
 
 test('回復: 緑の数字・HP 更新・声なし・効果音 se-heal、毒治しは毒を 0 に', () => {

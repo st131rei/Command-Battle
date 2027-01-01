@@ -1,7 +1,7 @@
 import * as fb from '../net/firebase.js';
-import { PASSWORD_MIN, authMessage, cleanLoginName } from '../net/account.js';
+import { PASSWORD_MIN, authMessage, passwordProblem } from '../net/account.js';
 import { decide, cloudDoc, createSyncer, deviceId, loadSync, writeSync } from '../game/sync.js';
-import { PROFILE_NAME_MAX, rankOf } from '../game/profile.js';
+import { PROFILE_NAME_MAX, rankOf, cleanText } from '../game/profile.js';
 import { SAVE_VERSION, newerSaved } from '../game/save.js';
 import { openModal, toast } from './modal.js';
 import { $, el, amountEl } from './dom.js';
@@ -74,6 +74,13 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
     }
   };
   const input = (type, placeholder, value = '', max = 64) => { const i = el('input', 'ac-in'); i.type = type; i.placeholder = placeholder; i.value = value; i.maxLength = max; i.autocomplete = type === 'password' ? 'current-password' : 'username'; i.autocapitalize = 'off'; i.spellcheck = false; return i; };
+  // 名前+パスワードの入力欄(最初の画面とアカウント画面で同じ)。pw2 は link のときだけ画面に出す
+  function passwordInputs(kind) {
+    const name = input('text', `名前(${PROFILE_NAME_MAX}文字まで)`, kind === 'link' ? getSave().profile.name : '', PROFILE_NAME_MAX);
+    const pw = input('password', `パスワード(${PASSWORD_MIN}文字以上)`), pw2 = input('password', 'パスワード(もう一度)');
+    if (kind === 'link') pw.autocomplete = pw2.autocomplete = 'new-password';
+    return { name, pw, pw2 };
+  }
 
   function connecting(text = 'サーバーにつないでいます…') { screen('Ursula Stars', el('p', 'ac-lead', text)); }
   function offline() {
@@ -101,20 +108,16 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
   }
   // 名前+パスワード。link: 今のアカウントに設定する / login: そのアカウントに入る
   function passwordForm(kind, from = kind === 'link' ? 'link' : 'login') {
-    const name = input('text', `名前(${PROFILE_NAME_MAX}文字まで)`, kind === 'link' ? getSave().profile.name : '', PROFILE_NAME_MAX);
-    const pw = input('password', `パスワード(${PASSWORD_MIN}文字以上)`);
-    const pw2 = input('password', 'パスワード(もう一度)');
-    if (kind === 'link') pw.autocomplete = pw2.autocomplete = 'new-password';
+    const { name, pw, pw2 } = passwordInputs(kind);
     const go = button(kind === 'link' ? '設定する' : 'ログイン', 'primary', b => submit([b]));
     const back = button('もどる', 'back', () => gate(from));
     screen(kind === 'link' ? '名前とパスワードを設定' : '名前とパスワードでログイン',
       ...(kind === 'link' ? [el('p', 'ac-lead', '設定した名前は、あとから変えられません。パスワードは忘れないように控えてください。')] : []),
       name, pw, ...(kind === 'link' ? [pw2] : []), go, back);
     async function submit(btns) {
-      const n = name.value.replace(/\s+/g, ' ').trim().slice(0, PROFILE_NAME_MAX);
-      if (!cleanLoginName(n)) { say('名前を入れてください'); return; }
-      if (pw.value.length < PASSWORD_MIN) { say(`パスワードは${PASSWORD_MIN}文字以上にしてください`); return; }
-      if (kind === 'link' && pw.value !== pw2.value) { say('2つのパスワードが違います'); return; }
+      const n = cleanText(name.value, PROFILE_NAME_MAX);
+      const problem = passwordProblem(n, pw.value, pw2.value, kind);
+      if (problem) { say(problem); return; }
       say(kind === 'link' ? '設定しています…' : 'ログインしています…');
       await busy([...btns, back], async () => {
         try {
@@ -375,15 +378,12 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
     }
     // 名前+パスワード。link: このアカウントに設定する / login: 別のアカウントに入る(開き直す)
     function form(kind) {
-      const name = input('text', `名前(${PROFILE_NAME_MAX}文字まで)`, kind === 'link' ? getSave().profile.name : '', PROFILE_NAME_MAX);
-      const pw = input('password', `パスワード(${PASSWORD_MIN}文字以上)`), pw2 = input('password', 'パスワード(もう一度)');
-      if (kind === 'link') pw.autocomplete = pw2.autocomplete = 'new-password';
+      const { name, pw, pw2 } = passwordInputs(kind);
       m.textContent = kind === 'link' ? '設定した名前は、あとから変えられません。' : 'ログインすると、そのアカウントのデータで遊びます(今のデータは、今のアカウントにログインすれば戻せます)。';
       const go = small(kind === 'link' ? '設定する' : 'ログイン', async b => {
-        const n = name.value.replace(/\s+/g, ' ').trim().slice(0, PROFILE_NAME_MAX);
-        if (!cleanLoginName(n)) { m.textContent = '名前を入れてください'; return; }
-        if (pw.value.length < PASSWORD_MIN) { m.textContent = `パスワードは${PASSWORD_MIN}文字以上にしてください`; return; }
-        if (kind === 'link' && pw.value !== pw2.value) { m.textContent = '2つのパスワードが違います'; return; }
+        const n = cleanText(name.value, PROFILE_NAME_MAX);
+        const problem = passwordProblem(n, pw.value, pw2.value, kind);
+        if (problem) { m.textContent = problem; return; }
         await busy([b], async () => {
           try {
             if (kind === 'link') {

@@ -1,13 +1,12 @@
 import { CHARACTERS } from '../data/characters.js';
 import { ownedIds } from '../game/save.js';
-import { rankOf, RANK, COMMENT_MAX, PROFILE_NAME_MAX } from '../game/profile.js';
+import { rankOf, RANK, COMMENT_MAX, PROFILE_NAME_MAX, cleanText as clean } from '../game/profile.js';
 import { formatCode } from '../game/friends.js';
 import { portrait, unitOf } from './portrait.js';
 import { titleText } from '../game/shop.js';
 import { $, el } from './dom.js';
 
 // プロフィール画面(2026-12-14): 名前・ID・プレイヤーランク・アイコン(好きなキャラ)・一言
-const clean = (s, max) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 
 // 名前とアイコンの小さな札(ホーム・フレンド一覧で使う)
 // title: 使っている称号の文字(無ければ出さない)

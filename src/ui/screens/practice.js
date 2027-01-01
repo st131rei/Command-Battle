@@ -7,7 +7,7 @@ import { portrait } from '../portrait.js';
 import { onLongPress, showCharDetail } from '../char-detail.js';
 import { activeTeam } from '../../game/teams.js';
 import { $, el, amounts, rankTag } from '../dom.js';
-import { readText, writeText } from '../../game/prefs.js';
+import { readText, writeText, readJson, writeJson } from '../../game/prefs.js';
 
 export default {
   id: 'practice', title: '通常戦', tabbar: true, root: false,
@@ -53,9 +53,9 @@ export function bindPractice(ctx) {
   }
   // 裏モード: CPU Lv7 以上に勝つと出てくる。縛りを選んで戦う(選んだものは覚えておく)
   const HARD_KEY = 'cb-hard';
-  let hard = (() => { try { return JSON.parse(readText(storage, HARD_KEY)) || {}; } catch { return {}; } })();
+  let hard = readJson(storage, HARD_KEY, {}) || {};
   hard = { on: hard.on === true, rule: hardRule(hard.rule).id };
-  const saveHard = () => writeText(storage, HARD_KEY, JSON.stringify(hard));
+  const saveHard = () => writeJson(storage, HARD_KEY, hard);
   const hardOn = () => !!getSave().hardUnlocked && hard.on;
   // 裏モードで今の編成が縛りに合っているか。合っていなければ理由
   function hardProblem() {

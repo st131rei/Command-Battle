@@ -24,17 +24,6 @@ export function scheduleBeat(ms, voice, next, timers = { set: (f, t) => setTimeo
 }
 
 const STAT_SHORT = { atk: '攻', def: '防', spd: '速', foc: '集', gauge: 'ゲ' };
-const DOT_NAME = { poison: '毒', bruise: '打撲', shock: '電気', devour: '食撃', burn: 'やけど' };
-
-export function badgesOf(unit) {
-  const out = (unit.mods || []).map(m => (STAT_SHORT[m.stat] || m.stat) + (m.mult > 1 ? '↑' : '↓') + (m.turns ?? ''));
-  // 継続ダメージ: 種類ごとに重なった数(1つなら名前だけ)
-  const count = {};
-  for (const d of unit.alive === false ? [] : unit.dots || []) count[d.kind] = (count[d.kind] || 0) + 1;
-  for (const [kind, n] of Object.entries(count)) out.push(DOT_NAME[kind] + (n > 1 ? `×${n}` : ''));
-  if (unit.alive !== false && unit.healBlock > 0) out.push(`回復×${unit.healBlock}`);
-  return out;
-}
 
 // 状態マーク(丸1つ): label は丸の中の字、sub は右下の小さな数字(残りターン・重なった数)、cls は色
 const DOT_ICON = { poison: '毒', bruise: '打', shock: '電', devour: '食', burn: '炎' };

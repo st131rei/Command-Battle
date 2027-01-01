@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { matchResult, guestResult, liveState, forfeitable, resultsOf, stagesOf, stageName } from '../src/ui/tournament-screen.js';
+import { liveState, forfeitable } from '../src/ui/tournament-screen.js';
 import { readFileSync } from 'node:fs';
 import { makeTourCode, normalizeTourCode } from '../src/net/firebase.js';
-import { tourPlan, makeGroups, finalRanks } from '../src/game/tournament.js';
+import { tourPlan, makeGroups, finalRanks, matchResult, guestResult, resultsOf, stagesOf, stageName } from '../src/game/tournament.js';
 
 const unit = (side, hp, max, alive = hp > 0) => ({ side, hp, alive, stats: { hp: max } });
 

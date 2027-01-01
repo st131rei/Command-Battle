@@ -12,6 +12,7 @@ import { icon } from './icons.js';
 import { homeLinesOf, homeCharId, pickLine, homeVoiceCue } from '../game/home.js';
 import { activeTeam, activeSlot } from '../game/teams.js';
 import { readText } from '../game/prefs.js';
+import { TOUR_CODE_KEY } from './tournament-screen.js';
 import { $, el } from './dom.js';
 
 export function bindEntrances(ctx) {
@@ -122,7 +123,7 @@ export function bindEntrances(ctx) {
     const best = getSave().tower?.best ?? 0;
     $('arena-tower').querySelector('small').textContent = best >= TOWER.floors ? '踏破' : `${best + 1}階`;
     ctx.friends.refreshShown();
-    const tour = readText(ctx.storage, 'cb-tour');   // 入っている大会(tournament-screen.js)
+    const tour = readText(ctx.storage, TOUR_CODE_KEY);   // 入っている大会(tournament-screen.js)
     $('arena-tour').querySelector('small').textContent = tour ? `参加中 ${tour}` : '';
     drawEventBadge();
   }

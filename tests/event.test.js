@@ -281,14 +281,6 @@ test('eventStates: 開催中と交換所だけのイベントを全部(新しい
   assert.deepEqual(eventStates(START + 8 * DAY, [EV]), []);
 });
 
-test('交換所: 深層解放がまだの版(deepReady: false)では雫を交換できない', () => {
-  const now = START + DAY;
-  const s = rich();
-  assert.equal(exchange(s, EV, 'x-drops', now, 1, { deepReady: false }), s);
-  assert.equal(exchange(s, EV, 'x-drops', now, 1, { deepReady: true }).drops, 1);
-  assert.notEqual(exchange(s, EV, 'x-stones', now, 1, { deepReady: false }), s);
-});
-
 test('settleAttempt: 初撃破の報酬が無いイベントでも、撃破を数えて落ちない', () => {
   const { firstKill, ...noFirst } = EV;
   const r = settleAttempt(newSave(), noFirst, { damage: 999999, killed: true, ids: [] });

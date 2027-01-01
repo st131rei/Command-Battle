@@ -1,5 +1,5 @@
 import { TOUR } from '../data/tournament.js';
-import { CHARACTERS } from '../data/characters.js';
+import { CHARACTERS, playableIds } from '../data/characters.js';
 import { makeRng } from '../battle/rng.js';
 import { autoOwn } from './cpu.js';
 import { statsOf } from './growth.js';
@@ -10,9 +10,9 @@ import { isObj, isNum } from '../data/is.js';
 // result = { winner: uid|'', teams: { uid: [3体] }, kills: { uid: n }, hp: { uid: n }, forfeit?: true }
 
 // 選べるキャラ: 隠しキャラ・ボス・犬を除く全部(持っていなくてよい)
-export const tourChars = () => Object.values(CHARACTERS)
-  .filter(c => !c.hidden && (c.rank === 'SSR' || c.rank === 'SR'))
-  .map(c => ({ id: c.id, rank: c.rank }));
+export const tourChars = () => playableIds()
+  .filter(id => CHARACTERS[id].rank === 'SSR' || CHARACTERS[id].rank === 'SR')
+  .map(id => ({ id, rank: CHARACTERS[id].rank }));
 
 const rankOf = id => (typeof id === 'string' && Object.hasOwn(CHARACTERS, id) && !CHARACTERS[id].hidden ? CHARACTERS[id].rank : null);
 
@@ -186,4 +186,39 @@ export function claimReward(save, code, rank, n) {
     save: { ...save, stones: (save.stones || 0) + reward.stones, drops: (save.drops || 0) + reward.drops, tourClaimed: [...claimed, code] },
     reward,
   };
+}
+
+// ---- 対戦の結果と、対戦表の段 ----
+// 試合の結果: { winner: uid|'', teams: { uid: [3体] }, kills: { uid: 倒した数 }, hp: { uid: 残りHPの%の合計 } }
+export function matchResult(state, { a, b }, idsA, idsB) {
+  const side = s => state.units.filter(u => u.side === s);
+  const down = s => side(s).filter(u => !u.alive).length;
+  const hp = s => side(s).reduce((t, u) => t + (u.alive ? Math.round(Math.max(0, u.hp) / u.stats.hp * 100) : 0), 0);
+  const winner = state.winner === 'A' ? a : state.winner === 'B' ? b : '';
+  return { winner, teams: { [a]: [...idsA], [b]: [...idsB] }, kills: { [a]: down('B'), [b]: down('A') }, hp: { [a]: hp('A'), [b]: hp('B') } };
+}
+// b の端末で結果を作る(a の3体は対戦の state から取る)
+export function guestResult(state, m, idsB) {
+  return matchResult(state, m, state.units.filter(u => u.side === 'A').map(u => u.charId), idsB);
+}
+// 試合の記録({ [mid]: { result, room, ... } })から結果だけを取り出す
+export const resultsOf = matches => Object.fromEntries(Object.entries(matches || {}).filter(([, m]) => m?.result).map(([mid, m]) => [mid, m.result]));
+
+const GROUP_LETTERS = 'ABCDEFGHIJ';
+const stageOrder = s => (s === 'f' ? 100 : s[0] === 'p' ? 100 + Number(s.slice(1)) : Number(s.slice(1)));
+export function stageName(stage, groupCount, size) {
+  if (stage === 'f') return size === 2 ? '決勝戦' : '決勝リーグ';
+  if (stage[0] === 'p') return `各組${stage.slice(1)}位リーグ`;
+  return groupCount > 1 ? `予選 ${GROUP_LETTERS[Number(stage.slice(1))] ?? stage}組` : 'リーグ戦';
+}
+// 段ごとの試合と参加者: [{ stage, members, matches }](予選 → 決勝 → 順位決定の順)
+export function stagesOf(plan) {
+  const by = new Map();
+  for (const m of plan) {
+    if (!by.has(m.stage)) by.set(m.stage, { stage: m.stage, members: [], matches: [] });
+    const s = by.get(m.stage);
+    s.matches.push(m);
+    for (const u of [m.a, m.b]) if (!s.members.includes(u)) s.members.push(u);
+  }
+  return [...by.values()].sort((x, y) => stageOrder(x.stage) - stageOrder(y.stage));
 }

@@ -171,11 +171,9 @@ export function exchangeMax(x, medals) {
 }
 
 // 交換する。交換所が閉じている・メダル不足・上限なら同じ save
-// deepReady: false = 深層解放を出していない版(深層の雫は交換できない。画面でも出さない)
-export function exchange(save, ev, id, now, count = 1, { deepReady = true } = {}) {
+export function exchange(save, ev, id, now, count = 1) {
   if (!phaseOf(ev, now)) return save;
   const x = exchangeItems(save, ev).find(i => i.id === id);
-  if (x?.kind === 'drops' && !deepReady) return save;
   const st = evSave(save, ev);
   if (!x || !Number.isSafeInteger(count) || count < 1 || count > exchangeMax(x, st.medals)) return save;
   let s = putEv(save, ev, { ...st, medals: st.medals - exchangeCost(x, count), bought: { ...st.bought, [id]: (st.bought[id] || 0) + count } });

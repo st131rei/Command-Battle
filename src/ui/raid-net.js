@@ -1,5 +1,5 @@
 import * as fb from '../net/firebase.js';
-import { rankOf, MODES } from '../game/profile.js';
+import { rankOf, MODES, PROFILE_NAME_MAX } from '../game/profile.js';
 import { titleText } from '../game/shop.js';
 import { flushRaid, nextSend } from '../game/raid-sync.js';
 import { evSave } from '../game/event.js';
@@ -10,6 +10,8 @@ import { CHARACTERS } from '../data/characters.js';
 import { profileBadge } from './profile-screen.js';
 import { friendButton } from '../game/friend-button.js';
 import { el } from './dom.js';
+
+export const NO_NAME = 'ななし';   // 名前が無いときにランキング・レイドへ出す名前
 
 // 人に見せるプロフィール(アイコン・一言・ランク・勝敗・称号)。フレンドとレイドのランキングで使う
 export const pubOf = s => ({ icon: s.profile.icon, comment: s.profile.comment, rank: rankOf(s.playerExp).rank,
@@ -28,7 +30,7 @@ export function pubBadge(name, pub = {}) {
 async function raidProfile(save) {
   const uid = await fb.currentUid();
   const p = uid ? await fb.getProfile(uid).catch(() => null) : null;
-  const name = (save.profile.name || p?.name || 'ななし').slice(0, 12);
+  const name = (save.profile.name || p?.name || NO_NAME).slice(0, PROFILE_NAME_MAX);
   return { name, pub: pubOf(save), ...(p?.code ? { code: p.code } : {}) };
 }
 
@@ -37,7 +39,7 @@ async function raidProfile(save) {
 const NET_MS = 10000;
 const T = p => fb.withTimeout(p, NET_MS);
 export const recordKill = (ev, lv, save) =>
-  T(fb.raidKill(ev.id, lv, (save.profile?.name || 'ななし').slice(0, 12))).catch(() => {});
+  T(fb.raidKill(ev.id, lv, (save.profile?.name || NO_NAME).slice(0, PROFILE_NAME_MAX))).catch(() => {});
 export const fetchKills = ev => T(fb.raidKills(ev.id)).catch(() => null);
 
 const sendFb = { raidAdd: (...a) => T(fb.raidAdd(...a)), raidMine: id => T(fb.raidMine(id)) };
@@ -52,7 +54,7 @@ export function sendRaid(args) {
 }
 async function sendOnce({ getSave, setSave, ev }) {
   clearTimeout(timer);
-  const r = await flushRaid({ getSave, setSave, fb: sendFb, ev, profile: await T(raidProfile(getSave())).catch(() => null) ?? { name: 'ななし' } });
+  const r = await flushRaid({ getSave, setSave, fb: sendFb, ev, profile: await T(raidProfile(getSave())).catch(() => null) ?? { name: NO_NAME } });
   const st = evSave(getSave(), ev);
   // 待つとき・残りがあるときは間をあけて続きを、失敗したときは1分後にもう一度(2026-12-25 レビュー)
   if (r === 'wait' || (r === 'sent' && (st.pendingDamage > 0 || st.inflight))) {

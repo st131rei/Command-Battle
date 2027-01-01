@@ -11,6 +11,8 @@ export const RANK = {
 };
 export const COMMENT_MAX = 20;
 export const PROFILE_NAME_MAX = 12;
+// 名前・ひとことを整える: 空白をまとめて前後を取り、max 文字で切る
+export const cleanText = (s, max) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 export const MODES = ['cpu', 'online', 'friendRt', 'friendTeam'];
 
 export function rankOf(exp) {

@@ -2,7 +2,7 @@
 // SDK は Google の配布サーバーから読み込む(2026-12-16 から、セーブのクラウド化のため起動時に必ず読み込む)
 import { methodsOf, loginEmail } from './account.js';
 import { pickConfig } from './firebase-config.js';
-import { CODE_CHARS } from './protocol.js';
+import { makeCode, readCode } from '../game/codes.js';
 
 const V = '12.12.0';
 const SDK = name => `https://www.gstatic.com/firebasejs/${V}/firebase-${name}.js`;
@@ -252,14 +252,17 @@ export async function raidFinal(evId) {
   return s.exists() && s.data().final === true;
 }
 
+// 通信(TURN)の設定を書く形(申し込み・大会の試合の文書に入れる)と、読む形。どちらかが無ければ書かない
+const turnFields = turn => (turn?.app && turn?.key ? { turnApp: turn.app, turnKey: turn.key } : {});
+export const turnOf = doc => ({ app: doc?.turnApp || '', key: doc?.turnKey || '' });
+
 // ---- 対戦の申し込み ----
 // turn: 部屋を作った人の通信(TURN)の設定。受けた人もこれでつなぐ(申し込みは2人にしか読めない)
 export async function sendInvite({ to, room, deep, turn = {} }) {
   const { F, db, uid } = await me();
   const data = { from: uid, to, room, at: Date.now(), state: 'wait' };
   if (deep === true) data.deep = true;
-  if (turn.app && turn.key) { data.turnApp = turn.app; data.turnKey = turn.key; }
-  const r = await F.addDoc(F.collection(db, 'invites'), data);
+  const r = await F.addDoc(F.collection(db, 'invites'), { ...data, ...turnFields(turn) });
   return r.id;
 }
 export async function setInvite(id, state) {
@@ -366,16 +369,8 @@ const TOUR_CODE_LEN = 6;
 const tourRef = (F, db, code) => F.doc(db, 'tournaments', code);
 const matchRef = (F, db, code, mid) => F.doc(db, 'tournaments', code, 'matches', mid);
 const tourOf = (code, d) => ({ ...d, code, players: d.players || {}, groups: Array.isArray(d.groups) ? d.groups.map(g => String(g).split(',').filter(Boolean)) : null });
-export function makeTourCode(rng = Math.random) {
-  let s = '';
-  for (let i = 0; i < TOUR_CODE_LEN; i++) s += CODE_CHARS[Math.min(CODE_CHARS.length - 1, Math.floor(rng() * CODE_CHARS.length))];
-  return s;
-}
-export function normalizeTourCode(s) {
-  if (typeof s !== 'string') return null;
-  const c = s.replace(/[\s-]+/g, '').toUpperCase();
-  return c.length === TOUR_CODE_LEN && [...c].every(ch => CODE_CHARS.includes(ch)) ? c : null;
-}
+export const makeTourCode = (rng = Math.random) => makeCode(TOUR_CODE_LEN, rng);
+export const normalizeTourCode = s => (typeof s === 'string' ? readCode(s, TOUR_CODE_LEN, { hyphen: true }) : null);
 // 大会を作る。使われていないコードが見つかるまで引き直す
 export async function createTour(name) {
   const { F, db, uid } = await me();
@@ -448,8 +443,7 @@ export async function watchMatches(code, cb, onError = () => {}) {
 // turn: a の通信(TURN)の設定。b もこれでつなぐ(フレンド対戦の申し込みと同じ。試合は参加者にしか読めない)
 export async function setMatchRoom(code, mid, { a, b, room, turn = {} }) {
   const { F, db } = await load();
-  const data = { a, b, room, at: Date.now(), waiting: F.deleteField() };
-  if (turn.app && turn.key) { data.turnApp = turn.app; data.turnKey = turn.key; }
+  const data = { a, b, room, at: Date.now(), waiting: F.deleteField(), ...turnFields(turn) };
   await F.setDoc(matchRef(F, db, code, mid), data, { merge: true });
 }
 // a の部屋を閉じたら消す(今の部屋がまだ自分のものなら)。古い部屋に b が入りに行かないように

@@ -7,6 +7,14 @@ const LOGIN_DOMAIN = 'command-battle.invalid';
 // 表記ゆれ(全角/半角・前後の空白・空白の連続・大文字小文字)で別人にならないようにそろえる
 export const cleanLoginName = name => String(name ?? '').normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase();
 
+// 名前+パスワードの入力の問題(無ければ '')。kind: 'link' = 設定する(2つのパスワードを比べる) / 'login'
+export function passwordProblem(name, pw, pw2, kind) {
+  if (!cleanLoginName(name)) return '名前を入れてください';
+  if (pw.length < PASSWORD_MIN) return `パスワードは${PASSWORD_MIN}文字以上にしてください`;
+  if (kind === 'link' && pw !== pw2) return '2つのパスワードが違います';
+  return '';
+}
+
 export async function loginEmail(name) {
   const key = cleanLoginName(name);
   if (!key) throw new Error('名前がありません');

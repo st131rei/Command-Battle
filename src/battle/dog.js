@@ -14,7 +14,7 @@ export function dogFaint(ctx, owner, follow) {
   if (!follow && owner.alive) enterRage(ctx, owner);
 }
 
-export function enterRage(ctx, owner) {
+function enterRage(ctx, owner) {
   owner.rage = true;
   const k = BALANCE.dog.rageStat;
   owner.stats = { ...owner.stats, hp: Math.round(owner.stats.hp * k), mp: Math.round(owner.stats.mp * k) };

@@ -22,7 +22,7 @@ import { toast, openModal } from './modal.js';
 import { recordKill, challengeRaid } from './raid-net.js';
 import { activeTeam, fightersOf, onlineFightersOf, randomTeam } from '../game/teams.js';
 import { $ } from './dom.js';
-import { readText, writeText } from '../game/prefs.js';
+import { readJson, writeJson } from '../game/prefs.js';
 
 export function createMatch(ctx) {
   const { getSave, setSave, storage, audio, updateSettings, nav, canEdit, myFighters } = ctx;
@@ -35,11 +35,11 @@ export function createMatch(ctx) {
   // ほかのタブは前回の対戦を負けにせず、新しい対戦も始めない
   const LIVE_KEY = 'cb-live';
   let liveId = '', liveTimer = null;
-  const readLive = () => { try { return JSON.parse(readText(storage, LIVE_KEY) || 'null'); } catch { return null; } };
+  const readLive = () => readJson(storage, LIVE_KEY, null);
   const otherTabLive = () => matchLive(getSave(), readLive(), Date.now()) && getSave().pendingMatch.id !== liveId;
   function beat() {
     if (!liveId || $('battle').hidden) { clearInterval(liveTimer); liveTimer = null; return; }
-    writeText(storage, LIVE_KEY, JSON.stringify({ id: liveId, at: Date.now() }));
+    writeJson(storage, LIVE_KEY, { id: liveId, at: Date.now() });
   }
   // 前回の対戦が途中で終わっていたら負けにする(ほかのタブで対戦中なら、そのまま)
   const settleStale = s => (otherTabLive() ? { save: s, note: '' } : settlePending(s));
@@ -76,7 +76,6 @@ export function createMatch(ctx) {
 
   function startTower(n) {
     if (!canEdit()) return;
-    if (!ctx.deepReady) return;
     if (busyElsewhere()) return;
     const ids = activeTeam(getSave());
     if (towerProblem(getSave(), n, ids)) return nav.current().id === 'battle' ? nav.back() : nav.replace('tower');
@@ -250,10 +249,10 @@ export function createMatch(ctx) {
   // 通信(TURN)の設定。リポジトリには置かず、端末に保存する
   const TURN_KEY = 'cb-turn';
   function loadTurn() {
-    try { const t = JSON.parse(readText(storage, TURN_KEY) || '{}'); return { app: String(t.app || ''), key: String(t.key || '') }; }
-    catch { return { app: '', key: '' }; }
+    const t = readJson(storage, TURN_KEY, {});
+    return { app: String(t.app || ''), key: String(t.key || '') };
   }
-  function saveTurn(t) { writeText(storage, TURN_KEY, JSON.stringify(t)); }
+  function saveTurn(t) { writeJson(storage, TURN_KEY, t); }
   // extra: フレンド対戦のときの追加(startOnline の title・onCode・onCleanup と、friend: { uid, me })
   function online(mode, initialCode = '', extra = {}) {
     if (!canEdit()) return;

@@ -3,23 +3,22 @@
 // 画面を閉じても(対戦に行っても)大会の状態はこのファイルの中に残し、戻ってきたら続きから出す
 import * as fb from '../net/firebase.js';
 import { TOUR } from '../data/tournament.js';
-import { tourChars, teamProblem, tourFighter, makeGroups, tourPlan, standings, myNext, readyMatches, inGroups, usedChars, tourDone, finalRanks, rewardFor, claimReward } from '../game/tournament.js';
+import { tourChars, teamProblem, tourFighter, makeGroups, tourPlan, standings, myNext, readyMatches, inGroups, usedChars, tourDone, finalRanks, rewardFor, claimReward, matchResult, guestResult, resultsOf, stageName, stagesOf } from '../game/tournament.js';
 import { CHARACTERS, displayName } from '../data/characters.js';
 import { autoOwn } from '../game/cpu.js';
 import { cleanName } from '../game/friends.js';
-import { readText, writeText } from '../game/prefs.js';
+import { readText, writeText, readJson, writeJson } from '../game/prefs.js';
 import { portrait, unitOf } from './portrait.js';
 import { onLongPress, showCharDetail } from './char-detail.js';
 import { openModal, toast } from './modal.js';
-import { $, el } from './dom.js';
+import { $, el, rankTag } from './dom.js';
 
-const CODE_KEY = 'cb-tour';            // 今入っている大会のコード(開き直しても戻れるように)
+export const TOUR_CODE_KEY = 'cb-tour';  // 今入っている大会のコード(開き直しても戻れるように)
 const PENDING_KEY = 'cb-tour-pending'; // 書けなかった試合の結果(次に開いたときに書き直す)
 const NET_MS = 12000;
 const ROOM_FRESH_MS = 20 * 60 * 1000;  // この時間より古い部屋は「対戦中」、古い待ちは「相手が待っています」と出さない
 const REWATCH_MS = 5000;               // 見張りが切れたら、この後に見張り直す
 const T = p => fb.withTimeout(p, NET_MS);
-const GROUP_LETTERS = 'ABCDEFGHIJ';
 
 const errText = e => {
   const c = e?.code || '';
@@ -31,19 +30,7 @@ const errText = e => {
   return '通信できませんでした' + (c ? `(${c})` : '');
 };
 
-// ---- 計算(画面から切り離してテストできるもの) ----
-// 試合の結果: { winner: uid|'', teams: { uid: [3体] }, kills: { uid: 倒した数 }, hp: { uid: 残りHPの%の合計 } }
-export function matchResult(state, { a, b }, idsA, idsB) {
-  const side = s => state.units.filter(u => u.side === s);
-  const down = s => side(s).filter(u => !u.alive).length;
-  const hp = s => side(s).reduce((t, u) => t + (u.alive ? Math.round(Math.max(0, u.hp) / u.stats.hp * 100) : 0), 0);
-  const winner = state.winner === 'A' ? a : state.winner === 'B' ? b : '';
-  return { winner, teams: { [a]: [...idsA], [b]: [...idsB] }, kills: { [a]: down('B'), [b]: down('A') }, hp: { [a]: hp('A'), [b]: hp('B') } };
-}
-// b の端末で結果を作る(a の3体は対戦の state から取る)
-export function guestResult(state, m, idsB) {
-  return matchResult(state, m, state.units.filter(u => u.side === 'A').map(u => u.charId), idsB);
-}
+// ---- 計算(画面から切り離してテストできるもの。大会の結果と段の計算は game/tournament.js) ----
 const fresh = (t, now = Date.now()) => Number.isFinite(t) && now - t < ROOM_FRESH_MS;
 // 試合の今の様子(結果が無いとき): 'playing' = 部屋がある(対戦中)、'waiting' = b が待っている、'' = どちらでもない
 export function liveState(live, now = Date.now()) {
@@ -57,26 +44,8 @@ export function forfeitable(plan, tour, uid) {
   if (!tour?.players?.[uid] && tour?.owner !== uid) return [];
   return readyMatches(plan).filter(m => m.a !== uid && m.b !== uid).map(m => m.mid);
 }
-export const resultsOf = matches => Object.fromEntries(Object.entries(matches || {}).filter(([, m]) => m?.result).map(([mid, m]) => [mid, m.result]));
-const stageOrder = s => (s === 'f' ? 100 : s[0] === 'p' ? 100 + Number(s.slice(1)) : Number(s.slice(1)));
-export function stageName(stage, groupCount, size) {
-  if (stage === 'f') return size === 2 ? '決勝戦' : '決勝リーグ';
-  if (stage[0] === 'p') return `各組${stage.slice(1)}位リーグ`;
-  return groupCount > 1 ? `予選 ${GROUP_LETTERS[Number(stage.slice(1))] ?? stage}組` : 'リーグ戦';
-}
-// 段ごとの試合と参加者: [{ stage, members, matches }](予選 → 決勝 → 順位決定の順)
-export function stagesOf(plan) {
-  const by = new Map();
-  for (const m of plan) {
-    if (!by.has(m.stage)) by.set(m.stage, { stage: m.stage, members: [], matches: [] });
-    const s = by.get(m.stage);
-    s.matches.push(m);
-    for (const u of [m.a, m.b]) if (!s.members.includes(u)) s.members.push(u);
-  }
-  return [...by.values()].sort((x, y) => stageOrder(x.stage) - stageOrder(y.stage));
-}
 const rewardText = r => [r.stones ? `星片 ${r.stones}` : '', r.drops ? `深層の雫 ${r.drops}` : ''].filter(Boolean).join('・');
-const planOf = (t, matches) => tourPlan({ seed: t.seed, groups: t.groups }, resultsOf(matches));
+const planOf = (t, matches) => tourPlan(t, resultsOf(matches));
 
 // ---- 描画(データだけを受け取る。撮影ではダミーのデータを渡す) ----
 // v = { view, code, uid, tour, matches, msg, pick, busy, claimed, retry }、h = 押したときの処理
@@ -84,147 +53,149 @@ export function drawTour(root, v, h) {
   root.replaceChildren();
   for (const c of [...root.classList]) if (c.startsWith('tr-')) root.classList.remove(c);
   root.classList.add('tr-' + (v.view || 'start'));
-  const name = uid => v.tour?.players?.[uid] || '？';
   const back = el('button', 'n-btn back-like tr-back', 'もどる');
   back.onclick = h.back;
-  const msg = el('p', 'note tr-msg', v.msg || '');
+  const d = { v, h, t: v.tour, back, msg: el('p', 'note tr-msg', v.msg || ''), name: uid => v.tour?.players?.[uid] || '？' };
+  if (v.view === 'start' || v.view === 'loading') { drawStart(root, d); return; }
+  if (v.view === 'lobby') { drawLobby(root, d); return; }
+  d.results = resultsOf(v.matches);
+  d.plan = tourPlan(d.t, d.results);
+  d.used = usedChars(d.plan, v.uid);
+  if (v.view === 'pick') drawPick(root, d);
+  else if (v.view === 'wait') drawWait(root, d);
+  else drawBoard(root, d);
+}
 
-  if (v.view === 'start' || v.view === 'loading') {
-    const box = el('div', 'tr-card n-frame');
-    box.append(el('h2', null, '大会'));
-    if (v.view === 'loading') box.append(el('p', 'note', v.msg || '読み込んでいます…'));
-    else {
-      const make = el('button', 'n-btn primary', '大会を作る');
-      make.onclick = h.create; make.disabled = !!v.busy;
-      const row = el('div', 'tr-join');
-      const input = el('input');
-      Object.assign(input, { type: 'text', maxLength: 8, autocomplete: 'off', spellcheck: false, placeholder: '大会コード', id: 'tr-code-in' });
-      input.setAttribute('autocapitalize', 'characters');
-      input.value = v.input || '';
-      const join = el('button', 'n-btn', '入る');
-      join.onclick = () => h.join(input.value); join.disabled = !!v.busy;
-      row.append(input, join);
-      box.append(make, el('div', 'tr-or', 'または'), row, msg);
-    }
-    box.append(back);
-    root.append(box);
-    return;
+// 「もどる」と、もう1つのボタンを並べた下の段
+const footOf = (back, other) => { const foot = el('div', 'tr-foot'); foot.append(back, other); return foot; };
+
+function drawStart(root, { v, h, back, msg }) {
+  const box = el('div', 'tr-card n-frame');
+  box.append(el('h2', null, '大会'));
+  if (v.view === 'loading') box.append(el('p', 'note', v.msg || '読み込んでいます…'));
+  else {
+    const make = el('button', 'n-btn primary', '大会を作る');
+    make.onclick = h.create; make.disabled = !!v.busy;
+    const row = el('div', 'tr-join');
+    const input = el('input');
+    Object.assign(input, { type: 'text', maxLength: 8, autocomplete: 'off', spellcheck: false, placeholder: '大会コード', id: 'tr-code-in' });
+    input.setAttribute('autocapitalize', 'characters');
+    input.value = v.input || '';
+    const join = el('button', 'n-btn', '入る');
+    join.onclick = () => h.join(input.value); join.disabled = !!v.busy;
+    row.append(input, join);
+    box.append(make, el('div', 'tr-or', 'または'), row, msg);
   }
-  const t = v.tour;
-  if (v.view === 'lobby') {
-    const ids = Object.keys(t.players);
-    const owner = t.owner === v.uid;
-    const side = el('div', 'tr-side n-frame');
-    side.append(el('span', 'n-tag cyan', '大会コード'), el('div', 'room-code tr-code', v.code),
-      el('p', 'note', owner ? 'このコードを参加する人に伝えてください' : '作った人が始めるのを待っています'));
-    if (owner) {
-      const start = el('button', 'n-btn primary', '締め切って始める');
-      start.disabled = ids.length < TOUR.min || !!v.busy;
-      start.onclick = h.start;
-      side.append(start);
-    }
-    const joined = !!t.players[v.uid];
-    if (!joined) {
-      side.append(el('p', 'note', 'この大会に参加していません'));
-      const again = el('button', 'n-btn primary', '参加する');
-      again.onclick = () => h.join(v.code); again.disabled = !!v.busy;
-      side.append(again);
-    }
-    const leave = el('button', 'n-btn', joined && !owner ? '大会から抜ける' : 'この大会を閉じる');
-    leave.onclick = joined && !owner ? h.quit : h.leave;
-    leave.disabled = !!v.busy;
-    const foot = el('div', 'tr-foot'); foot.append(back, leave);
-    side.append(msg, foot);
-    const list = el('div', 'tr-main n-frame');
-    list.append(el('div', 'tr-h', `参加者 ${ids.length}人`));
-    const ul = el('div', 'tr-players');
-    for (const uid of ids) {
-      const p = el('div', 'tr-player' + (uid === v.uid ? ' me' : ''), name(uid));
-      if (uid === t.owner) p.append(el('small', 'n-tag', '主催'));
-      else if (owner) {
-        const kick = el('button', 'n-btn tr-kick', '外す');
-        kick.onclick = () => h.kick(uid); kick.disabled = !!v.busy;
-        p.append(kick);
-      }
-      ul.append(p);
-    }
-    list.append(ul);
-    root.append(side, list);
-    return;
+  box.append(back);
+  root.append(box);
+}
+
+function drawLobby(root, { v, h, t, back, msg, name }) {
+  const ids = Object.keys(t.players);
+  const owner = t.owner === v.uid;
+  const side = el('div', 'tr-side n-frame');
+  side.append(el('span', 'n-tag cyan', '大会コード'), el('div', 'room-code tr-code', v.code),
+    el('p', 'note', owner ? 'このコードを参加する人に伝えてください' : '作った人が始めるのを待っています'));
+  if (owner) {
+    const start = el('button', 'n-btn primary', '締め切って始める');
+    start.disabled = ids.length < TOUR.min || !!v.busy;
+    start.onclick = h.start;
+    side.append(start);
   }
-
-  const results = resultsOf(v.matches);
-  const tour = { seed: t.seed, groups: t.groups };
-  const plan = tourPlan(tour, results);
-  const used = usedChars(plan, v.uid);
-
-  if (v.view === 'pick') {
-    const m = v.pick.match;
-    const chosen = v.pick.ids;
-    const head = el('div', 'tr-pick-head');
-    const slots = el('div', 'tr-slots');
-    for (let i = 0; i < 3; i++) {
-      const id = chosen[i];
-      const s = el('button', 'tr-slot' + (id ? ' filled' : ''));
-      if (id) {
-        const nm = el('span', 'pi-name');
-        nm.append(el('span', 'rk ' + CHARACTERS[id].rank.toLowerCase(), CHARACTERS[id].rank), el('b', null, displayName(CHARACTERS[id])));
-        s.append(portrait(unitOf(id), 'face'), nm);
-        s.onclick = () => h.toggle(id);
-      } else s.textContent = '空き';
-      slots.append(s);
+  const joined = !!t.players[v.uid];
+  if (!joined) {
+    side.append(el('p', 'note', 'この大会に参加していません'));
+    const again = el('button', 'n-btn primary', '参加する');
+    again.onclick = () => h.join(v.code); again.disabled = !!v.busy;
+    side.append(again);
+  }
+  const leave = el('button', 'n-btn', joined && !owner ? '大会から抜ける' : 'この大会を閉じる');
+  leave.onclick = joined && !owner ? h.quit : h.leave;
+  leave.disabled = !!v.busy;
+  side.append(msg, footOf(back, leave));
+  const list = el('div', 'tr-main n-frame');
+  list.append(el('div', 'tr-h', `参加者 ${ids.length}人`));
+  const ul = el('div', 'tr-players');
+  for (const uid of ids) {
+    const p = el('div', 'tr-player' + (uid === v.uid ? ' me' : ''), name(uid));
+    if (uid === t.owner) p.append(el('small', 'n-tag', '主催'));
+    else if (owner) {
+      const kick = el('button', 'n-btn tr-kick', '外す');
+      kick.onclick = () => h.kick(uid); kick.disabled = !!v.busy;
+      p.append(kick);
     }
-    const problem = chosen.length === 3 ? teamProblem(chosen, used) : '';
-    const ok = el('button', 'n-btn primary tr-ok', '決定');
-    ok.disabled = chosen.length !== 3 || !!problem || !!v.busy;
-    ok.onclick = h.decide;
-    const info = el('div', 'tr-pick-info');
-    info.append(el('b', null, `${name(m.a === v.uid ? m.b : m.a)}さんと対戦`), el('span', 'note', problem || v.msg || 'SSR 2体と SR 1体を選んでください'));
-    head.append(back, info, slots, ok);
-    const pool = el('div', 'tr-pool');
-    // SSR → SR、同じ名前どうしを並べる
-    const order = tourChars().sort((x, y) => (x.rank === y.rank ? 0 : x.rank === 'SSR' ? -1 : 1) || CHARACTERS[x.id].name.localeCompare(CHARACTERS[y.id].name, 'ja') || x.id.localeCompare(y.id));
-    for (const { id, rank } of order) {
-      const c = CHARACTERS[id];
-      const isUsed = used.includes(id);
-      const b = el('button', 'pool-item tr-char' + (chosen.includes(id) ? ' in' : '') + (isUsed ? ' used' : ''));
+    ul.append(p);
+  }
+  list.append(ul);
+  root.append(side, list);
+}
+
+function drawPick(root, { v, h, back, name, used }) {
+  const m = v.pick.match;
+  const chosen = v.pick.ids;
+  const head = el('div', 'tr-pick-head');
+  const slots = el('div', 'tr-slots');
+  for (let i = 0; i < 3; i++) {
+    const id = chosen[i];
+    const s = el('button', 'tr-slot' + (id ? ' filled' : ''));
+    if (id) {
       const nm = el('span', 'pi-name');
-      const top = el('span', 'pi-top');
-      top.append(el('span', 'rk ' + rank.toLowerCase(), rank), el('b', null, c.name), ...(c.variant ? [el('small', 'tr-var', c.variant)] : []));
-      nm.append(top, ...(isUsed ? [el('span', 'pw', '使用済み')] : []));
-      b.append(portrait(unitOf(id), 'face'), nm);
-      b.disabled = isUsed;
-      b.onclick = () => h.toggle(id);
-      onLongPress(b, () => showCharDetail(id, autoOwn(id, TOUR.level, 0), { max: true }));
-      pool.append(b);
-    }
-    root.append(head, pool);
-    return;
+      nm.append(rankTag(CHARACTERS[id].rank), el('b', null, displayName(CHARACTERS[id])));
+      s.append(portrait(unitOf(id), 'face'), nm);
+      s.onclick = () => h.toggle(id);
+    } else s.textContent = '空き';
+    slots.append(s);
   }
-
-  if (v.view === 'wait') {
-    const m = v.pick.match;
-    const box = el('div', 'tr-card n-frame');
-    box.append(el('h2', null, `${name(m.a)}さんとの試合`), el('p', 'note', v.msg || `${name(m.a)}さんが部屋を作るのを待っています…`));
-    if (v.retry) {
-      const again = el('button', 'n-btn primary', 'もう一度入る');
-      again.onclick = h.retry;
-      box.append(again);
-    }
-    back.textContent = 'やめる';
-    box.append(back);
-    root.append(box);
-    return;
+  const problem = chosen.length === 3 ? teamProblem(chosen, used) : '';
+  const ok = el('button', 'n-btn primary tr-ok', '決定');
+  ok.disabled = chosen.length !== 3 || !!problem || !!v.busy;
+  ok.onclick = h.decide;
+  const info = el('div', 'tr-pick-info');
+  info.append(el('b', null, `${name(m.a === v.uid ? m.b : m.a)}さんと対戦`), el('span', 'note', problem || v.msg || 'SSR 2体と SR 1体を選んでください'));
+  head.append(back, info, slots, ok);
+  const pool = el('div', 'tr-pool');
+  // SSR → SR、同じ名前どうしを並べる
+  const order = tourChars().sort((x, y) => (x.rank === y.rank ? 0 : x.rank === 'SSR' ? -1 : 1) || CHARACTERS[x.id].name.localeCompare(CHARACTERS[y.id].name, 'ja') || x.id.localeCompare(y.id));
+  for (const { id, rank } of order) {
+    const c = CHARACTERS[id];
+    const isUsed = used.includes(id);
+    const b = el('button', 'pool-item tr-char' + (chosen.includes(id) ? ' in' : '') + (isUsed ? ' used' : ''));
+    const nm = el('span', 'pi-name');
+    const top = el('span', 'pi-top');
+    top.append(rankTag(rank), el('b', null, c.name), ...(c.variant ? [el('small', 'tr-var', c.variant)] : []));
+    nm.append(top, ...(isUsed ? [el('span', 'pw', '使用済み')] : []));
+    b.append(portrait(unitOf(id), 'face'), nm);
+    b.disabled = isUsed;
+    b.onclick = () => h.toggle(id);
+    onLongPress(b, () => showCharDetail(id, autoOwn(id, TOUR.level, 0), { max: true }));
+    pool.append(b);
   }
+  root.append(head, pool);
+}
 
-  // 対戦表
-  const done = tourDone(tour, results);
-  const ranks = done ? finalRanks(tour, results) : [];
+function drawWait(root, { v, h, back, name }) {
+  const m = v.pick.match;
+  const box = el('div', 'tr-card n-frame');
+  box.append(el('h2', null, `${name(m.a)}さんとの試合`), el('p', 'note', v.msg || `${name(m.a)}さんが部屋を作るのを待っています…`));
+  if (v.retry) {
+    const again = el('button', 'n-btn primary', 'もう一度入る');
+    again.onclick = h.retry;
+    box.append(again);
+  }
+  back.textContent = 'やめる';
+  box.append(back);
+  root.append(box);
+}
+
+// 対戦表
+function drawBoard(root, { v, h, t, back, msg, name, results, plan, used }) {
+  const done = tourDone(t, results);
+  const ranks = done ? finalRanks(t, results) : [];
   const side = el('div', 'tr-side n-frame');
   const title = el('div', 'tr-title');
   title.append(el('span', 'n-tag cyan', done ? '大会 終了' : '大会'), el('b', 'tr-code-sm', v.code));
   side.append(title);
-  if (!inGroups(tour, v.uid)) side.append(el('p', 'note', t.players[v.uid] ? '締め切りに間に合いませんでした' : 'この大会には参加していません'));
+  if (!inGroups(t, v.uid)) side.append(el('p', 'note', t.players[v.uid] ? '締め切りに間に合いませんでした' : 'この大会には参加していません'));
   else if (done) {
     const rank = ranks.indexOf(v.uid) + 1;
     side.append(el('div', 'tr-rank', `${rank}位`));
@@ -261,8 +232,7 @@ export function drawTour(root, v, h) {
   const leave = el('button', 'n-btn', 'この大会を閉じる');
   leave.onclick = h.leave;
   if (v.pending) side.append(el('p', 'note tr-pending', 'まだ送れていない結果があります。送り直しています'));
-  const foot = el('div', 'tr-foot'); foot.append(back, leave);
-  side.append(msg, foot);
+  side.append(msg, footOf(back, leave));
 
   const main = el('div', 'tr-main n-frame');
   if (done) {
@@ -319,11 +289,11 @@ export function openTournament(ctx) {
   const { getSave, setSave, storage, nav, audio, canEdit } = ctx;
   const root = $('tournament');
   let closed = false, stopTour = null, stopMatches = null, watching = '', rewatch = null, watchErr = '';
-  if (!S.code) S.code = readText(storage, CODE_KEY) || '';
+  if (!S.code) S.code = readText(storage, TOUR_CODE_KEY) || '';
 
   const myName = () => cleanName(getSave().profile?.name) || 'プレイヤー';
-  const loadPending = () => { try { return JSON.parse(readText(storage, PENDING_KEY) || '{}') || {}; } catch { return {}; } };
-  const savePending = p => writeText(storage, PENDING_KEY, JSON.stringify(p));
+  const loadPending = () => readJson(storage, PENDING_KEY, {}) || {};
+  const savePending = p => writeJson(storage, PENDING_KEY, p);
   const dropPending = mid => { const q = loadPending(); delete q[mid]; savePending(q); };
   const pendingCount = () => Object.entries(loadPending()).filter(([mid, x]) => x?.code === S.code && !S.matches[mid]?.result).length;
   const claimedNow = () => (getSave().tourClaimed || []).includes(S.code);
@@ -379,12 +349,12 @@ export function openTournament(ctx) {
   function forget() {
     stopWatch();
     S.code = ''; S.tour = null; S.matches = {}; S.pick = null; S.view = 'start';
-    writeText(storage, CODE_KEY, '');
+    writeText(storage, TOUR_CODE_KEY, '');
     render();
   }
   function enter(code) {
     S.code = code; S.tour = null; S.matches = {}; S.view = 'board'; S.msg = ''; S.pick = null;
-    writeText(storage, CODE_KEY, code);
+    writeText(storage, TOUR_CODE_KEY, code);
     watch(); render();
   }
 
@@ -423,7 +393,7 @@ export function openTournament(ctx) {
   function afterBoard() {
     const t = S.tour;
     if (!t || t.state !== 'running' || t.owner !== S.uid || finishing) return;
-    if (!tourDone({ seed: t.seed, groups: t.groups }, resultsOf(S.matches))) return;
+    if (!tourDone(t, resultsOf(S.matches))) return;
     finishing = true;
     fb.finishTour(S.code).catch(() => { finishing = false; });
   }
@@ -465,7 +435,8 @@ export function openTournament(ctx) {
   }
   function joinRoom(live) {
     const pick = S.pick, m = pick.match, ids = pick.ids, code = S.code, room = live.room;
-    const turn = live.turnApp && live.turnKey ? { app: live.turnApp, key: live.turnKey } : ctx.loadTurn();
+    const sent = fb.turnOf(live);
+    const turn = sent.app && sent.key ? sent : ctx.loadTurn();
     let started = false, teamRefused = false;
     S.view = 'board'; S.retry = false;
     nav.go('lobby', { mode: 'join', options: {
@@ -591,7 +562,7 @@ export function openTournament(ctx) {
     },
     claim() {
       if (!canEdit()) return;
-      const ranks = finalRanks({ seed: S.tour.seed, groups: S.tour.groups }, resultsOf(S.matches));
+      const ranks = finalRanks(S.tour, resultsOf(S.matches));
       const rank = ranks.indexOf(S.uid) + 1;
       if (rank < 1) return;
       const r = claimReward(getSave(), S.code, rank, ranks.length);

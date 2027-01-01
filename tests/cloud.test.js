@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { memStorage } from './helpers.js';
 import { readFileSync } from 'node:fs';
-import { loginEmail, cleanLoginName, methodsOf, PASSWORD_MIN, authMessage } from '../src/net/account.js';
+import { loginEmail, cleanLoginName, methodsOf, PASSWORD_MIN, authMessage, passwordProblem } from '../src/net/account.js';
 import { decide, cloudDoc, createSyncer, loadSync, writeSync, SYNC_KEY, DEVICE_KEY, deviceId, SEND_DELAY_MS } from '../src/game/sync.js';
 import { newSave, normalize, SAVE_VERSION } from '../src/game/save.js';
 
@@ -300,4 +300,12 @@ test('createSyncer.settle: 送っている最中の分が届くまで待ち、�
   release(); await f; await st; assert.equal(done, true); assert.equal(n, 1);
   fail = true; s.changed(); const st2 = s.settle(); await Promise.resolve(); release();
   await assert.rejects(st2);
+});
+
+test('passwordProblem: 名前が空・パスワードが短い・2つが違う(link のときだけ)', () => {
+  assert.equal(passwordProblem('  ', 'abcdef', 'abcdef', 'link'), '名前を入れてください');
+  assert.equal(passwordProblem('なまえ', 'a'.repeat(PASSWORD_MIN - 1), '', 'login'), `パスワードは${PASSWORD_MIN}文字以上にしてください`);
+  assert.equal(passwordProblem('なまえ', 'abcdef', 'abcdeg', 'link'), '2つのパスワードが違います');
+  assert.equal(passwordProblem('なまえ', 'abcdef', 'abcdeg', 'login'), '');
+  assert.equal(passwordProblem('なまえ', 'abcdef', 'abcdef', 'link'), '');
 });

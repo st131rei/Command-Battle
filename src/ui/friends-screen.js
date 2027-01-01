@@ -86,7 +86,7 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
       if (!canPopup()) { fb.setInvite(inv.id, 'no').catch(() => {}); dropLater(inv.id); return; }   // 対戦中などは受けない
       try { await fb.setInvite(inv.id, 'ok'); } catch { /* 相手は部屋で待っている。入れれば始まる */ }
       dropLater(inv.id);
-      onAccept({ deep, uid: inv.from, name, room: inv.room, me: uid, turn: { app: inv.turnApp || '', key: inv.turnKey || '' } });
+      onAccept({ deep, uid: inv.from, name, room: inv.room, me: uid, turn: fb.turnOf(inv) });
     };
     $('fr-invite-no').onclick = () => { hideInvite(); fb.setInvite(inv.id, 'no').catch(() => {}); dropLater(inv.id); };
     setTimeout(() => { if (shown === inv.id) hideInvite(); }, Math.min(60000, Math.max(0, inv.at + 60000 - now)));

@@ -9,7 +9,7 @@ import { openModal } from './modal.js';
 import { $, el, amountEl } from './dom.js';
 import { raidOptions, raidBoss, commonStatus, claimCommon, rankRows, rankOf, rankReward } from '../game/raid.js';
 import { itemsText } from '../game/tickets.js';
-import { fetchKills, fetchRaid, fetchRanking } from './raid-net.js';
+import { fetchKills, fetchRaid, fetchRanking, NO_NAME } from './raid-net.js';
 import { onLongPress, showCharDetail } from './char-detail.js';
 import { lookView, lookThumb, openLook } from './look-preview.js';
 
@@ -219,7 +219,7 @@ function drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canCh
         else list.replaceChildren(...rows.map(row => el('div', null, `Lv${row.lv}　${row.name}`)));
         return;
       }
-      const r = await fetchRanking(ev, 10, field, getSave().profile?.name || 'ななし');
+      const r = await fetchRanking(ev, 10, field, getSave().profile?.name || NO_NAME);
       if (current !== request) return;
       if (!r) { list.textContent = '読み込めませんでした'; return; }
       const rows = rankRows(r.top, r.uid, field);
@@ -261,7 +261,7 @@ function drawRaid({ getSave, setSave, audio, now, onChallenge, onExchange, canCh
 
 // ショップの「交換所」タブ(イベント開催中と、その後の延長期間だけ)
 // 開催中のイベントと、前のイベントの交換所が重なったときは、イベントごとに分けて全部出す(2026-12-27)
-export function exchangeTab({ deepReady = false, getSave, setSave, audio, now = () => Date.now() }) {
+export function exchangeTab({ getSave, setSave, audio, now = () => Date.now() }) {
   const events = eventStates(now());
   if (!events.length) return null;
   const nameOf = x => {
@@ -277,7 +277,6 @@ export function exchangeTab({ deepReady = false, getSave, setSave, audio, now = 
     if (phase === 'shop') head.append(el('small', null, events.length > 1 ? `${ev.name}は終了しました` : 'イベントは終了しました'));
     const list = el('div', 'sh-ex-list');
     for (const x of visibleExchange(getSave(), ev)) {
-      if (!deepReady && x.kind === 'drops') continue;
       const r = el('div', 'sh-ex');
       // 見本: 押すと大きく見る(キャラ・覚醒石はキャラの詳細)。2026-12-31
       const thumb = lookThumb(x);
@@ -292,7 +291,7 @@ export function exchangeTab({ deepReady = false, getSave, setSave, audio, now = 
         const picker = exchangePicker(x, nameOf(x), getSave(), st.medals, max);
         openModal({ title: '交換所', body: picker.body, actions: [
           { label: '交換する', primary: true, onClick: () => {
-            const next = exchange(getSave(), ev, x.id, now(), picker.count(), { deepReady });
+            const next = exchange(getSave(), ev, x.id, now(), picker.count());
             if (next !== getSave()) { if (!setSave(next).ok) return false; audio?.playSe('se-buff'); }
             rerender();
           } },

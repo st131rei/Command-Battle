@@ -27,6 +27,7 @@
   "./src/data/tower.js?v=20270102a",
   "./src/data/validate.js?v=20270102a",
   "./src/game/awaken.js?v=20270102a",
+  "./src/game/codes.js?v=20270102a",
   "./src/game/cpu.js?v=20270102a",
   "./src/game/deep.js?v=20270102a",
   "./src/game/event.js?v=20270102a",
@@ -245,6 +246,7 @@
   "css/intro.css?v=20270102a",
   "css/parts.css?v=20270102a",
   "css/screens.css?v=20270102a",
+  "css/tournament.css?v=20270102a",
   "index.html",
   "manifest.webmanifest",
   "ui.css?v=20270102a"

@@ -7,8 +7,6 @@ import { loadSync, canPreviewHome, canChangeSave } from './game/sync.js';
 import { sendRaid, claimRankGifts } from './ui/raid-net.js';
 import { EVENTS } from './data/events.js';
 import { isDevSite } from './net/firebase-config.js';
-// dev のサイトでは、まだ開始日の無いイベントを devStart から開く(本番では開かない。2026-12-25)
-if (isDevSite(location.hostname)) for (const ev of EVENTS) if (ev.start == null && Number.isFinite(ev.devStart)) ev.start = ev.devStart;
 import { loadSave, SAVE_KEY } from './game/save.js';
 import { powerOfStats } from './game/power.js';
 import { createFriends } from './ui/friends-screen.js';
@@ -50,12 +48,17 @@ import lobbyScreen from './ui/screens/lobby.js';
 import battleScreen from './ui/screens/battle.js';
 import tournamentScreen from './ui/screens/tournament.js';
 
+// import は先に全部読まれるので、ここはどの import よりも後に動く
+// dev のサイトでは、まだ開始日の無いイベントを devStart から開く(本番では開かない。2026-12-25)
+if (isDevSite(location.hostname)) for (const ev of EVENTS) if (ev.start == null && Number.isFinite(ev.devStart)) ev.start = ev.devStart;
+
 const errorLog = createErrorLog();
 window.addEventListener('error', e => { if (e.message) errorLog.push(e.message); });
 window.addEventListener('unhandledrejection', e => errorLog.push(String(e.reason?.message ?? e.reason)));
 
 // 公開の直後は、ブラウザが古い index.html と新しいプログラムを混ぜて読むことがある。画面の部品が足りなければ1回だけ読み込み直す
-if (!$('btn-feedback') || !$('topbar') || !$('arena') || !$('btn-friends-menu') || !$('deep') || !$('upgrade') || !$('event') || !$('account') || !$('tower') || !$('arena-tower') || !$('arena-event') || !$('arena-tour') || !$('tournament')) {
+const REQUIRED_IDS = ['btn-feedback', 'topbar', 'arena', 'btn-friends-menu', 'deep', 'upgrade', 'event', 'account', 'tower', 'arena-tower', 'arena-event', 'arena-tour', 'tournament'];
+if (REQUIRED_IDS.some(id => !$(id))) {
   let again = false;
   try { again = !sessionStorage.getItem('cb-reloaded'); if (again) sessionStorage.setItem('cb-reloaded', '1'); } catch { /* 読み込み直さない */ }
   if (again) location.reload();
@@ -126,7 +129,6 @@ const ctx = {
   errorLog,
   canEdit, getSave, setSave, audio,
   storage, cloud, get nav() { return nav; }, get friends() { return friends; },
-  deepReady: true,   // 深層は 2026-12-20 に公開済み。match.js と交換所(event-screen.js の exchangeTab)がまだ見ている
   get settings() { return settings; }, updateSettings,
   get liveTimer() { return match.liveTimer; }, get blocked() { return blockedNow; },
   onTabScreen,
@@ -171,8 +173,9 @@ ctx.myFighters = myFighters;
 ctx.onRaidDamage = ev => { sendRaid({ getSave, setSave, ev }).catch(() => {}); };
 ctx.claimRankGifts = () => claimRankGifts({ getSave, setSave, canEdit, onGift: () => refreshGifts() });
 const match = createMatch(ctx);
-const { startPractice, startTower, startRaid, openCpuBattle, loadTurn, saveTurn, openInvite, settleStale } = match;
-Object.assign(ctx, { myTotal, startPractice, startTower, startRaid, openCpuBattle, loadTurn, saveTurn });
+const { openInvite, settleStale } = match;
+ctx.myTotal = myTotal;
+for (const k of ['startPractice', 'startTower', 'startRaid', 'openCpuBattle', 'loadTurn', 'saveTurn']) ctx[k] = match[k];
 // ホームのポップアップ(誕生日のお祝い・ログインボーナス・招待リンク)とプレゼントBOX
 const home = createHomePopups({ audio, getSave, setSave, canEdit, drawWallet, ready: () => !syncing && !$('boot-title'), openInvite: () => openInvite(), goGacha: bannerId => nav.tab('gacha', { bannerId }) });
 const refreshGifts = () => home.refreshGifts();

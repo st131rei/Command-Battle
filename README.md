@@ -33,7 +33,7 @@ python scripts/ui-check.py compare <前> <後>
 | `src/net/` | Firebase とオンライン対戦(PeerJS) |
 | `src/ui/` | 画面。`ui/screens/<id>.js` が1画面の定義、`ui/nav.js` が画面の履歴、`ui/fx/` が戦闘の演出 |
 | `src/main.js` | 起動と画面のつなぎ |
-| `css/` | `base.css`(変数・土台)→ `parts.css`(共通の部品)→ `screens.css`(画面ごとの節) |
+| `css/` | `base.css`(変数・土台)→ `parts.css`(共通の部品)→ `screens.css`(画面ごとの節)→ `tournament.css`(大会の画面) |
 | `worker.js` | Cloudflare Workers(静的ファイルの配信と、不具合・要望の受け口) |
 | `scripts/` | 道具: 自動対戦で強さを測る(`balance-sim`・`meta-teams`・`cpu-calibrate`・`power-calibrate`・`raid-calibrate`)、キャラ一覧(`char-sheet`)、絵・音の加工 |
 | `docs/adr/` | 設計の決定記録。依存の向きは ADR 0001(`tests/imports.test.js` が確かめる) |

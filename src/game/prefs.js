@@ -6,3 +6,12 @@ export function readText(storage, key) {
 export function writeText(storage, key, value) {
   try { storage?.setItem(key, value); } catch { /* 保存できなくても遊べる */ }
 }
+// JSON で覚えたもの。無い・空・壊れている・null なら fallback
+export function readJson(storage, key, fallback) {
+  const text = readText(storage, key);
+  if (!text) return fallback;
+  try { return JSON.parse(text) ?? fallback; } catch { return fallback; }
+}
+export function writeJson(storage, key, value) {
+  writeText(storage, key, JSON.stringify(value));
+}

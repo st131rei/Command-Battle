@@ -1,20 +1,19 @@
 // フレンドと PvP の、サーバーに依存しない部分(2026-12-14)。DOM・Firebase に触れない
-export const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // 見間違えやすい I・O・0・1 を除く
+import { makeCode, readCode } from './codes.js';
+import { PROFILE_NAME_MAX, cleanText } from './profile.js';
+export { CODE_CHARS } from './codes.js';
 const CODE_LEN = 8;
-export const NAME_MAX = 12;
+export const NAME_MAX = PROFILE_NAME_MAX;
 export const ONLINE_MS = 90 * 1000;    // 最後に開いてからこれ以内ならオンライン
 export const HEARTBEAT_MS = 45 * 1000;
 export const LIST_REFRESH_MS = 30 * 1000;   // フレンド画面を開いている間、一覧を読み直す間隔
 export const INVITE_MS = 60 * 1000;    // 申し込みの有効時間
 
-export const makeFriendCode = rng => Array.from({ length: CODE_LEN }, () => CODE_CHARS[Math.floor(rng() * CODE_CHARS.length)]).join('');
+export const makeFriendCode = rng => makeCode(CODE_LEN, rng);
 // 入力を正規化。小文字・ハイフン・空白を許す。正しくなければ ''
-export function normalizeFriendCode(s) {
-  const c = String(s ?? '').toUpperCase().replace(/[\s-]/g, '');
-  return c.length === CODE_LEN && [...c].every(ch => CODE_CHARS.includes(ch)) ? c : '';
-}
+export const normalizeFriendCode = s => readCode(String(s ?? ''), CODE_LEN, { hyphen: true }) || '';
 export const formatCode = c => `${c.slice(0, 4)}-${c.slice(4)}`;
-export const cleanName = s => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX);
+export const cleanName = s => cleanText(s, NAME_MAX);
 export const pairId = (a, b) => [a, b].sort().join('_');
 export const isOnline = (seen, now) => typeof seen === 'number' && now - seen < ONLINE_MS;
 export const lastActive = f => Math.max(f.last || 0, f.seen || 0);
