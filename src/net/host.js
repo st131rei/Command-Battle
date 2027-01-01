@@ -11,8 +11,8 @@ const none = match => ({ match, out: [], result: null });
 // 知らないキャラ・理論値を超えるステータスをはじく検査は game/fighter-check.js(ここからも出す)
 export { knownFighter };
 
-export function createHost(hostTeam, rng) {
-  return { phase: 'lobby', hostTeam, session: null, ready: { A: false, B: false }, resultAt: 0, draftB: null, rng };
+export function createHost(hostTeam, rng, { deep = false } = {}) {
+  return { phase: 'lobby', deep, hostTeam, session: null, ready: { A: false, B: false }, resultAt: 0, draftB: null, rng };
 }
 
 function afterResult(match, r, now) {
@@ -43,7 +43,10 @@ export function onGuest(match, msg, now) {
   if (msg.t === 'hello') {
     if (match.phase !== 'lobby') return none(match);
     if (msg.v !== PROTOCOL) return { match, out: [{ t: 'error', reason: 'version' }], result: null };
-    if (!msg.team.every(knownFighter)) return { match, out: [{ t: 'error', reason: 'team' }], result: null };
+    const { deep = false } = msg;
+    if (deep !== match.deep || !msg.team.every(f => knownFighter(f, { deep: match.deep }))) {
+      return { match, out: [{ t: 'error', reason: 'team' }], result: null };
+    }
     const state = createBattle(match.hostTeam, msg.team);
     const session = createSession(state, now, match.rng);
     return { match: { ...match, phase: 'battle', session }, out: [{ t: 'start', state }, { t: 'timer', turn: state.turn, ms: TURN_MS }], result: null };

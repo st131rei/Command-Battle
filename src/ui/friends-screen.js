@@ -1,7 +1,8 @@
+import { readText, writeText } from '../game/prefs.js';
 import { openModal } from './modal.js';
 import * as fb from '../net/firebase.js';
 import { pubOf, pubBadge } from './raid-net.js';
-import { makeFriendCode, normalizeFriendCode, formatCode, cleanName, isOnline, lastSeenText, friendOrder, lastActive, inviteFresh, inviteStale, HEARTBEAT_MS, LIST_REFRESH_MS, NAME_MAX } from '../game/friends.js';
+import { makeFriendCode, normalizeFriendCode, formatCode, cleanName, isOnline, lastSeenText, friendOrder, lastActive, inviteNotice, inviteFresh, inviteStale, HEARTBEAT_MS, LIST_REFRESH_MS, NAME_MAX } from '../game/friends.js';
 import { $, el } from './dom.js';
 
 // フレンド画面と、裏で動く部分(最後に開いた時刻の送信、申し込みの受け取り)。2026-12-14
@@ -76,14 +77,15 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
     if (!name || shown === inv.id || !canPopup()) return;   // フレンドでない人からの申し込みは出さない
     shown = inv.id;
     audio?.playSe('se-tap');
-    $('fr-invite-text').textContent = `${name}さんから対戦の申し込み`;
+    const { deep, text } = inviteNotice(name, inv);
+    $('fr-invite-text').textContent = text;
     $('fr-invite').hidden = false;
     $('fr-invite-ok').onclick = async () => {
       hideInvite();
       if (!canPopup()) { fb.setInvite(inv.id, 'no').catch(() => {}); dropLater(inv.id); return; }   // 対戦中などは受けない
       try { await fb.setInvite(inv.id, 'ok'); } catch { /* 相手は部屋で待っている。入れれば始まる */ }
       dropLater(inv.id);
-      onAccept({ uid: inv.from, name, room: inv.room, me: uid, turn: { app: inv.turnApp || '', key: inv.turnKey || '' } });
+      onAccept({ deep, uid: inv.from, name, room: inv.room, me: uid, turn: { app: inv.turnApp || '', key: inv.turnKey || '' } });
     };
     $('fr-invite-no').onclick = () => { hideInvite(); fb.setInvite(inv.id, 'no').catch(() => {}); dropLater(inv.id); };
     setTimeout(() => { if (shown === inv.id) hideInvite(); }, Math.min(60000, Math.max(0, inv.at + 60000 - now)));
@@ -269,6 +271,33 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
     });
   }
 
+  function offerMatch(f) {
+    const key = 'cb-friend-deep';
+    let deep = readText(storage, key) === '1';
+    const body = el('div');
+    const row = el('div', 'home-row');
+    const choices = [el('button', 'n-btn', 'なし'), el('button', 'n-btn', 'あり')];
+    function select(value) {
+      deep = value;
+      choices.forEach((button, i) => {
+        const selected = deep === (i === 1);
+        button.classList.toggle('primary', selected);
+        button.setAttribute('aria-pressed', String(selected));
+      });
+    }
+    choices.forEach((button, i) => { button.onclick = () => select(i === 1); });
+    select(deep);
+    row.append(...choices);
+    body.append(el('p', '', '深層解放'), row);
+    openModal({ title: f.name + 'さんに対戦を申し込む', body, actions: [
+      { label: 'やめる' },
+      { label: '申し込む', primary: true, onClick: () => {
+        writeText(storage, key, deep ? '1' : '0');
+        onRealtime({ uid: f.uid, name: f.name, me: uid, myName: profile.name, deep });
+      } },
+    ] });
+  }
+
   function renderList() {
     const box = $('fr-list');
     $('fr-requests').replaceChildren();
@@ -304,7 +333,7 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
       head.onclick = () => showFriend(f, badge, comment);
       const rt = el('button', on ? 'primary' : '', '対戦を申し込む');
       rt.disabled = !on;
-      rt.onclick = () => onRealtime({ uid: f.uid, name: f.name, me: uid, myName: profile.name });
+      rt.onclick = () => offerMatch(f);
       row.append(head, rt);
       return row;
     }), ...pendRows);

@@ -33,6 +33,11 @@ export function lastSeenText(last, now) {
 
 // 申し込みがまだ有効か
 // 未来の時刻(書き換え)は 1分まで(ずっと残る申し込みにならないように)
+export function inviteNotice(name, inv) {
+  const deep = inv.deep === true;
+  return { deep, text: name + 'さんから対戦の申し込み' + (deep ? '(深層解放あり)' : '') };
+}
+
 export const inviteFresh = (inv, now) => !!inv && inv.state === 'wait' && typeof inv.at === 'number' && now - inv.at < INVITE_MS && inv.at - now < INVITE_MS;
 // 受けた側で消してよい古い申し込み。at は送った人の端末の時計なので、時計がずれていても届いた申し込みを消さないように、表示より大きく余裕をとる
 export const INVITE_DROP_MS = 10 * 60 * 1000;

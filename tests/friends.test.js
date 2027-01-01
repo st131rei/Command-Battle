@@ -74,3 +74,10 @@ test('見直し: 受けた側で申し込みを消すのは、時計のずれを
   assert.ok(inviteStale({}, 0));
   assert.ok(INVITE_DROP_MS >= 10 * INVITE_MS);
 });
+
+test('対戦の知らせは古い申し込みを深層なしとして扱い、ありのときだけ明記する', async () => {
+  const { inviteNotice } = await import('../src/game/friends.js');
+  const text = 'あきさんから対戦の申し込み';
+  assert.deepEqual(inviteNotice('あき', {}), { deep: false, text });
+  assert.deepEqual(inviteNotice('あき', { deep: true }), { deep: true, text: text + '(深層解放あり)' });
+});

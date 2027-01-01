@@ -142,6 +142,7 @@ export function rulebook(now = Date.now()) {
       { h: '特性の一覧', p: TRAITS.map(traitInfo).filter(Boolean).map(t => `${t.name}: ${t.text}`) },
     ] },
     { id: 'grow', title: '育成', blocks: [
+      { h: '深層解放', p: ['ステータスを伸ばしたり、特別な効果を得たりできる。フレンド対戦では申し込む人が深層解放のあり・なしを選べる。'] },
       { h: 'レベル', p: [`キャラの経験値は飴で上がる(1個で +${GROWTH.expPerCandy})。バトルではキャラの経験値は入らない。最大 Lv${GROWTH.maxLevel}。飴はガチャで出る(1回 1〜10個)。`,
         `Lv が1上がるごとにポイント ${GROWTH.pointsPerLevel}。好きなステータスに振れる(1ポイントで HP +${GROWTH.perPoint.hp}、防御 +${GROWTH.perPoint.def}、集中 +${GROWTH.perPoint.foc}、ほかは +${GROWTH.perPoint.atk})。振ったポイントはいつでも戻して振り直せる。`,
         `ステータスごとに上限があり、Lv1 の値の約 ${GROWTH.capRate.SR} 倍(SR)・${GROWTH.capRate.SSR} 倍(SSR)まで。`] },
@@ -174,7 +175,7 @@ export function rulebook(now = Date.now()) {
       { h: '降参', p: ['バトル中の降参ボタンで負けにできる(確認あり)。降参の負けはランク経験値なし。'] },
       { h: 'フレンド', p: ['フレンドコードで申請し、相手が承認するとフレンドになる。',
         `最後にアプリを開いてから ${ONLINE_MS / 1000} 秒以内のフレンドは「オンライン」と出る(アプリを閉じると、すぐオフラインになる)。`,
-        `リアルタイム対戦: フレンドに申し込み、相手が受けると2人で対戦する。申し込みは ${INVITE_MS / 1000} 秒で切れる。`,
+        `リアルタイム対戦: フレンドに申し込み、相手が受けると2人で対戦する。申し込む人が深層解放のあり・なしを選び、両チームに同じ設定が適用される。申し込みは ${INVITE_MS / 1000} 秒で切れる。`,
         'フレンド戦は星片が増えない。増えるのはランク経験値だけ。'] },
     ] },
     { id: 'event', title: 'イベント', blocks: eventBlocks(rulebookEvent(now)) },

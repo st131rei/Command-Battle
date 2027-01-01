@@ -148,7 +148,8 @@ service cloud.firestore {
       allow read: if signedIn() && (resource.data.to == me() || resource.data.from == me());
       allow create: if signedIn() && request.resource.data.from == me() && request.resource.data.to != me()
         && mutual(me(), request.resource.data.to)
-        && request.resource.data.keys().hasOnly(['from', 'to', 'room', 'at', 'state', 'turnApp', 'turnKey'])
+        && request.resource.data.keys().hasOnly(['from', 'to', 'room', 'at', 'state', 'turnApp', 'turnKey', 'deep'])
+        && (!('deep' in request.resource.data) || request.resource.data.deep is bool)
         && request.resource.data.state == 'wait' && nowish(request.resource.data.at)
         && request.resource.data.room is string && request.resource.data.room.size() == 4
         && (!('turnApp' in request.resource.data) || str(request.resource.data.turnApp, 100))

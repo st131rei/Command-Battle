@@ -21,7 +21,7 @@ const REASONS = {
 // フレンド対戦(2026-12-14): title で見出しを変え、onCode で部屋コードを受け取り(申し込みに載せる)、
 // onCleanup で後片付け(申し込みの削除)、back で戻る画面を変える
 // helloExtra: ゲストが最初に送る hello に足すもの(フレンド対戦: 自分の uid)。ホストは受け取った hello を onMatchEnd の3つ目で渡す
-export function startOnline(mode, { onBattle, team, turn, audio, getSettings, onSettings, onMatchStart, onMatchEnd, initialCode = '', title = '', onCode = null, onCleanup = null, back, helloExtra = null, onMatchVoid = null }) {
+export function startOnline(mode, { onBattle, team, deep = false, turn, audio, getSettings, onSettings, onMatchStart, onMatchEnd, initialCode = '', title = '', onCode = null, onCleanup = null, back, helloExtra = null, onMatchVoid = null }) {
   let link = null, screen = null, loop = null, draftLoop = null, helloTimer = null;
   let ended = false, over = false;
   const stopLoops = () => { clearInterval(loop); clearInterval(draftLoop); };
@@ -151,7 +151,7 @@ export function startOnline(mode, { onBattle, team, turn, audio, getSettings, on
   status(mode === 'host' ? '部屋を準備しています…' : '');
 
   if (mode === 'host') {
-    let match = createHost(team, Math.random);
+    let match = createHost(team, Math.random, { deep });
     const apply = r => {
       match = r.match;
       for (const m of r.out) link.send(m);
@@ -196,7 +196,7 @@ export function startOnline(mode, { onBattle, team, turn, audio, getSettings, on
       });
     }).catch(() => { if (!ended) status('接続できませんでした'); });
   } else {
-    let view = createGuest(team);
+    let view = createGuest(team, { deep });
     $('join-code').value = initialCode;
     const go = () => {
       const code = normalizeCode($('join-code').value);

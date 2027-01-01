@@ -190,7 +190,7 @@ export function openDeep({ getSave, setSave, audio, canEdit = () => true, charId
     t3.innerHTML = `<tr><th>特別なマス(種類は ${KINDS.length} つから同じ確率)</th><th>R</th><th>SR</th><th>SSR</th></tr>`;
     for (const k of KINDS) t3.append(row(DEEP_KIND_NAMES[k], RANKS.map(r => `${k === 'dmgDown' ? '-' : '+'}${pct(DEEP.kinds[k][r])}`)));
     const cost = amountEl('p', 'dp-note', `解放: 普通のマス 深層の雫 ${DEEP.cost.normal.unlock}個・特別なマス 深層の雫 ${DEEP.cost.special.unlock}個 / 引き直し: 普通のマス 飴 ${DEEP.cost.normal.reroll}個・特別なマス 飴 ${DEEP.cost.special.reroll}個`);
-    const online = el('p', 'dp-note', '深層解放の効果は 通常戦・イベントで使えます。フレンド戦では使われません');
+    const online = el('p', 'dp-note', '深層解放の効果は 通常戦・イベントで使えます。フレンド対戦では申し込む人があり・なしを選べます');
     box.append(t1, t2, t3, cost, online);
     openModal({ title: 'くじの中身', body: box, actions: [{ label: '閉じる', primary: true }] });
   }

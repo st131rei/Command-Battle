@@ -253,9 +253,10 @@ export async function raidFinal(evId) {
 
 // ---- 対戦の申し込み ----
 // turn: 部屋を作った人の通信(TURN)の設定。受けた人もこれでつなぐ(申し込みは2人にしか読めない)
-export async function sendInvite({ to, room, turn = {} }) {
+export async function sendInvite({ to, room, deep, turn = {} }) {
   const { F, db, uid } = await me();
   const data = { from: uid, to, room, at: Date.now(), state: 'wait' };
+  if (deep === true) data.deep = true;
   if (turn.app && turn.key) { data.turnApp = turn.app; data.turnKey = turn.key; }
   const r = await F.addDoc(F.collection(db, 'invites'), data);
   return r.id;

@@ -187,3 +187,26 @@ test('hello: 仮キャラ(hidden)を含むチームは team エラー', async ()
   assert.equal(knownFighter({ charId: 'p1-sr', stats: { ...CHARACTERS['p1-sr'].base } }), false);
   assert.equal(knownFighter({ charId: 'nakata-sr', stats: { ...CHARACTERS['nakata-sr'].base } }), true);
 });
+
+test('深層設定の違いと深層なしへの効果の持ち込みを拒否し、旧版には version を返す', () => {
+  const join = (deep, msg) => onGuest(createHost(hostTeam, makeRng(1), { deep }), { ...hello, ...msg }, 0).out[0].reason;
+  assert.equal(join(true, { v: 10 }), 'version');
+  assert.equal(join(true, { deep: false }), 'team');
+  assert.equal(join(false, { deep: true }), 'team');
+  assert.equal(join(false, { deep: false, team: guestTeam.map(f => ({ ...f, deep: { crit: 0.03 } })) }), 'team');
+});
+
+test('深層ありでは理論値と特別な2マスで作れる効果まで許可する', async () => {
+  const { maxStatsWithDeep } = await import('../src/game/growth.js');
+  const stats = maxStatsWithDeep(guestTeam[0].charId);
+  const join = (deep, hp = stats.hp) => {
+    const team = [{ ...guestTeam[0], stats: { ...stats, hp }, deep }, ...guestTeam.slice(1)];
+    return onGuest(createHost(hostTeam, makeRng(1), { deep: true }), { ...hello, deep: true, team }, 0).out[0];
+  };
+  assert.equal(join({ crit: 0.16 }).t, 'start');
+  assert.equal(join(undefined, stats.hp + 1).t, 'start');   // 丸めの分 +1 まで許す
+  assert.equal(join(undefined, stats.hp + 2).reason, 'team');
+  for (const effects of [{ unknown: 0.03 }, { crit: 1 }, { crit: 0.16, dmgUp: 0.03 }, { gauge: '0.1' }, null]) {
+    assert.equal(join(effects).reason, 'team');
+  }
+});

@@ -9,7 +9,8 @@ const team = [F, F, F];
 const st = turn => ({ turn, units: [], winner: null });
 
 test('hello にチームとバージョン', () => {
-  assert.deepEqual(guestHello(createGuest(team)), { t: 'hello', v: PROTOCOL, team });
+  assert.deepEqual(guestHello(createGuest(team)), { t: 'hello', v: PROTOCOL, team, deep: false });
+  assert.equal(guestHello(createGuest(team, { deep: true })).deep, true);
 });
 
 test('start で battle になり、画面に start を指示', () => {

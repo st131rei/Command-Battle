@@ -28,8 +28,6 @@ export function createMatch(ctx) {
   const { getSave, setSave, storage, audio, updateSettings, nav, canEdit, myFighters } = ctx;
   const renderHomeTeam = message => ctx.renderHomeTeam(message);
   const fighter = id => ({ charId: id, stats: { ...CHARACTERS[id].base } });
-  // オンライン対戦(部屋・フレンドのリアルタイム)に使うチーム。深層解放は使わない(2026-12-17)
-  const myOnlineFighters = () => { const ids = activeTeam(getSave()); return ids ? onlineFightersOf(getSave(), ids) : null; };
 
   // ---- 対戦中の印(2026-12-14) ----
   // タブを2つ開いても、1回の対戦が「途中で閉じた負け」と「勝ち」の両方で記録されないようにする。
@@ -259,7 +257,9 @@ export function createMatch(ctx) {
   // extra: フレンド対戦のときの追加(startOnline の title・onCode・onCleanup と、friend: { uid, me })
   function online(mode, initialCode = '', extra = {}) {
     if (!canEdit()) return;
-    const team = myOnlineFighters();
+    const deep = extra.friend?.deep === true;
+    const save = getSave(), ids = activeTeam(save);
+    const team = ids ? (deep ? fightersOf(save, ids) : onlineFightersOf(save, ids)) : null;
     if (busyElsewhere()) return;
     if (!team && !initialCode) {
       // バトルの入口から: その場で知らせて、編成へ案内する
@@ -276,7 +276,7 @@ export function createMatch(ctx) {
       return;
     }
     const params = { mode, options: {
-      audio, initialCode, team,
+      audio, initialCode, team, deep,
       turn: loadTurn,
       getSettings: () => ctx.settings,
       onSettings: updateSettings,
@@ -331,7 +331,7 @@ export function createMatch(ctx) {
           friend: f, title: `${f.name}さんに申し込み中`,
           onCode: async code => {
             try {
-              inviteId = await sendInvite({ to: f.uid, room: code, turn: loadTurn() });
+              inviteId = await sendInvite({ to: f.uid, deep: f.deep, room: code, turn: loadTurn() });
               if (done) { dropInvite(inviteId); return; }
               const stop = await watchInvite(inviteId, inv => {
                 if (inv?.state === 'no') lobby?.status(`${f.name}さんに断られました`);

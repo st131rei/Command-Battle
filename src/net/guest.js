@@ -3,11 +3,11 @@ import { PROTOCOL, validMessage } from './protocol.js';
 import { CHARACTERS } from '../data/characters.js';
 
 // ゲストの進行(純粋)。計算はせず、ホストから届いた結果を画面に渡すだけ
-export function createGuest(team) {
-  return { phase: 'joining', team, turn: 0, deadlineAt: Infinity, lastDraft: '' };
+export function createGuest(team, { deep = false } = {}) {
+  return { phase: 'joining', deep, team, turn: 0, deadlineAt: Infinity, lastDraft: '' };
 }
 
-export const guestHello = view => ({ t: 'hello', v: PROTOCOL, team: view.team });
+export const guestHello = view => ({ t: 'hello', v: PROTOCOL, team: view.team, deep: view.deep });
 
 const same = view => ({ view, out: null, show: null });
 
