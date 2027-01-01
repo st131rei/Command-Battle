@@ -1,12 +1,12 @@
 import { isNum } from './is.js';
-export const TRAITS = ['reviveOnce', 'poisonImmune', 'counterChance', 'regen', 'tough', 'blessing', 'cleanse', 'prepared', 'transfer', 'redeliver', 'loyalDog', 'fury', 'speedStar'];
+export const TRAITS = ['reviveOnce', 'poisonImmune', 'counterChance', 'regen', 'tough', 'blessing', 'cleanse', 'prepared', 'transfer', 'redeliver', 'loyalDog', 'fury', 'speedStar', 'rounds'];
 const TRAITS2 = ['anchor', 'holyLight', 'small', 'mpRegen', 'fielder'];
 const DOTS = ['poison', 'bruise', 'shock', 'devour', 'burn'];
 export const KINDS = ['attack', 'buff', 'debuff', 'poison', 'guard', 'counter', 'gauge', 'heal', 'mp', 'healBlock', 'catalyst', 'extendDots', 'dispel', 'stealBuffs', 'revive', 'parcel', 'refuse', 'lottery', 'stay', 'mpDrain', 'ban', 'finePlay'];
 const TARGETS = ['enemy', 'enemyAll', 'ally', 'allyAll', 'allyDown', 'self'];
 const STATS = ['hp', 'mp', 'atk', 'def', 'spd', 'foc'];
 const MOD_STATS = ['atk', 'def', 'spd', 'foc'];
-const BUFF_STATS = [...MOD_STATS, 'gauge'];   // gauge: 必殺ゲージの上昇量(強化だけ)
+const BUFF_STATS = [...MOD_STATS, 'gauge', 'cut'];   // gauge: 必殺ゲージの上昇量(強化だけ)。cut: 被ダメ軽減(強化だけ。倍率は 1 未満)
 
 
 function checkSkill(s, where, errs, nested = false) {
@@ -30,6 +30,7 @@ function checkSkill(s, where, errs, nested = false) {
   if (s.kind === 'buff' || s.kind === 'debuff') {
     if (!(s.kind === 'buff' ? BUFF_STATS : MOD_STATS).includes(s.stat)) errs.push(`${where}: stat が不正`);
     if (!(isNum(s.mult) && s.mult > 0)) errs.push(`${where}: mult が不正`);
+    if (s.stat === 'cut' && !(s.mult < 1)) errs.push(`${where}: 被ダメ軽減の mult は 1 未満`);
     if (!(Number.isInteger(s.turns) && s.turns > 0)) errs.push(`${where}: turns が不正`);
   }
   if ((s.kind === 'debuff' || s.kind === 'poison') && !(isNum(s.chance) && s.chance >= 0 && s.chance <= 1)) errs.push(`${where}: chance が不正`);

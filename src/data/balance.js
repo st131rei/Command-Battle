@@ -49,5 +49,7 @@ export const BALANCE = {
   // サドンデス(2026-12-13 ユーザーの指示): suddenStart ターン目からダメージ 1.5倍、suddenEvery ターンごとに +suddenStep。
   // lastTurn ターン目の終わりに決着していなければ、倒した数 → 残りの体力の合計 で判定(それでも同じなら引き分け)
   suddenStart: 10, suddenEvery: 5, suddenFirst: 1.5, suddenStep: 0.5, lastTurn: 20,
+  pierceDef: 0.5,            // 発勁(pierce): 相手の防御をこの倍率で計算する(2027-01-03 0 → 0.5。半分を無視)
+  roundsRatio: 0.05,         // 特性「回診」: ターン終了時に、HP の割合が一番低い味方を、その味方の最大HP の 5% 回復
   regenRatio: 0.04,          // 特性「再生」: ターン終了時に最大HP の 4%(2026-12-13 5% から下げた)
 };

@@ -2,6 +2,7 @@ import { getUnit } from '../battle/state.js';
 import { voiceOf } from '../data/characters.js';
 import { formatEvent, formatGroup, lateTitle } from './log.js';
 import { BALANCE } from '../data/balance.js';
+import { isBuff, isDebuff } from '../battle/damage.js';
 
 // イベント列 → 時間つきの手順(beat)の列。画面はこれを順に再生するだけ
 export const BEAT_MS = { lunge: 850, cutin: 1600, hit: 950, faint: 638, info: 750, end: 850, banner: 2250 };   // 2026-12-20 ダメージが読めるよう 2026-12-19 の 1.25 倍に(ユーザーの指示。1.2 倍は速く、1.4 倍は間延び。数字の表示は presets の 1.3 秒)
@@ -23,7 +24,7 @@ export function scheduleBeat(ms, voice, next, timers = { set: (f, t) => setTimeo
   return () => { live = false; timers.clear(t); };
 }
 
-const STAT_SHORT = { atk: '攻', def: '防', spd: '速', foc: '集', gauge: 'ゲ' };
+const STAT_SHORT = { atk: '攻', def: '防', spd: '速', foc: '集', gauge: 'ゲ', cut: '被' };
 
 // 状態マーク(丸1つ): label は丸の中の字、sub は右下の小さな数字(残りターン・重なった数)、cls は色
 const DOT_ICON = { poison: '毒', bruise: '打', shock: '電', devour: '食', burn: '炎' };
@@ -32,7 +33,7 @@ export function iconsOf(unit, shown = null) {
   if (unit.alive === false) return [];
   const groups = new Map();
   for (const m of unit.mods || []) {
-    const up = m.mult > 1;
+    const up = isBuff(m);
     const key = m.stat + ':' + up;
     if (!groups.has(key)) groups.set(key, { stat: m.stat, up, turns: '', n: 0 });
     const group = groups.get(key);
@@ -40,7 +41,7 @@ export function iconsOf(unit, shown = null) {
     if (m.turns != null) group.turns = Math.max(group.turns, m.turns);
   }
   const out = Array.from(groups.values(), ({ stat, up, turns, n }) => ({
-    label: STAT_SHORT[stat] || stat, arrow: (up ? '▲' : '▼') + turns,
+    label: STAT_SHORT[stat] || stat, arrow: ((up !== (stat === 'cut')) ? '▲' : '▼') + turns,   // 被ダメ軽減は強化が ▼
     sub: n > 1 ? `×${n}` : '', cls: up ? 'up' : 'down',
   }));
   const count = {};
@@ -109,13 +110,13 @@ export function buildTimeline(events, state, mySide, speed = 1) {
       if (t === 'heal') { fx.push({ type: 'number', unit: e.unit, amount: e.amount, kind: 'heal' }); patch.push(set(e.unit, { hp: e.hp })); }
       if (t === 'cure') { fx.push({ type: 'aura', unit: e.unit, dir: 'up' }); patch.push(set(e.unit, { dots: [] })); }
       if (t === 'soften') { fx.push({ type: 'aura', unit: e.unit, dir: 'up' }); patch.push(set(e.unit, { dots: e.dots })); }
-      if (t === 'mod') { fx.push({ type: 'aura', unit: e.unit, dir: e.mult > 1 ? 'up' : 'down' }); patch.push(modPatch(e)); }
+      if (t === 'mod') { fx.push({ type: 'aura', unit: e.unit, dir: isBuff(e) ? 'up' : 'down' }); patch.push(modPatch(e)); }
       if (t === 'status') { fx.push({ type: 'aura', unit: e.unit, dir: 'down' }); patch.push(statusPatch(e)); }
       if (t === 'spot') patch.push(set(e.unit, { spots: Array.from({ length: e.count ?? 0 }, () => ({ turns: BALANCE.spot.turns })) }));
       if (t === 'mark') patch.push(set(e.unit, { marks: [...(u(e.unit).marks ?? []), { owner: e.owner, turns: e.turns }] }));
     }
     const se = t === 'mark' || t === 'spot' ? null : t === 'damage' ? (g.some(e => e.crit) || inSpecial ? 'se-hit-strong' : 'se-hit')
-      : t === 'heal' || t === 'cure' || t === 'soften' ? 'se-heal' : t === 'mod' && e0.mult > 1 ? 'se-buff' : 'se-debuff';
+      : t === 'heal' || t === 'cure' || t === 'soften' ? 'se-heal' : t === 'mod' && isBuff(e0) ? 'se-buff' : 'se-debuff';
     beats.push({
       ms: Math.round((t === 'damage' || t === 'heal' ? BEAT_MS.hit : BEAT_MS.info) / speed),
       line: formatGroup(g, work, mySide), history: g.map(e => formatEvent(e, work, mySide)).filter(Boolean),
@@ -182,7 +183,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
       case 'refuse': {
         const a = u(e.actor), t = u(e.target), m = e.moved;
         push(e, BEAT_MS.info, { patch: [
-          set(a.id, { mods: a.mods.filter(x => x.mult >= 1), healBlock: 0, dots: [] }),
+          set(a.id, { mods: a.mods.filter(x => !isDebuff(x)), healBlock: 0, dots: [] }),
           set(t.id, { mods: t.mods.concat(m.mods), healBlock: Math.max(t.healBlock, m.healBlock), dots: t.dots.concat(m.dots) }),
         ] });
         break;
@@ -270,7 +271,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
         } else push(e, BEAT_MS.info, {});
         break;
       case 'mod': {   // 良い変化は赤い線が上がる、悪い変化は青い線が下がる(aura)
-        const up = e.mult > 1;
+        const up = isBuff(e);
         push(e, BEAT_MS.info, { fx: [{ type: 'aura', unit: e.unit, dir: up ? 'up' : 'down' }], patch: [modPatch(e)], se: up ? 'se-buff' : 'se-debuff' });
         break;
       }
@@ -335,7 +336,7 @@ const GROUPABLE = new Set(['damage', 'heal', 'cure', 'soften', 'mod', 'status', 
 const DEFERRABLE = new Set(['faint', 'gauge', 'trait', 'retarget']);
 // 強化・弱体は、同じ向きなら能力が違ってもまとめる(祝い済みな音の4つの強化を1コマに。2026-12-26 スピード感)。同じ人の同じ能力は2つ目から別のコマ
 const targetOf = e => (e.type === 'damage' ? e.target : e.type === 'mod' ? `${e.unit}:${e.stat}` : e.unit);
-const sameKind = (a, b) => a.type === b.type && (a.type !== 'mod' || (a.mult > 1) === (b.mult > 1))
+const sameKind = (a, b) => a.type === b.type && (a.type !== 'mod' || (isBuff(a)) === (isBuff(b)))
   && (a.type !== 'status' || a.status === b.status) && (a.type !== 'damage' || a.actor === b.actor);
 // イベント列 → [イベント | { group: [イベント…] }]。同じ種類の効果が別々の対象に続いたらまとめる
 function groupEvents(events) {

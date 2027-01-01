@@ -4,7 +4,7 @@ import { BALANCE } from '../data/balance.js';
 import { CHARACTERS } from '../data/characters.js';
 import { pick } from './rng.js';
 import { getUnit, downAllies, aliveUnits, enemySide } from './state.js';
-import { damageTaken, effectiveStat, strike, lateMultiplier } from './damage.js';
+import { damageTaken, effectiveStat, strike, lateMultiplier, isBuff, isDebuff } from './damage.js';
 import { tryRevive, blocksPoison, rollCounterTrait } from './traits.js';
 
 export function addGauge(ctx, unit, amount) {
@@ -250,7 +250,7 @@ const EFFECTS = {
     const take = (t.raidTake ? damageTaken(t) : 1) * (t.finePlay ? BALANCE.finePlayTake : 1);
     const weak = weakTo(t, { ult: opts.ult, target: 'enemy' });   // はね返しは技の的に関係なく単体攻撃あつかい
     const amount = Math.round((actor.takenThisTurn ?? 0) * take * (weak ? BALANCE.raid.weakness : 1) * skill.ratio * (opts.mult ?? 1) * (hit.takeMult ?? 1));   // かばった人は被ダメ倍率も(2026-12-26)
-    const mods = actor.mods.filter(m => m.mult < 1);
+    const mods = actor.mods.filter(m => isDebuff(m));
     const healBlock = actor.healBlock;
     if (!amount && !mods.length && !healBlock && !actor.dots.length) {
       ctx.events.push({ type: 'noEffect', actor: actor.id });
@@ -258,7 +258,7 @@ const EFFECTS = {
     }
     const dots = actor.dots.filter(d => d.kind !== 'poison' || !blocksPoison(ctx, t))
       .map(d => d.kind === 'devour' ? { ...d, from: actor.id } : d);
-    actor.mods = actor.mods.filter(m => m.mult >= 1);
+    actor.mods = actor.mods.filter(m => !isDebuff(m));
     actor.healBlock = 0;
     if (actor.addicted) actor.addicted = false;
     actor.dots = [];
@@ -282,7 +282,7 @@ const EFFECTS = {
     ctx.events.push({ type: 'stance', unit: t.id, stance: 'finePlay' });
   },
   attack(ctx, actor, t, skill, hit, opts) {
-    if (skill.stealOne && t.mods.some(m => m.mult > 1)) return EFFECTS.stealBuffs(ctx, actor, t, skill);
+    if (skill.stealOne && t.mods.some(m => isBuff(m))) return EFFECTS.stealBuffs(ctx, actor, t, skill);
     skillDamage(ctx, actor, t, skill, hit);
     if (skill.stealOne) advance(ctx, actor);
     if (!skill.dogHit) maybeCounter(ctx, actor, t, skill, opts);
@@ -302,14 +302,14 @@ const EFFECTS = {
     addSpots(ctx, t, skill.spots);
   },
   dispel(ctx, actor, t) {
-    const buffs = t.mods.filter(m => m.mult > 1);
+    const buffs = t.mods.filter(m => isBuff(m));
     if (!buffs.length) return;
     const removed = pick(ctx.rng, buffs);
     t.mods.splice(t.mods.indexOf(removed), 1);
     ctx.events.push({ type: 'dispel', unit: t.id, mods: [...t.mods] });
   },
   stealBuffs(ctx, actor, t, skill) {
-    const buffs = t.mods.filter(m => m.mult > 1);
+    const buffs = t.mods.filter(m => isBuff(m));
     if (!buffs.length) { ctx.events.push({ type: 'noEffect', actor: actor.id }); return; }
     const stolen = skill.stealOne ? [pick(ctx.rng, buffs)] : buffs;
     t.mods = t.mods.filter(m => !stolen.includes(m));
@@ -535,6 +535,13 @@ export function endOfTurn(ctx) {
       }
     }
     if (u.alive && u.trait === 'regen') healUnit(ctx, u, u.stats.hp * BALANCE.regenRatio);   // 毎ターン出るので特性の行は出さない
+  }
+  // 回診(2027-01-03): HP の割合が一番低い味方(自分も。同じなら並び順で先)を、その味方の最大HP の roundsRatio 回復
+  for (const u of state.units) {
+    if (!u.alive || u.trait !== 'rounds') continue;
+    const hurt = aliveUnits(state, u.side).filter(a => !a.rage && a.hp < a.stats.hp)
+      .reduce((b, a) => (!b || a.hp / a.stats.hp < b.hp / b.stats.hp ? a : b), null);
+    if (hurt) healUnit(ctx, hurt, hurt.stats.hp * BALANCE.roundsRatio);
   }
   for (const u of state.units) {
     if (u.spots) u.spots = u.spots.filter(s => --s.turns > 0);

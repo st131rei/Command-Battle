@@ -49,9 +49,9 @@ test('TOUR の値', () => {
   assert.deepEqual(TOUR, { min: 2, max: 16, rewardMin: 4, rewards: [{ stones: 500, drops: 3 }, { stones: 300, drops: 2 }, { stones: 200, drops: 1 }], rewardRest: { stones: 100 }, level: 50 });
 });
 
-test('tourChars: 隠しキャラ以外、SSR15・SR10', () => {
+test('tourChars: 隠しキャラ以外、SSR16・SR10', () => {
   const cs = tourChars();
-  assert.equal(SSR.length, 15);
+  assert.equal(SSR.length, 16);
   assert.equal(SR.length, 10);
   assert.ok(cs.every(c => !CHARACTERS[c.id].hidden && CHARACTERS[c.id].rank === c.rank));
 });

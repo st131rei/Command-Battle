@@ -1,9 +1,16 @@
 import { getUnit } from '../battle/state.js';
 import { BALANCE } from '../data/balance.js';
+import { isBuff } from '../battle/damage.js';
 
 const dotName = kind => BALANCE.dots[kind]?.name ?? '毒';
 
-const STAT_NAMES = { atk: '攻撃力', def: '防御力', spd: '素早さ', foc: '集中力', gauge: '必殺ゲージの上昇量' };
+const STAT_NAMES = { atk: '攻撃力', def: '防御力', spd: '素早さ', foc: '集中力', gauge: '必殺ゲージの上昇量', cut: '受けるダメージ' };
+// 「〜が上がった」の文。被ダメ軽減は強化なら「減った」
+function modText(stats, up) {
+  const names = stats.filter(s => s !== 'cut').map(s => STAT_NAMES[s] || s);
+  return [...(names.length ? [`${[...new Set(names)].join('・')}が${up ? '上がった' : '下がった'}`] : []),
+    ...(stats.includes('cut') ? [`受けるダメージが${up ? '減った' : '増えた'}`] : [])].join('、');
+}
 
 // サドンデスの見出し
 export const lateTitle = e => (e.first ? 'サドンデス！' : e.last ? '最終ターン！' : '');
@@ -34,9 +41,8 @@ export function formatGroup(g, state, mySide) {
     case 'cure': return line(`${who}の継続ダメージが治った`, 'good');
     case 'soften': return line(`${who}の毒・やけどの効果量が半減した`, 'good');
     case 'mod': {
-      const up = e0.mult > 1;
-      const stats = [...new Set(g.map(e => STAT_NAMES[e.stat] || e.stat))].join('・');
-      return line(`${who}の${stats}が${up ? '上がった' : '下がった'}`, up ? 'good' : 'bad');
+      const up = isBuff(e0);
+      return line(`${who}の${modText(g.map(e => e.stat), up)}`, up ? 'good' : 'bad');
     }
     case 'status':
       if (e0.status === 'healBlock') return line(`${who}は回復できなくなった(${e0.turns}ターン)`, 'bad');
@@ -90,8 +96,8 @@ export function formatEvent(e, state, mySide) {
     case 'faint': return line(`${n(e.unit)}は倒れた`, 'bad');
     case 'exposed': return line('ボスの守りが崩れた!', 'combo');
     case 'mod': {
-      const up = e.mult > 1;
-      return line(`${n(e.unit)}の${STAT_NAMES[e.stat] || e.stat}が${up ? '上がった' : '下がった'}`, up ? 'good' : 'bad');
+      const up = isBuff(e);
+      return line(`${n(e.unit)}の${modText([e.stat], up)}`, up ? 'good' : 'bad');
     }
     case 'miss': return line(`${n(e.target)}には効かなかった`, 'info');
     case 'status':

@@ -7,6 +7,8 @@ const heal = (name, target, ratio, mp = 0, more = {}) => ({ name, kind: 'heal', 
 // 攻撃の強化は上がり幅を BALANCE.atkBuffScale 倍にする(今は 1 = そのまま)
 const buff = (name, target, stat, mult, mp = 0, turns = 2) => ({ name, kind: 'buff', target, stat,
   mult: stat === 'atk' && mult > 1 ? Math.round((1 + (mult - 1) * BALANCE.atkBuffScale) * 1000) / 1000 : mult, turns, mp });
+// 被ダメ軽減(2027-01-03): 受けるダメージを mult 倍(1 未満)。強化として扱う(強化解除・プレゼントの対象)
+const cut = (name, target, mult, mp = 0, turns = 2) => ({ name, kind: 'buff', target, stat: 'cut', mult, turns, mp });
 const debuff = (name, target, stat, mult, chance, mp = 0, turns = 2) => ({ name, kind: 'debuff', target, stat, mult, turns, chance, mp });
 const poison = (name, target, chance, mp = 0) => ({ name, kind: 'poison', target, chance, mp });
 const guard = (name, mp = 10) => ({ name, kind: 'guard', target: 'self', mp });
@@ -311,6 +313,15 @@ const LIMITED = [
     { name: '祝い済みな音', kind: 'revive', target: 'allyDown', ratio: 0.3, mp: 0,
       fallback: { ...buff('祝い済みな音', 'allyAll', 'atk', 1.2), also: ['def', 'spd', 'foc'].map(s => buff('祝い済みな音', 'allyAll', s, 1.2)) } },
   ])), voice: 'naoto' },
+  // かずま SSR〈バースデードクター〉: 誕生日記念(2027-01-03)。回復はせず、守りと攻撃ダウンで支える。声はかずまと同じ
+  // 2027-01-03 自動対戦で調整: HP500・攻撃75・防御95・ゲージ150・被ダメ×0.85/0.9 では勝率42〜46% → 下の値で52〜53%
+  { ...limited('bd', 'バースデードクター', 'support', char('kazuma', 'かずま', 'SSR', b(600, 100, 100, 110, 90, 90), 120, 'rounds', [
+    atk('聴診器', 90, 'enemy', 0, [debuff('聴診器', 'enemy', 'atk', 0.85, 0.5)]),
+    { ...buff('ギプス', 'ally', 'def', 1.3, 15, 3), also: [cut('ギプス', 'ally', 0.7, 0, 3)] },
+    buff('カンファレンス', 'allyAll', 'foc', 1.3, 20),
+    combo({ ...sure(debuff('ドクターストップ', 'enemyAll', 'atk', 0.75, 1, 0, 3)), also: [{ name: 'ドクターストップ', kind: 'mpDrain', target: 'enemyAll', amount: 15, mp: 0 }] },
+      '味方全体の被ダメ ×0.8', cut('チーム医療', 'allyAll', 0.8)),
+  ])), voice: 'kazuma' },
   // すがい SSR〈冬の選手権〉: キャプテン。味方に繋ぐ攻撃型
   limited('w1', '冬の選手権', 'support', char('sugai', 'すがい', 'SSR', b(520, 50, 140, 95, 125, 75), 110, 'tough', [
     atk('キック', 120),

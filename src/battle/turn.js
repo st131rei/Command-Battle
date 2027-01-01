@@ -2,7 +2,7 @@ import { CHARACTERS } from '../data/characters.js';
 import { dogAlive, dogOwner } from './dog.js';
 import { getUnit, aliveUnits, nativeSkills, skillsOf, BASIC } from './state.js';
 import { normalizeCommands, actionOrder, resolveTarget } from './commands.js';
-import { effectiveStat, lateMultiplier } from './damage.js';
+import { effectiveStat, lateMultiplier, isDebuff } from './damage.js';
 import { applySkill, endOfTurn, addGauge } from './effects.js';
 import { announceTrait } from './traits.js';
 import { pick } from './rng.js';
@@ -124,7 +124,7 @@ function caffeine(ctx, u) {
 function transfer(ctx) {
   for (const u of ctx.state.units) {
     if (!u.alive || u.trait !== 'transfer') continue;
-    const options = [...u.mods.filter(m => m.mult < 1), ...(u.healBlock > 0 ? ['healBlock'] : [])];
+    const options = [...u.mods.filter(m => isDebuff(m)), ...(u.healBlock > 0 ? ['healBlock'] : [])];
     if (!options.length) continue;
     const pickOne = options[Math.min(options.length - 1, Math.floor(ctx.rng() * options.length))];
     if (pickOne === 'healBlock') { u.healBlock = 0; if (u.addicted) u.addicted = false; }

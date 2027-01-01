@@ -6,6 +6,7 @@ import { applySkill } from '../src/battle/effects.js';
 import { calcDamage } from '../src/battle/damage.js';
 import { makeRng } from '../src/battle/rng.js';
 import { CHARACTERS } from '../src/data/characters.js';
+import { BALANCE } from '../src/data/balance.js';
 import { validateData } from '../src/data/validate.js';
 import { battle, fighter, unit } from './helpers.js';
 
@@ -28,10 +29,15 @@ test('半減: 毒・やけどだけ半分、重ねがけ不可、あとからの
   assert.deepEqual(u.dots.map(d => d.dmg), [25, 21, 30, 25]);
 });
 
-test('防御無視(pierce): 防御が高くても防御 0 と同じダメージ', () => {
-  const a = unit({ stats: { atk: 100 } }), hard = unit({ id: 'B0', stats: { def: 300 } }), soft = unit({ id: 'B0', stats: { def: 0 } });
+test('発勁(pierce): 相手の防御を半分として計算する(2027-01-03 全部無視から変更)', () => {
+  const a = unit({ stats: { atk: 100 } }), hard = unit({ id: 'B0', stats: { def: 300 } }), half = unit({ id: 'B0', stats: { def: 150 } });
   const r = () => 0.99;   // 会心なし・乱数幅いっぱい
-  assert.equal(calcDamage(a, hard, 130, r, { pierce: true }).amount, calcDamage(a, soft, 130, r).amount);
+  assert.equal(BALANCE.pierceDef, 0.5);
+  assert.equal(calcDamage(a, hard, 130, r, { pierce: true }).amount, calcDamage(a, half, 130, r).amount);
+  assert.ok(calcDamage(a, hard, 130, r, { pierce: true }).amount > calcDamage(a, hard, 130, r).amount);
+  hard.mods = [{ stat: 'def', mult: 2, turns: 2 }];   // 強化した防御も半分
+  const doubled = unit({ id: 'B0', stats: { def: 300 } });
+  assert.equal(calcDamage(a, hard, 130, r, { pierce: true }).amount, calcDamage(a, doubled, 130, r).amount);
 });
 
 test('触媒: 継続ダメージをその場でもう1回、残りターンは減らない。無ければ何も起きない', () => {

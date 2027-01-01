@@ -13,7 +13,7 @@ export function effectiveStat(unit, stat) {
 // 乱数の消費順は「会心判定 → 乱数幅」の2回で固定
 export function calcDamage(attacker, defender, power, rng, opts = {}) {
   const atk = effectiveStat(attacker, 'atk');
-  const def = opts.pierce ? 0 : effectiveStat(defender, 'def');   // 防御無視(発勁)
+  const def = effectiveStat(defender, 'def') * (opts.pierce ? BALANCE.pierceDef : 1);   // 発勁: 防御の半分を無視(2027-01-03。前は全部無視)
   const raw = (power / 100) * atk * (BALANCE.defK / (BALANCE.defK + def)) * BALANCE.damageScale;
   const critRate = Math.min(BALANCE.critMax, effectiveStat(attacker, 'foc') * BALANCE.critPerFocus) + (attacker.deep?.crit || 0);   // 深層解放の会心率は上限の後に足す
   const crit = rng() < critRate;
@@ -38,4 +38,11 @@ export function strike(ctx, attacker, defender, power, pre = 1, pierce) {
 
 // 受けるダメージの倍率(攻撃・継続ダメージ)。逆鱗モードは0.4倍(2026-12-25)。逆鱗の必殺で失うHPは含めない
 export const damageTaken = unit => (unit.trait === 'blessing' ? BALANCE.blessingTake : 1) * (unit.rage ? BALANCE.dog.rageTake : 1)
-  * (unit.raidTake ?? 1) * (unit.exposed ? unit.exposedTake : 1);   // レイドのボスの無防備(2026-12-25)
+  * (unit.raidTake ?? 1) * (unit.exposed ? unit.exposedTake : 1)   // レイドのボスの無防備(2026-12-25)
+  * cutOf(unit);   // 被ダメ軽減(2027-01-03)
+
+// 被ダメ軽減(mods の stat 'cut'、mult < 1 が強化)。重ねると掛け合わせる
+const cutOf = unit => (unit.mods ?? []).reduce((a, m) => (m.stat === 'cut' ? a * m.mult : a), 1);
+// 強化か(弱体でなく)。被ダメ軽減だけは倍率が 1 より小さいほうが強化
+export const isBuff = m => (m.stat === 'cut' ? m.mult < 1 : m.mult > 1);
+export const isDebuff = m => (m.stat === 'cut' ? m.mult > 1 : m.mult < 1);

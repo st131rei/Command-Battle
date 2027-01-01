@@ -2,6 +2,15 @@ import { jst } from './events.js';
 
 export const GIFTS = [
   {
+    id: 'bd-kazuma-2027', char: 'kazuma-ssr-bd', title: 'かずまの誕生日プレゼント',
+    start: jst(2027, 1, 3),
+    celebrate: {
+      title: 'かずま、Happy Birthday!!',
+      after: 'かずまSSR【バースデードクター】を獲得しました！プレゼントBOXをご確認ください。',
+    },
+    text: 'かずまの誕生日を記念して、かずま SSR〈バースデードクター〉をプレゼント！',
+  },
+  {
     id: 'bd-naoto-2026', char: 'naoto-ssr-bd', title: 'なおとの誕生日プレゼント',
     celebrate: {
       title: 'なおと、Happy Birthday!!',

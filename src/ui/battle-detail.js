@@ -14,7 +14,7 @@ export function stateLines(u, state = null) {
   const states = [];
   for (const d of u.dots || []) states.push(`${BALANCE.dots[d.kind]?.name ?? d.kind} あと${d.turns}ターン(ターンの終わりに ${d.dmg} ダメージ${d.kind === 'devour' ? '・かけた相手が回復' : ''})`);
   for (const m of u.mods || []) {
-    const label = statLines(u).find(l => l.key === m.stat)?.label ?? (m.stat === 'gauge' ? '必殺ゲージの上昇量' : m.stat);
+    const label = statLines(u).find(l => l.key === m.stat)?.label ?? (m.stat === 'gauge' ? '必殺ゲージの上昇量' : m.stat === 'cut' ? '被ダメ' : m.stat);
     states.push(`${label}×${m.mult} あと${m.turns}ターン`);
   }
   if (u.healBlock > 0) states.push(`回復無効 あと${u.healBlock}ターン`);

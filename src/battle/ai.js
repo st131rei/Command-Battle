@@ -2,6 +2,7 @@ import { defaultBan, spotCount } from './spot.js';
 import { canTargetDog, dogAlive, dogId } from './dog.js';
 import { BALANCE } from '../data/balance.js';
 import { getUnit, downAllies, aliveUnits, enemySide, skillsOf, canUseSkill } from './state.js';
+import { isBuff, isDebuff } from './damage.js';
 
 // CPU の技選び(CPU戦の相手・自動対戦)。
 // smart: 0〜1。キャラごとに、この確率で「考えて選ぶ」。外れたら今までどおり(必殺技が撃てれば撃ち、使える技と対象をランダム)
@@ -18,7 +19,7 @@ export function cpuCommands(state, side, rng, { smart = 0 } = {}) {
 
 function buffTargets(state, u, sk) {
   if (!sk.stealOne && sk.kind !== 'stealBuffs' && sk.kind !== 'dispel' && !sk.also?.some(a => a.kind === 'dispel')) return [];
-  return aliveUnits(state, enemySide(u.side)).filter(t => t.mods.some(m => m.mult > 1));
+  return aliveUnits(state, enemySide(u.side)).filter(t => t.mods.some(m => isBuff(m)));
 }
 
 function usableSkills(state, u) {
@@ -44,7 +45,7 @@ function randomFor(state, u, rng) {
 }
 
 const hpRate = x => x.hp / x.stats.hp;
-const hasMod = (x, stat, up) => x.mods.some(m => m.stat === stat && (up ? m.mult > 1 : m.mult < 1));
+const hasMod = (x, stat, up) => x.mods.some(m => m.stat === stat && (up ? isBuff(m) : isDebuff(m)));
 
 // 考えて選ぶ: 技ごとに今の場面での値打ちを付けて、一番高いものを使う(少しだけ揺らす)
 function thinkFor(state, u, rng) {
