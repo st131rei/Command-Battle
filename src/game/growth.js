@@ -52,6 +52,9 @@ export function capOf(charId, stat) {
 const rawStat = (charId, own, k) =>
   Math.min(capOf(charId, k), CHARACTERS[charId].base[k] + (own.points?.[k] || 0) * GROWTH.perPoint[k]);
 
+// ポイントでこれ以上上げられない(振った分が上限に届いた)。深層解放・覚醒の分は数えない
+export const atCap = (charId, own, k) => rawStat(charId, own, k) >= capOf(charId, k);
+
 export function statsOf(charId, own) {
   // 振れる数を超えて保存されている(読み込んだデータ・数値の調整後)なら未振り扱い。振り直せば戻る
   if (pointsLeft(own) < 0) own = { ...own, points: {} };

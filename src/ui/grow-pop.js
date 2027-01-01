@@ -1,5 +1,5 @@
 import { CHARACTERS } from '../data/characters.js';
-import { STAT_KEYS, STAT_NAMES, GROWTH, levelOf, pointsLeft, statsOf, feedCandy, candyToMax, assign, resetPoints, capOf, autoAssign } from '../game/growth.js';
+import { STAT_KEYS, STAT_NAMES, GROWTH, levelOf, pointsLeft, statsOf, feedCandy, candyToMax, assign, resetPoints, capOf, autoAssign, atCap } from '../game/growth.js';
 import { MAX_AWAKEN, SHARD_PRICE, awakenTo, exchange, stonesOf, stonesSpent, stonesNeeded } from '../game/awaken.js';
 import { powerOf } from '../game/power.js';
 import { awakenStone } from './icons.js';
@@ -75,7 +75,7 @@ export function openPoints(id, { getSave, setSave, audio, onChange = () => {} })
     for (const { k, minus, plus, val, sub } of rows) {
       val.textContent = stt[k];
       const n = o.points?.[k] || 0;
-      const capped = stt[k] >= Math.round(capOf(id, k) * (1 + GROWTH.awakenBonus * (o.awaken || 0)));
+      const capped = atCap(id, o, k);   // 深層解放の % で見た目の値が上がっても上限とは言わない(2027-01-01)
       sub.textContent = `${n ? `+${n}` : ''}${capped ? ' 上限' : ''}`;
       minus.disabled = !(o.points?.[k] > 0);
       plus.disabled = assign(sv, id, k, 1) === sv;

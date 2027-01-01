@@ -5,6 +5,9 @@ export const NEWS_CATS = { feature: '新機能', event: '開催情報', fix: '�
 export const newsOf = (news, cat) => (cat === 'all' ? news : news.filter(n => n.cat === cat));
 
 export const NEWS = [
+  { id: '2027-01-01-cap-label', date: '2027-01-01', cat: 'fix', title: 'ステータスの「上限」の表示を直しました', body: [
+    '深層解放でステータスが上がっているキャラで、まだポイントを振れるのに「上限」と出ていたのを直しました。',
+  ] },
   { id: '2027-01-01-friend-deep', date: '2027-01-01', cat: 'feature', title: 'フレンド対戦で深層解放を使えるようにしました', body: ['フレンドに対戦を申し込むとき、深層解放あり・なしを選べます。'] },
   { id: '2027-01-01-cpu-mirror', date: '2027-01-01', cat: 'fix', title: 'CPU戦で自分と同じ3人が相手に出ないようにしました', body: [
     'CPU戦の相手に、自分の編成とまったく同じ3人の組が選ばれないようにしました。',

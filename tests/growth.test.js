@@ -154,3 +154,12 @@ test('autoAssign: 振るポイントが無ければ同じ save', () => {
   const s = withChar({ exp: 0 });
   assert.equal(autoAssign(s, 'p1-sr'), s);
 });
+
+test('atCap: 振った分が上限に届いたときだけ。深層解放の % では上限にならない', async () => {
+  const { atCap } = await import('../src/game/growth.js');
+  const { CHARACTERS } = await import('../src/data/characters.js');
+  const id = 'ogata-ssr', base = CHARACTERS[id].base.def, need = Math.ceil((capOf(id, 'def') - base) / GROWTH.perPoint.def);
+  const own = n => ({ exp: 999999, awaken: 4, points: { def: n }, deep: Array(10).fill({ rank: 'SSR', stat: 'def' }) });
+  assert.equal(atCap(id, own(need - 1), 'def'), false);
+  assert.equal(atCap(id, own(need), 'def'), true);
+});
