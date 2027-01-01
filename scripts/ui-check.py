@@ -89,7 +89,7 @@ FIREBASE_STUBS = {
     "removeFriend(fid)": "return;",
     "setInvite(id, state)": "return;",
     "dropInvite(id)": "return;",
-    "sendInvite({ to, room, turn = {} })": "return 'invite';",
+    "sendInvite({ to, room, deep, turn = {} })": "return 'invite';",
     "addResult(pair, { winner })": "return;",
 }
 

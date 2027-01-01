@@ -17,7 +17,7 @@ export const PULL_COST = 10;        // 1回 = 10 石
 export const START_STONES = 1000;   // 100連分
 const PREFIX = 'CB1:';
 
-export const newSave = () => ({ v: 1, stones: START_STONES, candy: 0, drops: 0, roster: {}, teams: [], mpRefunded: true, defFocRefunded: true, awakenStones: {}, shards: 0, awakenRefunded: true, ...normalizeProfile({}) });
+export const newSave = () => ({ v: 1, stones: START_STONES, candy: 0, drops: 0, roster: {}, teams: [], mpRefunded: true, defFocRefunded: true, awakenStones: {}, shards: 0, awakenRefunded: true, tourClaimed: [], ...normalizeProfile({}) });
 
 const clampInt = (x, lo, hi, dflt) => (Number.isInteger(x) ? Math.min(hi, Math.max(lo, x)) : dflt);
 
@@ -103,6 +103,7 @@ export function normalize(raw) {
     ...('tickets' in raw ? { tickets: { someday: natFloor(raw.tickets?.someday), ssr: natFloor(raw.tickets?.ssr) } } : {}),
     shards: natFloor(raw.shards),
     awakenRefunded: true,
+    tourClaimed: uniqueIds(raw.tourClaimed),   // 報酬を受け取った大会のコード(2027-01-02)。同じ大会で2回もらえないように
     ...normalizeProfile(raw),   // プロフィール・プレイヤーランク・勝敗(2026-12-14)
     // ショップの見た目(2026-12-16)。項目が無い古いセーブには作らない(読むときに cosmeticsOf で空にする)
     ...('cosmetics' in raw ? { cosmetics: normalizeCosmetics(raw.cosmetics) } : {}),

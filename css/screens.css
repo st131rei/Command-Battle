@@ -888,17 +888,18 @@
   height:min(78%,calc(100% - 32px));
   grid-template-columns:40% repeat(2,minmax(0,1fr));
   grid-template-rows:repeat(2,minmax(0,1fr));
-  grid-template-areas:'cpu tower event' 'cpu friends friends';
+  grid-template-areas:'cpu tower event' 'cpu friends tour';
   gap:16px;
 }
-.arena-grid:has(#arena-tower[hidden]) { grid-template-areas:'cpu event event' 'cpu friends friends'; }
-#arena-cpu { grid-area:cpu; } #arena-tower { grid-area:tower; } #arena-event { grid-area:event; } #arena-friends { grid-area:friends; }
+.arena-grid:has(#arena-tower[hidden]) { grid-template-areas:'cpu event event' 'cpu friends tour'; }
+#arena-cpu { grid-area:cpu; } #arena-tower { grid-area:tower; } #arena-event { grid-area:event; } #arena-friends { grid-area:friends; } #arena-tour { grid-area:tour; }
 #arena .a-pic { background:center / cover no-repeat; filter:brightness(.8) saturate(.85); }
 #arena .a-card:is(:active,:focus-visible) .a-pic { filter:none; }
 #arena-cpu .a-pic { background-image:url(../assets/ui/arena-cpu.jpg); }
 #arena-tower .a-pic { background-image:url(../assets/ui/arena-tower.jpg); background-position:50% 25%; }
 #arena-friends .a-pic { background-image:url(../assets/ui/arena-friends.jpg); background-position:50% 45%; }
 #arena-event .a-pic { background-position:50% 10%; }
+#arena-tour .a-pic { background-image:url(../assets/chars/kazuma-ssr.jpg); background-position:50% 12%; }
 #arena .n-badge { top:5px; right:5px; z-index:2; font-size:var(--fs-sub); }
 #app #arena .a-card .a-text { background:linear-gradient(transparent,#060d20db 42%,#060d20fa); padding-top:24px; }
 #app .a-card .a-text small { display:flex; align-items:center; gap:4px; font-size:var(--fs-sub); color:white; }
@@ -1649,3 +1650,76 @@
 .fr-deep-sw > button.fr-deep-opt { min-width: 110px; border: 0 !important; border-radius: 999px !important; background-color: transparent !important; color: var(--c-text-sub) !important; font-weight: 900; box-shadow: none; }
 .fr-deep-sw > button.fr-deep-opt.on { background-color: var(--c-line) !important; color: var(--c-text) !important; }
 .fr-deep-sw > button.fr-deep-opt.deep.on { background-color: #5b3fd6 !important; color: #fff !important; box-shadow: 0 0 14px rgba(122,92,255,.75); }
+
+/* ===== 大会(2027-01-02) ===== */
+#tournament:not([hidden]) { display:grid; grid-template-columns:minmax(0,34%) minmax(0,1fr); grid-template-rows:minmax(0,1fr); gap:var(--gap); padding:var(--gap) var(--inset,12px); box-sizing:border-box; height:100%; }
+#tournament:is(.tr-start,.tr-loading,.tr-wait):not([hidden]) { display:flex; align-items:center; justify-content:center; }
+#tournament.tr-pick:not([hidden]) { display:flex; flex-direction:column; }
+#tournament .tr-card { display:flex; flex-direction:column; align-items:stretch; gap:var(--gap-l); padding:14px 18px; width:min(420px,100%); max-height:100%; overflow-y:auto; box-sizing:border-box; text-align:center; }
+#tournament .tr-card h2 { margin:0; font-size:var(--fs-title); }
+#tournament .tr-or { font-size:var(--fs-sub); color:var(--c-text-sub); }
+#tournament .tr-join { display:flex; gap:var(--gap); }
+#tournament .tr-join input { flex:1; min-width:0; font-size:var(--fs-h); text-align:center; letter-spacing:.15em; text-transform:uppercase; }
+#tournament .tr-msg:empty { display:none; }
+#tournament .tr-msg { margin:0; color:var(--c-notice); }
+#tournament :is(.tr-side,.tr-main) { display:flex; flex-direction:column; gap:var(--gap); padding:var(--gap) var(--gap-l); min-height:0; overflow-y:auto; box-sizing:border-box; }
+#tournament.tr-board .tr-main { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); grid-auto-rows:max-content; align-content:start; column-gap:var(--gap-l); }
+#tournament .tr-final { grid-column:1 / -1; }
+#tournament .tr-side > * { flex-shrink:0; }
+#tournament .tr-side .n-tag { align-self:flex-start; }
+#tournament .tr-code { font-size:clamp(28px,8vh,44px); letter-spacing:.12em; margin:0; }
+#tournament .tr-title { display:flex; align-items:center; justify-content:space-between; gap:var(--gap); }
+#tournament .tr-code-sm { letter-spacing:.1em; font-size:var(--fs-h); }
+#tournament .tr-h { font-weight:900; font-size:var(--fs-body); color:var(--c-accent); }
+#tournament .tr-foot { display:flex; gap:var(--gap); margin-top:auto; }
+#tournament .tr-foot button { flex:1; min-width:0; padding:4px; font-size:var(--fs-btn); }
+#tournament .note { margin:0; font-size:var(--fs-body); }
+#tournament .tr-players { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:var(--gap); }
+#tournament .tr-player { display:flex; align-items:center; justify-content:space-between; gap:4px; padding:6px 10px; border:1px solid var(--c-line); border-radius:var(--radius); font-weight:800; font-size:var(--fs-body); overflow:hidden; }
+#tournament .tr-player.me, #tournament .tr-table tr.me td, #tournament .tr-fin.me { color:var(--c-accent); }
+#tournament .tr-next { display:flex; align-items:center; justify-content:space-between; gap:var(--gap); }
+#tournament .tr-next b { min-width:0; overflow-wrap:anywhere; font-size:var(--fs-body); }
+#tournament .tr-next button { flex:none; padding:4px 14px; }
+#tournament .tr-used { display:flex; flex-wrap:wrap; gap:4px; }
+#tournament .tr-used .portrait { width:34px; height:34px; border-radius:50%; overflow:hidden; border:1px solid var(--c-line); }
+#tournament .tr-rank { font-size:clamp(28px,9vh,48px); font-weight:900; color:var(--c-currency); text-align:center; }
+#tournament .tr-stage { display:flex; flex-direction:column; gap:2px; padding-bottom:var(--gap); border-bottom:1px solid var(--c-line); }
+#tournament .tr-table { width:100%; border-collapse:collapse; font-size:var(--fs-body); }
+#tournament .tr-table :is(th,td) { white-space:nowrap; line-height:1.35; }
+#tournament .tr-table th { font-size:var(--fs-sub); color:var(--c-text-sub); font-weight:700; text-align:right; padding:0 6px; }
+#tournament .tr-table td { text-align:right; padding:1px 6px; font-variant-numeric:tabular-nums; }
+#tournament .tr-table :is(th,td):nth-child(2) { text-align:left; width:100%; white-space:normal; }
+#tournament .tr-table td.tr-no { color:var(--c-text-sub); }
+#tournament .tr-match { display:flex; align-items:center; gap:var(--gap); font-size:var(--fs-sub); padding:2px 0; min-height:30px; }
+#tournament .tr-match.mine .tr-vs { color:var(--c-text); font-weight:800; }
+#tournament .tr-vs { flex:1; min-width:0; color:var(--c-text-sub); overflow-wrap:anywhere; }
+#tournament .tr-st { flex:none; color:var(--c-currency); font-weight:800; }
+#tournament .tr-match.over .tr-st { color:var(--c-text); }
+#app #tournament button.tr-ff { flex:none; min-height:30px !important; padding:2px 10px; font-size:var(--fs-sub); }
+#tournament .tr-fin { display:flex; gap:var(--gap-l); font-size:var(--fs-body); font-weight:800; }
+#tournament .tr-fin b { width:3em; }
+#tournament .tr-fin.top1 b { color:var(--c-currency); }
+#tournament .tr-fin.top2 b { color:#dfe7ff; }
+#tournament .tr-fin.top3 b { color:#e8a66b; }
+/* チーム選び: 上に選んだ3体と決定、下に25体 */
+#tournament .tr-pick-head { display:flex; align-items:center; gap:var(--gap); flex:none; }
+#tournament .tr-pick-head > button { flex:none; }
+#tournament .tr-pick-info { display:flex; flex-direction:column; min-width:0; width:22%; flex:none; font-size:var(--fs-body); }
+#tournament .tr-pick-info .note { font-size:var(--fs-sub); color:var(--c-notice); }
+#tournament .tr-slots { flex:1; min-width:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--gap); }
+#app #tournament .tr-slot { display:flex; align-items:center; gap:4px; padding:2px 6px; min-width:0; border:2px dashed var(--c-line); font-size:var(--fs-body); font-weight:800; justify-content:center; }
+#app #tournament .tr-slot.filled { border-style:solid; justify-content:flex-start; }
+#tournament .tr-slot .portrait, #tournament .tr-char .portrait { width:36px; height:36px; flex:none; border-radius:var(--radius); overflow:hidden; }
+#tournament .tr-slot .pi-name { display:flex; flex-direction:column; min-width:0; text-align:left; line-height:1.15; }
+#tournament .tr-slot b { font-size:var(--fs-sub); overflow-wrap:anywhere; }
+#tournament .tr-slot .rk { font-size:12px; }
+#tournament .tr-ok { flex:none; padding:4px 22px; }
+#tournament .tr-pool { flex:1; min-height:0; overflow-y:auto; display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); grid-auto-rows:max-content; gap:var(--gap); }
+#app #tournament .tr-char { padding:3px 6px; gap:6px; min-width:0; }
+#tournament .tr-char .pi-top { display:flex; flex-wrap:wrap; gap:0 4px; align-items:baseline; }
+#tournament .tr-char .pi-top b { font-size:var(--fs-sub); }
+#tournament .tr-char .rk { font-size:12px; font-weight:900; }
+#tournament .tr-char.used .pw { color:var(--c-notice); }
+#tournament .tr-char .tr-var { flex-basis:100%; font-size:11px; color:var(--c-text-sub); line-height:1.1; }
+#tournament .tr-final { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); column-gap:var(--gap-l); }
+#tournament .tr-final .tr-h { grid-column:1 / -1; }

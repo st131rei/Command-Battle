@@ -16,6 +16,7 @@ import { EVENTS } from '../data/events.js';
 import { CHARACTERS, displayName } from '../data/characters.js';
 import { eventState } from '../game/event.js';
 import { EQUIP_KINDS, shopItems } from '../game/shop.js';
+import { TOUR } from '../data/tournament.js';
 
 const priceRange = kind => { const p = shopItems(kind).map(id => COSMETICS[id].price); const lo = Math.min(...p), hi = Math.max(...p); return lo === hi ? `${lo}` : `${lo}〜${hi}`; };
 
@@ -177,6 +178,23 @@ export function rulebook(now = Date.now()) {
         `最後にアプリを開いてから ${ONLINE_MS / 1000} 秒以内のフレンドは「オンライン」と出る(アプリを閉じると、すぐオフラインになる)。`,
         `リアルタイム対戦: フレンドに申し込み、相手が受けると2人で対戦する。申し込む人が深層解放のあり・なしを選び、両チームに同じ設定が適用される。申し込みは ${INVITE_MS / 1000} 秒で切れる。`,
         'フレンド戦は星片が増えない。増えるのはランク経験値だけ。'] },
+    ] },
+    { id: 'tour', title: '大会', blocks: [
+      { h: '大会の始め方', p: [`バトルの「大会」で大会を作り、出てきた大会コードをみんなに伝える。参加する人はコードを入れて入る。フレンドでなくても参加できる。`,
+        `作った人が締め切ると始まる。${TOUR.min}〜${TOUR.max}人で遊べる。`] },
+      { h: '組と順位', p: ['5人までは全員の総当たり。6人以上は3人か4人の組に分かれて予選の総当たりをする。',
+        '予選が終わると、各組の1位で決勝リーグ、各組の2位・3位・4位どうしで順位決定リーグをして、全員の順位が決まる。',
+        '順位は 勝ち数 → 倒した数と倒された数の差 → 残ったHPの合計 の順で決まる。引き分けは勝ちに数えない。',
+        '試合は同時に進められる。自分の前の試合が終わっていて、相手も空いていれば「対戦する」で始められる。'] },
+      { h: 'チーム', p: [`試合ごとに SSR 2体と SR 1体を選ぶ。持っていないキャラも選べる。`,
+        `強さは全員同じで、Lv${TOUR.level}・覚醒なし・深層解放なし。`,
+        '一度試合で使ったキャラは、その大会が終わるまで使えない。同じ友人の SR と SSR は別のキャラとして使える。',
+        '再生は2倍速。大会の試合では星片・ランク経験値・戦績は変わらない。'] },
+      { h: '切断と不戦勝', p: ['通信が切れて決着しなかった試合は記録されず、もう一度対戦できる。',
+        '来られない人の試合は、作った人が不戦勝にできる。不戦勝は相手を3体倒して勝ったものとして数える。'] },
+      { h: '報酬', p: [`${TOUR.rewardMin}人以上の大会では、終わったあと最終順位で報酬がもらえる。受け取れるのは大会ごとに1回。`,
+        ...TOUR.rewards.map((r, i) => `${i + 1}位: 星片 ${r.stones}・深層の雫 ${r.drops}`),
+        `${TOUR.rewards.length + 1}位以下: 星片 ${TOUR.rewardRest.stones}`] },
     ] },
     { id: 'event', title: 'イベント', blocks: eventBlocks(rulebookEvent(now)) },
     { id: 'shop', title: 'ショップ', blocks: [

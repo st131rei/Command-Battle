@@ -11,6 +11,7 @@ import { portrait } from './portrait.js';
 import { icon } from './icons.js';
 import { homeLinesOf, homeCharId, pickLine, homeVoiceCue } from '../game/home.js';
 import { activeTeam, activeSlot } from '../game/teams.js';
+import { readText } from '../game/prefs.js';
 import { $, el } from './dom.js';
 
 export function bindEntrances(ctx) {
@@ -121,12 +122,15 @@ export function bindEntrances(ctx) {
     const best = getSave().tower?.best ?? 0;
     $('arena-tower').querySelector('small').textContent = best >= TOWER.floors ? '踏破' : `${best + 1}階`;
     ctx.friends.refreshShown();
+    const tour = readText(ctx.storage, 'cb-tour');   // 入っている大会(tournament-screen.js)
+    $('arena-tour').querySelector('small').textContent = tour ? `参加中 ${tour}` : '';
     drawEventBadge();
   }
   tapGo('arena-tower', () => nav.go('tower'));
   tapGo('arena-cpu', () => nav.go('practice'));
   tapGo('arena-friends', () => { if (canEdit()) nav.go('friends'); });
   tapGo('arena-event', () => { nav.go('event'); });
+  tapGo('arena-tour', () => { if (canEdit()) nav.go('tournament'); });
 
   tapGo('btn-friends-menu', () => { if (canEdit()) nav.go('friends'); });
   tapGo('btn-friends', () => { if (canEdit()) nav.go('friends'); });

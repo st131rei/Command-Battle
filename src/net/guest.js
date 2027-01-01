@@ -3,11 +3,12 @@ import { PROTOCOL, validMessage } from './protocol.js';
 import { CHARACTERS } from '../data/characters.js';
 
 // ゲストの進行(純粋)。計算はせず、ホストから届いた結果を画面に渡すだけ
-export function createGuest(team, { deep = false } = {}) {
-  return { phase: 'joining', deep, team, turn: 0, deadlineAt: Infinity, lastDraft: '' };
+// tour: 大会の試合なら { code, mid, ids: 選んだ3体の id }。hello に載せる(2027-01-02)
+export function createGuest(team, { deep = false, tour = null } = {}) {
+  return { phase: 'joining', deep, tour, team, turn: 0, deadlineAt: Infinity, lastDraft: '' };
 }
 
-export const guestHello = view => ({ t: 'hello', v: PROTOCOL, team: view.team, deep: view.deep });
+export const guestHello = view => ({ t: 'hello', v: PROTOCOL, team: view.team, deep: view.deep, ...(view.tour ? { tour: view.tour } : {}) });
 
 const same = view => ({ view, out: null, show: null });
 

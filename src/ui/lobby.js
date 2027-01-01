@@ -21,7 +21,9 @@ const REASONS = {
 // フレンド対戦(2026-12-14): title で見出しを変え、onCode で部屋コードを受け取り(申し込みに載せる)、
 // onCleanup で後片付け(申し込みの削除)、back で戻る画面を変える
 // helloExtra: ゲストが最初に送る hello に足すもの(フレンド対戦: 自分の uid)。ホストは受け取った hello を onMatchEnd の3つ目で渡す
-export function startOnline(mode, { onBattle, team, deep = false, turn, audio, getSettings, onSettings, onMatchStart, onMatchEnd, initialCode = '', title = '', onCode = null, onCleanup = null, back, helloExtra = null, onMatchVoid = null, fixedSpeed = null }) {
+// tour: 大会の試合(2027-01-02)。ホストは { used, mid }、ゲストは { code, mid, ids } を createHost / createGuest に渡す。
+//   大会では切断で決着しなかった試合を記録しない(勝ち負けにせず、やり直せるようにする)
+export function startOnline(mode, { onBattle, team, deep = false, turn, audio, getSettings, onSettings, onMatchStart, onMatchEnd, initialCode = '', title = '', onCode = null, onCleanup = null, back, helloExtra = null, onMatchVoid = null, fixedSpeed = null, tour = null }) {
   let link = null, screen = null, loop = null, draftLoop = null, helloTimer = null;
   let ended = false, over = false;
   const stopLoops = () => { clearInterval(loop); clearInterval(draftLoop); };
@@ -73,6 +75,12 @@ export function startOnline(mode, { onBattle, team, deep = false, turn, audio, g
       //  勝ち: 相手が閉じた・去った(はっきり切れた知らせが届いた)
       //  どちらとも言えない(両方とも画面を開いたまま、つながらなくなった): 記録しない(両方が勝ちにならないように)
       const lost = navigator.onLine === false || surrendering || awayRecently();
+      if (tour) {
+        over = true;
+        try { onMatchVoid?.(); } catch { /* 無視 */ }
+        notice('通信が切れました。この試合は記録しません。もう一度対戦できます');
+        return;
+      }
       if (!lost && why === 'timeout') {
         over = true;
         try { onMatchVoid?.(); } catch { /* 無視 */ }
@@ -151,7 +159,7 @@ export function startOnline(mode, { onBattle, team, deep = false, turn, audio, g
   status(mode === 'host' ? '部屋を準備しています…' : '');
 
   if (mode === 'host') {
-    let match = createHost(team, Math.random, { deep });
+    let match = createHost(team, Math.random, { deep, ...(tour ? { tour } : {}) });
     const apply = r => {
       match = r.match;
       for (const m of r.out) link.send(m);
@@ -196,7 +204,7 @@ export function startOnline(mode, { onBattle, team, deep = false, turn, audio, g
       });
     }).catch(() => { if (!ended) status('接続できませんでした'); });
   } else {
-    let view = createGuest(team, { deep });
+    let view = createGuest(team, { deep, ...(tour ? { tour } : {}) });
     $('join-code').value = initialCode;
     const go = () => {
       const code = normalizeCode($('join-code').value);

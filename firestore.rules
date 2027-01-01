@@ -144,6 +144,44 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    function tourDoc(code) { return get(/databases/$(database)/documents/tournaments/$(code)).data; }
+    match /tournaments/{code} {
+      allow read: if signedIn();
+      allow create: if signedIn() && code.matches('^[A-HJ-NP-Z2-9]{6}$')
+        && request.resource.data.keys().hasOnly(['owner', 'at', 'state', 'players'])
+        && request.resource.data.owner == me() && request.resource.data.state == 'open'
+        && request.resource.data.at is int
+        && request.resource.data.players is map && request.resource.data.players.keys().hasOnly([me()])
+        && str(request.resource.data.players[me()], 12);
+      allow update: if signedIn() && (
+        (resource.data.owner == me()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state', 'seed', 'groups'])
+          && request.resource.data.state in ['open', 'running', 'done']
+          && (!('seed' in request.resource.data) || request.resource.data.seed is int)
+          && (!('groups' in request.resource.data) || (request.resource.data.groups is list && request.resource.data.groups.size() <= 8)))
+        || (resource.data.state == 'open'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['players'])
+          && request.resource.data.players.diff(resource.data.players).affectedKeys().hasOnly([me()])
+          && str(request.resource.data.players[me()], 12)
+          && request.resource.data.players.size() <= 16));
+      allow delete: if false;
+
+      match /matches/{mid} {
+        allow read: if signedIn() && me() in tourDoc(code).players;
+        allow create, update: if signedIn()
+          && request.resource.data.keys().hasOnly(['a', 'b', 'room', 'turnApp', 'turnKey', 'result', 'at'])
+          && mid.split('-').size() == 3
+          && request.resource.data.a == mid.split('-')[1] && request.resource.data.b == mid.split('-')[2]
+          && (me() == request.resource.data.a || me() == request.resource.data.b || tourDoc(code).owner == me())
+          && (!('room' in request.resource.data) || str(request.resource.data.room, 8))
+          && (!('turnApp' in request.resource.data) || str(request.resource.data.turnApp, 100))
+          && (!('turnKey' in request.resource.data) || str(request.resource.data.turnKey, 200))
+          && (!('result' in request.resource.data) || request.resource.data.result is map)
+          && request.resource.data.at is int;
+        allow delete: if false;
+      }
+    }
+
     match /invites/{id} {
       allow read: if signedIn() && (resource.data.to == me() || resource.data.from == me());
       allow create: if signedIn() && request.resource.data.from == me() && request.resource.data.to != me()

@@ -48,13 +48,14 @@ import dataScreen, { bindData } from './ui/screens/data.js';
 import accountScreen from './ui/screens/account.js';
 import lobbyScreen from './ui/screens/lobby.js';
 import battleScreen from './ui/screens/battle.js';
+import tournamentScreen from './ui/screens/tournament.js';
 
 const errorLog = createErrorLog();
 window.addEventListener('error', e => { if (e.message) errorLog.push(e.message); });
 window.addEventListener('unhandledrejection', e => errorLog.push(String(e.reason?.message ?? e.reason)));
 
 // 公開の直後は、ブラウザが古い index.html と新しいプログラムを混ぜて読むことがある。画面の部品が足りなければ1回だけ読み込み直す
-if (!$('btn-feedback') || !$('topbar') || !$('arena') || !$('btn-friends-menu') || !$('deep') || !$('upgrade') || !$('event') || !$('account') || !$('tower') || !$('arena-tower') || !$('arena-event')) {
+if (!$('btn-feedback') || !$('topbar') || !$('arena') || !$('btn-friends-menu') || !$('deep') || !$('upgrade') || !$('event') || !$('account') || !$('tower') || !$('arena-tower') || !$('arena-event') || !$('arena-tour') || !$('tournament')) {
   let again = false;
   try { again = !sessionStorage.getItem('cb-reloaded'); if (again) sessionStorage.setItem('cb-reloaded', '1'); } catch { /* 読み込み直さない */ }
   if (again) location.reload();
@@ -158,6 +159,7 @@ const screens = {
   account: accountScreen,
   lobby: lobbyScreen,
   battle: battleScreen,
+  tournament: tournamentScreen,
 };
 const nav = createNav({ screens, render, ctx, canNavigate: id => !blockedNow || id === 'account' });
 function onTabScreen() { return screens[nav.current()?.id]?.tabbar; }

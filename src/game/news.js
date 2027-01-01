@@ -5,6 +5,11 @@ export const NEWS_CATS = { feature: '新機能', event: '開催情報', fix: '�
 export const newsOf = (news, cat) => (cat === 'all' ? news : news.filter(n => n.cat === cat));
 
 export const NEWS = [
+  { id: '2027-01-02-tournament', date: '2027-01-02', cat: 'feature', title: '大会モードを追加しました', body: [
+    'バトルの「大会」から、みんなで大会を開けます。大会コードを伝えれば、フレンドでなくても参加できます。',
+    '試合ごとに SSR 2体と SR 1体を選んで戦います。強さは全員同じで、一度使ったキャラはその大会では使えません。',
+    '4人以上の大会では、最終順位で星片と深層の雫がもらえます。',
+  ] },
   { id: '2027-01-01-friend-speed', date: '2027-01-01', cat: 'change', title: 'フレンド対戦を2倍速にしました', body: [
     'フレンド対戦は、いつも2倍速で進みます。',
   ] },

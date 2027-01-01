@@ -210,3 +210,62 @@ test('深層ありでは理論値と特別な2マスで作れる効果まで許�
     assert.equal(join(effects).reason, 'team');
   }
 });
+
+// 大会モード(2027-01-02): ゲストは選んだ3体の id だけを信じ、ホストが強さを作り直す
+test('大会: hello.tour.ids から tourFighter で作り直し、送られた強さは使わない', async () => {
+  const { tourFighter } = await import('../src/game/tournament.js');
+  const { createGuest, guestHello } = await import('../src/net/guest.js');
+  const ids = ['sugai-ssr', 'kinpara-ssr', 'nakata-sr'];
+  const hostT = ['yamaguchi-ssr', 'ogata-ssr', 'ogata-sr'].map(tourFighter);
+  // 送られた team は強さを盛っていても無視する
+  const fat = ids.map(id => ({ charId: id, stats: { hp: 99999, mp: 999, atk: 9999, def: 9999, spd: 9999, foc: 9999 } }));
+  const guest = createGuest(fat, { tour: { code: 'ABC123', mid: 'g0-x-y', ids } });
+  const msg = guestHello(guest);
+  assert.deepEqual(msg.tour, { code: 'ABC123', mid: 'g0-x-y', ids });
+  assert.equal(msg.deep, false);
+  const r = onGuest(createHost(hostT, makeRng(1), { tour: { used: [] } }), msg, 0);
+  assert.deepEqual(r.out.map(m => m.t), ['start', 'timer']);
+  const st = r.out[0].state;
+  assert.deepEqual(st.units.map(u => u.charId), ['yamaguchi-ssr', 'ogata-ssr', 'ogata-sr', ...ids]);
+  const guestUnits = st.units.slice(3);
+  ids.forEach((id, i) => assert.deepEqual(guestUnits[i].stats, tourFighter(id).stats));
+});
+
+test('大会: 使用済み・SSR2+SR1 でない・知らないキャラ・tour のあるなしの食い違いは team エラー', async () => {
+  const { tourFighter } = await import('../src/game/tournament.js');
+  const { createGuest, guestHello } = await import('../src/net/guest.js');
+  const hostT = ['yamaguchi-ssr', 'ogata-ssr', 'ogata-sr'].map(tourFighter);
+  const join = (ids, used = [], hostTour = { used }) => {
+    const team = (Array.isArray(ids) && ids.length === 3 && ids.every(id => CHARACTERS[id]) ? ids : ['sugai-ssr', 'kinpara-ssr', 'nakata-sr']).map(fighter);
+    const msg = guestHello(createGuest(team, { tour: { code: 'C', mid: 'm', ids } }));
+    return onGuest(createHost(hostT, makeRng(1), { tour: hostTour }), msg, 0).out[0];
+  };
+  assert.equal(join(['sugai-ssr', 'kinpara-ssr', 'nakata-sr']).t, 'start');
+  assert.equal(join(['sugai-ssr', 'kinpara-ssr', 'nakata-sr'], ['nakata-sr']).reason, 'team');
+  assert.equal(join(['sugai-ssr', 'kinpara-ssr', 'yamaguchi-ssr']).reason, 'team');
+  assert.equal(join(['sugai-ssr', 'kinpara-ssr', 'p1-sr']).reason, 'team');
+  assert.equal(join(['sugai-ssr', 'sugai-ssr', 'nakata-sr']).reason, 'team');
+  // ホストが大会なのに、ゲストの hello に tour が無い
+  assert.deepEqual(onGuest(createHost(hostT, makeRng(1), { tour: { used: [] } }), hello, 0).out, [{ t: 'error', reason: 'team' }]);
+  // ホストが大会でないのに、ゲストの hello に tour がある
+  const msg = guestHello(createGuest(guestTeam, { tour: { code: 'C', mid: 'm', ids: ['sugai-ssr', 'kinpara-ssr', 'nakata-sr'] } }));
+  assert.deepEqual(onGuest(createHost(hostTeam, makeRng(1)), msg, 0).out, [{ t: 'error', reason: 'team' }]);
+  // 大会でも深層ありは受けない
+  const deepMsg = { ...guestHello(createGuest(guestTeam, { tour: { code: 'C', mid: 'm', ids: ['sugai-ssr', 'kinpara-ssr', 'nakata-sr'] } })), deep: true };
+  assert.equal(onGuest(createHost(hostT, makeRng(1), { tour: { used: [] } }), deepMsg, 0).out[0].reason, 'team');
+  // 試合(mid)が決まっているホストには、違う試合の hello は入れない
+  assert.equal(join(['sugai-ssr', 'kinpara-ssr', 'nakata-sr'], [], { used: [], mid: 'm' }).t, 'start');
+  assert.equal(join(['sugai-ssr', 'kinpara-ssr', 'nakata-sr'], [], { used: [], mid: 'other' }).reason, 'team');
+});
+
+test('大会: 形のおかしな hello.tour は受け取らない', async () => {
+  const { validMessage } = await import('../src/net/protocol.js');
+  const ids = ['sugai-ssr', 'kinpara-ssr', 'nakata-sr'];
+  assert.ok(validMessage({ ...hello, tour: { code: 'C', mid: 'm', ids } }));
+  for (const tour of [null, 'x', [], { code: 'C', mid: 'm', ids: ids.slice(0, 2) }, { code: 'C', mid: 'm', ids: [1, 2, 3] }, { code: 1, mid: 'm', ids }, { code: 'C', ids }]) {
+    assert.equal(validMessage({ ...hello, tour }), false, JSON.stringify(tour));
+  }
+  // 大会でない guestHello には tour が付かない(今までと同じ形)
+  const { createGuest, guestHello } = await import('../src/net/guest.js');
+  assert.equal('tour' in guestHello(createGuest(guestTeam)), false);
+});

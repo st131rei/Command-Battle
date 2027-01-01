@@ -2,6 +2,7 @@
 // SDK は Google の配布サーバーから読み込む(2026-12-16 から、セーブのクラウド化のため起動時に必ず読み込む)
 import { methodsOf, loginEmail } from './account.js';
 import { pickConfig } from './firebase-config.js';
+import { CODE_CHARS } from './protocol.js';
 
 const V = '12.12.0';
 const SDK = name => `https://www.gstatic.com/firebasejs/${V}/firebase-${name}.js`;
@@ -355,4 +356,87 @@ export async function watchSession(cb) {
 
 export function friendSwitchMessage(code) {
   return `この Google アカウントは、別のプレイヤーデータで連携済みです。\nそちらに切り替えると、今のフレンドコード(${code})・フレンド・記録と、この端末のセーブ(ガチャ・育成)は、切り替えた先のデータになります(元に戻せません)。\n切り替えますか？`;
+}
+
+// ---- 大会(2027-01-02) ----
+// tournaments/{code} = { owner, at, state: 'open'|'running'|'done', players: { uid: 名前 }, seed, groups }
+// groups は uid の配列の配列。Firestore は配列の中に配列を置けないので、組ごとに 'uid,uid,uid' の文字列にして書く
+// tournaments/{code}/matches/{mid} = { a, b, room, result, at }
+const TOUR_CODE_LEN = 6;
+const tourRef = (F, db, code) => F.doc(db, 'tournaments', code);
+const matchRef = (F, db, code, mid) => F.doc(db, 'tournaments', code, 'matches', mid);
+const tourOf = (code, d) => ({ ...d, code, players: d.players || {}, groups: Array.isArray(d.groups) ? d.groups.map(g => String(g).split(',').filter(Boolean)) : null });
+export function makeTourCode(rng = Math.random) {
+  let s = '';
+  for (let i = 0; i < TOUR_CODE_LEN; i++) s += CODE_CHARS[Math.min(CODE_CHARS.length - 1, Math.floor(rng() * CODE_CHARS.length))];
+  return s;
+}
+export function normalizeTourCode(s) {
+  if (typeof s !== 'string') return null;
+  const c = s.replace(/[\s-]+/g, '').toUpperCase();
+  return c.length === TOUR_CODE_LEN && [...c].every(ch => CODE_CHARS.includes(ch)) ? c : null;
+}
+// 大会を作る。使われていないコードが見つかるまで引き直す
+export async function createTour(name) {
+  const { F, db, uid } = await me();
+  for (let i = 0; i < 6; i++) {
+    const code = makeTourCode();
+    const ref = tourRef(F, db, code);
+    const ok = await F.runTransaction(db, async tx => {
+      if ((await tx.get(ref)).exists()) return false;
+      tx.set(ref, { owner: uid, at: Date.now(), state: 'open', players: { [uid]: name } });
+      return true;
+    });
+    if (ok) return code;
+  }
+  throw Object.assign(new Error('code'), { code: 'tour-code' });
+}
+// 大会に入る。もう入っていれば何もしない。無い大会は code: 'not-found'、締め切った後は code: 'tour-closed'
+export async function joinTour(code, name) {
+  const { F, db, uid } = await me();
+  const s = await F.getDocFromServer(tourRef(F, db, code));
+  if (!s.exists()) throw Object.assign(new Error('not-found'), { code: 'not-found' });
+  const d = s.data();
+  if (d.players?.[uid]) return tourOf(code, d);
+  if (d.state !== 'open') throw Object.assign(new Error('closed'), { code: 'tour-closed' });
+  await F.updateDoc(tourRef(F, db, code), new F.FieldPath('players', uid), name);
+  return tourOf(code, { ...d, players: { ...d.players, [uid]: name } });
+}
+// 大会を見張る。cb(大会 | null)。戻り値で見張りをやめる
+export async function watchTour(code, cb, onError = () => {}) {
+  const { F, db } = await load();
+  return F.onSnapshot(tourRef(F, db, code), s => cb(s.exists() ? tourOf(code, s.data()) : null), onError);
+}
+// 作った人が締め切って始める
+export async function startTour(code, { seed, groups }) {
+  const { F, db } = await load();
+  await F.updateDoc(tourRef(F, db, code), { state: 'running', seed, groups: groups.map(g => g.join(',')) });
+}
+// 試合を見張る。cb({ mid: { a, b, room, result, at } })
+export async function watchMatches(code, cb, onError = () => {}) {
+  const { F, db } = await load();
+  return F.onSnapshot(F.collection(db, 'tournaments', code, 'matches'),
+    s => cb(Object.fromEntries(s.docs.map(d => [d.id, d.data()]))), onError);
+}
+// a(部屋を作った人)が部屋コードを書く。b の端末はこれを見て入る
+// turn: a の通信(TURN)の設定。b もこれでつなぐ(フレンド対戦の申し込みと同じ。試合は参加者にしか読めない)
+export async function setMatchRoom(code, mid, { a, b, room, turn = {} }) {
+  const { F, db } = await load();
+  const data = { a, b, room, at: Date.now() };
+  if (turn.app && turn.key) { data.turnApp = turn.app; data.turnKey = turn.key; }
+  await F.setDoc(matchRef(F, db, code, mid), data, { merge: true });
+}
+// 決着した試合の結果(a が書く)
+export async function setMatchResult(code, mid, { a, b, result }) {
+  const { F, db } = await load();
+  await F.setDoc(matchRef(F, db, code, mid), { a, b, result, at: Date.now() }, { merge: true });
+}
+// 来ない人の試合を、作った人が不戦勝にする
+export async function forfeit(code, mid, { a, b, winner }) {
+  const { F, db } = await load();
+  await F.setDoc(matchRef(F, db, code, mid), { a, b, result: { winner, forfeit: true }, at: Date.now() }, { merge: true });
+}
+export async function finishTour(code) {
+  const { F, db } = await load();
+  await F.updateDoc(tourRef(F, db, code), { state: 'done' });
 }
