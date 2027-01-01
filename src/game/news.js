@@ -5,6 +5,9 @@ export const NEWS_CATS = { feature: '新機能', event: '開催情報', fix: '�
 export const newsOf = (news, cat) => (cat === 'all' ? news : news.filter(n => n.cat === cat));
 
 export const NEWS = [
+  { id: '2027-01-01-friend-speed', date: '2027-01-01', cat: 'change', title: 'フレンド対戦を2倍速にしました', body: [
+    'フレンド対戦は、いつも2倍速で進みます。',
+  ] },
   { id: '2027-01-01-cap-label', date: '2027-01-01', cat: 'fix', title: 'ステータスの「上限」の表示を直しました', body: [
     '深層解放でステータスが上がっているキャラで、まだポイントを振れるのに「上限」と出ていたのを直しました。',
   ] },

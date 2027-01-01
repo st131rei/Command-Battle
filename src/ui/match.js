@@ -295,6 +295,7 @@ export function createMatch(ctx) {
   function friendMatch(friend) {
     if (!friend) return {};
     return {
+      fixedSpeed: 2,   // フレンド対戦は常に2倍速(2027-01-01 ユーザー指示)
       onMatchStart: () => {},
       onMatchVoid: () => {},
       onMatchEnd: (state, side, { hello, surrendered } = {}) => {
