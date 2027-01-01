@@ -11,12 +11,26 @@ const withChar = (o = {}, extra = {}) => ({ ...newSave(), ...extra, roster: { 'p
 // 累計経験値: Lv L に到達するのに必要な合計
 const expFor = L => { let t = 0; for (let l = 1; l < L; l++) t += 10 * l + 10; return t; };
 
+test('旧配分で上限を超えても残りポイントは変わらず、振り直しで全て戻る', () => {
+  const id = 'p1-sr';
+  const base = statsOf(id, own());
+  const points = { atk: 1 };
+  for (const k of ['def', 'foc']) points[k] = Math.ceil((capOf(id, k) - base[k]) / 2);
+  const save = withChar({ exp: expFor(50), points });
+  const data = save.roster[id];
+  assert.equal(pointsLeft(data), 147 - points.def - points.foc - 1);
+  const stats = statsOf(id, data);
+  assert.equal(stats.atk, base.atk + 2);
+  for (const k of ['def', 'foc']) assert.equal(stats[k], capOf(id, k));
+  assert.equal(pointsLeft(resetPoints(save, id).roster[id]), 147);
+});
+
 test('定数', () => {
   assert.deepEqual(STAT_KEYS, ['hp', 'mp', 'atk', 'def', 'spd', 'foc']);
   assert.equal(GROWTH.expPerCandy, 100);
   assert.equal(GROWTH.maxLevel, 50);
   assert.equal(GROWTH.pointsPerLevel, 3);
-  assert.deepEqual(GROWTH.perPoint, { hp: 8, mp: 2, atk: 2, def: 2, spd: 2, foc: 2 });
+  assert.deepEqual(GROWTH.perPoint, { hp: 8, mp: 2, atk: 2, def: 3, spd: 2, foc: 3 });
   assert.deepEqual(GROWTH.capRate, { SR: 1.8, SSR: 2.0 });
 });
 

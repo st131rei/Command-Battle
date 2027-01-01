@@ -8,6 +8,7 @@
    "roster": {},
    "teams": [],
    "mpRefunded": true,
+   "defFocRefunded": true,
    "awakenStones": {},
    "shards": 0,
    "awakenRefunded": true,
@@ -40,7 +41,7 @@
     }
    }
   },
-  "exported": "CB1:eyJ2IjoxLCJzdG9uZXMiOjEwMDAsImNhbmR5IjowLCJkcm9wcyI6MCwicm9zdGVyIjp7fSwidGVhbXMiOltdLCJtcFJlZnVuZGVkIjp0cnVlLCJhd2FrZW5TdG9uZXMiOnt9LCJzaGFyZHMiOjAsImF3YWtlblJlZnVuZGVkIjp0cnVlLCJwcm9maWxlIjp7Im5hbWUiOiIiLCJpY29uIjoiIiwiY29tbWVudCI6IiJ9LCJwbGF5ZXJFeHAiOjAsInJlY29yZHMiOnsiY3B1Ijp7IndpbiI6MCwibG9zZSI6MCwiZHJhdyI6MH0sIm9ubGluZSI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9LCJmcmllbmRSdCI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9LCJmcmllbmRUZWFtIjp7IndpbiI6MCwibG9zZSI6MCwiZHJhdyI6MH19fQ==",
+  "exported": "CB1:eyJ2IjoxLCJzdG9uZXMiOjEwMDAsImNhbmR5IjowLCJkcm9wcyI6MCwicm9zdGVyIjp7fSwidGVhbXMiOltdLCJtcFJlZnVuZGVkIjp0cnVlLCJkZWZGb2NSZWZ1bmRlZCI6dHJ1ZSwiYXdha2VuU3RvbmVzIjp7fSwic2hhcmRzIjowLCJhd2FrZW5SZWZ1bmRlZCI6dHJ1ZSwicHJvZmlsZSI6eyJuYW1lIjoiIiwiaWNvbiI6IiIsImNvbW1lbnQiOiIifSwicGxheWVyRXhwIjowLCJyZWNvcmRzIjp7ImNwdSI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9LCJvbmxpbmUiOnsid2luIjowLCJsb3NlIjowLCJkcmF3IjowfSwiZnJpZW5kUnQiOnsid2luIjowLCJsb3NlIjowLCJkcmF3IjowfSwiZnJpZW5kVGVhbSI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9fX0=",
   "imported": {
    "ok": true,
    "save": {
@@ -51,6 +52,7 @@
     "roster": {},
     "teams": [],
     "mpRefunded": true,
+    "defFocRefunded": true,
     "awakenStones": {},
     "shards": 0,
     "awakenRefunded": true,
@@ -94,6 +96,7 @@
    "roster": {},
    "teams": [],
    "mpRefunded": true,
+   "defFocRefunded": true,
    "awakenStones": {},
    "shards": 0,
    "awakenRefunded": true,
@@ -126,7 +129,7 @@
     }
    }
   },
-  "exported": "CB1:eyJ2IjoxLCJzdG9uZXMiOjEwMDAsImNhbmR5IjowLCJkcm9wcyI6MCwicm9zdGVyIjp7fSwidGVhbXMiOltdLCJtcFJlZnVuZGVkIjp0cnVlLCJhd2FrZW5TdG9uZXMiOnt9LCJzaGFyZHMiOjAsImF3YWtlblJlZnVuZGVkIjp0cnVlLCJwcm9maWxlIjp7Im5hbWUiOiIiLCJpY29uIjoiIiwiY29tbWVudCI6IiJ9LCJwbGF5ZXJFeHAiOjAsInJlY29yZHMiOnsiY3B1Ijp7IndpbiI6MCwibG9zZSI6MCwiZHJhdyI6MH0sIm9ubGluZSI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9LCJmcmllbmRSdCI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9LCJmcmllbmRUZWFtIjp7IndpbiI6MCwibG9zZSI6MCwiZHJhdyI6MH19fQ==",
+  "exported": "CB1:eyJ2IjoxLCJzdG9uZXMiOjEwMDAsImNhbmR5IjowLCJkcm9wcyI6MCwicm9zdGVyIjp7fSwidGVhbXMiOltdLCJtcFJlZnVuZGVkIjp0cnVlLCJkZWZGb2NSZWZ1bmRlZCI6dHJ1ZSwiYXdha2VuU3RvbmVzIjp7fSwic2hhcmRzIjowLCJhd2FrZW5SZWZ1bmRlZCI6dHJ1ZSwicHJvZmlsZSI6eyJuYW1lIjoiIiwiaWNvbiI6IiIsImNvbW1lbnQiOiIifSwicGxheWVyRXhwIjowLCJyZWNvcmRzIjp7ImNwdSI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9LCJvbmxpbmUiOnsid2luIjowLCJsb3NlIjowLCJkcmF3IjowfSwiZnJpZW5kUnQiOnsid2luIjowLCJsb3NlIjowLCJkcmF3IjowfSwiZnJpZW5kVGVhbSI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9fX0=",
   "imported": {
    "ok": true,
    "save": {
@@ -137,6 +140,7 @@
     "roster": {},
     "teams": [],
     "mpRefunded": true,
+    "defFocRefunded": true,
     "awakenStones": {},
     "shards": 0,
     "awakenRefunded": true,
@@ -196,6 +200,7 @@
    "drops": 0,
    "teams": [],
    "mpRefunded": true,
+   "defFocRefunded": true,
    "shards": 0,
    "awakenRefunded": true,
    "profile": {
@@ -227,7 +232,7 @@
     }
    }
   },
-  "exported": "CB1:eyJ2IjoxLCJzdG9uZXMiOjUwLCJjYW5keSI6Mywicm9zdGVyIjp7Im5ha2F0YS1zciI6eyJhd2FrZW4iOjAsImV4cCI6OTAwLCJwb2ludHMiOnsiaHAiOjAsIm1wIjowLCJhdGsiOjMsImRlZiI6MCwic3BkIjowLCJmb2MiOjB9fX0sImF3YWtlblN0b25lcyI6eyJuYWthdGEtc3IiOjN9LCJkcm9wcyI6MCwidGVhbXMiOltdLCJtcFJlZnVuZGVkIjp0cnVlLCJzaGFyZHMiOjAsImF3YWtlblJlZnVuZGVkIjp0cnVlLCJwcm9maWxlIjp7Im5hbWUiOiIiLCJpY29uIjoiIiwiY29tbWVudCI6IiJ9LCJwbGF5ZXJFeHAiOjAsInJlY29yZHMiOnsiY3B1Ijp7IndpbiI6MCwibG9zZSI6MCwiZHJhdyI6MH0sIm9ubGluZSI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9LCJmcmllbmRSdCI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9LCJmcmllbmRUZWFtIjp7IndpbiI6MCwibG9zZSI6MCwiZHJhdyI6MH19fQ==",
+  "exported": "CB1:eyJ2IjoxLCJzdG9uZXMiOjUwLCJjYW5keSI6Mywicm9zdGVyIjp7Im5ha2F0YS1zciI6eyJhd2FrZW4iOjAsImV4cCI6OTAwLCJwb2ludHMiOnsiaHAiOjAsIm1wIjowLCJhdGsiOjMsImRlZiI6MCwic3BkIjowLCJmb2MiOjB9fX0sImF3YWtlblN0b25lcyI6eyJuYWthdGEtc3IiOjN9LCJkcm9wcyI6MCwidGVhbXMiOltdLCJtcFJlZnVuZGVkIjp0cnVlLCJkZWZGb2NSZWZ1bmRlZCI6dHJ1ZSwic2hhcmRzIjowLCJhd2FrZW5SZWZ1bmRlZCI6dHJ1ZSwicHJvZmlsZSI6eyJuYW1lIjoiIiwiaWNvbiI6IiIsImNvbW1lbnQiOiIifSwicGxheWVyRXhwIjowLCJyZWNvcmRzIjp7ImNwdSI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9LCJvbmxpbmUiOnsid2luIjowLCJsb3NlIjowLCJkcmF3IjowfSwiZnJpZW5kUnQiOnsid2luIjowLCJsb3NlIjowLCJkcmF3IjowfSwiZnJpZW5kVGVhbSI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9fX0=",
   "imported": {
    "ok": true,
    "save": {
@@ -254,6 +259,7 @@
     "drops": 0,
     "teams": [],
     "mpRefunded": true,
+    "defFocRefunded": true,
     "shards": 0,
     "awakenRefunded": true,
     "profile": {
@@ -320,6 +326,7 @@
    },
    "teams": [],
    "mpRefunded": true,
+   "defFocRefunded": true,
    "awakenRefunded": true,
    "drops": 0,
    "awakenStones": {},
@@ -353,7 +360,7 @@
     }
    }
   },
-  "exported": "CB1:eyJ2IjoxLCJzdG9uZXMiOjAsImNhbmR5IjowLCJyb3N0ZXIiOnsia2lucGFyYS1zc3IiOnsiYXdha2VuIjo1LCJleHAiOjAsInBvaW50cyI6eyJocCI6MCwibXAiOjAsImF0ayI6MCwiZGVmIjowLCJzcGQiOjAsImZvYyI6MH19LCJfX3Byb3RvX194Ijp7ImF3YWtlbiI6MCwiZXhwIjowLCJwb2ludHMiOnsiaHAiOjAsIm1wIjowLCJhdGsiOjAsImRlZiI6MCwic3BkIjowLCJmb2MiOjB9fX0sInRlYW1zIjpbXSwibXBSZWZ1bmRlZCI6dHJ1ZSwiYXdha2VuUmVmdW5kZWQiOnRydWUsImRyb3BzIjowLCJhd2FrZW5TdG9uZXMiOnt9LCJzaGFyZHMiOjAsInByb2ZpbGUiOnsibmFtZSI6IiIsImljb24iOiIiLCJjb21tZW50IjoiIn0sInBsYXllckV4cCI6MCwicmVjb3JkcyI6eyJjcHUiOnsid2luIjowLCJsb3NlIjowLCJkcmF3IjowfSwib25saW5lIjp7IndpbiI6MCwibG9zZSI6MCwiZHJhdyI6MH0sImZyaWVuZFJ0Ijp7IndpbiI6MCwibG9zZSI6MCwiZHJhdyI6MH0sImZyaWVuZFRlYW0iOnsid2luIjowLCJsb3NlIjowLCJkcmF3IjowfX19",
+  "exported": "CB1:eyJ2IjoxLCJzdG9uZXMiOjAsImNhbmR5IjowLCJyb3N0ZXIiOnsia2lucGFyYS1zc3IiOnsiYXdha2VuIjo1LCJleHAiOjAsInBvaW50cyI6eyJocCI6MCwibXAiOjAsImF0ayI6MCwiZGVmIjowLCJzcGQiOjAsImZvYyI6MH19LCJfX3Byb3RvX194Ijp7ImF3YWtlbiI6MCwiZXhwIjowLCJwb2ludHMiOnsiaHAiOjAsIm1wIjowLCJhdGsiOjAsImRlZiI6MCwic3BkIjowLCJmb2MiOjB9fX0sInRlYW1zIjpbXSwibXBSZWZ1bmRlZCI6dHJ1ZSwiZGVmRm9jUmVmdW5kZWQiOnRydWUsImF3YWtlblJlZnVuZGVkIjp0cnVlLCJkcm9wcyI6MCwiYXdha2VuU3RvbmVzIjp7fSwic2hhcmRzIjowLCJwcm9maWxlIjp7Im5hbWUiOiIiLCJpY29uIjoiIiwiY29tbWVudCI6IiJ9LCJwbGF5ZXJFeHAiOjAsInJlY29yZHMiOnsiY3B1Ijp7IndpbiI6MCwibG9zZSI6MCwiZHJhdyI6MH0sIm9ubGluZSI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9LCJmcmllbmRSdCI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9LCJmcmllbmRUZWFtIjp7IndpbiI6MCwibG9zZSI6MCwiZHJhdyI6MH19fQ==",
   "imported": {
    "ok": true,
    "save": {
@@ -388,6 +395,7 @@
     },
     "teams": [],
     "mpRefunded": true,
+    "defFocRefunded": true,
     "awakenRefunded": true,
     "drops": 0,
     "awakenStones": {},
@@ -446,6 +454,7 @@
     }
    },
    "mpRefunded": true,
+   "defFocRefunded": true,
    "awakenRefunded": true,
    "candy": 0,
    "drops": 0,
@@ -481,7 +490,7 @@
     }
    }
   },
-  "exported": "CB1:eyJ2IjozLCJzdG9uZXMiOjEwLCJuZXdUaGluZyI6eyJhIjoxfSwicm9zdGVyIjp7InVua25vd24tc3NyIjp7ImF3YWtlbiI6MSwiZXhwIjowLCJwb2ludHMiOnsiaHAiOjAsIm1wIjowLCJhdGsiOjAsImRlZiI6MCwic3BkIjowLCJmb2MiOjB9LCJleHRyYSI6dHJ1ZX19LCJtcFJlZnVuZGVkIjp0cnVlLCJhd2FrZW5SZWZ1bmRlZCI6dHJ1ZSwiY2FuZHkiOjAsImRyb3BzIjowLCJ0ZWFtcyI6W10sImF3YWtlblN0b25lcyI6e30sInNoYXJkcyI6MCwicHJvZmlsZSI6eyJuYW1lIjoiIiwiaWNvbiI6IiIsImNvbW1lbnQiOiIifSwicGxheWVyRXhwIjowLCJyZWNvcmRzIjp7ImNwdSI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9LCJvbmxpbmUiOnsid2luIjowLCJsb3NlIjowLCJkcmF3IjowfSwiZnJpZW5kUnQiOnsid2luIjowLCJsb3NlIjowLCJkcmF3IjowfSwiZnJpZW5kVGVhbSI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9fX0=",
+  "exported": "CB1:eyJ2IjozLCJzdG9uZXMiOjEwLCJuZXdUaGluZyI6eyJhIjoxfSwicm9zdGVyIjp7InVua25vd24tc3NyIjp7ImF3YWtlbiI6MSwiZXhwIjowLCJwb2ludHMiOnsiaHAiOjAsIm1wIjowLCJhdGsiOjAsImRlZiI6MCwic3BkIjowLCJmb2MiOjB9LCJleHRyYSI6dHJ1ZX19LCJtcFJlZnVuZGVkIjp0cnVlLCJkZWZGb2NSZWZ1bmRlZCI6dHJ1ZSwiYXdha2VuUmVmdW5kZWQiOnRydWUsImNhbmR5IjowLCJkcm9wcyI6MCwidGVhbXMiOltdLCJhd2FrZW5TdG9uZXMiOnt9LCJzaGFyZHMiOjAsInByb2ZpbGUiOnsibmFtZSI6IiIsImljb24iOiIiLCJjb21tZW50IjoiIn0sInBsYXllckV4cCI6MCwicmVjb3JkcyI6eyJjcHUiOnsid2luIjowLCJsb3NlIjowLCJkcmF3IjowfSwib25saW5lIjp7IndpbiI6MCwibG9zZSI6MCwiZHJhdyI6MH0sImZyaWVuZFJ0Ijp7IndpbiI6MCwibG9zZSI6MCwiZHJhdyI6MH0sImZyaWVuZFRlYW0iOnsid2luIjowLCJsb3NlIjowLCJkcmF3IjowfX19",
   "imported": {
    "ok": false,
    "error": "データの形が違います"
@@ -492,6 +501,7 @@
    "v": 1,
    "stones": 0,
    "mpRefunded": true,
+   "defFocRefunded": true,
    "awakenRefunded": true,
    "roster": {
     "yamaguchi-ssr": {
@@ -556,13 +566,14 @@
     }
    }
   },
-  "exported": "CB1:eyJ2IjoxLCJzdG9uZXMiOjAsIm1wUmVmdW5kZWQiOnRydWUsImF3YWtlblJlZnVuZGVkIjp0cnVlLCJyb3N0ZXIiOnsieWFtYWd1Y2hpLXNzciI6eyJhd2FrZW4iOjUsImV4cCI6OTk5OTk5LCJwb2ludHMiOnsiaHAiOjAsIm1wIjowLCJhdGsiOjAsImRlZiI6MCwic3BkIjowLCJmb2MiOjB9LCJkZWVwIjpbbnVsbCxudWxsLG51bGwsbnVsbCxudWxsLG51bGwsbnVsbCxudWxsLHsicmFuayI6IlIiLCJraW5kIjoiZG1nVXAifSxudWxsXX19LCJjYW5keSI6MCwiZHJvcHMiOjEsInRlYW1zIjpbXSwiYXdha2VuU3RvbmVzIjp7fSwic2hhcmRzIjowLCJwcm9maWxlIjp7Im5hbWUiOiIiLCJpY29uIjoiIiwiY29tbWVudCI6IiJ9LCJwbGF5ZXJFeHAiOjAsInJlY29yZHMiOnsiY3B1Ijp7IndpbiI6MCwibG9zZSI6MCwiZHJhdyI6MH0sIm9ubGluZSI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9LCJmcmllbmRSdCI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9LCJmcmllbmRUZWFtIjp7IndpbiI6MCwibG9zZSI6MCwiZHJhdyI6MH19fQ==",
+  "exported": "CB1:eyJ2IjoxLCJzdG9uZXMiOjAsIm1wUmVmdW5kZWQiOnRydWUsImRlZkZvY1JlZnVuZGVkIjp0cnVlLCJhd2FrZW5SZWZ1bmRlZCI6dHJ1ZSwicm9zdGVyIjp7InlhbWFndWNoaS1zc3IiOnsiYXdha2VuIjo1LCJleHAiOjk5OTk5OSwicG9pbnRzIjp7ImhwIjowLCJtcCI6MCwiYXRrIjowLCJkZWYiOjAsInNwZCI6MCwiZm9jIjowfSwiZGVlcCI6W251bGwsbnVsbCxudWxsLG51bGwsbnVsbCxudWxsLG51bGwsbnVsbCx7InJhbmsiOiJSIiwia2luZCI6ImRtZ1VwIn0sbnVsbF19fSwiY2FuZHkiOjAsImRyb3BzIjoxLCJ0ZWFtcyI6W10sImF3YWtlblN0b25lcyI6e30sInNoYXJkcyI6MCwicHJvZmlsZSI6eyJuYW1lIjoiIiwiaWNvbiI6IiIsImNvbW1lbnQiOiIifSwicGxheWVyRXhwIjowLCJyZWNvcmRzIjp7ImNwdSI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9LCJvbmxpbmUiOnsid2luIjowLCJsb3NlIjowLCJkcmF3IjowfSwiZnJpZW5kUnQiOnsid2luIjowLCJsb3NlIjowLCJkcmF3IjowfSwiZnJpZW5kVGVhbSI6eyJ3aW4iOjAsImxvc2UiOjAsImRyYXciOjB9fX0=",
   "imported": {
    "ok": true,
    "save": {
     "v": 1,
     "stones": 0,
     "mpRefunded": true,
+    "defFocRefunded": true,
     "awakenRefunded": true,
     "roster": {
      "yamaguchi-ssr": {
@@ -663,6 +674,7 @@
   "roster": {},
   "teams": [],
   "mpRefunded": true,
+  "defFocRefunded": true,
   "awakenStones": {},
   "shards": 0,
   "awakenRefunded": true,
@@ -703,6 +715,7 @@
   "roster": {},
   "teams": [],
   "mpRefunded": true,
+  "defFocRefunded": true,
   "awakenStones": {},
   "shards": 0,
   "awakenRefunded": true,
@@ -769,6 +782,7 @@
   "drops": 0,
   "teams": [],
   "mpRefunded": true,
+  "defFocRefunded": true,
   "shards": 0,
   "awakenRefunded": true,
   "profile": {
@@ -807,7 +821,7 @@
    "stoneMult": 1,
    "text": "",
    "rank": "",
-   "save": "86470283fbf98a38"
+   "save": "1b5fcdcf69e4bfd2"
   },
   {
    "winner": "A",
@@ -815,7 +829,7 @@
    "stoneMult": 0.5,
    "text": "",
    "rank": "",
-   "save": "86470283fbf98a38"
+   "save": "1b5fcdcf69e4bfd2"
   },
   {
    "winner": "A",
@@ -823,7 +837,7 @@
    "stoneMult": 1.5,
    "text": "",
    "rank": "",
-   "save": "86470283fbf98a38"
+   "save": "1b5fcdcf69e4bfd2"
   },
   {
    "winner": "A",
@@ -831,7 +845,7 @@
    "stoneMult": 1,
    "text": "星片 +30",
    "rank": "ランク経験値 +30",
-   "save": "d8df967e0055b9f2"
+   "save": "a61c71a2d6a1af33"
   },
   {
    "winner": "A",
@@ -839,7 +853,7 @@
    "stoneMult": 0.5,
    "text": "星片 +15",
    "rank": "ランク経験値 +30",
-   "save": "c6dc8ca484a69067"
+   "save": "e95a62354a9a2cb7"
   },
   {
    "winner": "A",
@@ -847,7 +861,7 @@
    "stoneMult": 1.5,
    "text": "星片 +45",
    "rank": "ランク経験値 +30",
-   "save": "9547b6e304ef5f2c"
+   "save": "dfda44580e1be2c8"
   },
   {
    "winner": "A",
@@ -855,7 +869,7 @@
    "stoneMult": 1,
    "text": "星片 +65",
    "rank": "ランク経験値 +30",
-   "save": "13f4cd0a5ea5fee9"
+   "save": "9b56b15d28f64df0"
   },
   {
    "winner": "A",
@@ -863,7 +877,7 @@
    "stoneMult": 0.5,
    "text": "星片 +33",
    "rank": "ランク経験値 +30",
-   "save": "1d70ebf5e50bbd9c"
+   "save": "8c26cde5946d3b55"
   },
   {
    "winner": "A",
@@ -871,7 +885,7 @@
    "stoneMult": 1.5,
    "text": "星片 +98",
    "rank": "ランク経験値 +30",
-   "save": "1f8294733860772a"
+   "save": "a5b76d8227437aa7"
   },
   {
    "winner": "A",
@@ -879,7 +893,7 @@
    "stoneMult": 1,
    "text": "星片 +100",
    "rank": "ランク経験値 +30",
-   "save": "d8aabd6b8369baea"
+   "save": "f39912ba5439bf0b"
   },
   {
    "winner": "A",
@@ -887,7 +901,7 @@
    "stoneMult": 0.5,
    "text": "星片 +50",
    "rank": "ランク経験値 +30",
-   "save": "abc8d7cfb9480627"
+   "save": "9b8cde840a83fede"
   },
   {
    "winner": "A",
@@ -895,7 +909,7 @@
    "stoneMult": 1.5,
    "text": "星片 +150",
    "rank": "ランク経験値 +30",
-   "save": "8a32624a590a1411"
+   "save": "e69d2fe0823c89cc"
   },
   {
    "winner": "B",
@@ -903,7 +917,7 @@
    "stoneMult": 1,
    "text": "",
    "rank": "",
-   "save": "ea9d6fc0bbe8bda1"
+   "save": "a83a6c70f0cc91d8"
   },
   {
    "winner": "B",
@@ -911,7 +925,7 @@
    "stoneMult": 0.5,
    "text": "",
    "rank": "",
-   "save": "ea9d6fc0bbe8bda1"
+   "save": "a83a6c70f0cc91d8"
   },
   {
    "winner": "B",
@@ -919,7 +933,7 @@
    "stoneMult": 1.5,
    "text": "",
    "rank": "",
-   "save": "ea9d6fc0bbe8bda1"
+   "save": "a83a6c70f0cc91d8"
   },
   {
    "winner": "B",
@@ -927,7 +941,7 @@
    "stoneMult": 1,
    "text": "",
    "rank": "ランク経験値 +10",
-   "save": "84bf0abe6ce43ff4"
+   "save": "957845dda58dabff"
   },
   {
    "winner": "B",
@@ -935,7 +949,7 @@
    "stoneMult": 0.5,
    "text": "",
    "rank": "ランク経験値 +10",
-   "save": "84bf0abe6ce43ff4"
+   "save": "957845dda58dabff"
   },
   {
    "winner": "B",
@@ -943,7 +957,7 @@
    "stoneMult": 1.5,
    "text": "",
    "rank": "ランク経験値 +10",
-   "save": "84bf0abe6ce43ff4"
+   "save": "957845dda58dabff"
   },
   {
    "winner": "B",
@@ -951,7 +965,7 @@
    "stoneMult": 1,
    "text": "",
    "rank": "ランク経験値 +10",
-   "save": "84bf0abe6ce43ff4"
+   "save": "957845dda58dabff"
   },
   {
    "winner": "B",
@@ -959,7 +973,7 @@
    "stoneMult": 0.5,
    "text": "",
    "rank": "ランク経験値 +10",
-   "save": "84bf0abe6ce43ff4"
+   "save": "957845dda58dabff"
   },
   {
    "winner": "B",
@@ -967,7 +981,7 @@
    "stoneMult": 1.5,
    "text": "",
    "rank": "ランク経験値 +10",
-   "save": "84bf0abe6ce43ff4"
+   "save": "957845dda58dabff"
   },
   {
    "winner": "B",
@@ -975,7 +989,7 @@
    "stoneMult": 1,
    "text": "",
    "rank": "ランク経験値 +10",
-   "save": "84bf0abe6ce43ff4"
+   "save": "957845dda58dabff"
   },
   {
    "winner": "B",
@@ -983,7 +997,7 @@
    "stoneMult": 0.5,
    "text": "",
    "rank": "ランク経験値 +10",
-   "save": "84bf0abe6ce43ff4"
+   "save": "957845dda58dabff"
   },
   {
    "winner": "B",
@@ -991,7 +1005,7 @@
    "stoneMult": 1.5,
    "text": "",
    "rank": "ランク経験値 +10",
-   "save": "84bf0abe6ce43ff4"
+   "save": "957845dda58dabff"
   },
   {
    "winner": "draw",
@@ -999,7 +1013,7 @@
    "stoneMult": 1,
    "text": "",
    "rank": "",
-   "save": "b2b72a1ed66576f2"
+   "save": "d98f8aa8c5e2c232"
   },
   {
    "winner": "draw",
@@ -1007,7 +1021,7 @@
    "stoneMult": 0.5,
    "text": "",
    "rank": "",
-   "save": "b2b72a1ed66576f2"
+   "save": "d98f8aa8c5e2c232"
   },
   {
    "winner": "draw",
@@ -1015,7 +1029,7 @@
    "stoneMult": 1.5,
    "text": "",
    "rank": "",
-   "save": "b2b72a1ed66576f2"
+   "save": "d98f8aa8c5e2c232"
   },
   {
    "winner": "draw",
@@ -1023,7 +1037,7 @@
    "stoneMult": 1,
    "text": "",
    "rank": "ランク経験値 +15",
-   "save": "300973b01c5fb73a"
+   "save": "b4b539de93c9cfe2"
   },
   {
    "winner": "draw",
@@ -1031,7 +1045,7 @@
    "stoneMult": 0.5,
    "text": "",
    "rank": "ランク経験値 +15",
-   "save": "300973b01c5fb73a"
+   "save": "b4b539de93c9cfe2"
   },
   {
    "winner": "draw",
@@ -1039,7 +1053,7 @@
    "stoneMult": 1.5,
    "text": "",
    "rank": "ランク経験値 +15",
-   "save": "300973b01c5fb73a"
+   "save": "b4b539de93c9cfe2"
   },
   {
    "winner": "draw",
@@ -1047,7 +1061,7 @@
    "stoneMult": 1,
    "text": "",
    "rank": "ランク経験値 +15",
-   "save": "300973b01c5fb73a"
+   "save": "b4b539de93c9cfe2"
   },
   {
    "winner": "draw",
@@ -1055,7 +1069,7 @@
    "stoneMult": 0.5,
    "text": "",
    "rank": "ランク経験値 +15",
-   "save": "300973b01c5fb73a"
+   "save": "b4b539de93c9cfe2"
   },
   {
    "winner": "draw",
@@ -1063,7 +1077,7 @@
    "stoneMult": 1.5,
    "text": "",
    "rank": "ランク経験値 +15",
-   "save": "300973b01c5fb73a"
+   "save": "b4b539de93c9cfe2"
   },
   {
    "winner": "draw",
@@ -1071,7 +1085,7 @@
    "stoneMult": 1,
    "text": "",
    "rank": "ランク経験値 +15",
-   "save": "300973b01c5fb73a"
+   "save": "b4b539de93c9cfe2"
   },
   {
    "winner": "draw",
@@ -1079,7 +1093,7 @@
    "stoneMult": 0.5,
    "text": "",
    "rank": "ランク経験値 +15",
-   "save": "300973b01c5fb73a"
+   "save": "b4b539de93c9cfe2"
   },
   {
    "winner": "draw",
@@ -1087,7 +1101,7 @@
    "stoneMult": 1.5,
    "text": "",
    "rank": "ランク経験値 +15",
-   "save": "300973b01c5fb73a"
+   "save": "b4b539de93c9cfe2"
   }
  ],
  "pending": {
@@ -1115,6 +1129,7 @@
    "drops": 0,
    "teams": [],
    "mpRefunded": true,
+   "defFocRefunded": true,
    "shards": 0,
    "awakenRefunded": true,
    "profile": {

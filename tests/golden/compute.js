@@ -168,9 +168,9 @@ export function saves() {
     empty: {},
     fresh: newSave(),
     old: { v: 1, stones: 50, candy: 3, roster: { 'nakata-sr': { awaken: 2, exp: 900, points: { mp: 4, atk: 3 }, affection: 9 }, 'p1-sr': {} }, awakenStones: { 'nakata-sr': 1, x: -1 } },
-    broken: { v: 1, stones: 'a', candy: -5, roster: { 'kinpara-ssr': { awaken: 9, exp: -1, points: { hp: 1.5 } }, __proto__x: 1 }, teams: 'x', mpRefunded: true, awakenRefunded: true },
-    future: { v: 3, stones: 10, newThing: { a: 1 }, roster: { 'unknown-ssr': { awaken: 1, exp: 0, points: {}, extra: true } }, mpRefunded: true, awakenRefunded: true },
-    deep: { v: 1, stones: 0, mpRefunded: true, awakenRefunded: true, roster: { 'yamaguchi-ssr': { awaken: 5, exp: 999999, points: {}, deep: [{ rank: 'SSR' }, { rank: 'X' }, null, null, null, null, null, null, { rank: 'R', kind: 'dmgUp' }, { rank: 'R', kind: 'nope' }] } } },
+    broken: { v: 1, stones: 'a', candy: -5, roster: { 'kinpara-ssr': { awaken: 9, exp: -1, points: { hp: 1.5 } }, __proto__x: 1 }, teams: 'x', mpRefunded: true, defFocRefunded: true, awakenRefunded: true },
+    future: { v: 3, stones: 10, newThing: { a: 1 }, roster: { 'unknown-ssr': { awaken: 1, exp: 0, points: {}, extra: true } }, mpRefunded: true, defFocRefunded: true, awakenRefunded: true },
+    deep: { v: 1, stones: 0, mpRefunded: true, defFocRefunded: true, awakenRefunded: true, roster: { 'yamaguchi-ssr': { awaken: 5, exp: 999999, points: {}, deep: [{ rank: 'SSR' }, { rank: 'X' }, null, null, null, null, null, null, { rank: 'R', kind: 'dmgUp' }, { rank: 'R', kind: 'nope' }] } } },
   };
   const out = {};
   for (const [k, raw] of Object.entries(fixtures)) {

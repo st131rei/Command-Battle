@@ -17,7 +17,7 @@ export const PULL_COST = 10;        // 1回 = 10 石
 export const START_STONES = 1000;   // 100連分
 const PREFIX = 'CB1:';
 
-export const newSave = () => ({ v: 1, stones: START_STONES, candy: 0, drops: 0, roster: {}, teams: [], mpRefunded: true, awakenStones: {}, shards: 0, awakenRefunded: true, ...normalizeProfile({}) });
+export const newSave = () => ({ v: 1, stones: START_STONES, candy: 0, drops: 0, roster: {}, teams: [], mpRefunded: true, defFocRefunded: true, awakenStones: {}, shards: 0, awakenRefunded: true, ...normalizeProfile({}) });
 
 const clampInt = (x, lo, hi, dflt) => (Number.isInteger(x) ? Math.min(hi, Math.max(lo, x)) : dflt);
 
@@ -72,6 +72,8 @@ export function normalize(raw) {
   }
   // 2026-12-14 MP を半分にした: それまでに MP へ振ったポイントは1度だけ返す(未振りに戻す)
   if (raw.mpRefunded !== true) for (const o of Object.values(roster)) o.points = { ...o.points, mp: 0 };
+  // 2027-01-01 防御と集中の強化に伴い、両方に振ったポイントを1度だけ返す
+  if (raw.defFocRefunded !== true) for (const o of Object.values(roster)) o.points = { ...o.points, def: 0, foc: 0 };
   // 覚醒石(キャラごと)。知らないキャラの分も消さない
   const awakenStones = {};
   if (isObj(raw.awakenStones)) for (const [id, n] of Object.entries(raw.awakenStones)) if (id !== '__proto__' && Number.isInteger(n) && n > 0) awakenStones[id] = n;
@@ -91,6 +93,7 @@ export function normalize(raw) {
     roster,
     teams: Array.isArray(raw.teams) ? raw.teams : [],
     mpRefunded: true,
+    defFocRefunded: true,
     awakenStones,
     ...('gifts' in raw ? { gifts: uniqueIds(raw.gifts) } : {}),
     ...('giftsSeen' in raw ? { giftsSeen: uniqueIds(raw.giftsSeen) } : {}),

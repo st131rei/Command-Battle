@@ -5,6 +5,12 @@ export const NEWS_CATS = { feature: '新機能', event: '開催情報', fix: '�
 export const newsOf = (news, cat) => (cat === 'all' ? news : news.filter(n => n.cat === cat));
 
 export const NEWS = [
+  { id: '2027-01-01-stat-balance', date: '2027-01-01', cat: 'change', title: '防御と集中を強くしました', body: [
+    '防御と集中は、1ポイントで3上がるようになりました。',
+    '防御の効き目を上げました。',
+    '会心のダメージを1.5倍から2.5倍に、会心率の上限を50%から100%にしました。',
+    '防御と集中に振っていたポイントは、振る前に戻しました。振り直してください。',
+  ] },
   { id: '2027-01-01-yamaguchi-bb-stats', date: '2027-01-01', cat: 'change', title: 'やまぐち SSR〈1番セカンド〉のステータスを調整', body: [
     '攻撃を下げ、HP・防御・集中を上げました。',
   ] },

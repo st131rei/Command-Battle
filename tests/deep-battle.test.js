@@ -50,7 +50,10 @@ test('与ダメージアップ・被ダメージダウンは最後に掛かる',
   assert.ok(Math.abs(down / base - 0.92) < 0.01, `${down}/${base}`);
 });
 
-test('会心率アップは上限 50% の上に足す', () => {
+test('会心率アップは上限を適用した後に足す', t => {
+  const saved = BALANCE.critMax;
+  t.after(() => { BALANCE.critMax = saved; });
+  BALANCE.critMax = 0.5;
   const big = unit({ stats: { foc: 9999, atk: 100 }, deep: { crit: 0.08 } });
   assert.equal(calcDamage(big, unit(), 100, seq(0.55, 0.5)).crit, true);
   assert.equal(calcDamage(unit({ stats: { foc: 9999, atk: 100 } }), unit(), 100, seq(0.55, 0.5)).crit, false);

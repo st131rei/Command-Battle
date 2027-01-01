@@ -4,10 +4,11 @@ export const BALANCE = {
   spot: { mult: 0.85, turns: 5, max: 5 },
   banTurns: 3,   // BAN で技を封じるターン数(2026-12-26 ユーザー指示: 2→3)
   dog: { hpRatio: 0.6, chasePower: 60, stayMult: 1.3, stayMax: 3, rageStat: 1.2, keepsakeMult: 1.2, rageTake: 0.4, markTurns: 3 },
-  damageScale: 0.5,          // 生ダメージ = power/100 × atk × 100/(100+def) × damageScale
+  defK: 40,                  // 防御補正 = defK / (defK + def)
+  damageScale: 0.75,
   varianceMin: 0.9,          // 乱数幅 0.9〜1.0
-  critMultiplier: 1.5,
-  critPerFocus: 1 / 400, critMax: 0.5,   // 会心率 = min(critMax, foc × critPerFocus)
+  critMultiplier: 2.5,
+  critPerFocus: 1 / 450, critMax: 1.0,   // 会心率 = min(critMax, foc × critPerFocus)
   gauge: { action: 15, hit: 10, kill: 15 },   // 技を使う(攻撃・支援・弱体…)1回 +15、被弾1回 +10、敵を倒すと +15
   // 継続ダメージ: ターンの終わりに、かけた人の(かけた時点の)攻撃 × ratio。turns ターン続き、重ねると足される
   dots: {

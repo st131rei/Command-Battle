@@ -8,7 +8,7 @@ export const GROWTH = {
   expToNext: level => 10 * level + 10,
   maxLevel: 50,
   pointsPerLevel: 3,
-  perPoint: { hp: 8, mp: 2, atk: 2, def: 2, spd: 2, foc: 2 },
+  perPoint: { hp: 8, mp: 2, atk: 2, def: 3, spd: 2, foc: 3 },
   capRate: { SR: 1.8, SSR: 2.0 },
   awakenBonus: 0.065,   // 覚醒1段階ごとに全ステータス +6.5%(2026-12-14 0.04 から。覚醒5の SR が覚醒0の SSR に少し勝つくらい)
 };

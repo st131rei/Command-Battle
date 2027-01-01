@@ -66,7 +66,7 @@ test('ガチャでダブったら覚醒石が1個(自動では覚醒しない)�
 });
 
 test('覚醒を手動にしたとき(2026-12-14): 覚醒済みのキャラは覚醒0に戻し、使った分の覚醒石を返す(1度だけ)', () => {
-  const old = { v: 1, stones: 0, candy: 0, teams: [], mpRefunded: true,
+  const old = { v: 1, stones: 0, candy: 0, teams: [], mpRefunded: true, defFocRefunded: true,
     roster: { 'nakata-sr': { awaken: 3, exp: 100, points: {} }, 'kazuma-ssr': { awaken: 0, exp: 0, points: {} } } };
   const n = normalize(old);
   assert.equal(n.roster['nakata-sr'].awaken, 0);
