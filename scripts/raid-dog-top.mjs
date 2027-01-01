@@ -1,11 +1,10 @@
 // node scripts/raid-dog-top.mjs [探索を省く場合はキャラIDをカンマ区切りで3つ指定]
 import { MAX_AWAKEN } from '../src/game/awaken.js';
+import { autoPlay } from './auto-battle.mjs';
 const R = new URL('../src/', import.meta.url).href;
 const { CHARACTERS, regularIds } = await import(R + 'data/characters.js');
 const { createBattle } = await import(R + 'battle/state.js');
-const { resolveTurn } = await import(R + 'battle/turn.js');
 const { makeRng } = await import(R + 'battle/rng.js');
-const { cpuCommands } = await import(R + 'battle/ai.js');
 const { autoOwn } = await import(R + 'game/cpu.js');
 const { statsOf } = await import(R + 'game/growth.js');
 const { EVENTS } = await import(R + 'data/events.js');
@@ -14,10 +13,7 @@ const ev = EVENTS.find(e => e.id === 'dog1');
 const ids = Object.keys(CHARACTERS).filter(id => !CHARACTERS[id].hidden);
 const unit = (charId, lv = 50, aw = MAX_AWAKEN) => ({ charId, stats: statsOf(charId, autoOwn(charId, lv, aw)) });
 function fight(team, rng, lv = 1, left = raidFullHp(ev, lv)) {
-  let s = createBattle(team, raidFoes(ev, lv, left, rng), raidOptions(ev, lv));
-  while (!s.winner) {
-    s = resolveTurn(s, { ...cpuCommands(s, 'A', rng, { smart: 1 }), ...cpuCommands(s, 'B', rng, { smart: 1 }) }, rng).state;
-  }
+  const s = autoPlay(createBattle(team, raidFoes(ev, lv, left, rng), raidOptions(ev, lv)), rng, { smart: 1 });
   const b = s.units.find(u => u.charId === ev.boss);
   return { damage: Math.max(b.lost ?? 0, b.alive ? 0 : left), wiped: !s.units.some(u => u.side === 'A' && u.alive) };
 }

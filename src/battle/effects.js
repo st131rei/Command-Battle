@@ -186,12 +186,15 @@ function healUnit(ctx, unit, amount) {
   unit.hp = v;
 }
 
+// 弱点を突いたか(必殺技・単体攻撃・全体攻撃。会心と継続ダメージの弱点は別の所で見る)
+const weakTo = (t, { ult, target }) => (ult && t.weakness === '必殺技') ||
+  (target === 'enemy' && t.weakness === '単体攻撃') ||
+  (target === 'enemyAll' && t.weakness === '全体攻撃');
+
 // 技の種類ごとの効果(t: 実際に受ける相手。hit: ダメージの倍率など。opts: applySkill に渡されたもの)
 function skillDamage(ctx, actor, t, skill, hit) {
   if (skill.target === 'enemyAll' && t.trait2 === 'fielder') hit.takeMult = (hit.takeMult ?? 1) * BALANCE.fielderTake;
-  if ((hit.ult && t.weakness === '必殺技') ||
-      (skill.target === 'enemy' && t.weakness === '単体攻撃') ||
-      (skill.target === 'enemyAll' && t.weakness === '全体攻撃')) hit.mult = (hit.mult ?? 1) * BALANCE.raid.weakness;
+  if (weakTo(t, { ult: hit.ult, target: skill.target })) hit.mult = (hit.mult ?? 1) * BALANCE.raid.weakness;
   if (skill.dogHit) {   // アレンの攻撃(ゴールデンタイム): 会心のたびにマーキング
     // アンカーで最後に撃てば1.5倍(2026-12-26)。死ぬ気でかばうで受けたら被ダメ倍率も(2026-12-28)
     const { killed, crit } = dogStrike(ctx, actor, t, skill.power, (hit.mult ?? 1) * (hit.takeMult ?? 1));
@@ -245,7 +248,7 @@ const EFFECTS = {
   },
   refuse(ctx, actor, t, skill, hit, opts) {
     const take = (t.raidTake ? damageTaken(t) : 1) * (t.finePlay ? BALANCE.finePlayTake : 1);
-    const weak = t.weakness === '単体攻撃' || (opts.ult && t.weakness === '必殺技');
+    const weak = weakTo(t, { ult: opts.ult, target: 'enemy' });   // はね返しは技の的に関係なく単体攻撃あつかい
     const amount = Math.round((actor.takenThisTurn ?? 0) * take * (weak ? BALANCE.raid.weakness : 1) * skill.ratio * (opts.mult ?? 1) * (hit.takeMult ?? 1));   // かばった人は被ダメ倍率も(2026-12-26)
     const mods = actor.mods.filter(m => m.mult < 1);
     const healBlock = actor.healBlock;

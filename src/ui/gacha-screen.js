@@ -4,13 +4,13 @@ import { pull, banners, rateTable, RATES, PICKUP_SHARE, PICKUP_DAYS, PACK_RATE }
 import { SHARD_PER_STONE } from '../game/awaken.js';
 import { PULL_COST, ownedIds } from '../game/save.js';
 import { traitInfo } from './describe.js';
-import { portrait } from './portrait.js';
+import { portrait, unitOf } from './portrait.js';
 import { revealPlan } from '../game/gacha-reveal.js';
 import { startReveal } from './gacha-reveal.js';
 import { onLongPress, showCharDetail } from './char-detail.js';
 import { toast, openModal } from './modal.js';
 import { icon } from './icons.js';
-import { $, el, coin } from './dom.js';
+import { $, el, coin, rankTag } from './dom.js';
 import { isDevSite } from '../net/firebase-config.js';
 
 
@@ -77,7 +77,7 @@ function showRates(b) {
     };
     const list = x => x.chars.map(c => {
       const ch = CHARACTERS[c.id], row = el('div', 'gd-row' + (c.id === b.pickup || c.id === b.srPickup ? ' pk' : ''));
-      row.append(el('span', 'rk ' + ch.rank.toLowerCase(), ch.rank), el('span', 'gd-nm', displayName(ch) + (c.id === b.pickup || c.id === b.srPickup ? '(ピックアップ)' : '')), el('span', 'gd-rate', pct(c.rate)));
+      row.append(rankTag(ch.rank), el('span', 'gd-nm', displayName(ch) + (c.id === b.pickup || c.id === b.srPickup ? '(ピックアップ)' : '')), el('span', 'gd-rate', pct(c.rate)));
       return row;
     });
     // 10回引くはウルスラパックの分を含めた割合(2026-12-23 ユーザーの指示)
@@ -114,7 +114,7 @@ export function openGacha({ getSave, setSave, audio, canEdit = () => true, goTea
     $('gacha-banners').replaceChildren(...list.map(b => {
       const bt = el('button', 'gb-item' + (b.id === cur.id ? ' on' : '') + ' ' + b.id);
       const pic = el('div', 'gb-pic');
-      pic.append(portrait({ ...CHARACTERS[b.main], charId: b.main }, 'bust'));
+      pic.append(portrait(unitOf(b.main), 'bust'));
       bt.append(pic, el('div', 'gb-name', b.name), el('div', 'gb-until', b.until ? fmtUntil(b.until) : 'いつでも'));
       bt.onclick = () => { cur = b; audio?.playSe('se-tap'); drawBanner(); };
       return bt;
@@ -125,7 +125,7 @@ export function openGacha({ getSave, setSave, audio, canEdit = () => true, goTea
     $('gs-banner').className = 'gs-banner ' + cur.id;
     $('gs-until').textContent = cur.until ? fmtUntil(cur.until) : '';
     const ch = $('gs-char');
-    ch.replaceChildren(el('span', 'rk ' + c.rank.toLowerCase(), c.rank), el('b', null, displayName(c)));
+    ch.replaceChildren(rankTag(c.rank), el('b', null, displayName(c)));
     const tr = traitInfo(c.trait);
     $('gs-desc').textContent = cur.srPickup
       ? `限定！ SSR「${displayName(c)}」と SR「${displayName(CHARACTERS[cur.srPickup])}」の出る確率アップ！`

@@ -4,7 +4,7 @@ import { stonesOf } from '../game/awaken.js';
 import { CHARACTERS, displayName } from '../data/characters.js';
 import { COSMETICS } from '../data/cosmetics.js';
 import { eventState, eventStates, putEv, evSave, bossFighter, bossHpLeft, visibleMissions, claimMission, claimAll, visibleExchange, exchangeMax, exchangeCost, exchange } from '../game/event.js';
-import { portrait } from './portrait.js';
+import { portrait, unitOf } from './portrait.js';
 import { openModal } from './modal.js';
 import { $, el, amountEl } from './dom.js';
 import { raidOptions, raidBoss, commonStatus, claimCommon, rankRows, rankOf, rankReward } from '../game/raid.js';
@@ -24,7 +24,7 @@ export function drawEvent({ getSave, setSave, audio, now = () => Date.now(), onC
   if (!e) {
     // 開催していない: 今までと同じ一言
     const pic = el('div', 'ev-pic');
-    pic.append(portrait({ ...CHARACTERS['ogata-ssr'], charId: 'ogata-ssr' }, 'bust'));
+    pic.append(portrait(unitOf('ogata-ssr'), 'bust'));
     const bubble = el('div', 'h-bubble ev-bubble');
     bubble.append(el('b', null, 'おがた'), el('p', null, '次のイベントをお楽しみに。飯食ってまってろ。'));
     box.replaceChildren(pic, bubble);
@@ -317,7 +317,7 @@ function exchangePicker(x, name, save, medals, max) {
   const body = el('div', 'ex-picker');
   const item = el('div', 'ex-item');
   if (x.kind === 'char' || x.kind === 'stone') {
-    item.append(portrait({ ...CHARACTERS[x.target], charId: x.target }, 'face'));
+    item.append(portrait(unitOf(x.target), 'face'));
   }
   const look = x.kind === 'cosmetic' ? lookView(COSMETICS[x.target], { name: save.profile?.name }) : null;   // 交換したときの見た目(2026-12-31)
   const label = amountEl('b', null, name);

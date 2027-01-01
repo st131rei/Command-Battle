@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TOUR } from '../src/data/tournament.js';
 import {
-  tourChars, teamProblem, tourFighter, makeGroups, tourPlan, standings, myNext, usedChars,
+  tourChars, teamProblem, tourFighter, makeGroups, tourPlan, standings, myNext, readyMatches, inGroups, usedChars,
   tourDone, finalRanks, rewardFor, claimReward,
 } from '../src/game/tournament.js';
 import { CHARACTERS } from '../src/data/characters.js';
@@ -58,7 +58,7 @@ test('tourChars: 隠しキャラ以外、SSR15・SR10', () => {
 
 test('tourFighter: Lv50・覚醒0・おまかせ振り、深層・コスチュームなし', () => {
   const f = tourFighter('nakata-ssr');
-  assert.deepEqual(f, { charId: 'nakata-ssr', stats: statsOf('nakata-ssr', autoOwn('nakata-ssr', 50, 0)) });
+  assert.deepEqual(f, { charId: 'nakata-ssr', stats: statsOf('nakata-ssr', autoOwn('nakata-ssr', 50, 0)), level: 50 });
   assert.equal(f.deep, undefined);
   assert.equal(f.costume, undefined);
 });
@@ -322,4 +322,32 @@ test('セーブ: tourClaimed は newSave にあり、読み込みで整える', 
   assert.deepEqual(normalize({ v: 1 }).tourClaimed, []);
   assert.deepEqual(normalize({ v: 1, tourClaimed: ['A', 'A', 3, 'B'] }).tourClaimed, ['A', 'B']);
   assert.deepEqual(normalize({ v: 1, tourClaimed: 'x' }).tourClaimed, []);
+});
+
+test('tourFighter: 対戦の画面でも Lv50(level は見た目だけで、強さは stats のまま)', async () => {
+  const { createBattle } = await import('../src/battle/state.js');
+  const team = ['nakata-ssr', 'sugai-ssr', 'nakata-sr'].map(tourFighter);
+  const st = createBattle(team, team);
+  assert.ok(st.units.every(u => u.level === TOUR.level));
+  assert.deepEqual(st.units[0].stats, tourFighter('nakata-ssr').stats);
+});
+
+test('readyMatches: 両方とも前のラウンドが終わった試合だけ。myNext はその中の自分の試合', () => {
+  const uids = ['a', 'b', 'c', 'd'];
+  const tour = { seed: 3, groups: [uids] };
+  const plan = tourPlan(tour, {});
+  const r0 = plan.filter(m => m.round === 0).map(m => m.mid).sort();
+  assert.deepEqual(readyMatches(plan).map(m => m.mid).sort(), r0);
+  for (const u of uids) assert.deepEqual(myNext(plan, u).map(m => m.mid), readyMatches(plan).filter(m => m.a === u || m.b === u).map(m => m.mid));
+  const res = Object.fromEntries(plan.filter(m => m.round === 0).map(m => [m.mid, { winner: m.a }]));
+  const next = readyMatches(tourPlan(tour, res));
+  assert.deepEqual(next.map(m => m.round), [1, 1]);
+});
+
+test('inGroups: 組に入っている人だけ true', () => {
+  const tour = { seed: 1, groups: [['a', 'b'], ['c', 'd', 'e']] };
+  assert.equal(inGroups(tour, 'a'), true);
+  assert.equal(inGroups(tour, 'e'), true);
+  assert.equal(inGroups(tour, 'z'), false);
+  assert.equal(inGroups({ seed: 1, groups: null }, 'a'), false);
 });

@@ -1,7 +1,7 @@
 import { CHARACTERS } from '../../data/characters.js';
 import { ownedIds } from '../../game/save.js';
 import { byPower } from '../../game/power.js';
-import { portrait } from '../portrait.js';
+import { portrait, unitOf } from '../portrait.js';
 import { $ } from '../dom.js';
 
 // 強化・編成の入口: 左にキャラ(手持ちからランダム)、右に「キャラクター強化」「チーム編成」の札と「覚醒石変換」
@@ -16,7 +16,7 @@ export default {
     const owned = ownedIds(save).filter(id => !CHARACTERS[id].hidden);
     const pool = owned.length ? owned : shown;
     upgradeSpeaker ??= pool[Math.floor(Math.random() * pool.length)];
-    const put = (box, c) => box.replaceChildren(...(c ? [portrait({ ...CHARACTERS[c], charId: c }, 'bust')] : []));
+    const put = (box, c) => box.replaceChildren(...(c ? [portrait(unitOf(c), 'bust')] : []));
     put($('upgrade-pic'), upgradeSpeaker);
     $('upgrade-speaker').textContent = CHARACTERS[upgradeSpeaker].name;
     const strongest = byPower(save).find(id => !CHARACTERS[id].hidden);

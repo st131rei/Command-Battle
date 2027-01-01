@@ -30,3 +30,11 @@ export function battle(a = [{}, {}, {}], b = [{}, {}, {}]) {
   return createBattle(a.map(fighter), b.map(fighter));
 }
 export const spd = n => ({ stats: { spd: n } });
+
+// メモリの端末保存(localStorage の代わり)。init の値で始める。m は中身の Map(テストから中を見る)
+export function memStorage(init = {}) {
+  const m = new Map(Object.entries(init));
+  return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k), m };
+}
+// 読むのも書くのも例外を出す端末保存
+export const brokenStorage = { getItem() { throw new Error('denied'); }, setItem() { throw new Error('denied'); } };

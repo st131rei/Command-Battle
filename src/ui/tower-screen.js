@@ -1,8 +1,7 @@
 import { el, amountEl } from './dom.js';
-import { portrait } from './portrait.js';
+import { portrait, unitOf } from './portrait.js';
 import { onLongPress, showCharDetail } from './char-detail.js';
 import { TOWER } from '../data/tower.js';
-import { CHARACTERS } from '../data/characters.js';
 import { activeTeam } from '../game/teams.js';
 import { hardRule } from '../game/hard.js';
 import { powerOfStats } from '../game/power.js';
@@ -17,7 +16,7 @@ export function towerSelection(save, n = Math.min(TOWER.floors, (save.tower?.bes
 function faces(ids, grow = null) {
   const row = el('div', 'practice-team tower-faces');
   for (const charId of ids) {
-    const p = portrait({ ...CHARACTERS[charId], charId }, 'bust');
+    const p = portrait(unitOf(charId), 'bust');
     if (grow) onLongPress(p, () => showCharDetail(charId, grow.getSave().roster[charId], { grow }));
     row.append(p);
   }

@@ -57,7 +57,7 @@ export function onGuest(match, msg, now) {
     if (match.phase !== 'lobby') return none(match);
     if (msg.v !== PROTOCOL) return { match, out: [{ t: 'error', reason: 'version' }], result: null };
     const team = guestTeamOf(match, msg);
-    if (!team) return { match, out: [{ t: 'error', reason: 'team' }], result: null };
+    if (!team) return { match, out: [{ t: 'error', reason: match.tour ? 'tour-team' : 'team' }], result: null };   // 大会は選び直せば入れる
     const state = createBattle(match.hostTeam, team);
     const session = createSession(state, now, match.rng);
     return { match: { ...match, phase: 'battle', session }, out: [{ t: 'start', state }, { t: 'timer', turn: state.turn, ms: TURN_MS }], result: null };

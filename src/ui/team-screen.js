@@ -4,7 +4,7 @@ import { portrait, unitOf } from './portrait.js';
 import { onLongPress, showCharDetail } from './char-detail.js';
 import { powerOf, byPower } from '../game/power.js';
 import { TEAM_SLOTS, teamsOf, teamError, setTeam, setActive, activeSlot } from '../game/teams.js';
-import { $, el, noCharacters } from './dom.js';
+import { $, el, noCharacters, rankTag } from './dom.js';
 
 // 編成画面。3つの枠のうち1つを編集し、3人そろって正しければその場で保存する
 export function openTeams({ getSave, setSave, audio, canEdit = () => true, goGacha = null }) {
@@ -70,7 +70,7 @@ export function openTeams({ getSave, setSave, audio, canEdit = () => true, goGac
       const nm = el('span', 'pi-name');
       // 1行目: レア度と名前、2行目: Lv と戦闘力(名前の長さで折り返さないように分ける)
       const top = el('span', 'pi-top');
-      top.append(el('span', 'rk ' + c.rank.toLowerCase(), c.rank), el('b', null, c.name), ...(c.limited ? [el('small', 'ltd', '限定')] : []));
+      top.append(rankTag(c.rank), el('b', null, c.name), ...(c.limited ? [el('small', 'ltd', '限定')] : []));
       nm.append(top, el('span', 'pw', `Lv${levelOf(save.roster[id].exp).level}・戦闘力 ${powerOf(id, save.roster[id])}`));
       b.append(portrait(unitOf(id), 'face'), nm);
       b.onclick = () => toggle(id);

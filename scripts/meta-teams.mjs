@@ -1,12 +1,11 @@
 // 強い組み合わせ(環境のパーティ)を測って src/data/meta-teams.js に書き出す: node scripts/meta-teams.mjs [1組あたりの試合数]
 // 同じ友人を含まない3人の組み合わせすべてを、全員 Lv1・振りなしで、賢く動かしてランダムな相手と戦わせる。勝率の高い順に保存
 import { writeFileSync } from 'node:fs';
+import { autoPlay } from './auto-battle.mjs';
 const R = new URL('../src/', import.meta.url).href;
 const { CHARACTERS } = await import(R + 'data/characters.js');
 const { createBattle } = await import(R + 'battle/state.js');
-const { resolveTurn } = await import(R + 'battle/turn.js');
 const { makeRng } = await import(R + 'battle/rng.js');
-const { cpuCommands } = await import(R + 'battle/ai.js');
 
 const G = +process.argv[2] || 150;
 const ids = Object.keys(CHARACTERS).filter(k => !CHARACTERS[k].hidden);
@@ -22,8 +21,7 @@ for (const [n, t] of teams.entries()) {
   let w = 0;
   for (let g = 0; g < G; g++) {
     const foe = teams[Math.floor(rng() * teams.length)];
-    let s = createBattle(t.map(f), foe.map(f)), turn = 0;
-    while (!s.winner && turn < 60) { s = resolveTurn(s, { ...cpuCommands(s, 'A', rng, { smart: 1 }), ...cpuCommands(s, 'B', rng, { smart: 1 }) }, rng).state; turn++; }
+    const s = autoPlay(createBattle(t.map(f), foe.map(f)), rng, { smart: 1, maxTurns: 60 });
     w += s.winner === 'A' ? 1 : s.winner === 'B' ? 0 : 0.5;
   }
   out.push({ team: t, win: Math.round(1000 * w / G) / 1000 });

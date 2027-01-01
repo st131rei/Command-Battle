@@ -1,12 +1,11 @@
 // 強敵戦の目盛り(2026-12-16): 育て具合ごとに、強敵 Lv1〜N を倒すのに何回挑むか・1回のダメージとメダルを自動対戦で測る
 // 使い方: node scripts/raid-calibrate.mjs [人数=40] [Lv=10]
 // 目標(設計書 §4.3): 中くらい(Lv30・覚醒1)で Lv1 は2回、Lv5 は3〜4回、Lv10 は6回以上
+import { autoPlay } from './auto-battle.mjs';
 const R = new URL('../src/', import.meta.url).href;
 const { CHARACTERS, regularIds } = await import(R + 'data/characters.js');
 const { createBattle } = await import(R + 'battle/state.js');
-const { resolveTurn } = await import(R + 'battle/turn.js');
 const { makeRng } = await import(R + 'battle/rng.js');
-const { cpuCommands } = await import(R + 'battle/ai.js');
 const { autoOwn } = await import(R + 'game/cpu.js');
 const { statsOf } = await import(R + 'game/growth.js');
 const { EVENTS } = await import(R + 'data/events.js');
@@ -19,8 +18,7 @@ const ids = regularIds();
 const pickTeam = () => { const t = [], fr = new Set(); while (t.length < 3) { const id = ids[Math.floor(rng() * ids.length)]; if (fr.has(CHARACTERS[id].friend)) continue; fr.add(CHARACTERS[id].friend); t.push(id); } return t; };
 
 function attempt(team, lv, hp) {
-  let s = createBattle(team, [{ ...bossFighter(ev, lv), hp }], { lastTurn: ev.maxTurns, raid: true });
-  while (!s.winner) s = resolveTurn(s, { ...cpuCommands(s, 'A', rng, { smart: 1 }), ...cpuCommands(s, 'B', rng, { smart: 1 }) }, rng).state;
+  const s = autoPlay(createBattle(team, [{ ...bossFighter(ev, lv), hp }], { lastTurn: ev.maxTurns, raid: true }), rng, { smart: 1 });
   const b = s.units.find(u => u.side === 'B');
   return { killed: s.winner === 'A', damage: s.winner === 'A' ? hp : hp - b.hp, turns: s.turn - 1 };
 }

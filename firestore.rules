@@ -162,21 +162,39 @@ service cloud.firestore {
         || (resource.data.state == 'open'
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['players'])
           && request.resource.data.players.diff(resource.data.players).affectedKeys().hasOnly([me()])
+          && me() in request.resource.data.players
           && str(request.resource.data.players[me()], 12)
-          && request.resource.data.players.size() <= 16));
+          && request.resource.data.players.size() <= 16)
+        || (resource.data.state == 'open' && resource.data.owner != me()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['players'])
+          && request.resource.data.players.diff(resource.data.players).affectedKeys().hasOnly([me()])
+          && !(me() in request.resource.data.players))
+        || (resource.data.state == 'open' && resource.data.owner == me()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['players'])
+          && request.resource.data.players.diff(resource.data.players).addedKeys().size() == 0
+          && request.resource.data.players.diff(resource.data.players).changedKeys().size() == 0
+          && !request.resource.data.players.diff(resource.data.players).removedKeys().hasAny([me()])));
       allow delete: if false;
 
       match /matches/{mid} {
         allow read: if signedIn() && me() in tourDoc(code).players;
         allow create, update: if signedIn()
-          && request.resource.data.keys().hasOnly(['a', 'b', 'room', 'turnApp', 'turnKey', 'result', 'at'])
+          && request.resource.data.keys().hasOnly(['a', 'b', 'room', 'turnApp', 'turnKey', 'result', 'at', 'waiting'])
           && mid.split('-').size() == 3
           && request.resource.data.a == mid.split('-')[1] && request.resource.data.b == mid.split('-')[2]
-          && (me() == request.resource.data.a || me() == request.resource.data.b || tourDoc(code).owner == me())
+          && (me() == request.resource.data.a || me() == request.resource.data.b
+            || ((me() in tourDoc(code).players || tourDoc(code).owner == me())
+              && 'result' in request.resource.data
+              && request.resource.data.result is map
+              && request.resource.data.result.forfeit == true
+              && request.resource.data.result.winner in [request.resource.data.a, request.resource.data.b]
+              && (resource == null || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['result', 'at']))))
+          && (resource == null || !('result' in resource.data) || request.resource.data.result == resource.data.result)
           && (!('room' in request.resource.data) || str(request.resource.data.room, 8))
           && (!('turnApp' in request.resource.data) || str(request.resource.data.turnApp, 100))
           && (!('turnKey' in request.resource.data) || str(request.resource.data.turnKey, 200))
           && (!('result' in request.resource.data) || request.resource.data.result is map)
+          && (!('waiting' in request.resource.data) || request.resource.data.waiting is int)
           && request.resource.data.at is int;
         allow delete: if false;
       }

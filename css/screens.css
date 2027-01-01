@@ -1695,7 +1695,9 @@
 #tournament .tr-vs { flex:1; min-width:0; color:var(--c-text-sub); overflow-wrap:anywhere; }
 #tournament .tr-st { flex:none; color:var(--c-currency); font-weight:800; }
 #tournament .tr-match.over .tr-st { color:var(--c-text); }
-#app #tournament button.tr-ff { flex:none; min-height:30px !important; padding:2px 10px; font-size:var(--fs-sub); }
+#app #tournament :is(button.tr-ff, button.tr-kick) { flex:none; min-height:30px !important; padding:2px 10px; font-size:var(--fs-sub); }
+#tournament .tr-next small { flex:none; }
+#tournament .tr-pending { color:var(--c-currency); }
 #tournament .tr-fin { display:flex; gap:var(--gap-l); font-size:var(--fs-body); font-weight:800; }
 #tournament .tr-fin b { width:3em; }
 #tournament .tr-fin.top1 b { color:var(--c-currency); }

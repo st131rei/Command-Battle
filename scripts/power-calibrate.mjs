@@ -2,12 +2,11 @@
 // 戦闘力 = 1000 + キャラの強さ(Lv1・振りなし) + Σ ステータス1あたりの値 × (今の値 − 元の値)
 // 物差しはレーティング: チームの合計が 400 違うと、勝つ見込みはおよそ 10:1
 import { writeFileSync } from 'node:fs';
+import { autoPlay } from './auto-battle.mjs';
 const R = new URL('../src/', import.meta.url).href;
 const { CHARACTERS } = await import(R + 'data/characters.js');
 const { createBattle } = await import(R + 'battle/state.js');
-const { resolveTurn } = await import(R + 'battle/turn.js');
 const { makeRng } = await import(R + 'battle/rng.js');
-const { cpuCommands } = await import(R + 'battle/ai.js');
 const { GROWTH, STAT_KEYS } = await import(R + 'game/growth.js');
 
 const N = +process.argv[2] || 12000;
@@ -15,8 +14,7 @@ const ids = Object.keys(CHARACTERS).filter(k => !CHARACTERS[k].hidden);
 const rng = makeRng(2026);
 const pickTeam = () => { const t = []; const fr = new Set(); while (t.length < 3) { const id = ids[Math.floor(rng() * ids.length)]; if (fr.has(CHARACTERS[id].friend)) continue; fr.add(CHARACTERS[id].friend); t.push(id); } return t; };
 const play = (A, B) => {
-  let s = createBattle(A, B), t = 0;
-  while (!s.winner && t < 60) { s = resolveTurn(s, { ...cpuCommands(s, 'A', rng), ...cpuCommands(s, 'B', rng) }, rng).state; t++; }
+  const s = autoPlay(createBattle(A, B), rng, { maxTurns: 60 });
   return s.winner === 'A' ? 1 : s.winner === 'B' ? 0 : 0.5;
 };
 const fighter = (id, add = {}) => ({ charId: id, stats: Object.fromEntries(STAT_KEYS.map(k => [k, CHARACTERS[id].base[k] + (add[k] || 0)])) });

@@ -19,7 +19,7 @@
 /* キャラ詳細(ガチャ・キャラ・編成で長押し) */
 .cd-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.65); z-index: 40; display: flex; align-items: center; justify-content: center; padding: 10px; box-sizing: border-box; }
 .cd-box { position: relative; width: min(820px, 100%); height: 100%; background: var(--c-bg); border: 2px solid var(--c-line); border-radius: var(--radius); display: flex; gap: var(--gap-l); padding: 10px; box-sizing: border-box; }
-.cd-pic { width: 43%; flex: none; border-radius: var(--radius); overflow: hidden; background: var(--c-surface); }
+.cd-pic { position: relative; width: 43%; flex: none; border-radius: var(--radius); overflow: hidden; background: var(--c-surface); }
 #btn-gifts { position:absolute; bottom:calc(100% + var(--gap)); width:56px; height:64px; font-size:10px; line-height:1.1; white-space:normal; }
 .gift-row { display:grid; grid-template-columns:72px 1fr auto; gap:12px; align-items:center; padding:8px 0; }
 .gift-row .portrait { width:72px; aspect-ratio:1; border-radius:10px; overflow:hidden; }
@@ -55,7 +55,6 @@
 }
 .cd-pic .portrait { width: 100%; height: 100%; }
 /* 逆鱗モードの顔と技に切り替える(逆鱗のあるキャラの詳細・一覧) */
-.cd-pic { position: relative; }
 .n-btn.rage-tg { position: absolute; top: 6px; right: 6px; z-index: 2; min-height: 28px; padding: 2px 12px; font-size: 12px; }
 /* 着せ替え(2026-12-26): 絵の下に元の絵と持っているコスチューム */
 .cd-pic .cd-looks { position: absolute; left: 4px; right: 4px; bottom: 4px; z-index: 2; margin: 0; flex-wrap: wrap; justify-content: center; gap: 4px; }
@@ -352,8 +351,8 @@ button[aria-busy=true]::after {
   position: absolute; z-index: 5; left: .5cqw; border-radius: .6cqw;
   background: #172038f5; color: white; font-size: max(9px, 1.22cqw); font-weight: 800;
   white-space: nowrap; line-height: 1.4; padding: .15cqw .3cqw;
+  bottom: .5cqw; width: 36%; border: 1px solid #bed6ff; overflow: hidden;
 }
-.unit .allen { bottom: .5cqw; width: 36%; border: 1px solid #bed6ff; overflow: hidden; }
 .unit .allen:disabled { opacity: 1 !important; pointer-events: none; }
 .ic.spot { background:#ffe3aa; }
 .ic.ban { background: radial-gradient(circle at 35% 30%, #ff6a8a, #6e1430); }

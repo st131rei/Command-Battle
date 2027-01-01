@@ -28,7 +28,7 @@ export function teamProblem(ids, used = []) {
 }
 
 // 強さは全員同じ: Lv50・覚醒0・おまかせ振り。深層解放・コスチュームなし
-export const tourFighter = id => ({ charId: id, stats: statsOf(id, autoOwn(id, TOUR.level, 0)) });
+export const tourFighter = id => ({ charId: id, stats: statsOf(id, autoOwn(id, TOUR.level, 0)), level: TOUR.level });
 
 // 文字列のハッシュ(FNV-1a)。くじと種に使う
 function hash(s) {
@@ -130,11 +130,16 @@ export function tourPlan(tour, results = {}) {
   return [...prelim, ...later];
 }
 
-// 今すぐ戦える自分の試合: 自分も相手も、同じ段の前のラウンドの試合が全部終わっている
-export function myNext(plan, uid) {
+// 今すぐ始められる試合: 両方とも、同じ段の前のラウンドの試合が全部終わっている
+export function readyMatches(plan) {
   const ready = (who, m) => plan.every(x => x.stage !== m.stage || x.round >= m.round || (x.a !== who && x.b !== who) || x.result);
-  return plan.filter(m => !m.result && (m.a === uid || m.b === uid) && ready(m.a, m) && ready(m.b, m));
+  return plan.filter(m => !m.result && ready(m.a, m) && ready(m.b, m));
 }
+// 今すぐ戦える自分の試合
+export const myNext = (plan, uid) => readyMatches(plan).filter(m => m.a === uid || m.b === uid);
+
+// 組に入っているか(締め切りに間に合わなかった人・外された人は false)
+export const inGroups = (tour, uid) => groupsOf(tour).some(g => g.includes(uid));
 
 // 使用済みキャラ: 出場した試合で選んだ3体(勝ち負け・引き分けとも)
 export function usedChars(plan, uid) {

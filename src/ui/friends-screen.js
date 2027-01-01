@@ -16,6 +16,7 @@ const ERR = e => {
   if (c.includes('popup-blocked')) return 'ポップアップが止められました。もう一度押してください';
   if (c.includes('popup-closed') || c.includes('cancelled-popup')) return '連携をやめました';
   if (c.includes('unavailable') || c.includes('network')) return '通信できません。電波を確かめてください';
+  if (c === 'unsynced') return 'まだ送れていないデータがあります。電波のよい所で、もう一度ためしてください';
   if (c.includes('permission')) return 'サーバーに断られました(設定を確かめてください)';
   // どれにも当てはまらないとき: 次にすることまで書く(2026-12-16 レビュー)
   return 'フレンド機能につながりませんでした。電波を確かめて「更新」を押してください' + (c ? `(${c})` : '');
@@ -167,9 +168,16 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
       let code = '';
       for (let i = 0; i < 5 && !code; i++) { const c = makeFriendCode(Math.random); if (await T(fb.claimCode(c))) code = c; }
       if (!code) { msg('コードを作れませんでした。もう一度押してください'); return; }
-      profile = { name, code, seen: Date.now() };
+      // 保存が通ってから「作れた」にする(失敗したのに名前とコードが出て、サーバーには無いままにならないように)
+      const next = { name, code, seen: Date.now() };
+      try { await T(fb.saveProfile(next)); } catch (e) {
+        // 時間切れは後から届いていることがあるので、サーバーを読んで確かめる
+        if (e?.code !== 'network-timeout') throw e;
+        const got = await T(fb.getProfile(uid)).catch(() => null);
+        if (got?.code !== code) throw e;
+      }
+      profile = next;
       if (!getSave().profile.name) setSave({ ...getSave(), profile: { ...getSave().profile, name } });
-      await T(fb.saveProfile(profile));
       await startBackground();
       msg('');
       render();
@@ -369,6 +377,8 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
     myName: () => profile?.name || '',
     myCode: () => profile?.code || '',
     hideInvite,
+    // 申し込みを出せなかった画面(対戦中など)から戻ったとき、最後に受け取った申し込みで出し直す
+    recheckInvites() { if (profile) onInvites(invites).catch(() => {}); },
     heartbeat,
   };
 }

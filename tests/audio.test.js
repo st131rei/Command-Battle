@@ -1,11 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { memStorage } from './helpers.js';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, voiceWins, createAudio } from '../src/ui/audio.js';
-
-const mem = (init = {}) => {
-  const m = { ...init };
-  return { getItem: k => m[k] ?? null, setItem: (k, v) => { m[k] = v; } };
-};
 
 // 偽の Audio。play() の結果と呼び出しを記録する
 function fakeAudio({ reject = false } = {}) {
@@ -61,21 +57,21 @@ test('既定値', () => {
 });
 
 test('保存したものを読み戻せる', () => {
-  const st = mem();
+  const st = memStorage();
   saveSettings(st, { ...DEFAULT_SETTINGS, bgm: 0.1, speed: 2, muted: true });
   assert.deepEqual(loadSettings(st), { ...DEFAULT_SETTINGS, bgm: 0.1, speed: 2, muted: true });
 });
 
 test('壊れた JSON・getItem の例外・範囲外は既定値に戻る', () => {
-  assert.deepEqual(loadSettings(mem({ 'cb-settings': '{' })), DEFAULT_SETTINGS);
+  assert.deepEqual(loadSettings(memStorage({ 'cb-settings': '{' })), DEFAULT_SETTINGS);
   assert.deepEqual(loadSettings({ getItem() { throw new Error('denied'); } }), DEFAULT_SETTINGS);
   assert.deepEqual(loadSettings(null), DEFAULT_SETTINGS);
-  const s = loadSettings(mem({ 'cb-settings': JSON.stringify({ bgm: 5, voice: -1, se: 'x', speed: 3, muted: 'yes' }) }));
+  const s = loadSettings(memStorage({ 'cb-settings': JSON.stringify({ bgm: 5, voice: -1, se: 'x', speed: 3, muted: 'yes' }) }));
   assert.deepEqual(s, { ...DEFAULT_SETTINGS, bgm: 1, voice: 0 });
 });
 
 test('読み込んだ設定を書き換えても既定値は変わらない', () => {
-  const s = loadSettings(mem());
+  const s = loadSettings(memStorage());
   s.bgm = 0;
   assert.equal(DEFAULT_SETTINGS.bgm, 0.4);
 });

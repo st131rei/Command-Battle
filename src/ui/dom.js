@@ -1,6 +1,8 @@
 // 画面づくりの小さな道具(DOM を触る)。2026-12-16 各画面に同じものがあったのをまとめた
 export const $ = id => document.getElementById(id);
 export const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+// レア度の札(SSR・SR・R)。text を変えるときだけ渡す
+export const rankTag = (rank, text = rank) => el('span', 'rk ' + rank.toLowerCase(), text);
 const currency = { '星片': 'star-shard', '飴': 'candy', '聖晶': 'shard', '深層の雫': 'drop', 'メダル': 'medal' };
 
 export function coin(name, amount, sign = '') {

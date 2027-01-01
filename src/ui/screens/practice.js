@@ -6,7 +6,7 @@ import { HARD_RULES, hardRule } from '../../game/hard.js';
 import { portrait } from '../portrait.js';
 import { onLongPress, showCharDetail } from '../char-detail.js';
 import { activeTeam } from '../../game/teams.js';
-import { $, el, amounts } from '../dom.js';
+import { $, el, amounts, rankTag } from '../dom.js';
 import { readText, writeText } from '../../game/prefs.js';
 
 export default {
@@ -30,7 +30,7 @@ export function bindPractice(ctx) {
       box.replaceChildren(...team.map(f => {
         const c = CHARACTERS[f.charId], d = el('div', 'pt-member');
         const info = el('div', 'pt-info');
-        info.append(el('span', 'rk ' + c.rank.toLowerCase(), c.rank), el('b', 'nm', c.name), el('span', 'pw', `戦闘力 ${powerOfStats(f.charId, f.stats, f.deep)}`));
+        info.append(rankTag(c.rank), el('b', 'nm', c.name), el('span', 'pw', `戦闘力 ${powerOfStats(f.charId, f.stats, f.deep)}`));
         d.append(portrait({ ...c, charId: f.charId }, 'bust'), info);
         // 長押しで詳細。その場で Lv強化・覚醒・ステータスもできる(画面は移らない。2026-12-18)
         onLongPress(d, () => showCharDetail(f.charId, getSave().roster[f.charId], { grow: { getSave, setSave, audio, onChange: renderPracticeTeam } }));

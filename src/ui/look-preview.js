@@ -1,8 +1,7 @@
 // 景品の見た目(2026-12-31 ユーザー指示: ショップ・交換所で、もらえるものの見た目が分からない)
 // lookView: 大きい見本(買う・交換する前の画面)。lookThumb: 交換所の行の小さい見本。openLook: 見本だけの画面
 import { COSMETICS } from '../data/cosmetics.js';
-import { CHARACTERS } from '../data/characters.js';
-import { portrait } from './portrait.js';
+import { portrait, unitOf } from './portrait.js';
 import { openModal } from './modal.js';
 import { el, amountEl } from './dom.js';
 
@@ -29,7 +28,7 @@ export function lookView(c, { name = '' } = {}) {
     if (c.kind === 'mat') {   // バトルの札が並んだ様子
       for (const side of ['b', 'a']) {
         const row = el('div', `lk-row ${side}`);
-        row.append(...MAT_FACES.map(id => portrait({ ...CHARACTERS[id], charId: id }, 'face')));
+        row.append(...MAT_FACES.map(id => portrait(unitOf(id), 'face')));
         scene.append(row);
       }
     }
@@ -46,10 +45,10 @@ export function lookView(c, { name = '' } = {}) {
 // 交換所の品の小さい見本。見本が無い品(星片など)はアイコン
 export function lookThumb(x) {
   const box = el('div', 'lk-thumb');
-  if (x.kind === 'char' || x.kind === 'stone') box.append(portrait({ ...CHARACTERS[x.target], charId: x.target }, 'face'));
+  if (x.kind === 'char' || x.kind === 'stone') box.append(portrait(unitOf(x.target), 'face'));
   else if (x.kind === 'cosmetic') {
     const c = COSMETICS[x.target];
-    if (c.kind === 'costume') box.append(portrait({ ...CHARACTERS[c.charId], charId: c.charId }, 'face', { src: c.img, face: x.target }));
+    if (c.kind === 'costume') box.append(portrait(unitOf(c.charId), 'face', { src: c.img, face: x.target }));
     else if (c.kind === 'title') { box.classList.add('title'); box.textContent = '称号'; }
     else box.style.background = c.css;
   } else {

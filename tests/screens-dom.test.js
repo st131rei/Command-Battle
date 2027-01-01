@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { memStorage } from './helpers.js';
 import { installDom, h } from './fake-dom.js';
 import rules from '../src/ui/screens/rules.js';
 import news from '../src/ui/screens/news.js';
@@ -21,8 +22,7 @@ test('ルールブックの画面: 章の札と、1つ目の章の本文を出�
 test('お知らせの画面: 一覧と1つ目の本文を出し、読んだ印を付ける', t => {
   const doc = installDom(t);
   ids(doc, ['news-tabs', 'news-body', 'news-cats', 'news-badge', 'menu-news-badge']);
-  const store = new Map();
-  const storage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
+  const storage = memStorage();
   news.open({}, { storage, audio: { playSe() {} } });
   assert.equal(doc.getElementById('news-tabs').children.length, NEWS.length);
   assert.ok(doc.getElementById('news-body').textContent.includes(NEWS[0].title));

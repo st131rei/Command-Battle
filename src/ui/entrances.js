@@ -7,7 +7,7 @@ import { EVENTS } from '../data/events.js';
 import { fmtLeft } from './event-screen.js';
 import { missionStatus, eventState } from '../game/event.js';
 import { titleText, hasVoice } from '../game/shop.js';
-import { portrait } from './portrait.js';
+import { portrait, unitOf } from './portrait.js';
 import { icon } from './icons.js';
 import { homeLinesOf, homeCharId, pickLine, homeVoiceCue } from '../game/home.js';
 import { activeTeam, activeSlot } from '../game/teams.js';
@@ -32,7 +32,7 @@ export function bindEntrances(ctx) {
   function renderHomeChar() {
     homeChar = homeCharId(getSave());
     homeLine = -1;
-    $('home-stage').replaceChildren(portrait({ ...CHARACTERS[homeChar], charId: homeChar }, 'bust'));
+    $('home-stage').replaceChildren(portrait(unitOf(homeChar), 'bust'));
     sayHome(false);
   }
   $('home-stage').addEventListener('click', () => sayHome(true));
@@ -55,7 +55,7 @@ export function bindEntrances(ctx) {
       for (let i = 0; i < 3; i++) box.append(el('span', 'portrait empty-slot'));
       box.append('未編成');
     } else if (!warn) {
-      box.replaceChildren(...ids.map(id => portrait({ ...CHARACTERS[id], charId: id }, 'bust')));
+      box.replaceChildren(...ids.map(id => portrait(unitOf(id), 'bust')));
       const total = el('span', 'home-total', '編成 ' + (activeSlot(getSave()) + 1));
       total.append(el('b', null, myTotal().toLocaleString('ja-JP')));
       box.append(total);
@@ -69,7 +69,7 @@ export function bindEntrances(ctx) {
     badge.textContent = String(count);
   }
   function faces(ids) {
-    return ids.map(charId => portrait({ ...CHARACTERS[charId], charId }, 'face'));
+    return ids.map(charId => portrait(unitOf(charId), 'face'));
   }
   function showTeam(card) {
     const ids = activeTeam(getSave());

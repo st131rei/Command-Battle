@@ -392,25 +392,51 @@ export async function createTour(name) {
   throw Object.assign(new Error('code'), { code: 'tour-code' });
 }
 // 大会に入る。もう入っていれば何もしない。無い大会は code: 'not-found'、締め切った後は code: 'tour-closed'
+// 締め切りと行き違っても断られないように、サーバーの最新で確かめて書く
 export async function joinTour(code, name) {
   const { F, db, uid } = await me();
-  const s = await F.getDocFromServer(tourRef(F, db, code));
-  if (!s.exists()) throw Object.assign(new Error('not-found'), { code: 'not-found' });
-  const d = s.data();
-  if (d.players?.[uid]) return tourOf(code, d);
-  if (d.state !== 'open') throw Object.assign(new Error('closed'), { code: 'tour-closed' });
-  await F.updateDoc(tourRef(F, db, code), new F.FieldPath('players', uid), name);
-  return tourOf(code, { ...d, players: { ...d.players, [uid]: name } });
+  const ref = tourRef(F, db, code);
+  return F.runTransaction(db, async tx => {
+    const s = await tx.get(ref);
+    if (!s.exists()) throw Object.assign(new Error('not-found'), { code: 'not-found' });
+    const d = s.data();
+    if (d.players?.[uid]) return tourOf(code, d);
+    if (d.state !== 'open') throw Object.assign(new Error('closed'), { code: 'tour-closed' });
+    tx.update(ref, new F.FieldPath('players', uid), name);
+    return tourOf(code, { ...d, players: { ...d.players, [uid]: name } });
+  });
+}
+// 待合から外す(本人が抜ける / 作った人が外す)。締め切った後は code: 'tour-closed'
+export async function leaveTour(code, who) {
+  const { F, db } = await me();
+  const ref = tourRef(F, db, code);
+  await F.runTransaction(db, async tx => {
+    const s = await tx.get(ref);
+    if (!s.exists()) return;
+    if (s.data().state !== 'open') throw Object.assign(new Error('closed'), { code: 'tour-closed' });
+    if (!s.data().players?.[who]) return;
+    tx.update(ref, new F.FieldPath('players', who), F.deleteField());
+  });
 }
 // 大会を見張る。cb(大会 | null)。戻り値で見張りをやめる
 export async function watchTour(code, cb, onError = () => {}) {
   const { F, db } = await load();
   return F.onSnapshot(tourRef(F, db, code), s => cb(s.exists() ? tourOf(code, s.data()) : null), onError);
 }
-// 作った人が締め切って始める
-export async function startTour(code, { seed, groups }) {
+// 作った人が締め切って始める。組はサーバーの最新の参加者から作る(build(uid の配列) → { seed, groups })
+// 戻り値は組に入った人数。もう始まっていれば code: 'tour-closed'
+export async function startTour(code, build) {
   const { F, db } = await load();
-  await F.updateDoc(tourRef(F, db, code), { state: 'running', seed, groups: groups.map(g => g.join(',')) });
+  const ref = tourRef(F, db, code);
+  return F.runTransaction(db, async tx => {
+    const s = await tx.get(ref);
+    if (!s.exists()) throw Object.assign(new Error('not-found'), { code: 'not-found' });
+    if (s.data().state !== 'open') throw Object.assign(new Error('closed'), { code: 'tour-closed' });
+    const ids = Object.keys(s.data().players || {});
+    const { seed, groups } = build(ids);
+    tx.update(ref, { state: 'running', seed, groups: groups.map(g => g.join(',')) });
+    return ids.length;
+  });
 }
 // 試合を見張る。cb({ mid: { a, b, room, result, at } })
 export async function watchMatches(code, cb, onError = () => {}) {
@@ -422,20 +448,48 @@ export async function watchMatches(code, cb, onError = () => {}) {
 // turn: a の通信(TURN)の設定。b もこれでつなぐ(フレンド対戦の申し込みと同じ。試合は参加者にしか読めない)
 export async function setMatchRoom(code, mid, { a, b, room, turn = {} }) {
   const { F, db } = await load();
-  const data = { a, b, room, at: Date.now() };
+  const data = { a, b, room, at: Date.now(), waiting: F.deleteField() };
   if (turn.app && turn.key) { data.turnApp = turn.app; data.turnKey = turn.key; }
   await F.setDoc(matchRef(F, db, code, mid), data, { merge: true });
 }
-// 決着した試合の結果(a が書く)
-export async function setMatchResult(code, mid, { a, b, result }) {
+// a の部屋を閉じたら消す(今の部屋がまだ自分のものなら)。古い部屋に b が入りに行かないように
+export async function clearMatchRoom(code, mid, room) {
   const { F, db } = await load();
-  await F.setDoc(matchRef(F, db, code, mid), { a, b, result, at: Date.now() }, { merge: true });
+  const ref = matchRef(F, db, code, mid);
+  await F.runTransaction(db, async tx => {
+    const s = await tx.get(ref);
+    if (!s.exists() || s.data().room !== room) return;
+    tx.update(ref, { room: F.deleteField(), turnApp: F.deleteField(), turnKey: F.deleteField(), at: Date.now() });
+  });
 }
-// 来ない人の試合を、作った人が不戦勝にする
-export async function forfeit(code, mid, { a, b, winner }) {
+// b が部屋を待っている印(on = false で消す)。a の画面に「相手が待っています」と出す
+export async function setMatchWaiting(code, mid, { a, b }, on) {
   const { F, db } = await load();
-  await F.setDoc(matchRef(F, db, code, mid), { a, b, result: { winner, forfeit: true }, at: Date.now() }, { merge: true });
+  const ref = matchRef(F, db, code, mid);
+  await F.runTransaction(db, async tx => {
+    const s = await tx.get(ref);
+    if (!on) { if (s.exists() && 'waiting' in s.data()) tx.update(ref, { waiting: F.deleteField() }); return; }
+    if (s.exists()) tx.update(ref, { waiting: Date.now() });
+    else tx.set(ref, { a, b, waiting: Date.now(), at: Date.now() });
+  });
 }
+// 結果は最初の1回だけ書く(後から届いた結果・不戦勝で書き換えない)。書けたら true、もう記録されていたら false
+async function writeResult(code, mid, a, b, result) {
+  const { F, db } = await load();
+  const ref = matchRef(F, db, code, mid);
+  return F.runTransaction(db, async tx => {
+    const s = await tx.get(ref);
+    if (s.exists() && s.data().result) return false;
+    const data = { a, b, result, at: Date.now() };
+    if (s.exists()) tx.update(ref, { result, at: data.at });
+    else tx.set(ref, data);
+    return true;
+  });
+}
+// 決着した試合の結果(a、または勝った b が書く)
+export const setMatchResult = (code, mid, { a, b, result }) => writeResult(code, mid, a, b, result);
+// 来ない人の試合を不戦勝にする(作った人か、その試合に出ていない参加者)
+export const forfeit = (code, mid, { a, b, winner }) => writeResult(code, mid, a, b, { winner, forfeit: true });
 export async function finishTour(code) {
   const { F, db } = await load();
   await F.updateDoc(tourRef(F, db, code), { state: 'done' });

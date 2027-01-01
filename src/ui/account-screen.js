@@ -25,6 +25,8 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
   let live = false;       // クラウドと同期している(この端末が今遊んでいる端末)
   let entered = false;    // ゲームに入った(ホームを出した)
   let unwatch = null, retry = null, pendingWrite = null;
+  let paused = false;     // stop で同期を止めた(切り替えに失敗したら resumeIfSame で戻す)
+  let bgRun = null;       // 走っている background(timer と online が重なっても1つだけ走らせる)
   let rec = loadSync(storage);
 
   const syncer = createSyncer({
@@ -238,8 +240,11 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
     syncer.resume();
     if (changedSince) syncer.changed();
     if (entered && r.action === 'adopt') onAdopt();
+    // 見張りを待つ間に別の見張りが入っても、残すのは1つだけ(上書きされて止められない見張りを残さない)
+    unwatch?.(); unwatch = null;
+    const w = await T(watchMine());
     unwatch?.();
-    unwatch = await T(watchMine());
+    unwatch = w;
     return true;
   }
   // 一度もこのアカウントと同期していない端末に育成があり、サーバーにもデータがある: どちらで遊ぶか選んでもらう(黙って消さない。レビュー)
@@ -312,7 +317,12 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
     await afterLogin(preview);
   }
   // 通信できないまま遊んでいた端末が、つながったとき。違うアカウントや、ほかの端末で開かれた後なら開き直す
-  async function background() {
+  // 30秒の timer と online のイベントが重なっても、走っている間は同じものを返す(claim と見張りを二重にしない)
+  function background() {
+    bgRun ??= runBackground().finally(() => { bgRun = null; });
+    return bgRun;
+  }
+  async function runBackground() {
     clearTimeout(retry);
     if (live) return;
     try {
@@ -413,20 +423,27 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
   // 同期を止める(別のアカウントに切り替える前)。失敗して同じアカウントのままなら戻す
   // 前のアカウントのまま、送っていない分を先に送る(レビュー2)
   async function stop() {
+    const unsynced = () => { const e = new Error('unsynced'); e.code = 'unsynced'; return e; };
+    // 圏外で遊んだ分(live でないのに送っていない変更がある)も、送れるまで切り替えない。すぐ送りにいく(2027-01-02 レビュー)
+    if (!live && rec?.dirty) { background(); throw unsynced(); }
     // 送れなかったら切り替えない(切り替えた先のデータで、送っていない分の端末のセーブが置き換わるため。2026-12-18 レビュー)
     if (live) {
-      try { await withTimeout(syncer.settle(), CONNECT_TIMEOUT_MS); } catch { const e = new Error('unsynced'); e.code = 'unsynced'; throw e; }
+      try { await withTimeout(syncer.settle(), CONNECT_TIMEOUT_MS); } catch { throw unsynced(); }
       // 待っている間に変わった分があれば、止めずに断る(止める直前にもう一度確かめる)
-      if (syncer.dirty() || syncer.busy()) { const e = new Error('unsynced'); e.code = 'unsynced'; throw e; }
+      if (syncer.dirty() || syncer.busy()) throw unsynced();
     }
+    paused = live;
     live = false; syncer.stop(); unwatch?.(); unwatch = null;
   }
   async function resumeIfSame() {
     // 切り替えに失敗して同じアカウントのまま: 同期を戻す(黙って止まったままにしない。レビュー2)
+    // stop で止めたときだけ戻す(圏外で遊んでいた端末を、この端末を今遊んでいる端末にしないまま live にしない)
     try {
-      if ((await fb.currentUid()) !== rec?.uid || live) return;
+      if (!paused || (await fb.currentUid()) !== rec?.uid || live) return;
+      paused = false;
       live = true; syncer.resume();
-      unwatch = await watchMine();
+      const w = await watchMine();
+      unwatch?.(); unwatch = w;
       if (syncer.dirty()) syncer.flush().catch(() => {});
     } catch { /* 次に開いたとき */ }
   }

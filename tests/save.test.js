@@ -1,11 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { memStorage } from './helpers.js';
 import {
   SAVE_KEY, PULL_COST, START_STONES,
   newSave, newOwned, normalize, loadSave, writeSave, exportSave, importSave, addStones, ownedIds,
 } from '../src/game/save.js';
-
-const mem = () => { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, m }; };
 
 test('定数と初期データ', () => {
   assert.equal(SAVE_KEY, 'cb-save2');
@@ -66,14 +65,14 @@ test('MP を半分にしたとき(2026-12-14): MP に振ったポイントだけ
 
 test('loadSave: 保存領域が無い・壊れている・例外でも初期データ', () => {
   assert.deepEqual(loadSave(null), newSave());
-  const st = mem(); st.setItem(SAVE_KEY, '{oops');
+  const st = memStorage(); st.setItem(SAVE_KEY, '{oops');
   assert.deepEqual(loadSave(st), newSave());
   assert.deepEqual(loadSave({ getItem() { throw new Error('denied'); } }), newSave());
-  assert.deepEqual(loadSave(mem()), newSave());
+  assert.deepEqual(loadSave(memStorage()), newSave());
 });
 
 test('writeSave → loadSave の往復、書けないときは false', () => {
-  const st = mem();
+  const st = memStorage();
   const s = { ...newSave(), stones: 40, candy: 3, roster: { 'yamaguchi-ssr': { awaken: 0, exp: 0, points: { hp: 0, mp: 0, atk: 0, def: 0, spd: 0, foc: 0 } } } };
   assert.equal(writeSave(st, s), true);
   assert.deepEqual(loadSave(st), s);
@@ -122,12 +121,12 @@ test('__proto__ の id は無視し、プロトタイプを汚さない', () => 
 });
 
 test('新しい版の保存データは古い版で上書きしない', () => {
-  const st = mem();
+  const st = memStorage();
   st.setItem(SAVE_KEY, JSON.stringify({ v: 2, stones: 50, candy: 0, roster: {}, teams: [] }));
   const s = loadSave(st);
   assert.equal(s.v, 2);
   assert.equal(writeSave(st, { ...s, stones: 0 }), false);
-  assert.equal(JSON.parse(st.m[SAVE_KEY]).stones, 50);
+  assert.equal(JSON.parse(st.m.get(SAVE_KEY)).stones, 50);
 });
 
 test('ownedIds: 今の版が知っているキャラだけ', () => {
@@ -147,10 +146,9 @@ test('仮キャラ(hidden)は読み込んだセーブから消える(古いエ�
 });
 
 test('見直し: 読めないセーブは上書きする前に別の場所へ残す・石が無い新しいデータだけ最初の石', () => {
-  const m = new Map([[SAVE_KEY, '{壊れた']]);
-  const st = { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) };
+  const st = memStorage({ [SAVE_KEY]: '{壊れた' });
   loadSave(st);
-  assert.equal(m.get(SAVE_KEY + '-broken'), '{壊れた');
+  assert.equal(st.m.get(SAVE_KEY + '-broken'), '{壊れた');
   assert.equal(normalize({ v: 1, roster: {} }).stones, START_STONES);
 });
 

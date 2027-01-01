@@ -327,20 +327,21 @@ export function createMatch(ctx) {
     friendHandlers: {
       onRealtime: f => {
         if (!myFighters()) { teamFirst(); return; }
-        let inviteId = null, unwatch = null, timer = null, done = false;
+        let inviteId = null, unwatch = null, timer = null, done = false, answered = false;
         const lobby = online('host', '', {
           friend: f, title: `${f.name}さんに申し込み中`,
           onCode: async code => {
             try {
               inviteId = await sendInvite({ to: f.uid, deep: f.deep, room: code, turn: loadTurn() });
               if (done) { dropInvite(inviteId); return; }
+              // 返事(断る・受ける)が来たら「返事がありません」で上書きしない(返事が timer を入れる前に届くこともある)
               const stop = await watchInvite(inviteId, inv => {
-                if (inv?.state === 'no') lobby?.status(`${f.name}さんに断られました`);
-                else if (inv?.state === 'ok') { clearTimeout(timer); lobby?.status('接続しています…'); }
+                if (inv?.state === 'no') { answered = true; clearTimeout(timer); lobby?.status(`${f.name}さんに断られました`); }
+                else if (inv?.state === 'ok') { answered = true; clearTimeout(timer); lobby?.status('接続しています…'); }
               });
               if (done) { stop(); return; }   // 見張りを始める間に部屋を出た(後片付けはもう済んでいる)
               unwatch = stop;
-              timer = setTimeout(() => lobby?.status('返事がありません'), INVITE_MS);
+              if (!answered) timer = setTimeout(() => lobby?.status('返事がありません'), INVITE_MS);
             } catch { lobby?.status('申し込みを送れませんでした'); }
           },
           onCleanup: () => {

@@ -6,7 +6,7 @@ import { powerOfStats } from '../game/power.js';
 import { portrait } from './portrait.js';
 import { icon } from './icons.js';
 import { specLines } from './spec-lines.js';
-import { el } from './dom.js';
+import { el, rankTag } from './dom.js';
 import { openLevel, openAwaken, openPoints, growMarks } from './grow-pop.js';
 import { costumeChoices, equipCostume } from '../game/shop.js';
 
@@ -88,7 +88,7 @@ export function showCharDetail(charId, own = null, opts = {}) {
     }
     const main = el('div', 'cd-main');
     const h = el('h3');
-    h.append(el('span', 'rk ' + c.rank.toLowerCase(), c.rank + ' '), document.createTextNode(displayName(c)),
+    h.append(rankTag(c.rank, c.rank + ' '), document.createTextNode(displayName(c)),
       el('small', null, opts.max ? `  Lv${GROWTH.maxLevel}/${GROWTH.maxLevel}  覚醒5/5  必殺ゲージ ${c.gaugeMax}` : `  Lv${own ? levelOf(own.exp).level : 1}${own?.awaken ? ` 覚醒${own.awaken}` : ''}  必殺ゲージ ${c.gaugeMax}`));
     const power = el('div', 'cd-power');
     power.append(el('span', null, opts.max ? '戦闘力(理論値)' : '戦闘力'), el('b', null, String(powerOfStats(charId, st, own && !opts.max ? deepEffects(own) : null))));

@@ -15,6 +15,7 @@ const REASONS = {
   'server-error': '接続サーバーにつながりません',
   version: MISMATCH,
   team: MISMATCH,
+  'tour-team': 'チームを受け付けられませんでした。選び直してください',
 };
 
 // 部屋を作る / 入る → 対戦 → 終了・切断 までの流れ。DOM と通信をつなぐだけで、進行の判断は host.js / guest.js
@@ -22,8 +23,9 @@ const REASONS = {
 // onCleanup で後片付け(申し込みの削除)、back で戻る画面を変える
 // helloExtra: ゲストが最初に送る hello に足すもの(フレンド対戦: 自分の uid)。ホストは受け取った hello を onMatchEnd の3つ目で渡す
 // tour: 大会の試合(2027-01-02)。ホストは { used, mid }、ゲストは { code, mid, ids } を createHost / createGuest に渡す。
-//   大会では切断で決着しなかった試合を記録しない(勝ち負けにせず、やり直せるようにする)
-export function startOnline(mode, { onBattle, team, deep = false, turn, audio, getSettings, onSettings, onMatchStart, onMatchEnd, initialCode = '', title = '', onCode = null, onCleanup = null, back, helloExtra = null, onMatchVoid = null, fixedSpeed = null, tour = null }) {
+//   切断の勝ち負けはふだんの対戦と同じ。onMatchEnd の3つ目に dropped: true が付く
+// onRefused: ゲストがホストに断られたとき、理由('version' / 'team' / 'tour-team')を受け取る
+export function startOnline(mode, { onBattle, team, deep = false, turn, audio, getSettings, onSettings, onMatchStart, onMatchEnd, initialCode = '', title = '', onCode = null, onCleanup = null, back, helloExtra = null, onMatchVoid = null, fixedSpeed = null, tour = null, onRefused = null }) {
   let link = null, screen = null, loop = null, draftLoop = null, helloTimer = null;
   let ended = false, over = false;
   const stopLoops = () => { clearInterval(loop); clearInterval(draftLoop); };
@@ -34,9 +36,9 @@ export function startOnline(mode, { onBattle, team, deep = false, turn, audio, g
   let lastState = null, mySide = null;   // 途中切断の勝ち負けに使う
   let guestHello_ = null, lastHello = null;   // ホスト: 対戦が始まったときのゲストの hello(フレンド対戦で相手を確かめる)
   // surrendered: 降参して負けた(ランク経験値なし)
-  const matchOver = (state, side, surrendered = false) => {
+  const matchOver = (state, side, surrendered = false, dropped = false) => {
     if (over) return; over = true;
-    resultNote = onMatchEnd?.(state, side, { hello: guestHello_, surrendered }) || '';
+    resultNote = onMatchEnd?.(state, side, { hello: guestHello_, surrendered, dropped }) || '';
   };
   // 対戦中に画面を裏に回した(アプリの切り替え・画面を消す)。裏にいた間か、戻ってすぐ(8秒以内)の切断は自分の負け
   let wasHidden = false, backAt = 0;
@@ -75,20 +77,14 @@ export function startOnline(mode, { onBattle, team, deep = false, turn, audio, g
       //  勝ち: 相手が閉じた・去った(はっきり切れた知らせが届いた)
       //  どちらとも言えない(両方とも画面を開いたまま、つながらなくなった): 記録しない(両方が勝ちにならないように)
       const lost = navigator.onLine === false || surrendering || awayRecently();
-      if (tour) {
-        over = true;
-        try { onMatchVoid?.(); } catch { /* 無視 */ }
-        notice('通信が切れました。この試合は記録しません。もう一度対戦できます');
-        return;
-      }
       if (!lost && why === 'timeout') {
         over = true;
         try { onMatchVoid?.(); } catch { /* 無視 */ }
-        notice('通信が途切れました。この対戦は記録しません');
+        notice(tour ? '通信が途切れました。この試合は記録しません。もう一度対戦できます' : '通信が途切れました。この対戦は記録しません');
         return;
       }
       const winner = lost ? (mySide === 'A' ? 'B' : 'A') : mySide;
-      matchOver({ ...lastState, winner }, mySide, lost && surrendering);
+      matchOver({ ...lastState, winner }, mySide, lost && surrendering, true);
       notice(`${lost ? '通信が切れました' : '相手が切断しました'}。${lost ? '負け' : '勝ち'}になります${resultNote ? `(${resultNote})` : ''}`);
       return;
     }
@@ -165,7 +161,7 @@ export function startOnline(mode, { onBattle, team, deep = false, turn, audio, g
       for (const m of r.out) link.send(m);
       // 版違い・編成エラー: その相手だけ切って、部屋は残す(読み込み直した相手が入り直せるように)
       const refused = r.out.find(m => m.t === 'error');
-      if (refused && !screen) { status(REASONS[refused.reason] || MISMATCH); link.reject?.(); }
+      if (refused && !screen) { status(refused.reason === 'tour-team' ? '相手が選び直すのを待っています…' : REASONS[refused.reason] || MISMATCH); link.reject?.(); }
       const start = r.out.find(m => m.t === 'start');
       if (start && !screen) {
         guestHello_ = lastHello;   // 受け付けた hello(はじかれた hello は使わない)
@@ -210,7 +206,7 @@ export function startOnline(mode, { onBattle, team, deep = false, turn, audio, g
       const code = normalizeCode($('join-code').value);
       if (!code) { status('部屋コードは4文字です'); return; }
       let refused = null;   // ホストに断られた理由(切れたときの知らせに使う)
-      const refuse = reason => { refused = reason; notice(REASONS[reason] || '接続できませんでした'); link?.close(); };
+      const refuse = reason => { refused = reason; try { onRefused?.(reason); } catch { /* 無視 */ } notice(REASONS[reason] || '接続できませんでした'); link?.close(); };
       $('join-go').disabled = true;
       status('接続しています…');
       Promise.all([iceConfig(turn()), loadPeer()]).then(([ice]) => {

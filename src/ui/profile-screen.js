@@ -2,7 +2,7 @@ import { CHARACTERS } from '../data/characters.js';
 import { ownedIds } from '../game/save.js';
 import { rankOf, RANK, COMMENT_MAX, PROFILE_NAME_MAX } from '../game/profile.js';
 import { formatCode } from '../game/friends.js';
-import { portrait } from './portrait.js';
+import { portrait, unitOf } from './portrait.js';
 import { titleText } from '../game/shop.js';
 import { $, el } from './dom.js';
 
@@ -14,7 +14,7 @@ const clean = (s, max) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, m
 export function profileBadge(p, rank, title = '') {
   const b = el('div', 'pf-badge');
   const ic = el('div', 'pf-ic');
-  if (p.icon && Object.hasOwn(CHARACTERS, p.icon)) ic.append(portrait({ ...CHARACTERS[p.icon], charId: p.icon }, 'face'));
+  if (p.icon && Object.hasOwn(CHARACTERS, p.icon)) ic.append(portrait(unitOf(p.icon), 'face'));
   else ic.textContent = '?';
   const t = el('div', 'pf-bt');
   t.append(el('b', null, p.name || '名前なし'), el('span', null, `ランク ${rank}`));
@@ -30,7 +30,7 @@ export function openProfile({ getSave, setSave, audio, code = () => '', nameLock
     // 左: 自分の札
     const card = $('pf-card');
     const pic = el('div', 'pf-pic');
-    if (p.icon && Object.hasOwn(CHARACTERS, p.icon)) pic.append(portrait({ ...CHARACTERS[p.icon], charId: p.icon }, 'bust'));
+    if (p.icon && Object.hasOwn(CHARACTERS, p.icon)) pic.append(portrait(unitOf(p.icon), 'bust'));
     else pic.append(el('div', 'pf-noicon', 'アイコン未設定'));
     const info = el('div', 'pf-info');
     const bar = el('div', 'rd-bar'), fill = el('i');
@@ -67,7 +67,7 @@ export function openProfile({ getSave, setSave, audio, code = () => '', nameLock
     const ids = ownedIds(s).filter(x => !CHARACTERS[x].hidden);
     icons.append(...(ids.length ? ids.map(x => {
       const b = el('button', 'pf-icbtn' + (x === p.icon ? ' on' : ''));
-      b.append(portrait({ ...CHARACTERS[x], charId: x }, 'face'), el('span', null, `${CHARACTERS[x].rank} ${CHARACTERS[x].name}`));
+      b.append(portrait(unitOf(x), 'face'), el('span', null, `${CHARACTERS[x].rank} ${CHARACTERS[x].name}`));
       b.onclick = () => { const s2 = getSave(); if (!setSave({ ...s2, profile: { ...s2.profile, icon: x } }).ok) return false; audio?.playSe('se-tap'); msg = ''; render(); };
       return b;
     }) : [el('p', 'empty', 'キャラがいません')]));

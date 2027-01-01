@@ -205,7 +205,9 @@ function render({ id, title, tabbar: tabbed, show, homeBar, neon = true, invites
   for (const b of $('tabbar').querySelectorAll('button')) b.classList.toggle('on', b.dataset.tab === tab);
 
   // 対戦の申し込みは、タブの画面とフレンドの画面でだけ出す(対戦中などに残らないように)
+  // 出せる画面に戻ったら、出せなかった間に届いた申し込みを出し直す(期限内のものだけ)
   if (!invites) { try { friends.hideInvite(); } catch { /* 起動直後はまだ無い */ } }
+  else queueMicrotask(() => { try { friends.recheckInvites(); } catch { /* 起動直後はまだ無い */ } });
 
   // メニューから戻るときも、保持した画面の表示だけは再開する。
   hideScreen?.();

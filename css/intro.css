@@ -51,7 +51,6 @@
 .ci-plate strong { font-size: 1.6em; letter-spacing: .05em; line-height: 1.25; }
 /* 名前の札は顔にかからないよう下に寄せる。ガチャのときはボタンが無いので一番下(2027-01-01) */
 .ci-from-gacha .ci-plate { bottom: calc(calc(var(--vh) * 3) + var(--sa-b)); }
-.ci-stage .ci-card { object-position: 62% 12%; }
 @keyframes ci-draw { 0%,15% { transform: scaleX(0); } 55%,85% { transform: scaleX(1); opacity: 1; } to { opacity: 0; } }
 @keyframes ci-light { from { opacity: 1; } to { opacity: 0; } }
 @keyframes ci-pitch { from { transform: translate(-110%,calc(var(--vh) * 10)) rotate(-16deg); } to { transform: translate(180%,calc(var(--vh) * -10)) rotate(-16deg); } }

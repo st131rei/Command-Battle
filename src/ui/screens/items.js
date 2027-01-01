@@ -2,7 +2,7 @@ import { CHARACTERS } from '../../data/characters.js';
 import { cosmeticsOf } from '../../game/shop.js';
 import { COSMETICS } from '../../data/cosmetics.js';
 import { awakenStone } from '../icons.js';
-import { $, el, coin } from '../dom.js';
+import { $, el, coin, rankTag } from '../dom.js';
 import { ssrChoices, useSsrTicket } from '../../game/tickets.js';
 import { openModal, toast } from '../modal.js';
 import { portrait } from '../portrait.js';
@@ -55,7 +55,7 @@ export default {
       .sort((a, b) => (stones[b] || 0) - (stones[a] || 0) || CHARACTERS[a].name.localeCompare(CHARACTERS[b].name, 'ja'));
     $('it-list').replaceChildren(...(ids.length ? ids.map(id => {
       const c = CHARACTERS[id], row = el('div', 'it-row' + (stones[id] ? '' : ' none'));
-      row.append(awakenStone(id), el('span', 'rk ' + c.rank.toLowerCase(), c.rank), el('span', 'it-nm', c.name), el('b', null, `${stones[id] || 0}個`));
+      row.append(awakenStone(id), rankTag(c.rank), el('span', 'it-nm', c.name), el('b', null, `${stones[id] || 0}個`));
       return row;
     }) : [el('p', 'empty', '覚醒石がありません')]));
   },

@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { memStorage } from './helpers.js';
 import { readFileSync } from 'node:fs';
 import { loginEmail, cleanLoginName, methodsOf, PASSWORD_MIN, authMessage } from '../src/net/account.js';
 import { decide, cloudDoc, createSyncer, loadSync, writeSync, SYNC_KEY, DEVICE_KEY, deviceId, SEND_DELAY_MS } from '../src/game/sync.js';
@@ -148,7 +149,6 @@ test('firestore.rules: private/session と private/save があり、save は今�
 });
 
 // ---- 端末の記録 ----
-const memStorage = () => { const m = new Map(); return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k), m }; };
 
 test('deviceId: 初めてなら作って覚える。2回目は同じ', () => {
   const st = memStorage();
