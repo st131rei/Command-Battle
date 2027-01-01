@@ -274,21 +274,23 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
   function offerMatch(f) {
     const key = 'cb-friend-deep';
     let deep = readText(storage, key) === '1';
-    const body = el('div');
-    const row = el('div', 'home-row');
-    const choices = [el('button', 'n-btn', 'なし'), el('button', 'n-btn', 'あり')];
+    // 深層解放の なし/あり は1本のスイッチ(申し込むボタンと色を分ける。2027-01-01)
+    const row = el('div', 'fr-deep');
+    const sw = el('div', 'fr-deep-sw');
+    const choices = [el('button', 'fr-deep-opt', 'なし'), el('button', 'fr-deep-opt deep', 'あり')];
     function select(value) {
       deep = value;
       choices.forEach((button, i) => {
         const selected = deep === (i === 1);
-        button.classList.toggle('primary', selected);
+        button.classList.toggle('on', selected);
         button.setAttribute('aria-pressed', String(selected));
       });
     }
     choices.forEach((button, i) => { button.onclick = () => select(i === 1); });
     select(deep);
-    row.append(...choices);
-    body.append(el('p', '', '深層解放'), row);
+    sw.append(...choices);
+    row.append(el('span', 'fr-deep-label', '深層解放'), sw);
+    const body = row;
     openModal({ title: f.name + 'さんに対戦を申し込む', body, actions: [
       { label: 'やめる' },
       { label: '申し込む', primary: true, onClick: () => {

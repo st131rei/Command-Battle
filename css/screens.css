@@ -1641,3 +1641,11 @@
 .ex-picker .lk-costume img { height: min(130px, calc(28 * var(--vh))); }
 .ex-picker .lk-scene { width: min(100%, 240px); }
 .ex-picker .lk-costume, .ex-picker .lk-scene, .ex-picker .lk-plate { margin-bottom: 0; }
+
+/* フレンド対戦の申し込み: 深層解放の なし/あり(2027-01-01)。ボタンの共通の見た目より強く当てる */
+.fr-deep { display: flex; align-items: center; justify-content: center; gap: var(--gap-l); padding: 14px 0 6px; }
+.fr-deep-label { font-size: var(--fs-body); font-weight: 900; }
+.fr-deep-sw { display: flex; border: 1px solid var(--c-line); border-radius: 999px; padding: 4px; background: var(--c-bg); }
+.fr-deep-sw > button.fr-deep-opt { min-width: 110px; border: 0 !important; border-radius: 999px !important; background-color: transparent !important; color: var(--c-text-sub) !important; font-weight: 900; box-shadow: none; }
+.fr-deep-sw > button.fr-deep-opt.on { background-color: var(--c-line) !important; color: var(--c-text) !important; }
+.fr-deep-sw > button.fr-deep-opt.deep.on { background-color: #5b3fd6 !important; color: #fff !important; box-shadow: 0 0 14px rgba(122,92,255,.75); }
