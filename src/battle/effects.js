@@ -151,8 +151,13 @@ function maybeCounter(ctx, attacker, target, skill, opts) {
 function addMod(ctx, unit, skill) {
   const mod = { stat: skill.stat, mult: skill.mult, turns: skill.turns };
   if (skill.modName) mod.modName = skill.modName;
-  unit.mods.push(mod);
-  ctx.events.push({ type: 'mod', unit: unit.id, ...mod });
+  // 被ダメ軽減は重ねずに1つにまとめる(強いほうの倍率・長いほうの残りターン。2027-01-03)
+  const had = mod.stat === 'cut' && unit.mods.find(m => m.stat === 'cut');
+  if (had) {
+    had.mult = Math.min(had.mult, mod.mult);
+    had.turns = Math.max(had.turns, mod.turns);
+  } else unit.mods.push(mod);
+  ctx.events.push({ type: 'mod', unit: unit.id, ...(had || mod) });
 }
 
 // 盗塁の受け手: 自分以外で攻撃が最も高い味方。このターンにもう動き終わっていたら残りターンを1つ足す
@@ -536,10 +541,10 @@ export function endOfTurn(ctx) {
     }
     if (u.alive && u.trait === 'regen') healUnit(ctx, u, u.stats.hp * BALANCE.regenRatio);   // 毎ターン出るので特性の行は出さない
   }
-  // 回診(2027-01-03): HP の割合が一番低い味方(自分も。同じなら並び順で先)を、その味方の最大HP の roundsRatio 回復
+  // 回診(2027-01-03): 回復できる味方(自分も)のうち HP の割合が一番低い味方(同じなら並び順で先)を、その味方の最大HP の roundsRatio 回復
   for (const u of state.units) {
     if (!u.alive || u.trait !== 'rounds') continue;
-    const hurt = aliveUnits(state, u.side).filter(a => !a.rage && a.hp < a.stats.hp)
+    const hurt = aliveUnits(state, u.side).filter(a => !a.rage && !(a.healBlock > 0) && a.hp < a.stats.hp)
       .reduce((b, a) => (!b || a.hp / a.stats.hp < b.hp / b.stats.hp ? a : b), null);
     if (hurt) healUnit(ctx, hurt, hurt.stats.hp * BALANCE.roundsRatio);
   }

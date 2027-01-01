@@ -38,9 +38,6 @@ test('被ダメ軽減: 攻撃・発勁・継続ダメージのダメージに掛
     const p = calcDamage(a, plain, 200, r, { pierce }).amount, c = calcDamage(a, cut, 200, r, { pierce }).amount;
     assert.ok(Math.abs(c - p * 0.85) <= 1, `${c} ≒ ${p}×0.85`);
   }
-  // 重ねると掛け合わせる
-  cut.mods.push({ stat: 'cut', mult: 0.9, turns: 2 });
-  assert.ok(Math.abs(damageTaken(cut) - 0.765) < 1e-9);
   // 継続ダメージ
   const s = createBattle([f('p2-sr'), f('p2-sr'), f('p2-sr')], [f('p2-sr'), f('p2-sr'), f('p2-sr')]);
   const [u, v] = s.units;
@@ -65,6 +62,37 @@ test('被ダメ軽減は強化: 強化解除で消え、受取拒否では移ら
   applySkill(ctxOf(s), s.units[0], CHARACTERS['naoto-ssr-bd'].skills[2], t.id);   // プレゼント: 奪う
   assert.deepEqual(t.mods, []);
   assert.ok(s.units[0].mods.some(x => x.stat === 'cut' && x.mult === 0.85));
+  // 受取拒否: 弱体は移るが、被ダメ軽減は自分に残る
+  const me = s.units[0], foe = s.units[3];
+  me.mods = [{ ...m }, { stat: 'atk', mult: 0.8, turns: 2 }];
+  foe.mods = [];
+  applySkill(ctxOf(s), me, { name: '受取拒否', kind: 'refuse', target: 'enemy', mp: 0, ratio: 0.5 }, foe.id);
+  assert.deepEqual(me.mods, [m]);
+  assert.deepEqual(foe.mods, [{ stat: 'atk', mult: 0.8, turns: 2 }]);
+});
+
+test('被ダメ軽減は重ならない: 強い倍率・長い残りターンの1つにまとまる', () => {
+  const s = createBattle([f('kazuma-ssr-bd'), f('p2-sr'), f('p2-sr')], [f('p2-sr'), f('p2-sr'), f('p2-sr')]);
+  const t = s.units[1], ctx = ctxOf(s);
+  const giv = K.skills[1];
+  applySkill(ctx, s.units[0], giv, t.id);
+  t.mods = t.mods.map(x => ({ ...x, turns: 1 }));
+  applySkill(ctx, s.units[0], giv, t.id);
+  assert.deepEqual(t.mods.filter(x => x.stat === 'cut'), [{ stat: 'cut', mult: 0.7, turns: 3 }]);
+  // 連携の ×0.8(2ターン)が後から来ても、強いギプスの ×0.7 のまま。残りターンは長いほう
+  applySkill(ctx, s.units[0], { name: 'x', kind: 'buff', target: 'ally', stat: 'cut', mult: 0.8, turns: 5, mp: 0 }, t.id);
+  assert.deepEqual(t.mods.filter(x => x.stat === 'cut'), [{ stat: 'cut', mult: 0.7, turns: 5 }]);
+  assert.equal(damageTaken(t), 0.7);
+  const ev = ctx.events.filter(e => e.type === 'mod' && e.stat === 'cut').at(-1);
+  assert.deepEqual([ev.mult, ev.turns], [0.7, 5]);
+});
+
+test('被ダメ軽減の下限: 祝福と合わせても 0.5 倍より下がらない', () => {
+  assert.equal(BALANCE.cutFloor, 0.5);
+  assert.ok(Math.abs(damageTaken(unit({ trait: 'blessing', mods: [{ stat: 'cut', mult: 0.7, turns: 2 }] })) - 0.56) < 1e-9);
+  assert.equal(damageTaken(unit({ trait: 'blessing', mods: [{ stat: 'cut', mult: 0.5, turns: 2 }] })), 0.5);
+  assert.equal(damageTaken(unit({ mods: [{ stat: 'cut', mult: 0.3, turns: 2 }, { stat: 'cut', mult: 0.9, turns: 2 }] })), 0.5);
+  assert.equal(damageTaken(unit({ trait: 'blessing' })), BALANCE.blessingTake);
 });
 
 test('ギプス: 味方1体の防御×1.3と被ダメ×0.7。回復はしない', () => {
@@ -97,6 +125,18 @@ test('回診: ターンの終わりに、HP の割合が一番低い味方をそ
   endOfTurn(ctx);
   assert.ok(!ctx.events.some(e => e.type === 'heal'));
   assert.equal(traitInfo('rounds').name, '回診');
+  // 回復無効の味方は飛ばして、次に HP の割合が低い味方を回復する。回復できる味方がいなければ何も出さない
+  const blk = createBattle([f('kazuma-ssr-bd'), f('p2-sr'), f('p2-sr')], [f('p2-sr'), f('p2-sr'), f('p2-sr')]);
+  const [, x, y] = blk.units;
+  x.hp = Math.round(x.stats.hp * 0.5); y.hp = Math.round(y.stats.hp * 0.3); y.healBlock = 2;
+  const hx = x.hp, c2 = ctxOf(blk);
+  endOfTurn(c2);
+  assert.equal(x.hp - hx, Math.round(x.stats.hp * 0.05));
+  assert.ok(!c2.events.some(e => e.type === 'healBlocked'));
+  x.hp = Math.round(x.stats.hp * 0.5); x.healBlock = 2; y.healBlock = 2;
+  const c3 = ctxOf(blk);
+  endOfTurn(c3);
+  assert.ok(!c3.events.some(e => (e.type === 'heal' || e.type === 'healBlocked') && [x.id, y.id].includes(e.unit)));
 });
 
 test('ドクターストップ: 敵全体の攻撃×0.75(3ターン・必ず)と MP−15。連携で味方全体の被ダメ×0.8', () => {

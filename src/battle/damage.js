@@ -37,12 +37,16 @@ export function strike(ctx, attacker, defender, power, pre = 1, pierce) {
 }
 
 // 受けるダメージの倍率(攻撃・継続ダメージ)。逆鱗モードは0.4倍(2026-12-25)。逆鱗の必殺で失うHPは含めない
-export const damageTaken = unit => (unit.trait === 'blessing' ? BALANCE.blessingTake : 1) * (unit.rage ? BALANCE.dog.rageTake : 1)
-  * (unit.raidTake ?? 1) * (unit.exposed ? unit.exposedTake : 1)   // レイドのボスの無防備(2026-12-25)
-  * cutOf(unit);   // 被ダメ軽減(2027-01-03)
+// 被ダメ軽減(2027-01-03)は祝福と掛け合わせて cutFloor より下げない
+export const damageTaken = unit => guardOf(unit) * (unit.rage ? BALANCE.dog.rageTake : 1)
+  * (unit.raidTake ?? 1) * (unit.exposed ? unit.exposedTake : 1);   // レイドのボスの無防備(2026-12-25)
 
-// 被ダメ軽減(mods の stat 'cut'、mult < 1 が強化)。重ねると掛け合わせる
-const cutOf = unit => (unit.mods ?? []).reduce((a, m) => (m.stat === 'cut' ? a * m.mult : a), 1);
+// 祝福 × 被ダメ軽減(mods の stat 'cut'、mult < 1 が強化。addMod で1つにまとめる)
+function guardOf(unit) {
+  const bless = unit.trait === 'blessing' ? BALANCE.blessingTake : 1;
+  const cut = (unit.mods ?? []).reduce((a, m) => (m.stat === 'cut' ? a * m.mult : a), 1);
+  return cut === 1 ? bless : Math.max(BALANCE.cutFloor, bless * cut);
+}
 // 強化か(弱体でなく)。被ダメ軽減だけは倍率が 1 より小さいほうが強化
 export const isBuff = m => (m.stat === 'cut' ? m.mult < 1 : m.mult > 1);
 export const isDebuff = m => (m.stat === 'cut' ? m.mult > 1 : m.mult < 1);

@@ -22,6 +22,7 @@ export const BALANCE = {
   preparedGauge: 20,         // 特性「予習済み」: 試合開始時の味方全員の必殺ゲージ
   caffeineLimit: 3, caffeineBlockTurns: 2, caffeineExtend: 1,   // カフェインチャージ: この回数使うとカフェイン中毒(自分が回復無効 このターン数)
   blessingTake: 0.8,
+  cutFloor: 0.5,             // 被ダメ軽減(祝福と合わせて)の下限(2027-01-03)
   toughRatio: 0.5,           // 特性「タフネス」: 受ける継続ダメージの倍率
   mpRegen: 10, mpRegenTrait: 15,   // ターンの終わりの MP 回復(特性「MP回復+」は 15)。2026-12-14 5/10 から上げた
   mpScale: 0.5,    // キャラの MP を元の値の何倍にするか(2026-12-14 半分に。最も多いかずま SSR が最大育成で 100)

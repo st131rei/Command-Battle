@@ -15,7 +15,7 @@ const FACES = {
   'yamaguchi-sr': [57, 22], 'yamaguchi-ssr': [50, 20], 'yamaguchi-ssr-bb': [62, 23],
   // 限定キャラ(2026-12-16): 絵が来るまで元のキャラと同じ位置。絵を置いたら見て直す
   'sugai-ssr-w1': [61, 15], 'kinpara-sr-w1': [60, 21],
-  'kazuma-ssr-bd': [59, 15],   // 2027-01-03: 絵が来るまでかずま SSR と同じ位置
+  'kazuma-ssr-bd': [52, 23],   // 2027-01-03 絵を見て決めた
   // レイド dog1 の犬(2026-12-25)
   // まつむら〈ドッグトレーナー〉のコスチューム(2026-12-31。絵を見て決めた)
   'c-matsumura-ssr-dog-kigurumi': [33, 17], 'c-matsumura-ssr-dog-kigurumi-rage': [56, 34],
