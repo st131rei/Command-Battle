@@ -38,6 +38,7 @@ ROUTES = [
     ("upgrade", "up-teams arrow up-stones arrow"),
     ("roster", "up-roster card deep menu-btn menu-close arrow arrow arrow"),
     ("arena", "arena arena-friends fr-back arena-event arrow"),
+    ("tour", "arena-tour tr-make tour-run tr-play tr-back tr-back"),
     ("practice", "arena-cpu practice-teams arrow btn-practice surrender yes leave arrow"),
     ("tower", "arena-tower edit arrow challenge surrender yes leave arrow"),
     ("raid", "arena-event raid surrender yes leave arrow"),
@@ -57,7 +58,12 @@ BUTTONS = {
     "raid": ".ev-go", "frhead": ".fr-head", "unfriend": '.n-modal-foot button:text("解除")', "no": '.n-modal-foot button:text("いいえ")', "ok": ".n-modal-foot .primary",
     "surrender": ".give-up", "yes": "#battle .danger",
     "leave": '#battle button:has-text("もどる")',
+    "tr-make": '#tournament button:text("大会を作る")', "tr-play": "#tournament .tr-next button", "tr-back": "#tournament .tr-back",
 }
+# 大会の画面は1つの section の中で見た目が変わる。押した後に出る見た目と、その撮影の名前
+TOUR_VIEWS = {"tr-make": ("tour-lobby", "#tournament.tr-lobby .tr-player"),
+              "tour-run": ("tour-board", "#tournament.tr-board .tr-match"),
+              "tr-play": ("tour-pick", "#tournament.tr-pick .tr-char")}
 
 # Only the in-memory HTTP responses are patched. Fail loudly if startup changes.
 FIREBASE_STUBS = {
@@ -82,7 +88,7 @@ FIREBASE_STUBS = {
     "claimCode(code)": "return true;",
     "linkGoogle(intent, code)": "return {};",
     "switchTo(cred)": "return;",
-    "saveProfile(data)": "return;",
+    "saveProfile(data, stamp = [])": "return;",
     "addFriend(fid, code, myName)": "return;",
     "acceptRequest(fid)": "return;",
     "declineRequest(fid)": "return;",
@@ -91,6 +97,30 @@ FIREBASE_STUBS = {
     "dropInvite(id)": "return;",
     "sendInvite({ to, room, deep, turn = {} })": "return 'invite';",
     "addResult(pair, { winner })": "return;",
+    # 大会(9人・3組)。作ると待合、tourStart() で始まって対戦表になる
+    "createTour(name)": "return 'QWERTY';",
+    "watchTour(code, cb, onError = () => {})": """
+        const players = { me: 'にょもも', a: 'みずき', b: 'そら', c: 'かえで', d: 'はると', e: 'ゆい', f: 'そうた', g: 'めい', h: 'りく' };
+        const tour = state => ({ code, owner: 'me', at: 0, state, players, seed: 7,
+            groups: state === 'open' ? null : [['me', 'a', 'b'], ['c', 'd', 'e'], ['f', 'g', 'h']] });
+        cb(tour('open'));
+        window.tourStart = () => cb(tour('running'));
+        return () => {};
+    """,
+    "watchMatches(code, cb, onError = () => {})": """
+        const win = (a, b, w, ta, tb) => ({ a, b, result: { winner: w, teams: { [a]: ta, [b]: tb },
+            kills: { [a]: w === a ? 3 : 1, [b]: w === b ? 3 : 1 }, hp: { [a]: w === a ? 120 : 0, [b]: w === b ? 90 : 0 } } });
+        cb({
+            'g0-a-b': win('a', 'b', 'a', ['nakata-ssr', 'ogata-ssr', 'sugai-sr'], ['kinpara-ssr', 'naoto-ssr', 'ogata-sr']),
+            'g0-me-b': win('me', 'b', 'me', ['sugai-ssr-w1', 'yamaguchi-ssr', 'nakata-sr'], ['usukura-ssr', 'kazuma-ssr', 'matsumura-sr']),
+            'g1-c-d': { a: 'c', b: 'd', result: { winner: 'c', forfeit: true } },
+            'g1-d-e': { a: 'd', b: 'e', room: 'ABCD', at: Date.now() },
+            'g2-f-g': { a: 'f', b: 'g', waiting: Date.now(), at: Date.now() },
+        });
+        return () => {};
+    """,
+    "setMatchWaiting(code, mid, { a, b }, on)": "return;",
+    "finishTour(code)": "return;",
 }
 
 PATCHES = {
@@ -217,11 +247,15 @@ def act(page, step, url):
         if page.locator(".gr-slot:not(.open)").count():
             page.locator("#gacha-skip").click()
         page.locator("#gacha-result-ov .gr-foot").wait_for()
+    elif step == "tour-run":
+        page.evaluate("tourStart()")
     elif step == "paste":
         data = json.dumps(dict(SAVE, roster={}, teams=[])).encode()
         page.fill("#data-text", "CB1:" + base64.b64encode(data).decode())
     else:
         page.locator(BUTTONS.get(step, "#" + step)).first.click(delay=550 if step == "hold" else 0)
+    if step in TOUR_VIEWS:
+        page.wait_for_selector(TOUR_VIEWS[step][1])
         if step == "btn-credits":
             page.wait_for_function("document.querySelector('#credits-text').textContent !== '読み込み中…'")
 
@@ -274,6 +308,8 @@ def run(browser, folder, url):
                 name, = state["screen"]
                 if step == "login-bonus":
                     name = step
+                elif route == "tour" and step in TOUR_VIEWS:
+                    name = TOUR_VIEWS[step][0]
                 elif step == "hold" or route in ("gacha", "friendpop") and step in overlays:
                     name = overlays[step]
                     page.wait_for_selector(dict(detail=".cd-overlay", confirm=".confirmation",
@@ -286,7 +322,7 @@ def run(browser, folder, url):
             except Exception:
                 print(route, step, page.evaluate(STATE), errors, page.locator("body").inner_text()[-300:])
                 raise
-    expected = set(page.locator("section.screen").evaluate_all("es=>es.map(e=>e.id)")) | set(overlays.values()) | {"login-bonus"}
+    expected = set(page.locator("section.screen").evaluate_all("es=>es.map(e=>e.id)")) | set(overlays.values()) | {"login-bonus"} | {v for v, _ in TOUR_VIEWS.values()}
     if seen != expected:
         raise ValueError(expected ^ seen)
     (folder / "nav.json").write_text(json.dumps(nav, ensure_ascii=False, indent=2), encoding="utf8")

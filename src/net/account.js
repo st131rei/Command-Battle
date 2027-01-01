@@ -30,6 +30,9 @@ export function methodsOf(user) {
   return { google, password, any: google || password };
 }
 
+// 通信できないときの文言(どの画面でも同じ)
+export const NET_DOWN = '通信できません。電波を確かめてください';
+
 // Firebase のエラーを画面の言葉に。メール列挙保護がオンだと、名前違い・パスワード違いは invalid-credential にまとめられる
 export function authMessage(e) {
   const c = e?.code || '';
@@ -37,7 +40,7 @@ export function authMessage(e) {
   if (c.includes('invalid-credential') || c.includes('wrong-password') || c.includes('user-not-found') || c.includes('invalid-email') || c.includes('invalid-login')) return '名前かパスワードが違います';
   if (c.includes('weak-password')) return `パスワードは${PASSWORD_MIN}文字以上にしてください`;
   if (c === 'unsynced') return 'まだ送れていないデータがあります。電波のよい所で、もう一度ためしてください';
-  if (c.includes('network') || c.includes('unavailable')) return '通信できません。電波を確かめてください';
+  if (c.includes('network') || c.includes('unavailable')) return NET_DOWN;
   if (c.includes('operation-not-allowed')) return '名前とパスワードのログインは、まだ使えません。Google で連携してください';
   if (c.includes('too-many-requests')) return '何度も失敗したので、しばらく待ってからもう一度ためしてください';
   if (c.includes('requires-recent-login')) return '一度ログインし直してから変えてください';

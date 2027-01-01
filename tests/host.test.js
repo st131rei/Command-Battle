@@ -231,7 +231,7 @@ test('大会: hello.tour.ids から tourFighter で作り直し、送られた�
   ids.forEach((id, i) => assert.deepEqual(guestUnits[i].stats, tourFighter(id).stats));
 });
 
-test('大会: 使用済み・SSR2+SR1 でない・知らないキャラ・tour のあるなしの食い違いは team エラー', async () => {
+test('大会: 使用済み・SSR2+SR1 でない・知らないキャラは tour-team、大会とふだんの部屋・別の試合の行き違いは room', async () => {
   const { tourFighter } = await import('../src/game/tournament.js');
   const { createGuest, guestHello } = await import('../src/net/guest.js');
   const hostT = ['yamaguchi-ssr', 'ogata-ssr', 'ogata-sr'].map(tourFighter);
@@ -246,16 +246,16 @@ test('大会: 使用済み・SSR2+SR1 でない・知らないキャラ・tour �
   assert.equal(join(['sugai-ssr', 'kinpara-ssr', 'p1-sr']).reason, 'tour-team');
   assert.equal(join(['sugai-ssr', 'sugai-ssr', 'nakata-sr']).reason, 'tour-team');
   // ホストが大会なのに、ゲストの hello に tour が無い
-  assert.deepEqual(onGuest(createHost(hostT, makeRng(1), { tour: { used: [] } }), hello, 0).out, [{ t: 'error', reason: 'tour-team' }]);
+  assert.deepEqual(onGuest(createHost(hostT, makeRng(1), { tour: { used: [] } }), hello, 0).out, [{ t: 'error', reason: 'room' }]);
   // ホストが大会でないのに、ゲストの hello に tour がある
   const msg = guestHello(createGuest(guestTeam, { tour: { code: 'C', mid: 'm', ids: ['sugai-ssr', 'kinpara-ssr', 'nakata-sr'] } }));
-  assert.deepEqual(onGuest(createHost(hostTeam, makeRng(1)), msg, 0).out, [{ t: 'error', reason: 'team' }]);
+  assert.deepEqual(onGuest(createHost(hostTeam, makeRng(1)), msg, 0).out, [{ t: 'error', reason: 'room' }]);
   // 大会でも深層ありは受けない
   const deepMsg = { ...guestHello(createGuest(guestTeam, { tour: { code: 'C', mid: 'm', ids: ['sugai-ssr', 'kinpara-ssr', 'nakata-sr'] } })), deep: true };
-  assert.equal(onGuest(createHost(hostT, makeRng(1), { tour: { used: [] } }), deepMsg, 0).out[0].reason, 'tour-team');
+  assert.equal(onGuest(createHost(hostT, makeRng(1), { tour: { used: [] } }), deepMsg, 0).out[0].reason, 'team');
   // 試合(mid)が決まっているホストには、違う試合の hello は入れない
   assert.equal(join(['sugai-ssr', 'kinpara-ssr', 'nakata-sr'], [], { used: [], mid: 'm' }).t, 'start');
-  assert.equal(join(['sugai-ssr', 'kinpara-ssr', 'nakata-sr'], [], { used: [], mid: 'other' }).reason, 'tour-team');
+  assert.equal(join(['sugai-ssr', 'kinpara-ssr', 'nakata-sr'], [], { used: [], mid: 'other' }).reason, 'room');
 });
 
 test('大会: 形のおかしな hello.tour は受け取らない', async () => {

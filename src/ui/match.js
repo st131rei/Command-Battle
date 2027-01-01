@@ -23,6 +23,7 @@ import { recordKill, challengeRaid } from './raid-net.js';
 import { activeTeam, fightersOf, onlineFightersOf, randomTeam } from '../game/teams.js';
 import { $ } from './dom.js';
 import { readJson, writeJson } from '../game/prefs.js';
+import { lobbyOptions, PVP_SPEED } from './lobby.js';
 
 export function createMatch(ctx) {
   const { getSave, setSave, storage, audio, updateSettings, nav, canEdit, myFighters } = ctx;
@@ -274,17 +275,15 @@ export function createMatch(ctx) {
         : '対戦するには、先に「編成」で3人選んでください');
       return;
     }
-    const params = { mode, options: {
-      audio, initialCode, team, deep,
+    const params = { mode, options: lobbyOptions(ctx, team, {
+      initialCode, deep,
       turn: loadTurn,
-      getSettings: () => ctx.settings,
-      onSettings: updateSettings,
       onMatchStart: () => beginMatch(team.map(f => f.charId), 'online'),   // 前の印が残っていれば先に負けにする
       onMatchEnd: (state, side, { surrendered } = {}) => settle(team.map(f => f.charId), state, side, 1, 'online', surrendered),
       onMatchVoid: () => { if (mineStillPending()) setSave(clearMatch(getSave())); liveId = ''; },   // どちらの負けとも言えない切断: 記録しない
       ...friendMatch(extra.friend),
       ...extra,
-    } };
+    }) };
     nav.go('lobby', params);
     return params.session;
   }
@@ -294,7 +293,7 @@ export function createMatch(ctx) {
   function friendMatch(friend) {
     if (!friend) return {};
     return {
-      fixedSpeed: 2,   // フレンド対戦は常に2倍速(2027-01-01 ユーザー指示)
+      fixedSpeed: PVP_SPEED,   // フレンド対戦は常に2倍速
       onMatchStart: () => {},
       onMatchVoid: () => {},
       onMatchEnd: (state, side, { hello, surrendered } = {}) => {

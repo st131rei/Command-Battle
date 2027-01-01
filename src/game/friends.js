@@ -15,6 +15,9 @@ export const normalizeFriendCode = s => readCode(String(s ?? ''), CODE_LEN, { hy
 export const formatCode = c => `${c.slice(0, 4)}-${c.slice(4)}`;
 export const cleanName = s => cleanText(s, NAME_MAX);
 export const pairId = (a, b) => [a, b].sort().join('_');
+// サーバーの時刻(Firestore の Timestamp)を数(ミリ秒)に直す。前に端末の時計で書いた数もそのまま読む。どちらでもなければ 0
+// 2027-01-02 レビュー: 端末の時計がずれていてもルールで断られないように、at・seen・last はサーバーの時刻で書く
+export const toMs = t => (typeof t === 'number' && Number.isFinite(t) ? t : typeof t?.toMillis === 'function' ? Math.floor(t.toMillis()) : 0);
 export const isOnline = (seen, now) => typeof seen === 'number' && now - seen < ONLINE_MS;
 export const lastActive = f => Math.max(f.last || 0, f.seen || 0);
 export const friendOrder = (a, b) => (!!a.pending - !!b.pending)
@@ -38,7 +41,7 @@ export function inviteNotice(name, inv) {
 }
 
 export const inviteFresh = (inv, now) => !!inv && inv.state === 'wait' && typeof inv.at === 'number' && now - inv.at < INVITE_MS && inv.at - now < INVITE_MS;
-// 受けた側で消してよい古い申し込み。at は送った人の端末の時計なので、時計がずれていても届いた申し込みを消さないように、表示より大きく余裕をとる
+// 受けた側で消してよい古い申し込み。at はサーバーの時刻で、比べるのは受けた人の端末の時計なので、時計がずれていても届いた申し込みを消さないように、表示より大きく余裕をとる
 export const INVITE_DROP_MS = 10 * 60 * 1000;
 export const inviteStale = (inv, now) => typeof inv?.at !== 'number' || now - inv.at > INVITE_DROP_MS;
 

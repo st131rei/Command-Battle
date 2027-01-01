@@ -201,6 +201,8 @@ export function matchResult(state, { a, b }, idsA, idsB) {
 export function guestResult(state, m, idsB) {
   return matchResult(state, m, state.units.filter(u => u.side === 'A').map(u => u.charId), idsB);
 }
+// 2つの結果が同じ決着か(勝った人と、不戦勝かどうか)。a と b の両方が書く・送り直すときに、先の記録と比べる
+export const sameOutcome = (x, y) => isObj(x) && isObj(y) && (x.winner ?? '') === (y.winner ?? '') && !!x.forfeit === !!y.forfeit;
 // 試合の記録({ [mid]: { result, room, ... } })から結果だけを取り出す
 export const resultsOf = matches => Object.fromEntries(Object.entries(matches || {}).filter(([, m]) => m?.result).map(([mid, m]) => [mid, m.result]));
 

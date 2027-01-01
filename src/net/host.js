@@ -18,14 +18,20 @@ export function createHost(hostTeam, rng, { deep = false, tour = null } = {}) {
   return { phase: 'lobby', deep, tour, hostTeam, session: null, ready: { A: false, B: false }, resultAt: 0, draftB: null, rng };
 }
 
-// ゲストのチーム。受け取れなければ null
+// ゲストのチーム。受け取れなければ断る理由:
+//   'room' = 大会の部屋とふだんの部屋・別の試合の部屋の行き違い(チームを選び直しても入れない)
+//   'tour-team' = 大会のチームの問題(選び直せば入れる)、'team' = それ以外(深層の設定の違い・知らないキャラ)
 function guestTeamOf(match, msg) {
   const { deep = false } = msg;
-  if (deep !== match.deep || !!match.tour !== (msg.tour !== undefined)) return null;
-  if (!match.tour) return msg.team.every(f => knownFighter(f, { deep: match.deep })) ? msg.team : null;
-  if (deep || (match.tour.mid !== undefined && msg.tour.mid !== match.tour.mid)) return null;
-  if (teamProblem(msg.tour.ids, Array.isArray(match.tour.used) ? match.tour.used : []) !== '') return null;
-  return msg.tour.ids.map(tourFighter);
+  if (!!match.tour !== (msg.tour !== undefined)) return { reason: 'room' };
+  if (!match.tour) {
+    if (deep !== match.deep) return { reason: 'team' };
+    return msg.team.every(f => knownFighter(f, { deep: match.deep })) ? { team: msg.team } : { reason: 'team' };
+  }
+  if (match.tour.mid !== undefined && msg.tour.mid !== match.tour.mid) return { reason: 'room' };
+  if (deep || match.deep) return { reason: 'team' };
+  if (teamProblem(msg.tour.ids, Array.isArray(match.tour.used) ? match.tour.used : []) !== '') return { reason: 'tour-team' };
+  return { team: msg.tour.ids.map(tourFighter) };
 }
 
 function afterResult(match, r, now) {
@@ -56,8 +62,8 @@ export function onGuest(match, msg, now) {
   if (msg.t === 'hello') {
     if (match.phase !== 'lobby') return none(match);
     if (msg.v !== PROTOCOL) return { match, out: [{ t: 'error', reason: 'version' }], result: null };
-    const team = guestTeamOf(match, msg);
-    if (!team) return { match, out: [{ t: 'error', reason: match.tour ? 'tour-team' : 'team' }], result: null };   // 大会は選び直せば入れる
+    const { team, reason } = guestTeamOf(match, msg);
+    if (!team) return { match, out: [{ t: 'error', reason }], result: null };
     const state = createBattle(match.hostTeam, team);
     const session = createSession(state, now, match.rng);
     return { match: { ...match, phase: 'battle', session }, out: [{ t: 'start', state }, { t: 'timer', turn: state.turn, ms: TURN_MS }], result: null };

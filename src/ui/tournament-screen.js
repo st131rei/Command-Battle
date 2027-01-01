@@ -12,12 +12,14 @@ import { portrait, unitOf } from './portrait.js';
 import { onLongPress, showCharDetail } from './char-detail.js';
 import { openModal, toast } from './modal.js';
 import { $, el, rankTag } from './dom.js';
+import { lobbyOptions, PVP_SPEED } from './lobby.js';
 
 export const TOUR_CODE_KEY = 'cb-tour';  // 今入っている大会のコード(開き直しても戻れるように)
 const PENDING_KEY = 'cb-tour-pending'; // 書けなかった試合の結果(次に開いたときに書き直す)
 const NET_MS = 12000;
 const ROOM_FRESH_MS = 20 * 60 * 1000;  // この時間より古い部屋は「対戦中」、古い待ちは「相手が待っています」と出さない
 const REWATCH_MS = 5000;               // 見張りが切れたら、この後に見張り直す
+const RESEND_MS = 5000;                // 結果を送れなかったら、この後に送り直す
 const T = p => fb.withTimeout(p, NET_MS);
 
 const errText = e => {
@@ -46,6 +48,31 @@ export function forfeitable(plan, tour, uid) {
 }
 const rewardText = r => [r.stones ? `星片 ${r.stones}` : '', r.drops ? `深層の雫 ${r.drops}` : ''].filter(Boolean).join('・');
 const planOf = (t, matches) => tourPlan(t, resultsOf(matches));
+
+// 試合の結果を送る係。送れなかったら delay 後にまとめて送り直す(待ちは1つだけで、重ねない)
+// entries() = 今送るもの [[mid, entry]]、send(entry, mid) = 書く(Promise<boolean>)、drop(mid) = 送れたので端末から消す
+// onDone(mid, entry, written) = 書き終わった、onChange() = 送っている・待っている様子が変わった
+// 断られた(permission)ものは時間では送り直さない(開き直す・電波が戻る・ボタンで送る)
+export function makeSender({ entries, send, drop, onDone = () => {}, onChange = () => {}, delay = RESEND_MS, later = setTimeout, cancel = clearTimeout }) {
+  const sending = new Set();
+  let timer = null;
+  const quiet = f => { try { f(); } catch { /* 画面の都合で落ちても、送る係は止めない */ } };
+  const retry = () => { if (timer === null) timer = later(() => { timer = null; flush(); }, delay); };
+  function flush() {
+    let changed = timer !== null;
+    if (timer !== null) { cancel(timer); timer = null; }
+    for (const [mid, entry] of entries()) {
+      if (sending.has(mid)) continue;
+      sending.add(mid); changed = true;
+      Promise.resolve().then(() => send(entry, mid)).then(
+        written => { sending.delete(mid); quiet(() => drop(mid)); quiet(() => onDone(mid, entry, written)); },
+        e => { sending.delete(mid); if (!String(e?.code || '').includes('permission')) retry(); },
+      ).then(() => quiet(onChange));
+    }
+    if (changed) quiet(onChange);
+  }
+  return { flush, active: () => sending.size > 0 || timer !== null };
+}
 
 // ---- 描画(データだけを受け取る。撮影ではダミーのデータを渡す) ----
 // v = { view, code, uid, tour, matches, msg, pick, busy, claimed, retry }、h = 押したときの処理
@@ -231,7 +258,14 @@ function drawBoard(root, { v, h, t, back, msg, name, results, plan, used }) {
   }
   const leave = el('button', 'n-btn', 'この大会を閉じる');
   leave.onclick = h.leave;
-  if (v.pending) side.append(el('p', 'note tr-pending', 'まだ送れていない結果があります。送り直しています'));
+  if (v.pending) {
+    side.append(el('p', 'note tr-pending', v.resending ? 'まだ送れていない結果があります。送り直しています' : 'まだ送れていない結果があります'));
+    if (!v.resending) {
+      const again = el('button', 'n-btn tr-resend', '送り直す');
+      again.onclick = h.resend;
+      side.append(again);
+    }
+  }
   side.append(msg, footOf(back, leave));
 
   const main = el('div', 'tr-main n-frame');
@@ -285,16 +319,43 @@ function drawBoard(root, { v, h, t, back, msg, name, results, plan, used }) {
 // ---- 画面の動き ----
 const S = { code: '', uid: '', tour: null, matches: {}, view: 'start', msg: '', input: '', pick: null, busy: false, failedRooms: new Set(), retry: false };
 
+// 書けなかった試合の結果(端末に残す)と、それを送る係。画面を閉じても(対戦の画面にいても)送り直す
+let store = null, sender = null, redraw = null;
+const loadPending = () => readJson(store, PENDING_KEY, {}) || {};
+const savePending = p => writeJson(store, PENDING_KEY, p);
+const dropPending = mid => { const q = loadPending(); delete q[mid]; savePending(q); };
+// 今の大会の、まだ結果が届いていないもの(結果が届いたものは消す)
+function duePending() {
+  const out = [];
+  for (const [mid, x] of Object.entries(loadPending())) {
+    if (x?.code !== S.code) continue;
+    if (S.matches[mid]?.result) dropPending(mid);
+    else out.push([mid, x]);
+  }
+  return out;
+}
+function senderOf(storage) {
+  store = storage;
+  if (sender) return sender;
+  sender = makeSender({
+    entries: duePending,
+    send: (x, mid) => fb.withTimeout(fb.setMatchResult(x.code, mid, x), NET_MS),
+    drop: dropPending,
+    onDone: (mid, x, written) => { if (!written) toast('この試合は、先に別の結果が記録されていました'); },
+    onChange: () => redraw?.(),
+  });
+  globalThis.addEventListener?.('online', () => sender.flush());   // 電波が戻ったらすぐ送る
+  return sender;
+}
+
 export function openTournament(ctx) {
   const { getSave, setSave, storage, nav, audio, canEdit } = ctx;
   const root = $('tournament');
-  let closed = false, stopTour = null, stopMatches = null, watching = '', rewatch = null, watchErr = '';
+  let closed = false, stopTour = null, stopMatches = null, watching = '', matchesOn = '', rewatch = null, rematch = null, matchToken = 0, watchErr = '';
   if (!S.code) S.code = readText(storage, TOUR_CODE_KEY) || '';
+  const send = senderOf(storage);
 
   const myName = () => cleanName(getSave().profile?.name) || 'プレイヤー';
-  const loadPending = () => readJson(storage, PENDING_KEY, {}) || {};
-  const savePending = p => writeJson(storage, PENDING_KEY, p);
-  const dropPending = mid => { const q = loadPending(); delete q[mid]; savePending(q); };
   const pendingCount = () => Object.entries(loadPending()).filter(([mid, x]) => x?.code === S.code && !S.matches[mid]?.result).length;
   const claimedNow = () => (getSave().tourClaimed || []).includes(S.code);
 
@@ -307,7 +368,7 @@ export function openTournament(ctx) {
     else if (!['pick', 'wait'].includes(view) || !S.pick) view = 'board';
     S.view = view;
     try {
-      drawTour(root, { ...S, view, claimed: claimedNow(), pending: view === 'board' ? pendingCount() : 0 }, handlers);
+      drawTour(root, { ...S, view, claimed: claimedNow(), pending: view === 'board' ? pendingCount() : 0, resending: send.active() }, handlers);
     } catch (e) {
       // 計算の途中で落ちても、戻れるようにだけはしておく
       root.replaceChildren(el('p', 'note', '表示できませんでした: ' + (e?.message || e)));
@@ -317,15 +378,46 @@ export function openTournament(ctx) {
   }
   const say = t => { S.msg = t; render(); };
 
-  function stopWatch() { stopTour?.(); stopMatches?.(); stopTour = stopMatches = null; watching = ''; clearTimeout(rewatch); }
-  // 見張りが切れたら知らせて、少し後に見張り直す
+  // 見張り: 大会は誰でも読める。試合は参加者しか読めないので、自分が参加者(players)のときだけ見張る
+  // matchesOn = 試合を見張っている(始めている・見張り直しを待っている)大会のコード
+  function stopMatchWatch() { matchToken++; stopMatches?.(); stopMatches = null; matchesOn = ''; clearTimeout(rematch); }
+  function stopWatch() { stopTour?.(); stopTour = null; watching = ''; clearTimeout(rewatch); stopMatchWatch(); }
+  const showLost = e => { watchErr = errText(e); say(watchErr); };
+  // 大会の見張りが切れたら知らせて、少し後に見張り直す
   const lostWatch = code => e => {
     if (closed || S.code !== code || watching !== code) return;
     stopWatch();
-    watchErr = errText(e);
-    say(watchErr);
+    showLost(e);
     rewatch = setTimeout(() => { if (!closed && S.code === code) watch(); }, REWATCH_MS);
   };
+  const member = () => !!S.uid && !!S.tour?.players?.[S.uid];
+  // 試合の見張りを、参加者かどうかに合わせて始める・止める
+  function syncMatchWatch() {
+    if (closed) return;
+    const code = watching && watching === S.code && member() ? watching : '';
+    if (code === matchesOn) return;
+    stopMatchWatch();
+    if (code) watchMatchesOf(code);
+  }
+  async function watchMatchesOf(code) {
+    const token = matchToken;
+    matchesOn = code;
+    // 試合の見張りが切れても、大会の見張りは止めない。少し後に見張り直す
+    const lost = e => {
+      if (closed || token !== matchToken) return;
+      stopMatches?.(); stopMatches = null;
+      if (!String(e?.code || '').includes('permission')) showLost(e);   // 外された直後の断りは知らせない
+      rematch = setTimeout(() => { if (token === matchToken) { matchesOn = ''; syncMatchWatch(); } }, REWATCH_MS);
+    };
+    try {
+      const stop = await fb.watchMatches(code, m => {
+        if (S.code !== code || token !== matchToken) return;
+        S.matches = m; onMatches(); render();
+      }, lost);
+      if (closed || token !== matchToken) { stop(); return; }
+      stopMatches = stop;
+    } catch (e) { lost(e); }
+  }
   async function watch() {
     if (!S.code || watching === S.code) return;
     stopWatch();
@@ -337,13 +429,10 @@ export function openTournament(ctx) {
         if (!t) { forget(); say('大会が見つかりません'); return; }
         if (watchErr && S.msg === watchErr) S.msg = '';   // 見張り直せたら、切れた知らせを消す
         watchErr = '';
-        S.tour = t; render();
+        S.tour = t; syncMatchWatch(); render();
       }, lostWatch(code));
       if (closed || watching !== code) { a(); return; }
       stopTour = a;
-      const b = await fb.watchMatches(code, m => { if (S.code !== code) return; S.matches = m; onMatches(); render(); }, lostWatch(code));
-      if (closed || watching !== code) { b(); return; }
-      stopMatches = b;
     } catch (e) { if (watching === code) lostWatch(code)(e); }
   }
   function forget() {
@@ -358,29 +447,13 @@ export function openTournament(ctx) {
     watch(); render();
   }
 
-  // 試合の結果を書く。書けるまで端末に残し、見張りが届くたびに書き直す。結果は最初の1回だけ(後からは書かない)
-  const sending = new Set();
-  function sendResult(mid, entry) {
-    if (sending.has(mid)) return;
-    sending.add(mid);
-    fb.setMatchResult(entry.code, mid, entry)
-      .then(written => { dropPending(mid); if (!written && !closed) toast('この試合はもう記録されています'); })
-      .catch(() => {})
-      .finally(() => { sending.delete(mid); });
-  }
+  // 試合の結果を書く。書けるまで端末に残して送り直す(送る係は画面の外。結果は最初の1回だけ残る)
   function record(mid, entry) {
     const p = loadPending(); p[mid] = entry; savePending(p);
-    sendResult(mid, entry);
-  }
-  function flushPending() {
-    for (const [mid, x] of Object.entries(loadPending())) {
-      if (x?.code !== S.code) continue;
-      if (S.matches[mid]?.result) { dropPending(mid); continue; }
-      sendResult(mid, x);
-    }
+    send.flush();
   }
   function onMatches() {
-    flushPending();
+    send.flush();
     // b: a が部屋を作ったら入る
     if (S.view === 'wait' && S.pick) {
       const live = S.matches[S.pick.match.mid];
@@ -402,21 +475,14 @@ export function openTournament(ctx) {
   // ---- 対戦(石・ランク・戦績・対戦中の印は使わない) ----
   // 切断の勝ち負けはふだんの対戦と同じ(lobby.js)。決着すれば a が、b が勝てば b も書く(最初の1回だけ残る)
   // 切断で決まったときは勝った側だけが書く
-  const baseOptions = ids => ({
-    audio, team: ids.map(tourFighter), deep: false,
-    getSettings: () => ctx.settings,
-    onSettings: ctx.updateSettings,
-    fixedSpeed: 2,
-    onMatchVoid: () => {},
-  });
+  const baseOptions = (ids, extra) => lobbyOptions(ctx, ids.map(tourFighter), { deep: false, fixedSpeed: PVP_SPEED, onMatchVoid: () => {}, ...extra });
   function hostRoom(m, ids) {
     const code = S.code, other = m.b;
     const plan = planOf(S.tour, S.matches);
     const turn = ctx.loadTurn();
     let room = '';
     S.view = 'board'; S.pick = null;
-    const params = { mode: 'host', options: {
-      ...baseOptions(ids),
+    const params = { mode: 'host', options: baseOptions(ids, {
       title: `${S.tour.players[other] || ''}さんとの試合`,
       turn: () => turn,
       tour: { used: usedChars(plan, other), mid: m.mid },
@@ -426,11 +492,11 @@ export function openTournament(ctx) {
         if (hello?.uid !== other || hello?.tour?.mid !== m.mid || !Array.isArray(hello?.tour?.ids)) return '対戦相手が違うので、記録しませんでした';
         if (dropped && state.winner !== 'A') return '';
         record(m.mid, { code, a: m.a, b: m.b, result: matchResult(state, m, ids, hello.tour.ids) });
-        return '結果を記録しました';
+        return '結果を送っています';
       },
       // 部屋を閉じたら(始まらなかった・終わった)、b が古い部屋に入りに行かないように消す
       onCleanup: () => { if (room) fb.clearMatchRoom(code, m.mid, room).catch(() => {}); },
-    } };
+    }) };
     nav.go('lobby', params);
   }
   function joinRoom(live) {
@@ -439,8 +505,7 @@ export function openTournament(ctx) {
     const turn = sent.app && sent.key ? sent : ctx.loadTurn();
     let started = false, teamRefused = false;
     S.view = 'board'; S.retry = false;
-    nav.go('lobby', { mode: 'join', options: {
-      ...baseOptions(ids),
+    nav.go('lobby', { mode: 'join', options: baseOptions(ids, {
       initialCode: room,
       title: `${S.tour.players[m.a] || ''}さんとの試合`,
       turn: () => turn,
@@ -450,7 +515,7 @@ export function openTournament(ctx) {
       onMatchEnd: state => {
         if (state.winner !== 'B') return '';
         record(m.mid, { code, a: m.a, b: m.b, result: guestResult(state, m, ids) });
-        return '結果を記録しました';
+        return '結果を送っています';
       },
       onRefused: reason => { teamRefused = reason === 'tour-team'; },
       onCleanup: () => {
@@ -459,7 +524,7 @@ export function openTournament(ctx) {
         S.failedRooms.add(room);
         if (!started) { S.pick = pick; S.view = 'wait'; S.retry = true; setWaiting(m, true); } else S.pick = null;
       },
-    } });
+    }) });
   }
 
   const busy = async (text, job) => {
@@ -469,6 +534,7 @@ export function openTournament(ctx) {
   };
   const handlers = {
     back: () => { audio?.playSe('se-tap'); if (!handleBack()) nav.back(); },
+    resend: () => { audio?.playSe('se-tap'); send.flush(); },
     create() {
       if (!canEdit()) return;
       busy('大会を作っています…', async () => { const code = await T(fb.createTour(myName())); S.busy = false; enter(code); });
@@ -582,12 +648,14 @@ export function openTournament(ctx) {
   }
 
   S.busy = false;
+  redraw = render;
   render();
-  fb.connect().then(({ uid }) => { if (closed) return; S.uid = uid; watch(); render(); })
+  send.flush();   // 前に送れなかった結果(見張りが届く前でも送る)
+  fb.connect().then(({ uid }) => { if (closed) return; S.uid = uid; watch(); syncMatchWatch(); render(); })
     .catch(() => say('通信できません。電波を確かめてください'));
   return {
     refresh() { render(); },
     handleBack,
-    close() { closed = true; stopWatch(); },
+    close() { closed = true; stopWatch(); if (redraw === render) redraw = null; },
   };
 }

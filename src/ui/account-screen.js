@@ -11,7 +11,7 @@ import { $, el, amountEl } from './dom.js';
 // - 連携が済んだら、クラウドと端末のどちらのセーブを使うか決め(game/sync.js の decide)、この端末を「今遊んでいる端末」にする
 // - 遊んでいる間は、変更を 5 秒まとめて送る。ほかの端末で開かれたら「別の端末で開かれています」で止める
 // - 前に連携した端末は、通信できなくても端末のセーブで遊べる(つながったら送る)
-const CONNECT_TIMEOUT_MS = 12000;
+const CONNECT_TIMEOUT_MS = fb.NET_MS;
 const LINK_CONFIRM = 'この Google は、別のデータに付いています。切り替えると、この端末のデータではなく、そのデータで遊びます。切り替えますか？';
 const SETTINGS_CONFIRM = 'この Google は、別のデータに付いています。切り替えると、そのデータで遊びます(今のデータは、このアカウントにログインすれば戻せます)。';
 const RETRY_MS = 30000;
@@ -444,7 +444,8 @@ export function createCloud({ storage, getSave, replaceSave, hasLocalSave, show,
       live = true; syncer.resume();
       const w = await watchMine();
       unwatch?.(); unwatch = w;
-      if (syncer.dirty()) syncer.flush().catch(() => {});
+      // 止めている間に遊んだ分は rec.dirty にだけ残っている(syncer は止まっていて受けない)。それも送る(2027-01-02 レビュー)
+      if (syncer.dirty() || rec?.dirty) { syncer.changed(); syncer.flush().catch(() => {}); }
     } catch { /* 次に開いたとき */ }
   }
   // 名前を変えた(replaceSave は送らないので、ここで送る)

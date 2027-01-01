@@ -67,3 +67,80 @@ test('firestore.rules: 試合の結果は最初の1回だけ。不戦勝は当�
   assert.ok(r.includes("'waiting'"));
   assert.ok(r.includes('removedKeys()'));
 });
+
+// 結果を送る係(M1): 送れなかったら待って送り直す。待ちは重ねない。断られたものは時間では送り直さない
+test('makeSender: 失敗したら delay 後に送り直し、待ちは1つだけ。送れたら drop と onDone', async () => {
+  const { makeSender } = await import('../src/ui/tournament-screen.js');
+  const pending = { m1: { code: 'C' }, m2: { code: 'C' } };
+  const timers = [];
+  let fail = new Set(['m1', 'm2']);
+  const sent = [], done = [];
+  const s = makeSender({
+    entries: () => Object.entries(pending),
+    send: (x, mid) => { sent.push(mid); return fail.has(mid) ? Promise.reject(Object.assign(new Error('x'), { code: 'unavailable' })) : Promise.resolve(mid === 'm2'); },
+    drop: mid => { delete pending[mid]; },
+    onDone: (mid, x, written) => done.push([mid, written]),
+    later: (f, ms) => { timers.push({ f, ms }); return timers.length; },
+    cancel: () => {},
+  });
+  const tick = () => new Promise(r => setTimeout(r, 0));
+  s.flush();
+  assert.equal(s.active(), true);
+  await tick();
+  assert.deepEqual(sent, ['m1', 'm2']);
+  assert.equal(timers.length, 1);   // 2つ失敗しても待ちは1つ
+  assert.equal(timers[0].ms, 5000);
+  assert.equal(s.active(), true);    // 待っている間も「送り直しています」
+  fail = new Set();
+  timers[0].f();
+  await tick();
+  assert.deepEqual(sent, ['m1', 'm2', 'm1', 'm2']);
+  assert.deepEqual(Object.keys(pending), []);
+  assert.deepEqual(done, [['m1', false], ['m2', true]]);
+  assert.equal(timers.length, 1);
+  assert.equal(s.active(), false);
+});
+
+test('makeSender: 送っている間は同じ試合を重ねて送らない。permission は時間で送り直さない', async () => {
+  const { makeSender } = await import('../src/ui/tournament-screen.js');
+  const timers = [];
+  let release;
+  const sent = [];
+  const s = makeSender({
+    entries: () => [['m1', {}]],
+    send: mid => { sent.push(mid); return new Promise((_, no) => { release = () => no(Object.assign(new Error('x'), { code: 'permission-denied' })); }); },
+    drop: () => {},
+    later: f => { timers.push(f); return 1; },
+    cancel: () => {},
+  });
+  const tick = () => new Promise(r => setTimeout(r, 0));
+  s.flush(); await tick();
+  s.flush(); await tick();   // 電波が戻った・見張りが届いた: 送っている間は重ねない
+  assert.equal(sent.length, 1);
+  release(); await tick();
+  assert.equal(timers.length, 0);
+  assert.equal(s.active(), false);   // 送り直していないので「送り直しています」は出さない
+});
+
+test('sameOutcome: 勝った人と不戦勝かどうかが同じなら同じ決着', async () => {
+  const { sameOutcome } = await import('../src/game/tournament.js');
+  assert.equal(sameOutcome({ winner: 'x', kills: { x: 3 } }, { winner: 'x', kills: { x: 2 } }), true);
+  assert.equal(sameOutcome({ winner: '' }, { winner: '' }), true);
+  assert.equal(sameOutcome({ winner: 'x', forfeit: true }, { winner: 'x' }), false);
+  assert.equal(sameOutcome({ winner: 'x' }, { winner: 'y' }), false);
+  assert.equal(sameOutcome(null, { winner: 'x' }), false);
+});
+
+test('lobbyOptions: フレンド対戦と大会の共通の設定。extra で足す・上書きする', async () => {
+  const { lobbyOptions, PVP_SPEED } = await import('../src/ui/lobby.js');
+  const ctx = { audio: 'au', settings: { speed: 1 }, updateSettings: () => 'u' };
+  const o = lobbyOptions(ctx, ['t'], { fixedSpeed: PVP_SPEED, deep: false });
+  assert.equal(o.audio, 'au');
+  assert.deepEqual(o.team, ['t']);
+  assert.equal(o.getSettings(), ctx.settings);
+  ctx.settings = { speed: 2 };
+  assert.equal(o.getSettings().speed, 2);   // その時の設定を読む
+  assert.equal(o.onSettings, ctx.updateSettings);
+  assert.equal(o.fixedSpeed, 2);
+  assert.equal(lobbyOptions(ctx, [], { audio: null }).audio, null);
+});

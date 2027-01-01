@@ -3,6 +3,8 @@
 import { methodsOf, loginEmail } from './account.js';
 import { pickConfig } from './firebase-config.js';
 import { makeCode, readCode } from '../game/codes.js';
+import { toMs } from '../game/friends.js';
+import { sameOutcome } from '../game/tournament.js';
 
 const V = '12.12.0';
 const SDK = name => `https://www.gstatic.com/firebasejs/${V}/firebase-${name}.js`;
@@ -10,6 +12,7 @@ const CONFIG = pickConfig(globalThis.location?.hostname);   // 本番 / 開発�
 
 // 通信の時間切れ。Firestore は圏外だと失敗せずに待ち続けることがあるので、画面が止まらないように上限を付ける
 // 時間切れは code: 'network-timeout' のエラーで断る(元の処理は止まらず、後で届くこともある)
+export const NET_MS = 12000;   // 画面で待つ通信の上限(ふつうの画面はこれを使う)
 export function withTimeout(p, ms) {
   let timer;
   const late = new Promise((_, no) => { timer = setTimeout(() => no(Object.assign(new Error('timeout'), { code: 'network-timeout' })), ms); });
@@ -110,19 +113,24 @@ export async function switchTo(cred) {
 
 export async function sendFeedback(data) {
   const { F, db } = await load();
-  await F.addDoc(F.collection(db, 'feedback'), data);
+  await F.addDoc(F.collection(db, 'feedback'), { ...data, at: F.serverTimestamp() });   // 時刻はサーバーの時計(端末の時計がずれていても断られない)
 }
 
 // ---- プロフィール ----
 export async function getProfile(uid) {
   const { F, db } = await load();
   const s = await F.getDoc(F.doc(db, 'users', uid));
-  return s.exists() ? s.data() : null;
+  return s.exists() ? profileOf(s.data()) : null;
 }
-export async function saveProfile(data) {
+// stamp: サーバーの時刻を入れる項目の名前(seen・last。端末の時計がずれていても断られないように。2027-01-02 レビュー)
+export async function saveProfile(data, stamp = []) {
   const { F, db, uid } = await me();
-  await F.setDoc(F.doc(db, 'users', uid), data, { merge: true });
+  const doc = { ...data };
+  for (const k of stamp) doc[k] = F.serverTimestamp();
+  await F.setDoc(F.doc(db, 'users', uid), doc, { merge: true });
 }
+// 読むとき: seen・last を数(ミリ秒)に直す(サーバーの時刻でも、前に端末の時計で書いた数でも)
+const profileOf = d => ({ ...d, ...('seen' in d ? { seen: toMs(d.seen) } : {}), ...('last' in d ? { last: toMs(d.last) } : {}) });
 // コードを自分のものにする。もう使われていたら false
 export async function claimCode(code) {
   const { F, db, uid } = await me();
@@ -144,7 +152,7 @@ export async function lookupCode(code) {
 export async function addFriend(fid, code, myName) {
   const { F, db, uid } = await me();
   const b = F.writeBatch(db);
-  const at = Date.now();
+  const at = F.serverTimestamp();   // 時刻はサーバーの時計(端末の時計がずれていても断られない。2027-01-02 レビュー)
   b.set(F.doc(db, 'users', uid, 'friends', fid), { at, code });
   b.set(F.doc(db, 'users', fid, 'requests', uid), { at, name: myName });
   await b.commit();
@@ -153,7 +161,7 @@ export async function addFriend(fid, code, myName) {
 export async function acceptRequest(fid) {
   const { F, db, uid } = await me();
   const b = F.writeBatch(db);
-  b.set(F.doc(db, 'users', uid, 'friends', fid), { at: Date.now() });
+  b.set(F.doc(db, 'users', uid, 'friends', fid), { at: F.serverTimestamp() });
   b.delete(F.doc(db, 'users', uid, 'requests', fid));
   await b.commit();
 }
@@ -164,7 +172,7 @@ export async function declineRequest(fid) {
 export async function requests() {
   const { F, db, uid } = await me();
   const s = await F.getDocs(F.collection(db, 'users', uid, 'requests'));
-  return s.docs.map(d => ({ uid: d.id, ...d.data() }));
+  return s.docs.map(d => ({ uid: d.id, ...d.data(), at: toMs(d.data().at) }));
 }
 // 相手も自分を一覧に入れているか(承認済みか)
 export async function isMutual(fid) {
@@ -189,7 +197,7 @@ export async function friendIds() {
 // ---- 勝敗 ----
 export async function addResult(pair, { winner }) {
   const { F, db, uid } = await me();
-  await F.addDoc(F.collection(db, 'pairs', pair, 'results'), { mode: 'rt', winner, by: uid, at: Date.now() });
+  await F.addDoc(F.collection(db, 'pairs', pair, 'results'), { mode: 'rt', winner, by: uid, at: F.serverTimestamp() });
 }
 
 // ---- みんなで倒すレイド(2026-12-25) ----
@@ -260,7 +268,7 @@ export const turnOf = doc => ({ app: doc?.turnApp || '', key: doc?.turnKey || ''
 // turn: 部屋を作った人の通信(TURN)の設定。受けた人もこれでつなぐ(申し込みは2人にしか読めない)
 export async function sendInvite({ to, room, deep, turn = {} }) {
   const { F, db, uid } = await me();
-  const data = { from: uid, to, room, at: Date.now(), state: 'wait' };
+  const data = { from: uid, to, room, at: F.serverTimestamp(), state: 'wait' };
   if (deep === true) data.deep = true;
   const r = await F.addDoc(F.collection(db, 'invites'), { ...data, ...turnFields(turn) });
   return r.id;
@@ -277,7 +285,7 @@ export async function dropInvite(id) {
 export async function watchInvites(cb) {
   const { F, db, uid } = await me();
   return F.onSnapshot(F.query(F.collection(db, 'invites'), F.where('to', '==', uid)),
-    s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), () => {});
+    s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), at: toMs(d.data().at) }))), () => {});   // at はサーバーの時刻。数に直して渡す
 }
 // 送った申し込み1件を見張る(受けた・断った)
 export async function watchInvite(id, cb) {
@@ -467,13 +475,14 @@ export async function setMatchWaiting(code, mid, { a, b }, on) {
     else tx.set(ref, { a, b, waiting: Date.now(), at: Date.now() });
   });
 }
-// 結果は最初の1回だけ書く(後から届いた結果・不戦勝で書き換えない)。書けたら true、もう記録されていたら false
+// 結果は最初の1回だけ書く(後から届いた結果・不戦勝で書き換えない)。
+// 書けたら true。もう記録されていたら、同じ決着(勝った人と不戦勝かどうかが同じ。相手や前の自分が書いた)なら true、違えば false
 async function writeResult(code, mid, a, b, result) {
   const { F, db } = await load();
   const ref = matchRef(F, db, code, mid);
   return F.runTransaction(db, async tx => {
     const s = await tx.get(ref);
-    if (s.exists() && s.data().result) return false;
+    if (s.exists() && s.data().result) return sameOutcome(s.data().result, result);
     const data = { a, b, result, at: Date.now() };
     if (s.exists()) tx.update(ref, { result, at: data.at });
     else tx.set(ref, data);

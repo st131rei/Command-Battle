@@ -1,6 +1,7 @@
 import { readText, writeText } from '../game/prefs.js';
 import { openModal } from './modal.js';
 import * as fb from '../net/firebase.js';
+import { NET_DOWN } from '../net/account.js';
 import { pubOf, pubBadge } from './raid-net.js';
 import { makeFriendCode, normalizeFriendCode, formatCode, cleanName, isOnline, lastSeenText, friendOrder, lastActive, inviteNotice, inviteFresh, inviteStale, HEARTBEAT_MS, LIST_REFRESH_MS, NAME_MAX } from '../game/friends.js';
 import { $, el } from './dom.js';
@@ -9,13 +10,12 @@ import { $, el } from './dom.js';
 // 2026-12-16 セーブのクラウド化から、起動時に必ずつなぐ(前の「フレンド機能を使った端末か」の印 cb-friends は消す)
 const OLD_ON_KEY = 'cb-friends';
 // 画面で待つ通信の上限。Firestore の書き込みは圏外だと終わらないので、「探しています…」のまま止まらないように時間切れにする
-const NET_MS = 12000;
-const T = p => fb.withTimeout(p, NET_MS);
+const T = p => fb.withTimeout(p, fb.NET_MS);
 const ERR = e => {
   const c = e?.code || '';
   if (c.includes('popup-blocked')) return 'ポップアップが止められました。もう一度押してください';
   if (c.includes('popup-closed') || c.includes('cancelled-popup')) return '連携をやめました';
-  if (c.includes('unavailable') || c.includes('network')) return '通信できません。電波を確かめてください';
+  if (c.includes('unavailable') || c.includes('network')) return NET_DOWN;
   if (c === 'unsynced') return 'まだ送れていないデータがあります。電波のよい所で、もう一度ためしてください';
   if (c.includes('permission')) return 'サーバーに断られました(設定を確かめてください)';
   // どれにも当てはまらないとき: 次にすることまで書く(2026-12-16 レビュー)
@@ -39,10 +39,9 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
     // プロフィール(アイコン・一言・ランク・勝敗)もフレンドに見せる
     // 称号(2026-12-17)。Firestore のルールに title を足して公開済み
     const pub = pubOf(s);
-    const now = Date.now();
-    const data = { seen: now, last: now, pub };   // last は閉じても残す(最終ログイン)
+    const data = { pub };   // seen・last はサーバーの時刻で入る。last は閉じても残す(最終ログイン)
     if (s.profile.name && s.profile.name !== profile.name) { data.name = s.profile.name; profile = { ...profile, name: s.profile.name }; }
-    try { await fb.saveProfile(data); } catch { /* 次の回にやり直す */ }
+    try { await fb.saveProfile(data, ['seen', 'last']); } catch { /* 次の回にやり直す */ }
   }
   let shown = null;   // 今出している申し込みの id
   async function nameOf(fid) {
@@ -169,8 +168,8 @@ export function createFriends({ getSave, setSave, audio, storage, canPopup, name
       for (let i = 0; i < 5 && !code; i++) { const c = makeFriendCode(Math.random); if (await T(fb.claimCode(c))) code = c; }
       if (!code) { msg('コードを作れませんでした。もう一度押してください'); return; }
       // 保存が通ってから「作れた」にする(失敗したのに名前とコードが出て、サーバーには無いままにならないように)
-      const next = { name, code, seen: Date.now() };
-      try { await T(fb.saveProfile(next)); } catch (e) {
+      const next = { name, code };
+      try { await T(fb.saveProfile(next, ['seen'])); } catch (e) {
         // 時間切れは後から届いていることがあるので、サーバーを読んで確かめる
         if (e?.code !== 'network-timeout') throw e;
         const got = await T(fb.getProfile(uid)).catch(() => null);

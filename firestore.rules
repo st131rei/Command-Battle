@@ -6,6 +6,8 @@ service cloud.firestore {
     function lists(a, b) { return exists(/databases/$(database)/documents/users/$(a)/friends/$(b)); }
     function mutual(a, b) { return lists(a, b) && lists(b, a); }
     function nowish(t) { return t is int && t > request.time.toMillis() - 600000 && t < request.time.toMillis() + 600000; }
+    function stamp(t) { return t == request.time || nowish(t); }
+    function seenOk(t) { return (t is timestamp && t <= request.time) || (t is int && t < request.time.toMillis() + 600000); }
     function str(v, max) { return v is string && v.size() <= max; }
     match /feedback/{id} {
       allow create: if signedIn() && validFeedback(request.resource.data);
@@ -17,7 +19,7 @@ service cloud.firestore {
         && str(d.text, 1000) && d.text.size() > 0
         && str(d.name, 40) && str(d.code, 20) && str(d.version, 20)
         && str(d.screen, 40) && str(d.ua, 400)
-        && d.errors is list && d.errors.size() <= 5 && nowish(d.at);
+        && d.errors is list && d.errors.size() <= 5 && stamp(d.at);
     }
     function validFighter(f) {
       return f is map && f.keys().hasOnly(['charId', 'stats', 'deep', 'costume']) && str(f.charId, 32)
@@ -34,8 +36,8 @@ service cloud.firestore {
       return d.keys().hasOnly(['name', 'code', 'seen', 'last', 'defense', 'pub'])
         && str(d.name, 12) && d.name.size() > 0
         && d.code is string && d.code.size() == 8
-        && (!('seen' in d) || (d.seen is int && d.seen < request.time.toMillis() + 600000))
-        && (!('last' in d) || (d.last is int && d.last < request.time.toMillis() + 600000))
+        && (!('seen' in d) || seenOk(d.seen))
+        && (!('last' in d) || seenOk(d.last))
         && (!('defense' in d) || d.defense == null || (d.defense is map && d.defense.keys().hasOnly(['fighters', 'power'])
             && d.defense.fighters is list && d.defense.fighters.size() == 3 && d.defense.power is number
             && validFighter(d.defense.fighters[0]) && validFighter(d.defense.fighters[1]) && validFighter(d.defense.fighters[2])))
@@ -97,7 +99,7 @@ service cloud.firestore {
       match /friends/{fid} {
         allow read: if signedIn() && (me() == uid || me() == fid);
         allow create: if signedIn() && me() == uid && uid != fid
-          && request.resource.data.keys().hasOnly(['at', 'code']) && nowish(request.resource.data.at);
+          && request.resource.data.keys().hasOnly(['at', 'code']) && stamp(request.resource.data.at);
         allow delete: if signedIn() && (me() == uid || me() == fid);
         allow update: if false;
       }
@@ -118,7 +120,7 @@ service cloud.firestore {
       match /requests/{from} {
         allow read: if signedIn() && (me() == uid || me() == from);
         allow create: if signedIn() && me() == from && uid != from
-          && request.resource.data.keys().hasOnly(['at', 'name']) && nowish(request.resource.data.at) && str(request.resource.data.name, 12);
+          && request.resource.data.keys().hasOnly(['at', 'name']) && stamp(request.resource.data.at) && str(request.resource.data.name, 12);
         allow delete: if signedIn() && (me() == uid || me() == from);
         allow update: if false;
       }
@@ -140,7 +142,7 @@ service cloud.firestore {
         && request.resource.data.by == me()
         && request.resource.data.mode in ['rt', 'team']
         && (request.resource.data.winner == '' || request.resource.data.winner in pair.split('_'))
-        && nowish(request.resource.data.at);
+        && stamp(request.resource.data.at);
       allow update, delete: if false;
     }
 
@@ -206,7 +208,7 @@ service cloud.firestore {
         && mutual(me(), request.resource.data.to)
         && request.resource.data.keys().hasOnly(['from', 'to', 'room', 'at', 'state', 'turnApp', 'turnKey', 'deep'])
         && (!('deep' in request.resource.data) || request.resource.data.deep is bool)
-        && request.resource.data.state == 'wait' && nowish(request.resource.data.at)
+        && request.resource.data.state == 'wait' && stamp(request.resource.data.at)
         && request.resource.data.room is string && request.resource.data.room.size() == 4
         && (!('turnApp' in request.resource.data) || str(request.resource.data.turnApp, 100))
         && (!('turnKey' in request.resource.data) || str(request.resource.data.turnKey, 200));

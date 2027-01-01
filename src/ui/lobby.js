@@ -4,6 +4,7 @@ import { loadPeer, iceConfig, hostRoom, joinRoom } from '../net/peer.js';
 import { createHost, onGuest, onHostCommands, onHostReady, onTick, hostRemaining } from '../net/host.js';
 import { createGuest, guestHello, onHost, guestCommands, guestDraft, guestReady, guestRemaining } from '../net/guest.js';
 import { $ } from './dom.js';
+import { NET_DOWN } from '../net/account.js';
 
 
 const HELLO_WAIT_MS = 15000;   // ゲスト: hello を送ってから対戦が始まるまで待つ長さ
@@ -11,12 +12,24 @@ const MISMATCH = '相手とゲームの版が違います。両方ともペー�
 const REASONS = {
   'peer-unavailable': '部屋が見つかりません。コードを確かめてください',
   'unavailable-id': '部屋を作れませんでした。もう一度試してください',
-  network: '通信できません。電波を確かめてください',
+  network: NET_DOWN,
   'server-error': '接続サーバーにつながりません',
   version: MISMATCH,
   team: MISMATCH,
   'tour-team': 'チームを受け付けられませんでした。選び直してください',
+  room: 'この部屋には入れません。大会の部屋とふだんの部屋は別です',
 };
+// ホスト: 入ってきた相手を断ったときの知らせ(部屋は残して、次の相手を待つ)
+const HOST_REFUSED = { 'tour-team': '相手が選び直すのを待っています…', room: '相手を待っています…' };
+export const PVP_SPEED = 2;   // フレンド対戦・大会の速さ(2倍速で固定。2027-01-01 ユーザー指示)
+
+// フレンド対戦・大会で startOnline に渡す設定の共通部分。extra で足す・上書きする
+export const lobbyOptions = (ctx, team, extra = {}) => ({
+  audio: ctx.audio, team,
+  getSettings: () => ctx.settings,
+  onSettings: ctx.updateSettings,
+  ...extra,
+});
 
 // 部屋を作る / 入る → 対戦 → 終了・切断 までの流れ。DOM と通信をつなぐだけで、進行の判断は host.js / guest.js
 // フレンド対戦(2026-12-14): title で見出しを変え、onCode で部屋コードを受け取り(申し込みに載せる)、
@@ -24,7 +37,7 @@ const REASONS = {
 // helloExtra: ゲストが最初に送る hello に足すもの(フレンド対戦: 自分の uid)。ホストは受け取った hello を onMatchEnd の3つ目で渡す
 // tour: 大会の試合(2027-01-02)。ホストは { used, mid }、ゲストは { code, mid, ids } を createHost / createGuest に渡す。
 //   切断の勝ち負けはふだんの対戦と同じ。onMatchEnd の3つ目に dropped: true が付く
-// onRefused: ゲストがホストに断られたとき、理由('version' / 'team' / 'tour-team')を受け取る
+// onRefused: ゲストがホストに断られたとき、理由('version' / 'team' / 'tour-team' / 'room')を受け取る
 export function startOnline(mode, { onBattle, team, deep = false, turn, audio, getSettings, onSettings, onMatchStart, onMatchEnd, initialCode = '', title = '', onCode = null, onCleanup = null, back, helloExtra = null, onMatchVoid = null, fixedSpeed = null, tour = null, onRefused = null }) {
   let link = null, screen = null, loop = null, draftLoop = null, helloTimer = null;
   let ended = false, over = false;
@@ -161,7 +174,7 @@ export function startOnline(mode, { onBattle, team, deep = false, turn, audio, g
       for (const m of r.out) link.send(m);
       // 版違い・編成エラー: その相手だけ切って、部屋は残す(読み込み直した相手が入り直せるように)
       const refused = r.out.find(m => m.t === 'error');
-      if (refused && !screen) { status(refused.reason === 'tour-team' ? '相手が選び直すのを待っています…' : REASONS[refused.reason] || MISMATCH); link.reject?.(); }
+      if (refused && !screen) { status(HOST_REFUSED[refused.reason] || REASONS[refused.reason] || MISMATCH); link.reject?.(); }
       const start = r.out.find(m => m.t === 'start');
       if (start && !screen) {
         guestHello_ = lastHello;   // 受け付けた hello(はじかれた hello は使わない)
