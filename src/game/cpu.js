@@ -94,12 +94,16 @@ export function bandPool(band) {
   const n = META_TEAMS.length, a = Math.floor(band[0] * n), b = Math.max(a + 1, Math.ceil(band[1] * n));
   return META_TEAMS.slice(a, b).map(m => m.team);
 }
-export function buildCpuTeam(target, rng, { band = null } = {}) {
+// avoid: この3人とまったく同じ組は選ばない(自分のミラー。2027-01-01 ユーザー指示)
+const sameTeam = (a, b) => !!b && a.length === b.length && a.every(id => b.includes(id));
+export function buildCpuTeam(target, rng, { band = null, avoid = null } = {}) {
   let team = null, lo = 0, hi = 0;
   let fallback = null;
-  const pool = bandPool(band);
+  const all = bandPool(band), rest = all?.filter(t => !sameTeam(t, avoid));
+  const pool = rest?.length ? rest : all;
   for (let tries = 0; tries < 60; tries++) {
     const t = pool ? pool[Math.floor(rng() * pool.length)] : pickTeam(rng);
+    if (!pool && sameTeam(t, avoid)) continue;
     const a = t.reduce((s, id) => s + minPower(id), 0), b = t.reduce((s, id) => s + maxPower(id), 0);
     if (a <= target && target <= b) { team = t; lo = a; hi = b; break; }
     const miss = target < a ? a - target : target - b;

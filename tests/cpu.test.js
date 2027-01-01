@@ -140,3 +140,17 @@ test('CPUはアレンを狙い、序盤にまてを使うが4回目は選ばな�
   s.units[1].mp = 30;
   assert.equal(choose().skill, 2);
 });
+
+test('avoid: 自分とまったく同じ3人の組は相手に出ない', () => {
+  const band = [0, 0.02], pool = bandPool(band), mine = pool[0];
+  const rng = makeRng(7);
+  for (let i = 0; i < 300; i++) {
+    const ids = buildCpuTeam(4000, rng, { band, avoid: mine }).map(f => f.charId);
+    assert.ok(!(ids.length === 3 && mine.every(id => ids.includes(id))), ids.join(','));
+  }
+  const free = makeRng(1);
+  for (let i = 0; i < 100; i++) {
+    const ids = buildCpuTeam(3000, free, { avoid: ['nakata-ssr', 'ogata-ssr', 'yamaguchi-ssr'] }).map(f => f.charId).sort();
+    assert.notDeepEqual(ids, ['nakata-ssr', 'ogata-ssr', 'yamaguchi-ssr']);
+  }
+});

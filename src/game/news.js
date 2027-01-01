@@ -5,6 +5,9 @@ export const NEWS_CATS = { feature: '新機能', event: '開催情報', fix: '�
 export const newsOf = (news, cat) => (cat === 'all' ? news : news.filter(n => n.cat === cat));
 
 export const NEWS = [
+  { id: '2027-01-01-cpu-mirror', date: '2027-01-01', cat: 'fix', title: 'CPU戦で自分と同じ3人が相手に出ないようにしました', body: [
+    'CPU戦の相手に、自分の編成とまったく同じ3人の組が選ばれないようにしました。',
+  ] },
   { id: '2027-01-01-limited-rerun', date: '2027-01-01', cat: 'event', title: 'これまでの限定ガチャを1月2日まで開催！', body: [
     'きんぱら誕生日ガチャ・なおと誕生日ガチャ・ウィンターカップ限定ガチャを復刻しました。',
     'おがたピックアップガチャ・まつむらピックアップガチャは1月2日まで延長します。',

@@ -111,7 +111,7 @@ export function createMatch(ctx) {
     const level = cpuLv;
     const lvl = practiceLevel(level, isHard);   // 裏モード: CPU は必ず賢く、強い組み合わせの上位から
     const total = mine.reduce((a, f) => a + powerOfStats(f.charId, f.stats, f.deep), 0);
-    const state = createBattle(mine, buildCpuTeam(lvl.power, Math.random, lvl));
+    const state = createBattle(mine, buildCpuTeam(lvl.power, Math.random, { ...lvl, avoid: mine.map(f => f.charId) }));
     const owned = !!myFighters();   // 編成なし(手持ちでないランダムな3人)の練習は、勝っても負けても何も変わらない
     if (owned) beginMatch(mine.map(f => f.charId), 'cpu');   // 途中で閉じたら次に開いたとき負け
     runCpuBattle({
