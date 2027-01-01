@@ -5,9 +5,9 @@ import { resolveTurn } from '../src/battle/turn.js';
 import { getUnit } from '../src/battle/state.js';
 import { battle, spd } from './helpers.js';
 
-test('おがたピックアップガチャは日本時間の12/24から12/31まで', () => {
+test('おがたピックアップガチャは日本時間の12/24から1/2まで', () => {
   const start = Date.parse('2026-12-24T00:00:00+09:00');
-  const end = Date.parse('2027-01-01T00:00:00+09:00');
+  const end = Date.parse('2027-01-03T00:00:00+09:00');
   const find = now => banners(now).find(b => b.id === 'pu-ogata');
   assert.equal(find(start - 1), undefined);
   assert.equal(find(start).pickup, 'ogata-ssr-post');
@@ -16,9 +16,9 @@ test('おがたピックアップガチャは日本時間の12/24から12/31ま�
   assert.equal(find(end), undefined);
 });
 
-test('まつむらピックアップガチャは日本時間の12/24から12/31まで', () => {
+test('まつむらピックアップガチャは日本時間の12/24から1/2まで', () => {
   const start = Date.parse('2026-12-24T00:00:00+09:00');
-  const end = Date.parse('2027-01-01T00:00:00+09:00');
+  const end = Date.parse('2027-01-03T00:00:00+09:00');
   const find = now => banners(now).find(b => b.id === 'pu-matsumura');
   assert.equal(find(start - 1), undefined);
   assert.equal(find(start).pickup, 'matsumura-ssr-dog');

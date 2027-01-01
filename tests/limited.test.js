@@ -46,7 +46,7 @@ test('限定ガチャは開催中だけ一番左に出る(交換所だけの期�
   assert.equal(b[0].pickup, 'sugai-ssr-w1');
   assert.equal(b[0].srPickup, 'kinpara-sr-w1');
   assert.equal(b[0].until.getTime(), EV.start + 5 * DAY - 60 * 1000);
-  assert.deepEqual(b.map(x => x.id), ['limited', 'bd-naoto', 'pickup', 'standard']);
+  assert.deepEqual(b.map(x => x.id), ['limited', 'pickup', 'standard']);
   assert.ok(!banners(EV.start + 5 * DAY, list).some(x => x.id === 'limited'));
 });
 
@@ -86,8 +86,8 @@ test('限定キャラの声: 限定は <友人>-w1 のフォルダ、恒常は�
   assert.equal(voiceOf(b.units[2]), 'nakata');
 });
 
-test('なおと誕生日ガチャは日本時間の12月20日から22日まで。SSRの半分がなおと', () => {
-  const start = jst(2026, 12, 20), end = jst(2026, 12, 23);
+test('なおと誕生日ガチャは日本時間の1月1日から2日まで(復刻)。SSRの半分がなおと', () => {
+  const start = jst(2027, 1, 1), end = jst(2027, 1, 3);
   const find = now => banners(now).find(b => b.id === 'bd-naoto');
   assert.equal(find(start - 1), undefined);
   assert.equal(find(end), undefined);
