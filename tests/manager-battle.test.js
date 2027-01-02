@@ -87,8 +87,8 @@ test('かまたの毒は実効攻撃が最大の味方から付与し、相性�
 test('ふかせは最大HPと現在HPを増やし、保健室で毒も治す', () => {
   const state = battle('fukase');
   for (const u of state.units.slice(0, 2)) {
-    assert.equal(u.stats.hp, 11000);
-    assert.equal(u.hp, 11000);
+    assert.equal(u.stats.hp, 10500);
+    assert.equal(u.hp, 10500);
     u.hp = 5000;
     u.dots.push({ kind: 'poison', dmg: 10, turns: 2, from: 'B0' });
   }
@@ -96,7 +96,7 @@ test('ふかせは最大HPと現在HPを増やし、保健室で毒も治す', (
   for (const unit of ['A0', 'A1']) {
     assert.ok(events.some(e => e.type === 'cure' && e.unit === unit));
     assert.equal(events.find(e => e.type === 'heal' && e.unit === unit).amount,
-      Math.round(11000 * 0.25 * BALANCE.healScale));
+      Math.round(10500 * 0.10 * BALANCE.healScale));
   }
 });
 

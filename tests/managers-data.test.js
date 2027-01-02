@@ -15,7 +15,7 @@ test('先生6人の順番・ガチャ対象・スキル', () => {
     assert.equal(m.skill.kind, kinds[i]);
     assert.deepEqual((m.skill.also ?? []).map(s => s.kind), id === 'hagiwara' ? ['dispel'] : []);
   });
-  assert.equal(MANAGERS.fukase.skill.ratio, 0.25 * BALANCE.healScale);
+  assert.equal(MANAGERS.fukase.skill.ratio, 0.10 * BALANCE.healScale);
   assert.equal(MANAGERS.fukase.skill.cure, true);
 });
 

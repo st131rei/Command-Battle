@@ -1,14 +1,14 @@
 import { BALANCE } from './balance.js';
 
-const healRatio = 0.25 * BALANCE.healScale;
+const healRatio = 0.10 * BALANCE.healScale;
 
 export const MANAGERS = {
   kamata: {
     id: 'kamata', name: 'かまた', subject: '化学', uses: 2,
     likes: ['ogata', 'yamaguchi', 'naoto'], rage: ['matsumura', 'usukura'],
     trait: { text: '継続ダメージ ×1.3。激怒で敵のまつむら・うすくらの被ダメージ ×1.2', dotMult: 1.3, rageTake: 1.2 },
-    skill: { name: '抜き打ち実験', text: '敵全体を必ず2ターン毒にする',
-      kind: 'poison', target: 'enemyAll', sure: true, turns: 2 },
+    skill: { name: '抜き打ち実験', text: '敵全体を必ず1ターン毒にする',
+      kind: 'poison', target: 'enemyAll', sure: true, turns: 1 },
   },
   okuyama: {
     id: 'okuyama', name: 'おくやま', subject: '古文', uses: 2,
@@ -41,8 +41,8 @@ export const MANAGERS = {
   },
   fukase: {
     id: 'fukase', name: 'ふかせ', subject: '保健', uses: 2, likes: 'all',
-    trait: { text: '味方全体の最大HP ×1.1', stats: { hp: 1.1 } },
-    skill: { name: '保健室', text: `味方全体のHPを${healRatio * 100}%回復し、状態異常を治す`,
+    trait: { text: '味方全体の最大HP ×1.05', stats: { hp: 1.05 } },
+    skill: { name: '保健室', text: `味方全体のHPを${+(healRatio * 100).toFixed(2)}%回復し、状態異常を治す`,
       kind: 'heal', target: 'allyAll', ratio: healRatio, cure: true },
   },
 };

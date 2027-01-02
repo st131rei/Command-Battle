@@ -1,4 +1,4 @@
-﻿import test from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installDom, h, click } from './fake-dom.js';
 import { createBattle } from '../src/battle/state.js';
@@ -104,6 +104,6 @@ test('B側は全体技を対象選択なしで予約し、長押しで詳細を�
   await new Promise(resolve => setTimeout(resolve, 500));
   const detail = root.querySelector('.manager-box').textContent;
   assert.match(detail, /味方全員/);
-  assert.match(detail, /最大HP ×1.1/);
+  assert.match(detail, /最大HP ×1\.05/);
   assert.match(detail, /保健室/);
 });
