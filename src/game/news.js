@@ -5,6 +5,10 @@ export const NEWS_CATS = { feature: '新機能', event: '開催情報', fix: '�
 export const newsOf = (news, cat) => (cat === 'all' ? news : news.filter(n => n.cat === cat));
 
 export const NEWS = [
+  { id: '2027-01-03-manager-tour', date: '2027-01-03', cat: 'change', title: '担任は必ず付くように・大会のチームの決まり', body: [
+    '担任は必ず1人付くようになりました。選んでいない編成には、ふかせが付きます。',
+    '大会のチームは、SSR・SR から好きな3体を選べるようになりました(SSR 2体と SR 1体の決まりをなくしました)。',
+  ] },
   { id: '2027-01-02-okuyama', date: '2027-01-02', cat: 'change', title: '担任おくやまの調整', body: [
     'おくやまが強すぎたので弱くしました。',
     '特性の「開始時にMPが最大」をなくしました。ターン終了時のMP回復 +8 はそのままです。',

@@ -235,7 +235,7 @@ test('大会: hello.tour.ids から tourFighter で作り直し、送られた�
   ids.forEach((id, i) => assert.deepEqual(guestUnits[i].stats, tourFighter(id).stats));
 });
 
-test('大会: 使用済み・SSR2+SR1 でない・知らないキャラは tour-team、大会とふだんの部屋・別の試合の行き違いは room', async () => {
+test('大会: 使用済み・重複・知らないキャラは tour-team、大会とふだんの部屋・別の試合の行き違いは room', async () => {
   const { tourFighter } = await import('../src/game/tournament.js');
   const { createGuest, guestHello } = await import('../src/net/guest.js');
   const hostT = ['yamaguchi-ssr', 'ogata-ssr', 'ogata-sr'].map(tourFighter);
@@ -246,7 +246,7 @@ test('大会: 使用済み・SSR2+SR1 でない・知らないキャラは tour-
   };
   assert.equal(join(['sugai-ssr', 'kinpara-ssr', 'nakata-sr']).t, 'start');
   assert.equal(join(['sugai-ssr', 'kinpara-ssr', 'nakata-sr'], ['nakata-sr']).reason, 'tour-team');
-  assert.equal(join(['sugai-ssr', 'kinpara-ssr', 'yamaguchi-ssr']).reason, 'tour-team');
+  assert.equal(join(['sugai-ssr', 'kinpara-ssr', 'yamaguchi-ssr']).t, 'start');   // SSR3体でもよい(2027-01-03)
   assert.equal(join(['sugai-ssr', 'kinpara-ssr', 'p1-sr']).reason, 'tour-team');
   assert.equal(join(['sugai-ssr', 'sugai-ssr', 'nakata-sr']).reason, 'tour-team');
   // ホストが大会なのに、ゲストの hello に tour が無い

@@ -236,10 +236,7 @@ export function managerSlot(ids, selected, choose, { card = false } = {}) {
       b.onclick = () => { overlay.remove(); choose(id); };
       list.append(b);
     }
-    const remove = el('button', 'n-btn manager-remove', '外す');
-    remove.disabled = !selected;
-    remove.onclick = () => { overlay.remove(); choose(null); };
-    box.append(list, remove, close);
+    box.append(list, close);
   };
   return slot;
 }

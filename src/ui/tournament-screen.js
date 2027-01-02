@@ -1,5 +1,6 @@
 import { MANAGER_IDS } from '../data/managers.js';
 import { managerSlot } from './char-detail.js';
+import { DEFAULT_MANAGER } from '../game/managers.js';
 // 大会モードの画面(2027-01-02)。最初 → 待合 → 対戦表 → チーム選び → 対戦 → 最終順位と報酬
 // 対戦表は大会の組(groups)と試合の結果から、全員の端末で同じように計算する(進行役の端末はいらない)
 // 画面を閉じても(対戦に行っても)大会の状態はこのファイルの中に残し、戻ってきたら続きから出す
@@ -159,7 +160,7 @@ function drawLobby(root, { v, h, t, back, msg, name }) {
   const rules = el('div', 'tr-rules');
   rules.append(el('div', 'tr-h', 'ルール'), ...[
     '全員 Lv50 で戦います',
-    'SSR 2体と SR 1体を選んで戦います',
+    'SSR・SR から好きな3体を選んで戦います',
     '一度使ったキャラは、この大会ではもう使えません',
   ].map(t => el('p', 'note', t)));
   if (owner && v.noTurn) rules.append(el('p', 'note warn', '設定の「通信」が空です。つながらない組が出ることがあります'));
@@ -189,7 +190,7 @@ function drawPick(root, { v, h, back, name, used }) {
   ok.disabled = chosen.length !== 3 || !!problem || !!v.busy;
   ok.onclick = h.decide;
   const info = el('div', 'tr-pick-info');
-  info.append(el('b', null, `${name(m.a === v.uid ? m.b : m.a)}さんと対戦`), el('span', 'note', problem || v.msg || 'SSR 2体と SR 1体を選んでください。使ったキャラは、この大会ではもう使えません'));
+  info.append(el('b', null, `${name(m.a === v.uid ? m.b : m.a)}さんと対戦`), el('span', 'note', problem || v.msg || 'SSR・SR から3体選んでください。使ったキャラは、この大会ではもう使えません'));
   const manager = managerSlot(MANAGER_IDS, v.pick.manager, h.selectManager);
   manager.disabled = !!v.busy;
   info.append(manager);
@@ -618,7 +619,7 @@ export function openTournament(ctx) {
       if (!canEdit()) return;
       audio?.playSe('se-tap');
       const keep = S.pick?.match.mid === m.mid ? S.pick.ids : [];
-      S.pick = { match: m, ids: keep, manager: S.pick?.match.mid === m.mid ? S.pick.manager : null }; S.view = 'pick'; S.msg = ''; render();
+      S.pick = { match: m, ids: keep, manager: S.pick?.match.mid === m.mid ? S.pick.manager : DEFAULT_MANAGER }; S.view = 'pick'; S.msg = ''; render();
     },
     selectManager(id) {
       S.pick.manager = id;

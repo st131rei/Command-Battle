@@ -12,10 +12,11 @@ export function grantTeacher(save, id) {
   return { ...save, teachers: [...teachers, id] };
 }
 
+// 担任は必ず付く(2027-01-03)。付けていない・持っていない先生なら、全員が持っているふかせ
+export const DEFAULT_MANAGER = 'fukase';
 export function managerOf(save, slot) {
-  if (!validTeamSlot(slot) || !Array.isArray(save.managers)) return null;
-  const id = save.managers[slot];
-  return ownedTeachers(save).includes(id) ? id : null;
+  const id = validTeamSlot(slot) && Array.isArray(save.managers) ? save.managers[slot] : null;
+  return ownedTeachers(save).includes(id) ? id : DEFAULT_MANAGER;
 }
 
 export function normalizeManagers(save) {

@@ -16,14 +16,13 @@ export const tourChars = () => playableIds()
 
 const rankOf = id => (typeof id === 'string' && Object.hasOwn(CHARACTERS, id) && !CHARACTERS[id].hidden ? CHARACTERS[id].rank : null);
 
-// チームの問題(SSR2体 + SR1体・重複なし・使用済みでない)。問題が無ければ ''
+// チームの問題(SSR・SR から3体・重複なし・使用済みでない。2027-01-03 SSR2+SR1 の縛りをなくした)。問題が無ければ ''
 export function teamProblem(ids, used = []) {
   if (!Array.isArray(ids) || ids.length !== 3) return '3体選んでください';
   if (!ids.every(id => rankOf(id) === 'SSR' || rankOf(id) === 'SR')) return '選べないキャラがいます';
   if (new Set(ids).size !== 3) return '同じキャラは選べません';
   const u = Array.isArray(used) ? used : [];
   if (ids.some(id => u.includes(id))) return '使用済みのキャラがいます';
-  if (ids.filter(id => rankOf(id) === 'SSR').length !== 2) return 'SSR2体とSR1体を選んでください';
   return '';
 }
 

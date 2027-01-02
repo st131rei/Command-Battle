@@ -9,7 +9,7 @@ import { drawTour } from '../src/ui/tournament-screen.js';
 import { openRoster } from '../src/ui/roster-screen.js';
 import { openTeams } from '../src/ui/team-screen.js';
 
-test('編成ごとに所持担任を付け外し', t => {
+test('編成ごとに所持担任を付け替え、外せない', t => {
   const d = installDom(t);
   const app = h(d, 'div', { id: 'app' });
   d.body.append(app);
@@ -18,14 +18,11 @@ test('編成ごとに所持担任を付け外し', t => {
   openTeams({ getSave: () => save, setSave: s => { save = s; return { ok: true }; } });
   click(app.querySelector('.manager-slot'));
   assert.equal(app.querySelectorAll('.manager-option').length, 2);
-  click(app.querySelector('.manager-option'));
-  assert.equal(save.managers[0], 'fukase');
+  assert.equal(app.querySelector('.manager-remove'), null);
+  click(app.querySelectorAll('.manager-option')[1]);
+  assert.equal(save.managers[0], 'kamata');
   click(app.querySelectorAll('#teams-tabs button')[1]);
-  assert.doesNotMatch(app.querySelector('.manager-slot').textContent, /ふかせ/);
-  click(app.querySelectorAll('#teams-tabs button')[0]);
-  click(app.querySelector('.manager-slot'));
-  click(app.querySelector('.manager-remove'));
-  assert.equal(save.managers[0], null);
+  assert.match(app.querySelector('.manager-slot').textContent, /ふかせ/);
 });
 
 const team = [{ charId: 'kinpara-sr', stats: { hp: 1000, mp: 100, atk: 100, def: 90, spd: 80, foc: 50 } }];

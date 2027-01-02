@@ -73,8 +73,8 @@ test('teamProblem', () => {
   assert.notEqual(teamProblem('x'), '');
   assert.notEqual(teamProblem(null), '');
   assert.notEqual(teamProblem([SSR[0], SSR[0], SR[0]]), '');   // 重複
-  assert.notEqual(teamProblem([SSR[0], SSR[1], SSR[2]]), '');   // SSR3
-  assert.notEqual(teamProblem([SSR[0], SR[1], SR[0]]), '');   // SR2
+  assert.equal(teamProblem([SSR[0], SSR[1], SSR[2]]), '');   // SSR3 もよい(2027-01-03)
+  assert.equal(teamProblem([SR[2], SR[1], SR[0]]), '');   // SR3 も
   assert.notEqual(teamProblem([SSR[0], SSR[1], 'p1-sr']), '');   // 隠しキャラ
   assert.notEqual(teamProblem([SSR[0], SSR[1], 'boss-w1']), '');
   assert.notEqual(teamProblem([SSR[0], SSR[1], 'nope']), '');

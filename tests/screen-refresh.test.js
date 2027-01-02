@@ -21,7 +21,7 @@ test('チーム編成: 外でセーブが変わっても、選びかけの2人�
   const pool = doc.getElementById('teams-pool');
   pool.children[0].click();
   pool.children[1].click();
-  const picked = () => doc.getElementById('teams-slots').children.filter(b => b.classList.contains('filled')).length;
+  const picked = () => doc.getElementById('teams-slots').children.filter(b => b.classList.contains('filled') && !b.classList.contains('manager-slot')).length;
   assert.equal(picked(), 2);
   s.box.save = { ...s.box.save, stones: s.box.save.stones + 100 };   // 別のタブで保存された
   view.refresh(s.box.save);
