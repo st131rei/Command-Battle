@@ -59,7 +59,7 @@ export function openTeams({ getSave, setSave, audio, canEdit = () => true, goGac
     $('teams-slots').append(managerSlot(ownedTeachers(save), managerOf(save, slot), id => {
       if (!canEdit() || !setSave(setManager(getSave(), slot, id)).ok) return;
       render();
-    }));
+    }, { card: true }));
     const valid = draft.length === 3 && !teamError(save, draft) && saved[slot];
     // 使っている編成は、押せないボタンでなく「使用中」の札で見せる(薄くて読めなかったので。2026-12-16 レビュー)
     const using = activeSlot(save) === slot && valid;

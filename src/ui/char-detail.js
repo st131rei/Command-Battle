@@ -213,9 +213,21 @@ export function managerBadge(id, cls) {
   return b;
 }
 
-export function managerSlot(ids, selected, choose) {
-  const slot = managerBadge(selected, 'n-btn manager-slot');
-  slot.prepend(el('b', '', '担任'));
+// card: 編成画面のキャラの枠と同じ形(四角い顔・名前・スキル名)
+export function managerSlot(ids, selected, choose, { card = false } = {}) {
+  let slot;
+  if (card) {
+    slot = el('button', 'team-slot manager-slot' + (selected ? ' filled' : ''));
+    if (selected) {
+      const m = MANAGERS[selected];
+      slot.append(portrait({ charId: 't-' + selected }, 'face', { src: 'assets/chars/t-' + selected + '.jpg', face: 't-' + selected }),
+        el('span', 'ts-name', '担任 ' + m.name), el('span', 'pw', m.skill.name));
+      onLongPress(slot, () => showManagerDetail(selected));
+    } else slot.textContent = '担任なし';
+  } else {
+    slot = managerBadge(selected, 'n-btn manager-slot');
+    slot.prepend(el('b', '', '担任'));
+  }
   slot.onclick = () => {
     const { overlay, box, close } = managerDialog('担任を選ぶ');
     const list = el('div', 'manager-list');
