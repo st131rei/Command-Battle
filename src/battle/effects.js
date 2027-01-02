@@ -136,7 +136,8 @@ function wideCover(ctx, skill, target, announce) {
 function addDot(ctx, from, t, kind, turns, ratio) {
   const d = BALANCE.dots[kind];
   const n = turns ?? d.turns;
-  t.dots.push({ kind, dmg: Math.max(1, Math.round(effectiveStat(from, 'atk') * (ratio ?? d.ratio))), turns: n, from: from.id });
+  const dmg = effectiveStat(from, 'atk') * (ratio ?? d.ratio) * (from.dotMult ?? 1);
+  t.dots.push({ kind, dmg: Math.max(1, Math.round(dmg)), turns: n, from: from.id });
   ctx.events.push({ type: 'status', unit: t.id, status: kind, turns: n, dots: dotsOf(t) });
 }
 

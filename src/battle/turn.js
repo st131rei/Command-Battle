@@ -8,6 +8,7 @@ import { announceTrait } from './traits.js';
 import { pick } from './rng.js';
 import { defaultBan } from './spot.js';
 import { BALANCE } from '../data/balance.js';
+import { runManagers } from './manager.js';
 
 // このバトルの最終ターン(強敵戦は短い)
 const lastTurnOf = state => state.lastTurn ?? BALANCE.lastTurn;
@@ -201,6 +202,7 @@ export function resolveTurn(input, commands, rng) {
   const state = structuredClone(input);
   const trackSkills = state.units.some(u => u.charId === 'kinpara-ssr-bd');
   const ctx = { state, events: [], rng, trackSkills };
+  if (state.managers) runManagers(ctx, commands);
   const lastTurn = lastTurnOf(state);
   for (const u of state.units) if (u.takenThisTurn !== undefined) u.takenThisTurn = 0;
   announceLate(ctx);

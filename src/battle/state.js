@@ -2,6 +2,32 @@ import { dogAlive } from './dog.js';
 import { costumeImg } from '../data/cosmetics.js';
 import { CHARACTERS } from '../data/characters.js';
 import { BALANCE } from '../data/balance.js';
+import { MANAGERS, MANAGER_IDS, likes } from '../data/managers.js';
+
+function setupManagers(units, ids) {
+  const managers = {};
+  for (const side of ['A', 'B']) {
+    const id = ids[side];
+    if (!MANAGER_IDS.includes(id)) continue;
+    const { uses, trait, rage } = MANAGERS[id];
+    managers[side] = { id, left: uses };
+    for (const u of units) {
+      if (u.side !== side) {
+        if (rage?.includes(u.friend)) u.managerTake = trait.rageTake;
+        continue;
+      }
+      if (!likes(id, u.friend)) continue;
+      for (const [stat, mult] of Object.entries(trait.stats ?? {})) {
+        u.stats[stat] *= mult;
+        if (stat === 'hp' || stat === 'mp') u.stats[stat] = Math.round(u.stats[stat]);   // HP・MP は整数のまま
+        if (stat === 'hp') u.hp = Math.min(u.stats.hp, Math.round(u.hp * mult));
+      }
+      if (trait.gauge) u.gauge = Math.min(u.gaugeMax, u.gauge + trait.gauge);
+      if (trait.dotMult) u.dotMult = trait.dotMult;
+    }
+  }
+  return managers.A || managers.B ? managers : undefined;
+}
 
 // 深層解放の特別な効果(fighter.deep)。無い・おかしい値は 0
 const deepNum = (f, k) => { const v = f.deep?.[k]; return typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0; };
@@ -44,7 +70,9 @@ export function createBattle(teamA, teamB, opts = {}) {
     if (!mine.some(u => u.trait === 'prepared')) continue;
     for (const u of mine) u.gauge = Math.min(u.gaugeMax, u.gauge + BALANCE.preparedGauge);
   }
+  const managers = opts.managers && setupManagers(units, opts.managers);
   return { turn: 1, units, winner: null,
+    ...(managers ? { managers } : {}),
     ...(units.some(u => skillsOf(u).some(s => s.kind === 'parcel')) ? { parcels: [] } : {}),
     ...(Number.isInteger(opts.lastTurn) && opts.lastTurn > 0 ? { lastTurn: opts.lastTurn } : {}),
     ...(opts.raid ? { raid: true } : {}),

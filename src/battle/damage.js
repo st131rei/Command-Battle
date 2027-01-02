@@ -39,6 +39,7 @@ export function strike(ctx, attacker, defender, power, pre = 1, pierce) {
 // 受けるダメージの倍率(攻撃・継続ダメージ)。逆鱗モードは0.4倍(2026-12-25)。逆鱗の必殺で失うHPは含めない
 // 被ダメ軽減(2027-01-03)は祝福と掛け合わせて cutFloor より下げない
 export const damageTaken = unit => guardOf(unit) * (unit.rage ? BALANCE.dog.rageTake : 1)
+  * (unit.managerTake ?? 1)
   * (unit.raidTake ?? 1) * (unit.exposed ? unit.exposedTake : 1);   // レイドのボスの無防備(2026-12-25)
 
 // 祝福 × 被ダメ軽減(mods の stat 'cut'、mult < 1 が強化。addMod で1つにまとめる)
