@@ -1,3 +1,5 @@
+import { MANAGER_IDS } from '../data/managers.js';
+import { managerSlot } from './char-detail.js';
 // 大会モードの画面(2027-01-02)。最初 → 待合 → 対戦表 → チーム選び → 対戦 → 最終順位と報酬
 // 対戦表は大会の組(groups)と試合の結果から、全員の端末で同じように計算する(進行役の端末はいらない)
 // 画面を閉じても(対戦に行っても)大会の状態はこのファイルの中に残し、戻ってきたら続きから出す
@@ -188,6 +190,9 @@ function drawPick(root, { v, h, back, name, used }) {
   ok.onclick = h.decide;
   const info = el('div', 'tr-pick-info');
   info.append(el('b', null, `${name(m.a === v.uid ? m.b : m.a)}さんと対戦`), el('span', 'note', problem || v.msg || 'SSR 2体と SR 1体を選んでください。使ったキャラは、この大会ではもう使えません'));
+  const manager = managerSlot(MANAGER_IDS, v.pick.manager, h.selectManager);
+  manager.disabled = !!v.busy;
+  info.append(manager);
   head.append(back, info, slots, ok);
   const pool = el('div', 'tr-pool');
   // SSR → SR、同じ名前どうしを並べる
@@ -503,7 +508,7 @@ export function openTournament(ctx) {
   // 切断で決まったときは勝った側だけが書く
   const baseOptions = (ids, extra) => lobbyOptions(ctx, ids.map(tourFighter), { deep: false, fixedSpeed: PVP_SPEED, onMatchVoid: () => {}, ...extra });
   function hostRoom(m, ids) {
-    const code = S.code, other = m.b;
+    const code = S.code, other = m.b, manager = S.pick.manager;
     const plan = planOf(S.tour, S.matches);
     const turn = turnFrom(ctx.loadTurn(), S.tourTurn);
     let room = '';
@@ -511,7 +516,7 @@ export function openTournament(ctx) {
     const params = { mode: 'host', options: baseOptions(ids, {
       title: `${S.tour.players[other] || ''}さんとの試合`,
       turn: () => turn,
-      tour: { used: usedChars(plan, other), mid: m.mid },
+      manager, tour: { used: usedChars(plan, other), mid: m.mid },
       onMatchStart: () => {},
       onCode: r => { room = r; fb.setMatchRoom(code, m.mid, { a: m.a, b: m.b, room: r, turn }).catch(() => params.session?.status('部屋を知らせられませんでした。電波を確かめてください')); },
       onMatchEnd: (state, side, { hello, dropped } = {}) => {
@@ -535,7 +540,7 @@ export function openTournament(ctx) {
       initialCode: room,
       title: `${S.tour.players[m.a] || ''}さんとの試合`,
       turn: () => turn,
-      tour: { code, mid: m.mid, ids },
+      manager: pick.manager, tour: { code, mid: m.mid, ids },
       helloExtra: { uid: S.uid },
       onMatchStart: () => { started = true; },
       onMatchEnd: state => {
@@ -545,7 +550,7 @@ export function openTournament(ctx) {
       },
       onRefused: reason => { teamRefused = reason === 'tour-team'; },
       onCleanup: () => {
-        if (teamRefused) { S.pick = { match: m, ids: [] }; S.view = 'pick'; S.msg = 'チームを受け付けられませんでした。選び直してください'; return; }
+        if (teamRefused) { S.pick = { ...pick, ids: [] }; S.view = 'pick'; S.msg = 'チームを受け付けられませんでした。選び直してください'; return; }
         // 入った部屋・つながらなかった部屋には、もう入りに行かない(a が作り直すのを待つ)
         S.failedRooms.add(room);
         if (!started) { S.pick = pick; S.view = 'wait'; S.retry = true; setWaiting(m, true); } else S.pick = null;
@@ -613,7 +618,11 @@ export function openTournament(ctx) {
       if (!canEdit()) return;
       audio?.playSe('se-tap');
       const keep = S.pick?.match.mid === m.mid ? S.pick.ids : [];
-      S.pick = { match: m, ids: keep }; S.view = 'pick'; S.msg = ''; render();
+      S.pick = { match: m, ids: keep, manager: S.pick?.match.mid === m.mid ? S.pick.manager : null }; S.view = 'pick'; S.msg = ''; render();
+    },
+    selectManager(id) {
+      S.pick.manager = id;
+      render();
     },
     toggle(id) {
       const ids = S.pick.ids;

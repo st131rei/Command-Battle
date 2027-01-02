@@ -4,6 +4,7 @@
 
 class ClassList {
   constructor(node) { this.node = node; this.set = new Set(); }
+  [Symbol.iterator]() { return this.set.values(); }
   add(...c) { for (const x of c) this.set.add(x); }
   remove(...c) { for (const x of c) this.set.delete(x); }
   toggle(c, on = !this.set.has(c)) { if (on) this.set.add(c); else this.set.delete(c); return on; }
@@ -31,10 +32,15 @@ function matchCompound(node, c) {
 }
 function matches(node, selector) {
   return selector.split(',').some(sel => {
-    const parts = sel.trim().split(/\s+/).map(parseCompound);
+    const parts = sel.trim().split(/\s+/).map(s => s === '>' ? '>' : parseCompound(s));
     if (!matchCompound(node, parts.at(-1))) return false;
     let cur = node.parentNode;
     for (let i = parts.length - 2; i >= 0; i--) {
+      if (parts[i] === '>') {
+        if (!cur || !matchCompound(cur, parts[--i])) return false;
+        cur = cur.parentNode;
+        continue;
+      }
       while (cur && !matchCompound(cur, parts[i])) cur = cur.parentNode;
       if (!cur) return false;
       cur = cur.parentNode;

@@ -20,7 +20,7 @@ import { raidOptions, raidBoss, raidFoes, settleSharedRaid } from '../game/raid.
 import { makeRng } from '../battle/rng.js';
 import { toast, openModal } from './modal.js';
 import { recordKill, challengeRaid } from './raid-net.js';
-import { managerOf } from '../game/managers.js';
+import { managerOf, ownedTeachers } from '../game/managers.js';
 import { activeSlot, activeTeam, fightersOf, onlineFightersOf, randomTeam, teamError } from '../game/teams.js';
 import { $ } from './dom.js';
 import { readJson, writeJson } from '../game/prefs.js';
@@ -282,7 +282,7 @@ export function createMatch(ctx) {
     const pick = extra.friend ? {
       title: `${extra.friend.name || ''}さんと対戦`,
       chars: Object.keys(save.roster).filter(id => Object.hasOwn(CHARACTERS, id)),
-      initial: ids || [],
+      initial: ids || [], teachers: ownedTeachers(save),
       check: picked => teamError(getSave(), picked),
       ownOf: id => { const own = getSave().roster[id]; return deep ? own : { ...own, deep: undefined }; },
       build: picked => (deep ? fightersOf(getSave(), picked) : onlineFightersOf(getSave(), picked)),

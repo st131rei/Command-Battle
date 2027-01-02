@@ -55,8 +55,8 @@ export function startOnline(mode, { onBattle, team, manager = null, deep = false
     if (picker || ended) return;
     $('lobby').classList.add('picking');
     $('team-pick').hidden = false;
-    picker = mountTeamPick($('team-pick'), { ...pick, title: pick.title || title || 'チームを選ぶ', audio, onBack: goHome,
-      onDecide: ids => { picked = true; onDecide(ids); } });
+    picker = mountTeamPick($('team-pick'), { ...pick, manager, title: pick.title || title || 'チームを選ぶ', audio, onBack: goHome,
+      onDecide: (ids, selected) => { picked = true; onDecide(ids, selected); } });
   };
   let ended = false, over = false;
   const stopLoops = () => { clearInterval(loop); clearInterval(draftLoop); };
@@ -230,7 +230,7 @@ export function startOnline(mode, { onBattle, team, manager = null, deep = false
         onOpen: () => {
           if (ended) return;
           status('準備中…');
-          if (pick && !picked) openPicker(ids => apply(hostPick(match, pick.build(ids), Date.now())));
+          if (pick && !picked) openPicker((ids, manager) => apply(hostPick({ ...match, manager }, pick.build(ids), Date.now())));
         },
         // 始まる前に相手が抜けた: 届いていたチームを捨てて、入り直すのを待つ
         // 選ぶ画面は開いたまま(選んでいたキャラも、決めたチームも残す。入り直したら hello からやり直す)
@@ -263,7 +263,7 @@ export function startOnline(mode, { onBattle, team, manager = null, deep = false
               helloTimer = setTimeout(() => { if (!ended && !screen) refuse('version'); }, HELLO_WAIT_MS);
             };
             // 選んでから hello を送る(ホストがまだ選んでいれば wait が返る)
-            if (pick) openPicker(ids => { view = { ...view, team: pick.build(ids) }; hello(); });
+            if (pick) openPicker((ids, manager) => { view = { ...view, manager, team: pick.build(ids) }; hello(); });
             else hello();
           },
           onData: msg => {

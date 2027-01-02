@@ -1,5 +1,6 @@
-import { detailTabs, onLongPress } from './char-detail.js';
-import { getUnit, skillsOf, nativeSkills } from '../battle/state.js';
+import { MANAGERS } from '../data/managers.js';
+import { managerBadge, showManagerDetail, detailTabs, onLongPress } from './char-detail.js';
+import { aliveUnits, enemySide, getUnit, skillsOf, nativeSkills } from '../battle/state.js';
 import { voiceOf } from '../data/characters.js';
 import { smallActive } from '../battle/commands.js';
 import { dogId, dogOwner } from '../battle/dog.js';
@@ -50,7 +51,45 @@ export function mountBattle(root, { state, mySide, onGuide, onSubmit, onLeave, a
     chips.append(guide);
   }
   if (onSurrender) chips.append(giveUpBtn);
-  top.append(turnEl, timerEl, chips);
+  top.append(turnEl, timerEl);
+  const counts = {};
+  const mineId = state.managers?.[mySide]?.id;
+  const managerSkill = MANAGERS[mineId]?.skill;
+  const managerBtn = el('button', 'chip manager-skill', '監督スキル');
+  let targeting = false, managerCommand = null;
+  for (const side of [enemySide(mySide), mySide]) {
+    const manager = state.managers?.[side];
+    if (!manager) continue;
+    top.classList.add('with-manager');
+    const badge = managerBadge(manager.id, 'manager-badge manager-' + (side === mySide ? 'ally' : 'enemy'));
+    counts[side] = el('small');
+    badge.append(counts[side]);
+    top.append(badge);
+  }
+  if (mineId) {
+    top.append(managerBtn);
+    bindPress(managerBtn, () => {
+      if (managerBtn.disabled) return;
+      if (targeting || managerCommand) {
+        targeting = false;
+        managerCommand = null;
+      } else if (['enemy', 'ally'].includes(managerSkill.target)) targeting = true;
+      else managerCommand = { target: null };
+      draw();
+    }, () => showManagerDetail(mineId));
+  }
+  top.append(chips);
+
+  function commands() {
+    const out = commandsOf(picker);
+    if (managerCommand) out['M' + mySide] = managerCommand;
+    return out;
+  }
+
+  function managerTargets() {
+    const side = managerSkill.target === 'enemy' ? enemySide(mySide) : mySide;
+    return aliveUnits(shown, side).map(u => u.id);
+  }
 
   const enemies = el('div', 'enemies' + (state.units.filter(u => u.side !== mySide).length === 1 ? ' solo' : '')), allies = el('div', 'allies');   // 相手が1体(強敵)なら大きく
   const lineEl = el('div', 'line');
@@ -107,8 +146,9 @@ export function mountBattle(root, { state, mySide, onGuide, onSubmit, onLeave, a
 
   function drawUnits() {
     const cur = phase === 'pick' ? currentUnit(picker) : null;
-    const targets = phase === 'pick' ? targetOptions(shown, picker) : [];
-    const suggested = phase === 'pick' ? suggestedTarget(shown, picker) : null;
+    for (const side of Object.keys(counts)) counts[side].textContent = 'あと' + shown.managers[side].left + '回';
+    const targets = targeting ? managerTargets() : phase === 'pick' ? targetOptions(shown, picker) : [];
+    const suggested = !targeting && phase === 'pick' ? suggestedTarget(shown, picker) : null;
     const beckon = !!cur && !!parcelSkillOf(shown, picker, cur);   // 時間指定便: ターン数のあとに敵を選ぶとわかるよう、選べる札を光らせる
     for (const u of shown.units) {
       const c = cards[u.id];
@@ -228,7 +268,7 @@ export function mountBattle(root, { state, mySide, onGuide, onSubmit, onLeave, a
         const armed = picker.pendingSkill === o.index && !targetOptions(shown, picker).length;
         txt.append(el('span', 'nm', (sp ? '必殺 ' : '') + o.name), el('span', 'sub' + (armed ? ' again' : ''), armed ? 'もう一度タップで決定' : summary));
         b.append(txt, el('span', 'cost', cost));
-        b.disabled = !o.enabled;
+        b.disabled = targeting || !o.enabled;
         if (u.ban?.skill === o.name) b.classList.add('banned');
         const slot = isSecondStage(picker) ? picker.picks[cur]?.second : picker.picks[cur];
         b.classList.toggle('sel', picker.pendingSkill === o.index || (picker.pendingSkill === null && slot?.skill === o.index));
@@ -283,7 +323,12 @@ export function mountBattle(root, { state, mySide, onGuide, onSubmit, onLeave, a
       traitBtn.disabled = !picker.picks[cur];
     }
     doneBtn.hidden = !(phase === 'pick' || phase === 'wait');
-    doneBtn.disabled = phase !== 'pick' || !isComplete(shown, picker);
+    managerBtn.disabled = phase !== 'pick' || !shown.managers?.[mySide]?.left;
+    managerBtn.classList.toggle('selected', !!managerCommand || targeting);
+    managerBtn.textContent = targeting || managerCommand ? '取り消す' : '監督スキル';
+    if (phase === 'pick' && targeting) setLine(managerSkill.name + 'の対象を選んでください', 'hint');
+    else if (phase === 'pick' && managerCommand) setLine(managerSkill.name + (managerCommand.target ? ' → ' + unitName(managerCommand.target) : ''), 'hint');
+    doneBtn.disabled = targeting || phase !== 'pick' || !isComplete(shown, picker);
     doneBtn.textContent = phase === 'wait' ? '待機中…' : '選択完了';
     root.classList.toggle('playing', phase === 'play');
     giveUpBtn.hidden = phase === 'over';
@@ -301,6 +346,13 @@ export function mountBattle(root, { state, mySide, onGuide, onSubmit, onLeave, a
   // ---- 操作 ----
   function onTap(id) {
     if (phase !== 'pick') return;
+    if (targeting) {
+      if (!managerTargets().includes(id)) return;
+      managerCommand = { target: id };
+      targeting = false;
+      draw();
+      return;
+    }
     const before = picker;
     picker = tapUnit(shown, picker, id);
     if (picker !== before) { audio?.playSe('se-tap'); draw(); }
@@ -313,11 +365,11 @@ export function mountBattle(root, { state, mySide, onGuide, onSubmit, onLeave, a
     draw();
   });
   doneBtn.addEventListener('click', () => {
-    if (phase !== 'pick' || !isComplete(shown, picker)) return;
+    if (targeting || phase !== 'pick' || !isComplete(shown, picker)) return;
     audio?.playSe('se-decide');
     phase = 'wait';
     draw();
-    onSubmit(commandsOf(picker));
+    onSubmit(commands());
   });
   speedBtn.addEventListener('click', e => { e.stopPropagation(); opts = { ...opts, speed: opts.speed === 2 ? 1 : 2 }; clock.setSpeed(opts.speed); onSettings(opts); drawControls(); });
   muteBtn.addEventListener('click', e => { e.stopPropagation(); opts = { ...opts, muted: !opts.muted }; onSettings(opts); drawControls(); });
@@ -423,6 +475,7 @@ export function mountBattle(root, { state, mySide, onGuide, onSubmit, onLeave, a
   }
 
   function applyBeat(b, withFx) {
+    if (b.managerSide) shown.managers[b.managerSide].left--;
     if (b.line) { history.push(...(b.history || [b.line])); setLine(b.line.text, b.line.kind); }   // まとめたコマは履歴に1人ずつ
     const before = new Map();
     applyParcelBeat(shown, b);
@@ -520,6 +573,8 @@ export function mountBattle(root, { state, mySide, onGuide, onSubmit, onLeave, a
       onPlaybackEnd = done || null;
       shown = structuredClone(shown);
       beats = buildTimeline(result.events, shown, mySide, opts.speed);
+      targeting = false;
+      managerCommand = null;
       phase = 'play';
       timerEl.textContent = '';
       draw();
@@ -541,7 +596,7 @@ export function mountBattle(root, { state, mySide, onGuide, onSubmit, onLeave, a
       showResult(reason);
       draw();
     },
-    currentCommands() { return phase === 'pick' ? commandsOf(picker) : {}; },
+    currentCommands() { return phase === 'pick' ? commands() : {}; },
     setRemaining(ms) { timerEl.textContent = phase === 'pick' || phase === 'wait' ? fmtTime(ms) : ''; },
     setSettings(s) { opts = lockSpeed({ ...s }); clock.setSpeed(opts.speed); drawControls(); },
     destroy() { stopFx(); destroyed = true; audio?.stopVoice?.(); clearInterval(iconTimer); cancelBeat?.(); cancelBeat = null; root.removeEventListener('click', onSkipTap, true); root.removeEventListener('pointerdown', onPointerDown, true); root.classList.remove('playing'); root.replaceChildren(); },

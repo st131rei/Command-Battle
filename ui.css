@@ -1,2 +1,28 @@
 /* --art の相対 URL はルートの CSS から解決する。 */
 #home-event::before { content:''; position:absolute; inset:0 0 0 38%; background:var(--art) center 20%/cover; opacity:.24; z-index:-1; }
+
+#teams-slots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#app .manager-slot, #app .manager-option, .manager-badge {
+  display: flex; align-items: center; justify-content: center; gap: .4em; padding: 3px;
+}
+#app .manager-slot { font-size: var(--fs-sub); flex-wrap: wrap; }
+.manager-slot b { color: var(--c-notice); }
+.manager-face { width: 2em; height: 2em; object-fit: cover; object-position: center 20%; border-radius: 50%; }
+#app .manager-box {
+  flex-direction: column; width: min(520px, 100%); height: auto; max-height: 100%;
+  overflow-y: auto; gap: var(--gap); font-size: var(--fs-body);
+}
+.manager-box > .manager-face { align-self: center; width: 5em; height: 5em; }
+.manager-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gap); }
+#battle .top.with-manager { gap: .6cqw; white-space: nowrap; }
+#battle .with-manager .timer { position: static; font-size: 2.3cqw; }
+#battle .with-manager .turn, #battle .with-manager .chip { padding-inline: .7cqw; font-size: 1.55cqw; }
+#battle .manager-badge {
+  display: grid; grid-template-rows: auto auto; gap: 0 .3em; background: #102642ed;
+  border-radius: .8cqw; color: white; font-size: 1.4cqw; line-height: 1.2; padding: .3cqw;
+}
+.manager-badge .manager-face { grid-row: span 2; }
+.manager-badge small { font-size: inherit; color: #ffe387; }
+#battle .manager-enemy { background: #522332ed; }
+#battle .manager-skill { background: #20577d; }
+#battle .manager-skill.selected { background: #89510e; border-color: #ffe387; }

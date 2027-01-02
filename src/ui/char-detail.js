@@ -1,3 +1,4 @@
+import { MANAGERS } from '../data/managers.js';
 import { deepEffects } from '../game/deep.js';
 import { CHARACTERS, displayName } from '../data/characters.js';
 import { levelOf, statsOf, STAT_KEYS, STAT_NAMES, maxStatsOf, GROWTH } from '../game/growth.js';
@@ -172,4 +173,61 @@ export function detailTabs(charId, status, spec, change = () => {}) {
   tabs.append(stats, rules);
   select(false);
   return tabs;
+}
+
+
+function teacherFace(id) {
+  const face = el('img', 'manager-face');
+  face.alt = '';
+  face.onerror = () => face.remove();
+  face.src = 'assets/chars/t-' + id + '.jpg';
+  return face;
+}
+
+function managerDialog(title) {
+  const overlay = el('div', 'cd-overlay');
+  const box = el('div', 'cd-box manager-box');
+  const close = el('button', 'n-btn', '閉じる');
+  close.onclick = () => overlay.remove();
+  box.append(el('b', 'cd-title', title));
+  overlay.append(box);
+  document.getElementById('app').append(overlay);
+  return { overlay, box, close };
+}
+
+export function showManagerDetail(id) {
+  const m = MANAGERS[id];
+  const { box, close } = managerDialog(m.name + '先生');
+  const allies = m.likes === 'all' ? '味方全員' : m.likes.map(friend => CHARACTERS[friend + '-sr'].name).join('・');
+  box.append(teacherFace(id), el('b', 'cd-title', '特性'), el('div', 'cd-row', '対象　' + allies),
+    el('div', 'cd-row', m.trait.text),
+    el('b', 'cd-title', m.skill.name + '・' + m.uses + '回'), el('div', 'cd-row', m.skill.text), close);
+}
+
+export function managerBadge(id, cls) {
+  const b = el('button', cls);
+  if (id) {
+    b.append(teacherFace(id), el('span', '', MANAGERS[id].name + '先生'));
+    onLongPress(b, () => showManagerDetail(id));
+  } else b.textContent = 'なし';
+  return b;
+}
+
+export function managerSlot(ids, selected, choose) {
+  const slot = managerBadge(selected, 'n-btn manager-slot');
+  slot.prepend(el('b', '', '監督'));
+  slot.onclick = () => {
+    const { overlay, box, close } = managerDialog('監督を選ぶ');
+    const list = el('div', 'manager-list');
+    for (const id of ids) {
+      const b = managerBadge(id, 'n-btn manager-option' + (selected === id ? ' primary' : ''));
+      b.onclick = () => { overlay.remove(); choose(id); };
+      list.append(b);
+    }
+    const remove = el('button', 'n-btn manager-remove', '外す');
+    remove.disabled = !selected;
+    remove.onclick = () => { overlay.remove(); choose(null); };
+    box.append(list, remove, close);
+  };
+  return slot;
 }

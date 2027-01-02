@@ -2,7 +2,7 @@
 // 上に3つの枠、下に選べるキャラ。長押しで詳しい画面。決定の後は「相手が選んでいます…」
 import { CHARACTERS, displayName } from '../data/characters.js';
 import { portrait, unitOf } from './portrait.js';
-import { onLongPress, showCharDetail } from './char-detail.js';
+import { managerSlot, onLongPress, showCharDetail } from './char-detail.js';
 import { el, rankTag } from './dom.js';
 
 // 並べる順: SSR → SR、同じ名前どうしを並べる
@@ -20,9 +20,9 @@ export function togglePick(chosen, id) {
 // root に描く。
 //   title: 見出し、chars: 選べる charId、ownOf(id): 長押しで見せる育ち(null なら元のステータス)
 //   initial: 最初に入れておく3体、check(ids): 決められない理由(null / '' なら決められる)
-//   onDecide(ids)、onBack(): やめる
+//   onDecide(ids, manager)、onBack(): やめる
 // 戻り値: { close() }
-export function mountTeamPick(root, { title, chars, ownOf = () => null, initial = [], check = () => null, onDecide, onBack, audio }) {
+export function mountTeamPick(root, { title, chars, teachers = [], manager = null, ownOf = () => null, initial = [], check = () => null, onDecide, onBack, audio }) {
   let chosen = initial.filter(id => chars.includes(id)).slice(0, 3);
   let decided = false, closed = false;
   const order = pickOrder(chars);
@@ -67,8 +67,9 @@ export function mountTeamPick(root, { title, chars, ownOf = () => null, initial 
       tap();
       decided = true;
       draw();
-      onDecide?.([...chosen]);
+      onDecide?.([...chosen], manager);
     };
+    if (teachers.length) info.append(managerSlot(teachers, manager, id => { manager = id; draw(); }));
     head.append(back, info, slots, ok);
     const pool = el('div', 'tr-pool');
     for (const id of order) {

@@ -132,13 +132,16 @@ export function buildTimeline(events, state, mySide, speed = 1) {
     if (item.group) { pushGroup(item.group); continue; }
     const e = item;
     const lead = e.type === 'combo' || e.type === 'comboBonus' || (e.type === 'trait' && LEAD_IN_TRAITS.has(e.trait));
-    const starts = lead || e.type === 'charge' || e.type === 'action' || e.type === 'late' || e.type === 'judge' || e.type === 'timeUp' || e.type === 'end' || (e.type === 'dot' && prevType !== 'dot');
+    const starts = lead || e.type === 'manager' || e.type === 'charge' || e.type === 'action' || e.type === 'late' || e.type === 'judge' || e.type === 'timeUp' || e.type === 'end' || (e.type === 'dot' && prevType !== 'dot');
     if (starts && !leadIn) pendingHead = true;
     leadIn = lead;
     prevType = e.type;
     if (e.type === 'action') lastActor = e.actor;
     if (e.type === 'counter') lastActor = e.unit;
     switch (e.type) {
+      case 'manager':
+        push(e, 400, { managerSide: e.side });
+        break;
       case 'dogDamage': case 'dogHeal': case 'dogFaint': {
         const faint = e.type === 'dogFaint';
         const dog = { ...u(e.owner).dog, hp: faint ? 0 : e.hp };

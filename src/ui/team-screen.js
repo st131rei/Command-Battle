@@ -1,3 +1,5 @@
+import { managerOf, ownedTeachers, setManager } from '../game/managers.js';
+import { managerSlot } from './char-detail.js';
 import { CHARACTERS } from '../data/characters.js';
 import { levelOf } from '../game/growth.js';
 import { portrait, unitOf } from './portrait.js';
@@ -53,6 +55,10 @@ export function openTeams({ getSave, setSave, audio, canEdit = () => true, goGac
         onLongPress(b, () => showCharDetail(id, getSave().roster[id], { grow }));
       } else b.textContent = '空き';
       return b;
+    }));
+    $('teams-slots').append(managerSlot(ownedTeachers(save), managerOf(save, slot), id => {
+      if (!canEdit() || !setSave(setManager(getSave(), slot, id)).ok) return;
+      render();
     }));
     const valid = draft.length === 3 && !teamError(save, draft) && saved[slot];
     // 使っている編成は、押せないボタンでなく「使用中」の札で見せる(薄くて読めなかったので。2026-12-16 レビュー)
