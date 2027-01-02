@@ -1,7 +1,8 @@
 import { BALANCE } from '../data/balance.js';
 import { GROWTH } from '../game/growth.js';
-import { RATES, PICKUP_SHARE, PICKUP_DAYS } from '../game/gacha.js';
+import { RATES, PICKUP_SHARE, PICKUP_DAYS, TEACHER_RATE, DUP_CANDY } from '../game/gacha.js';
 import { PULL_COST } from '../game/save.js';
+import { MANAGERS, MANAGER_IDS } from '../data/managers.js';
 import { MAX_AWAKEN, AWAKEN_COST, SHARD_PER_STONE, SHARD_PRICE } from '../game/awaken.js';
 import { WIN_STONES } from '../game/outcome.js';
 import { HARD_UNLOCK_LEVEL, HARD_STONE_MULT, HARD_RULES } from '../game/hard.js';
@@ -145,6 +146,17 @@ export function rulebook(now = Date.now()) {
     { id: 'traits', title: '特性', blocks: [
       { h: '特性の一覧', p: TRAITS.map(traitInfo).filter(Boolean).map(t => `${t.name}: ${t.text}`) },
     ] },
+    { id: 'manager', title: '監督', blocks: [
+      { h: '監督', p: ['編成ごとに先生を1人、監督に付けられる。監督は戦わない。付けなくてもよい。',
+        '特性: 相性のいいキャラに、バトルの最初から最後まで効く。消されない。',
+        `監督スキル: 1回のバトルで ${MANAGERS.fukase.uses} 回まで。コマンドを選ぶ画面の「監督スキル」で使う。MP と必殺ゲージは使わない。`,
+        'そのターンのいちばん最初、キャラが動く前に起きる。',
+        '監督の顔を長押しすると、特性とスキルを見られる。'] },
+      { h: '先生の一覧', p: MANAGER_IDS.map(id => { const m = MANAGERS[id];
+        const who = m.likes === 'all' ? '全員' : m.likes.map(f => Object.values(CHARACTERS).find(c => c.friend === f)?.name ?? f).join('・');
+        return `${m.name}・${m.subject}。相性: ${who}。特性: ${m.trait.text}。スキル「${m.skill.name}」: ${m.skill.text}`; }) },
+      { h: '手に入れ方', p: ['ふかせは全員が持っている。ほかの先生は教師ガチャで出る。'] },
+    ] },
     { id: 'grow', title: '育成', blocks: [
       { h: '深層解放', p: ['ステータスを伸ばしたり、特別な効果を得たりできる。フレンド対戦では申し込む人が深層解放のあり・なしを選べる。'] },
       { h: 'レベル', p: [`キャラの経験値は飴で上がる(1個で +${GROWTH.expPerCandy})。バトルではキャラの経験値は入らない。最大 Lv${GROWTH.maxLevel}。飴はガチャで出る(1回 1〜10個)。`,
@@ -163,7 +175,8 @@ export function rulebook(now = Date.now()) {
       { h: 'ガチャ', p: [`1回 星片 ${PULL_COST}、10回 星片 ${PULL_COST * 10}。SSR ${pct(RATES.SSR)}・SR ${pct(RATES.SR)}・飴 ${pct(1 - RATES.SSR - RATES.SR)}。`,
         '「10回引く」の10回目は SR 以上確定。',
         `はじめは星片 ${START_STONES}。`,
-        `ピックアップガチャ: SSR が出たら ${pct(PICKUP_SHARE)} でピックアップの SSR。${PICKUP_DAYS}日ごとに入れ替わる。`] },
+        `ピックアップガチャ: SSR が出たら ${pct(PICKUP_SHARE)} でピックアップの SSR。${PICKUP_DAYS}日ごとに入れ替わる。`,
+        `教師ガチャ: 1回 星片 ${PULL_COST}。先生 ${pct(TEACHER_RATE)}・飴 ${pct(1 - TEACHER_RATE)}。確定枠は無い。持っている先生が出たら飴 ${DUP_CANDY} 個。`] },
       { h: '星片のもらい方', p: [`勝つと、生き残った人数で 3人 ${WIN_STONES[3]}・2人 ${WIN_STONES[2]}・1人 ${WIN_STONES[1]} 星片。負けたら何もない(Lv も下がらない)。`,
         `通常戦は CPU の Lv で星片が変わる(Lv1 ×${cpuStoneMult(1)}・Lv4 ×${cpuStoneMult(4)}・Lv${CPU_MAX} ×${cpuStoneMult(CPU_MAX)})。ただし相手の戦闘力が自分のチームの ${UNDER_FULL * 100}% より低いと星片が減り、${UNDER_FLOOR * 100}% 以下では ×${UNDER_MIN} 倍になる。フレンド戦では星片は増えない。`,
         'プレイヤーランクが上がったときにも星片がもらえる。'] },
@@ -192,6 +205,7 @@ export function rulebook(now = Date.now()) {
       { h: 'チーム', p: [`試合ごとに SSR 2体と SR 1体を選ぶ。持っていないキャラも選べる。`,
         `強さは全員同じで、Lv${TOUR.level}・覚醒なし・深層解放なし。`,
         '一度試合で使ったキャラは、その大会が終わるまで使えない。同じ友人の SR と SSR は別のキャラとして使える。',
+        '監督は先生6人から選べる。持っていない先生も選べて、何度でも使える。',
         '再生は2倍速。大会の試合では星片・ランク経験値・戦績は変わらない。'] },
       { h: '切断と不戦勝', p: ['通信が切れて決着しなかった試合は記録されず、もう一度対戦できる。',
         '来られない人の試合は、作った人が不戦勝にできる。不戦勝は相手を3体倒して勝ったものとして数える。'] },
