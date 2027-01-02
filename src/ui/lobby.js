@@ -232,12 +232,9 @@ export function startOnline(mode, { onBattle, team, deep = false, turn, audio, g
           status('準備中…');
           if (pick && !picked) openPicker(ids => apply(hostPick(match, pick.build(ids), Date.now())));
         },
-        // 始まる前に相手が抜けた: 届いていたチームを捨てて、入り直すのを待つ(自分が決めたチームは残す)
-        onDrop: () => {
-          if (ended || screen) return;
-          match = hostDrop(match);
-          if (pick) { closePicker(); status('相手との接続が切れました。入り直すのを待っています…'); }
-        },
+        // 始まる前に相手が抜けた: 届いていたチームを捨てて、入り直すのを待つ
+        // 選ぶ画面は開いたまま(選んでいたキャラも、決めたチームも残す。入り直したら hello からやり直す)
+        onDrop: () => { if (!ended && !screen) match = hostDrop(match); },
         onData: msg => { if (msg?.t === 'hello' && !screen) lastHello = msg; if (!ended && !onSurrendered(msg)) apply(onGuest(match, msg, Date.now())); },
         onClose,
       });

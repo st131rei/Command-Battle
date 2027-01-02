@@ -150,19 +150,15 @@ service cloud.firestore {
     match /tournaments/{code} {
       allow read: if signedIn();
       allow create: if signedIn() && code.matches('^[A-HJ-NP-Z2-9]{6}$')
-        && request.resource.data.keys().hasOnly(['owner', 'at', 'state', 'players', 'turnApp', 'turnKey'])
+        && request.resource.data.keys().hasOnly(['owner', 'at', 'state', 'players'])
         && request.resource.data.owner == me() && request.resource.data.state == 'open'
-        && (!('turnApp' in request.resource.data) || str(request.resource.data.turnApp, 100))
-        && (!('turnKey' in request.resource.data) || str(request.resource.data.turnKey, 200))
         && request.resource.data.at is int
         && request.resource.data.players is map && request.resource.data.players.keys().hasOnly([me()])
         && str(request.resource.data.players[me()], 12);
       allow update: if signedIn() && (
         (resource.data.owner == me()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state', 'seed', 'groups', 'turnApp', 'turnKey'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state', 'seed', 'groups'])
           && request.resource.data.state in ['open', 'running', 'done']
-          && (!('turnApp' in request.resource.data) || str(request.resource.data.turnApp, 100))
-          && (!('turnKey' in request.resource.data) || str(request.resource.data.turnKey, 200))
           && (!('seed' in request.resource.data) || request.resource.data.seed is int)
           && (!('groups' in request.resource.data) || (request.resource.data.groups is list && request.resource.data.groups.size() <= 8)))
         || (resource.data.state == 'open'
@@ -181,6 +177,14 @@ service cloud.firestore {
           && request.resource.data.players.diff(resource.data.players).changedKeys().size() == 0
           && !request.resource.data.players.diff(resource.data.players).removedKeys().hasAny([me()])));
       allow delete: if false;
+
+      match /secret/{id} {
+        allow read: if signedIn() && id == 'turn' && (me() in tourDoc(code).players || tourDoc(code).owner == me());
+        allow create, update: if signedIn() && id == 'turn' && tourDoc(code).owner == me()
+          && request.resource.data.keys().hasOnly(['turnApp', 'turnKey'])
+          && str(request.resource.data.turnApp, 100) && str(request.resource.data.turnKey, 200);
+        allow delete: if false;
+      }
 
       match /matches/{mid} {
         allow read: if signedIn() && me() in tourDoc(code).players;

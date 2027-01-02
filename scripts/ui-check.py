@@ -98,7 +98,7 @@ FIREBASE_STUBS = {
     "sendInvite({ to, room, deep, turn = {} })": "return 'invite';",
     "addResult(pair, { winner })": "return;",
     # 大会(9人・3組)。作ると待合、tourStart() で始まって対戦表になる
-    "createTour(name, turn = {})": "return 'QWERTY';",
+    "createTour(name)": "return 'QWERTY';",
     "watchTour(code, cb, onError = () => {})": """
         const players = { me: 'にょもも', a: 'みずき', b: 'そら', c: 'かえで', d: 'はると', e: 'ゆい', f: 'そうた', g: 'めい', h: 'りく' };
         const tour = state => ({ code, owner: 'me', at: 0, state, players, seed: 7,
@@ -121,6 +121,8 @@ FIREBASE_STUBS = {
     """,
     "setMatchWaiting(code, mid, { a, b }, on)": "return;",
     "finishTour(code)": "return;",
+    "setTourTurn(code, turn)": "return;",
+    "getTourTurn(code)": "return { app: '', key: '' };",
 }
 
 PATCHES = {

@@ -326,7 +326,7 @@ function drawBoard(root, { v, h, t, back, msg, name, results, plan, used }) {
 }
 
 // ---- 画面の動き ----
-const S = { code: '', uid: '', tour: null, matches: {}, view: 'start', msg: '', input: '', pick: null, busy: false, failedRooms: new Set(), retry: false };
+const S = { code: '', uid: '', tour: null, tourTurn: null, matches: {}, view: 'start', msg: '', input: '', pick: null, busy: false, failedRooms: new Set(), retry: false };
 
 // 書けなかった試合の結果(端末に残す)と、それを送る係。画面を閉じても(対戦の画面にいても)送り直す
 let store = null, sender = null, redraw = null;
@@ -360,6 +360,7 @@ function senderOf(storage) {
 export function openTournament(ctx) {
   const { getSave, setSave, storage, nav, audio, canEdit } = ctx;
   const root = $('tournament');
+  let turnFor = '';   // 作った人の通信の設定を読みに行った大会
   let closed = false, stopTour = null, stopMatches = null, watching = '', matchesOn = '', rewatch = null, rematch = null, matchToken = 0, watchErr = '';
   if (!S.code) S.code = readText(storage, TOUR_CODE_KEY) || '';
   const send = senderOf(storage);
@@ -438,27 +439,28 @@ export function openTournament(ctx) {
         if (!t) { forget(); say('大会が見つかりません'); return; }
         if (watchErr && S.msg === watchErr) S.msg = '';   // 見張り直せたら、切れた知らせを消す
         watchErr = '';
-        S.tour = t; keepTurn(t); syncMatchWatch(); render();
+        S.tour = t; loadTourTurn(code); syncMatchWatch(); render();
       }, lostWatch(code));
       if (closed || watching !== code) { a(); return; }
       stopTour = a;
     } catch (e) { if (watching === code) lostWatch(code)(e); }
   }
-  // 大会の通信の設定を、設定の無い端末にも残す(フレンド対戦の申し込みと同じ)
-  function keepTurn(t) {
-    const got = fb.turnOf(t);
-    if (got.app && got.key && !ctx.loadTurn().key) ctx.saveTurn(got);
+  // 作った人の通信の設定を読む(始まった大会の参加者だけ。端末には残さない)
+  function loadTourTurn(code) {
+    if (turnFor === code || S.tour?.state !== 'running' || !member()) return;
+    turnFor = code;
+    fb.getTourTurn(code).then(t => { if (S.code === code) S.tourTurn = t; }).catch(() => { if (turnFor === code) turnFor = ''; });
   }
   // 使う通信の設定: 先に挙げたものから、入っているものを使う
   const turnFrom = (...list) => list.find(x => x?.app && x?.key) || { app: '', key: '' };
   function forget() {
     stopWatch();
-    S.code = ''; S.tour = null; S.matches = {}; S.pick = null; S.view = 'start';
+    S.code = ''; S.tour = null; S.tourTurn = null; turnFor = ''; S.matches = {}; S.pick = null; S.view = 'start';
     writeText(storage, TOUR_CODE_KEY, '');
     render();
   }
   function enter(code) {
-    S.code = code; S.tour = null; S.matches = {}; S.view = 'board'; S.msg = ''; S.pick = null;
+    S.code = code; S.tour = null; S.tourTurn = null; turnFor = ''; S.matches = {}; S.view = 'board'; S.msg = ''; S.pick = null;
     writeText(storage, TOUR_CODE_KEY, code);
     watch(); render();
   }
@@ -495,7 +497,7 @@ export function openTournament(ctx) {
   function hostRoom(m, ids) {
     const code = S.code, other = m.b;
     const plan = planOf(S.tour, S.matches);
-    const turn = turnFrom(fb.turnOf(S.tour), ctx.loadTurn());
+    const turn = turnFrom(ctx.loadTurn(), S.tourTurn);
     let room = '';
     S.view = 'board'; S.pick = null;
     const params = { mode: 'host', options: baseOptions(ids, {
@@ -518,7 +520,7 @@ export function openTournament(ctx) {
   function joinRoom(live) {
     const pick = S.pick, m = pick.match, ids = pick.ids, code = S.code, room = live.room;
     const sent = fb.turnOf(live);
-    const turn = turnFrom(sent, fb.turnOf(S.tour), ctx.loadTurn());
+    const turn = turnFrom(sent, ctx.loadTurn(), S.tourTurn);
     let started = false, teamRefused = false;
     S.view = 'board'; S.retry = false;
     nav.go('lobby', { mode: 'join', options: baseOptions(ids, {
@@ -553,7 +555,7 @@ export function openTournament(ctx) {
     resend: () => { audio?.playSe('se-tap'); send.flush(); },
     create() {
       if (!canEdit()) return;
-      busy('大会を作っています…', async () => { const code = await T(fb.createTour(myName(), ctx.loadTurn())); S.busy = false; enter(code); });
+      busy('大会を作っています…', async () => { const code = await T(fb.createTour(myName())); S.busy = false; fb.setTourTurn(code, ctx.loadTurn()).catch(() => {}); enter(code); });
     },
     join(text) {
       if (!canEdit()) return;
@@ -574,7 +576,8 @@ export function openTournament(ctx) {
             if (ids.length < TOUR.min || ids.length > TOUR.max) throw Object.assign(new Error('size'), { code: 'tour-size' });
             const seed = Math.floor(Math.random() * 2 ** 31);
             return { seed, groups: makeGroups(ids, seed) };
-          }, ctx.loadTurn()));
+          }));
+          fb.setTourTurn(S.code, ctx.loadTurn()).catch(() => {});   // 作った後に通信の設定を入れた人のために、始めるときにも書く
           S.busy = false; say(got !== n ? `${got}人で始めました` : '');
         }) },
       ] });
