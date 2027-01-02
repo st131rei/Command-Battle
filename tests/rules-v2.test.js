@@ -29,16 +29,16 @@ test('先制はなくなり、データにも残っていない', () => {
 });
 
 // ---- 継続ダメージ ----
-test('毒: かけた人の攻撃×0.5 を3ターン、重ねると足される', () => {
+test('毒: かけた人の攻撃×0.7 を3ターン、重ねると足される', () => {
   withSkill('p2-sr', 2, dotSkill('poison'), () => {
     const s = battle([{ stats: { atk: 100, spd: 100 } }, {}, {}], tank);
     getUnit(s, 'B0').trait = null;   // 仮キャラ p2-sr は毒無効
     let r = resolveTurn(s, { A0: { skill: 2, target: 'B0' }, A1: { skill: 1 }, A2: { skill: 1 }, ...bGuard }, mid);
     let ticks = r.events.filter(e => e.type === 'dot' && e.unit === 'B0');
-    assert.deepEqual(ticks.map(e => [e.kind, e.amount]), [['poison', 50]]);
+    assert.deepEqual(ticks.map(e => [e.kind, e.amount]), [['poison', 70]]);
     r = resolveTurn(r.state, { A0: { skill: 2, target: 'B0' }, A1: { skill: 1 }, A2: { skill: 1 }, ...bGuard }, mid);
     ticks = r.events.filter(e => e.type === 'dot' && e.unit === 'B0');
-    assert.equal(ticks.reduce((a, e) => a + e.amount, 0), 100);   // 2つ重なって 50 + 50
+    assert.equal(ticks.reduce((a, e) => a + e.amount, 0), 140);   // 2つ重なって 70 + 70
     assert.deepEqual(getUnit(r.state, 'B0').dots.map(d => d.turns), [1, 2]);
   });
 });
@@ -73,7 +73,7 @@ test('タフネス: 受ける継続ダメージが半分', () => {
     const s = battle([{ stats: { atk: 100, spd: 100 } }, {}, {}], tank);
     getUnit(s, 'B0').trait = 'tough';
     const r = resolveTurn(s, { A0: { skill: 2, target: 'B0' }, A1: { skill: 1 }, A2: { skill: 1 }, ...bGuard }, mid);
-    assert.equal(r.events.find(e => e.type === 'dot' && e.unit === 'B0').amount, 25);
+    assert.equal(r.events.find(e => e.type === 'dot' && e.unit === 'B0').amount, 35);
   });
 });
 

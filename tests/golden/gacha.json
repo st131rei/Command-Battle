@@ -2469,38 +2469,38 @@
     {
      "charId": "yamaguchi-sr",
      "stats": {
-      "hp": 456,
+      "hp": 504,
       "mp": 35,
-      "atk": 84,
-      "def": 83,
-      "spd": 96,
-      "foc": 104
+      "atk": 108,
+      "def": 101,
+      "spd": 100,
+      "foc": 120
      },
-     "level": 14
+     "level": 24
     },
     {
      "charId": "usukura-sr",
      "stats": {
-      "hp": 456,
+      "hp": 504,
       "mp": 35,
-      "atk": 99,
-      "def": 78,
-      "spd": 91,
-      "foc": 94
+      "atk": 123,
+      "def": 96,
+      "spd": 97,
+      "foc": 118
      },
-     "level": 14
+     "level": 25
     },
     {
-     "charId": "naoto-ssr-bd",
+     "charId": "sugai-sr",
      "stats": {
-      "hp": 616,
-      "mp": 50,
-      "atk": 102,
-      "def": 119,
-      "spd": 93,
-      "foc": 92
+      "hp": 538,
+      "mp": 20,
+      "atk": 151,
+      "def": 96,
+      "spd": 122,
+      "foc": 99
      },
-     "level": 17
+     "level": 27
     }
    ],
    "mult": 0.5
@@ -2513,290 +2513,114 @@
     {
      "charId": "nakata-sr",
      "stats": {
-      "hp": 496,
+      "hp": 424,
       "mp": 25,
-      "atk": 95,
-      "def": 108,
-      "spd": 111,
-      "foc": 64
+      "atk": 71,
+      "def": 90,
+      "spd": 105,
+      "foc": 40
      },
-     "level": 15
+     "level": 3
     },
     {
      "charId": "kinpara-sr",
      "stats": {
-      "hp": 476,
+      "hp": 404,
       "mp": 20,
-      "atk": 132,
-      "def": 94,
-      "spd": 96,
-      "foc": 74
-     },
-     "level": 16
-    },
-    {
-     "charId": "kazuma-sr",
-     "stats": {
-      "hp": 446,
-      "mp": 40,
-      "atk": 84,
-      "def": 93,
-      "spd": 81,
-      "foc": 84
-     },
-     "level": 14
-    }
-   ],
-   "mult": 0.5
-  },
-  {
-   "lv": 1,
-   "seed": 2,
-   "hard": false,
-   "team": [
-    {
-     "charId": "nakata-ssr",
-     "stats": {
-      "hp": 564,
-      "mp": 30,
-      "atk": 118,
-      "def": 111,
-      "spd": 102,
-      "foc": 58
-     },
-     "level": 5
-    },
-    {
-     "charId": "yamaguchi-sr",
-     "stats": {
-      "hp": 384,
-      "mp": 35,
-      "atk": 68,
-      "def": 71,
+      "atk": 106,
+      "def": 70,
       "spd": 90,
-      "foc": 80
-     },
-     "level": 4
-    },
-    {
-     "charId": "kinpara-sr-w1",
-     "stats": {
-      "hp": 464,
-      "mp": 25,
-      "atk": 103,
-      "def": 91,
-      "spd": 87,
-      "foc": 58
-     },
-     "level": 5
-    }
-   ],
-   "mult": 0.5
-  },
-  {
-   "lv": 1,
-   "seed": 2,
-   "hard": true,
-   "team": [
-    {
-     "charId": "kazuma-sr",
-     "stats": {
-      "hp": 374,
-      "mp": 40,
-      "atk": 68,
-      "def": 81,
-      "spd": 75,
-      "foc": 60
-     },
-     "level": 4
-    },
-    {
-     "charId": "matsumura-sr",
-     "stats": {
-      "hp": 454,
-      "mp": 25,
-      "atk": 93,
-      "def": 91,
-      "spd": 80,
       "foc": 50
      },
-     "level": 4
+     "level": 3
     },
     {
      "charId": "sugai-ssr-w1",
      "stats": {
       "hp": 544,
       "mp": 25,
-      "atk": 148,
-      "def": 101,
-      "spd": 127,
-      "foc": 83
+      "atk": 146,
+      "def": 95,
+      "spd": 125,
+      "foc": 75
      },
-     "level": 5
+     "level": 3
     }
    ],
    "mult": 0.5
   },
   {
    "lv": 1,
-   "seed": 3,
+   "seed": 2,
    "hard": false,
    "team": [
-    {
-     "charId": "nakata-ssr",
-     "stats": {
-      "hp": 588,
-      "mp": 30,
-      "atk": 118,
-      "def": 111,
-      "spd": 102,
-      "foc": 58
-     },
-     "level": 6
-    },
-    {
-     "charId": "ogata-sr",
-     "stats": {
-      "hp": 544,
-      "mp": 20,
-      "atk": 78,
-      "def": 106,
-      "spd": 47,
-      "foc": 33
-     },
-     "level": 5
-    },
-    {
-     "charId": "naoto-sr",
-     "stats": {
-      "hp": 404,
-      "mp": 30,
-      "atk": 78,
-      "def": 76,
-      "spd": 80,
-      "foc": 60
-     },
-     "level": 4
-    }
-   ],
-   "mult": 0.5
-  },
-  {
-   "lv": 1,
-   "seed": 3,
-   "hard": true,
-   "team": [
-    {
-     "charId": "ogata-sr",
-     "stats": {
-      "hp": 640,
-      "mp": 20,
-      "atk": 102,
-      "def": 124,
-      "spd": 53,
-      "foc": 45
-     },
-     "level": 17
-    },
-    {
-     "charId": "sugai-ssr-w1",
-     "stats": {
-      "hp": 640,
-      "mp": 25,
-      "atk": 180,
-      "def": 125,
-      "spd": 135,
-      "foc": 115
-     },
-     "level": 21
-    },
-    {
-     "charId": "kinpara-sr-w1",
-     "stats": {
-      "hp": 560,
-      "mp": 25,
-      "atk": 127,
-      "def": 109,
-      "spd": 93,
-      "foc": 82
-     },
-     "level": 18
-    }
-   ],
-   "mult": 0.5
-  },
-  {
-   "lv": 1,
-   "seed": 4,
-   "hard": false,
-   "team": [
-    {
-     "charId": "yamaguchi-sr",
-     "stats": {
-      "hp": 632,
-      "mp": 35,
-      "atk": 108,
-      "def": 116,
-      "spd": 112,
-      "foc": 144
-     },
-     "level": 35
-    },
     {
      "charId": "usukura-sr",
      "stats": {
-      "hp": 632,
+      "hp": 432,
       "mp": 35,
-      "atk": 135,
-      "def": 108,
-      "spd": 107,
-      "foc": 126
+      "atk": 99,
+      "def": 78,
+      "spd": 89,
+      "foc": 86
      },
-     "level": 36
+     "level": 12
     },
     {
-     "charId": "kazuma-ssr",
+     "charId": "sugai-sr",
      "stats": {
-      "hp": 738,
-      "mp": 50,
-      "atk": 149,
-      "def": 162,
-      "spd": 109,
-      "foc": 160
+      "hp": 442,
+      "mp": 20,
+      "atk": 119,
+      "def": 78,
+      "spd": 116,
+      "foc": 79
      },
-     "level": 44
+     "level": 13
+    },
+    {
+     "charId": "matsumura-ssr",
+     "stats": {
+      "hp": 616,
+      "mp": 30,
+      "atk": 147,
+      "def": 129,
+      "spd": 96,
+      "foc": 89
+     },
+     "level": 16
     }
    ],
    "mult": 0.5
   },
   {
    "lv": 1,
-   "seed": 4,
+   "seed": 2,
    "hard": true,
    "team": [
     {
-     "charId": "matsumura-sr",
+     "charId": "kinpara-sr",
      "stats": {
-      "hp": 478,
-      "mp": 25,
-      "atk": 93,
-      "def": 91,
-      "spd": 82,
+      "hp": 428,
+      "mp": 20,
+      "atk": 114,
+      "def": 76,
+      "spd": 92,
       "foc": 58
      },
-     "level": 6
+     "level": 7
     },
     {
-     "charId": "yamaguchi-ssr-bb",
+     "charId": "kazuma-sr",
      "stats": {
-      "hp": 678,
-      "mp": 30,
-      "atk": 144,
-      "def": 117,
-      "spd": 122,
-      "foc": 90
+      "hp": 398,
+      "mp": 40,
+      "atk": 68,
+      "def": 81,
+      "spd": 77,
+      "foc": 68
      },
-     "level": 8
+     "level": 6
     },
     {
      "charId": "sugai-ssr-w1",
@@ -2814,769 +2638,65 @@
    "mult": 0.5
   },
   {
-   "lv": 2,
-   "seed": 1,
-   "hard": false,
-   "team": [
-    {
-     "charId": "naoto-sr",
-     "stats": {
-      "hp": 428,
-      "mp": 30,
-      "atk": 84,
-      "def": 76,
-      "spd": 82,
-      "foc": 68
-     },
-     "level": 7
-    },
-    {
-     "charId": "sugai-sr",
-     "stats": {
-      "hp": 418,
-      "mp": 20,
-      "atk": 109,
-      "def": 66,
-      "spd": 112,
-      "foc": 63
-     },
-     "level": 7
-    },
-    {
-     "charId": "kazuma-ssr",
-     "stats": {
-      "hp": 498,
-      "mp": 50,
-      "atk": 91,
-      "def": 102,
-      "spd": 87,
-      "foc": 88
-     },
-     "level": 8
-    }
-   ],
-   "mult": 0.67
-  },
-  {
-   "lv": 2,
-   "seed": 1,
-   "hard": true,
-   "team": [
-    {
-     "charId": "nakata-sr",
-     "stats": {
-      "hp": 544,
-      "mp": 25,
-      "atk": 109,
-      "def": 120,
-      "spd": 115,
-      "foc": 72
-     },
-     "level": 22
-    },
-    {
-     "charId": "kinpara-sr",
-     "stats": {
-      "hp": 524,
-      "mp": 20,
-      "atk": 148,
-      "def": 106,
-      "spd": 100,
-      "foc": 90
-     },
-     "level": 24
-    },
-    {
-     "charId": "kazuma-sr",
-     "stats": {
-      "hp": 470,
-      "mp": 40,
-      "atk": 100,
-      "def": 105,
-      "spd": 83,
-      "foc": 92
-     },
-     "level": 20
-    }
-   ],
-   "mult": 0.67
-  },
-  {
-   "lv": 2,
-   "seed": 2,
-   "hard": false,
-   "team": [
-    {
-     "charId": "yamaguchi-ssr",
-     "stats": {
-      "hp": 550,
-      "mp": 45,
-      "atk": 120,
-      "def": 110,
-      "spd": 113,
-      "foc": 142
-     },
-     "level": 20
-    },
-    {
-     "charId": "kinpara-sr",
-     "stats": {
-      "hp": 500,
-      "mp": 20,
-      "atk": 132,
-      "def": 94,
-      "spd": 98,
-      "foc": 82
-     },
-     "level": 18
-    },
-    {
-     "charId": "naoto-sr",
-     "stats": {
-      "hp": 476,
-      "mp": 30,
-      "atk": 102,
-      "def": 94,
-      "spd": 86,
-      "foc": 84
-     },
-     "level": 16
-    }
-   ],
-   "mult": 0.67
-  },
-  {
-   "lv": 2,
-   "seed": 2,
-   "hard": true,
-   "team": [
-    {
-     "charId": "nakata-sr",
-     "stats": {
-      "hp": 496,
-      "mp": 25,
-      "atk": 97,
-      "def": 114,
-      "spd": 113,
-      "foc": 72
-     },
-     "level": 17
-    },
-    {
-     "charId": "kinpara-sr",
-     "stats": {
-      "hp": 500,
-      "mp": 20,
-      "atk": 132,
-      "def": 94,
-      "spd": 98,
-      "foc": 82
-     },
-     "level": 18
-    },
-    {
-     "charId": "sugai-ssr-w1",
-     "stats": {
-      "hp": 664,
-      "mp": 25,
-      "atk": 180,
-      "def": 125,
-      "spd": 135,
-      "foc": 115
-     },
-     "level": 22
-    }
-   ],
-   "mult": 0.67
-  },
-  {
-   "lv": 2,
+   "lv": 1,
    "seed": 3,
    "hard": false,
-   "team": [
-    {
-     "charId": "ogata-sr",
-     "stats": {
-      "hp": 656,
-      "mp": 20,
-      "atk": 110,
-      "def": 130,
-      "spd": 55,
-      "foc": 45
-     },
-     "level": 20
-    },
-    {
-     "charId": "kinpara-sr",
-     "stats": {
-      "hp": 500,
-      "mp": 20,
-      "atk": 140,
-      "def": 100,
-      "spd": 98,
-      "foc": 82
-     },
-     "level": 20
-    },
-    {
-     "charId": "naoto-ssr",
-     "stats": {
-      "hp": 604,
-      "mp": 40,
-      "atk": 138,
-      "def": 121,
-      "spd": 100,
-      "foc": 120
-     },
-     "level": 24
-    }
-   ],
-   "mult": 0.67
-  },
-  {
-   "lv": 2,
-   "seed": 3,
-   "hard": true,
-   "team": [
-    {
-     "charId": "naoto-ssr-bd",
-     "stats": {
-      "hp": 640,
-      "mp": 50,
-      "atk": 102,
-      "def": 119,
-      "spd": 93,
-      "foc": 92
-     },
-     "level": 18
-    },
-    {
-     "charId": "sugai-ssr-w1",
-     "stats": {
-      "hp": 640,
-      "mp": 25,
-      "atk": 178,
-      "def": 119,
-      "spd": 133,
-      "foc": 107
-     },
-     "level": 19
-    },
-    {
-     "charId": "kinpara-sr-w1",
-     "stats": {
-      "hp": 536,
-      "mp": 25,
-      "atk": 127,
-      "def": 109,
-      "spd": 93,
-      "foc": 82
-     },
-     "level": 17
-    }
-   ],
-   "mult": 0.67
-  },
-  {
-   "lv": 2,
-   "seed": 4,
-   "hard": false,
-   "team": [
-    {
-     "charId": "yamaguchi-ssr",
-     "stats": {
-      "hp": 526,
-      "mp": 45,
-      "atk": 104,
-      "def": 98,
-      "spd": 111,
-      "foc": 134
-     },
-     "level": 14
-    },
-    {
-     "charId": "naoto-ssr-bd",
-     "stats": {
-      "hp": 616,
-      "mp": 50,
-      "atk": 94,
-      "def": 113,
-      "spd": 91,
-      "foc": 84
-     },
-     "level": 14
-    },
-    {
-     "charId": "kazuma-ssr-bd",
-     "stats": {
-      "hp": 696,
-      "mp": 50,
-      "atk": 130,
-      "def": 128,
-      "spd": 96,
-      "foc": 114
-     },
-     "level": 15
-    }
-   ],
-   "mult": 0.67
-  },
-  {
-   "lv": 2,
-   "seed": 4,
-   "hard": true,
-   "team": [
-    {
-     "charId": "ogata-sr",
-     "stats": {
-      "hp": 592,
-      "mp": 20,
-      "atk": 92,
-      "def": 112,
-      "spd": 49,
-      "foc": 41
-     },
-     "level": 11
-    },
-    {
-     "charId": "matsumura-ssr",
-     "stats": {
-      "hp": 616,
-      "mp": 30,
-      "atk": 139,
-      "def": 123,
-      "spd": 96,
-      "foc": 89
-     },
-     "level": 14
-    },
-    {
-     "charId": "sugai-ssr-w1",
-     "stats": {
-      "hp": 616,
-      "mp": 25,
-      "atk": 164,
-      "def": 113,
-      "spd": 131,
-      "foc": 99
-     },
-     "level": 14
-    }
-   ],
-   "mult": 0.67
-  },
-  {
-   "lv": 3,
-   "seed": 1,
-   "hard": false,
-   "team": [
-    {
-     "charId": "ogata-sr",
-     "stats": {
-      "hp": 712,
-      "mp": 20,
-      "atk": 126,
-      "def": 142,
-      "spd": 59,
-      "foc": 45
-     },
-     "level": 27
-    },
-    {
-     "charId": "naoto-sr",
-     "stats": {
-      "hp": 524,
-      "mp": 30,
-      "atk": 118,
-      "def": 106,
-      "spd": 90,
-      "foc": 100
-     },
-     "level": 24
-    },
-    {
-     "charId": "matsumura-sr",
-     "stats": {
-      "hp": 598,
-      "mp": 25,
-      "atk": 141,
-      "def": 124,
-      "spd": 92,
-      "foc": 90
-     },
-     "level": 27
-    }
-   ],
-   "mult": 0.83
-  },
-  {
-   "lv": 3,
-   "seed": 1,
-   "hard": true,
-   "team": [
-    {
-     "charId": "nakata-sr",
-     "stats": {
-      "hp": 496,
-      "mp": 25,
-      "atk": 95,
-      "def": 108,
-      "spd": 111,
-      "foc": 64
-     },
-     "level": 15
-    },
-    {
-     "charId": "usukura-ssr",
-     "stats": {
-      "hp": 560,
-      "mp": 45,
-      "atk": 132,
-      "def": 99,
-      "spd": 103,
-      "foc": 127
-     },
-     "level": 18
-    },
-    {
-     "charId": "kinpara-sr",
-     "stats": {
-      "hp": 476,
-      "mp": 20,
-      "atk": 132,
-      "def": 94,
-      "spd": 96,
-      "foc": 74
-     },
-     "level": 16
-    }
-   ],
-   "mult": 0.83
-  },
-  {
-   "lv": 3,
-   "seed": 2,
-   "hard": false,
-   "team": [
-    {
-     "charId": "naoto-ssr",
-     "stats": {
-      "hp": 508,
-      "mp": 40,
-      "atk": 106,
-      "def": 97,
-      "spd": 94,
-      "foc": 96
-     },
-     "level": 9
-    },
-    {
-     "charId": "sugai-sr",
-     "stats": {
-      "hp": 418,
-      "mp": 20,
-      "atk": 109,
-      "def": 66,
-      "spd": 112,
-      "foc": 63
-     },
-     "level": 7
-    },
-    {
-     "charId": "kazuma-ssr-bd",
-     "stats": {
-      "hp": 648,
-      "mp": 50,
-      "atk": 116,
-      "def": 122,
-      "spd": 94,
-      "foc": 106
-     },
-     "level": 9
-    }
-   ],
-   "mult": 0.83
-  },
-  {
-   "lv": 3,
-   "seed": 2,
-   "hard": true,
    "team": [
     {
      "charId": "yamaguchi-sr",
      "stats": {
       "hp": 504,
       "mp": 35,
-      "atk": 106,
-      "def": 95,
-      "spd": 100,
-      "foc": 120
+      "atk": 108,
+      "def": 101,
+      "spd": 102,
+      "foc": 128
      },
-     "level": 23
+     "level": 25
     },
     {
-     "charId": "matsumura-sr",
+     "charId": "sugai-sr",
      "stats": {
-      "hp": 598,
-      "mp": 25,
-      "atk": 137,
-      "def": 121,
-      "spd": 92,
-      "foc": 90
-     },
-     "level": 26
-    },
-    {
-     "charId": "sugai-ssr-w1",
-     "stats": {
-      "hp": 712,
-      "mp": 25,
-      "atk": 202,
-      "def": 137,
-      "spd": 139,
-      "foc": 131
-     },
-     "level": 31
-    }
-   ],
-   "mult": 0.83
-  },
-  {
-   "lv": 3,
-   "seed": 3,
-   "hard": false,
-   "team": [
-    {
-     "charId": "naoto-sr",
-     "stats": {
-      "hp": 524,
-      "mp": 30,
-      "atk": 118,
-      "def": 106,
-      "spd": 90,
-      "foc": 100
-     },
-     "level": 24
-    },
-    {
-     "charId": "ogata-ssr-post",
-     "stats": {
-      "hp": 866,
-      "mp": 30,
-      "atk": 190,
-      "def": 163,
-      "spd": 91,
-      "foc": 58
-     },
-     "level": 32
-    },
-    {
-     "charId": "kinpara-sr-w1",
-     "stats": {
-      "hp": 616,
-      "mp": 25,
+      "hp": 538,
+      "mp": 20,
       "atk": 151,
-      "def": 127,
-      "spd": 99,
-      "foc": 90
+      "def": 102,
+      "spd": 124,
+      "foc": 99
      },
      "level": 28
-    }
-   ],
-   "mult": 0.83
-  },
-  {
-   "lv": 3,
-   "seed": 3,
-   "hard": true,
-   "team": [
-    {
-     "charId": "kinpara-sr",
-     "stats": {
-      "hp": 428,
-      "mp": 20,
-      "atk": 108,
-      "def": 76,
-      "spd": 92,
-      "foc": 58
-     },
-     "level": 6
-    },
-    {
-     "charId": "matsumura-ssr-dog",
-     "stats": {
-      "hp": 588,
-      "mp": 30,
-      "atk": 140,
-      "def": 92,
-      "spd": 110,
-      "foc": 62
-     },
-     "level": 7
     },
     {
      "charId": "naoto-ssr-bd",
      "stats": {
-      "hp": 568,
+      "hp": 816,
       "mp": 50,
-      "atk": 84,
-      "def": 101,
-      "spd": 87,
-      "foc": 68
+      "atk": 136,
+      "def": 158,
+      "spd": 111,
+      "foc": 120
      },
-     "level": 7
+     "level": 34
     }
    ],
-   "mult": 0.83
+   "mult": 0.5
   },
   {
-   "lv": 3,
-   "seed": 4,
-   "hard": false,
-   "team": [
-    {
-     "charId": "yamaguchi-sr",
-     "stats": {
-      "hp": 774,
-      "mp": 42,
-      "atk": 129,
-      "def": 139,
-      "spd": 165,
-      "foc": 172
-     },
-     "level": 40
-    },
-    {
-     "charId": "usukura-sr",
-     "stats": {
-      "hp": 774,
-      "mp": 42,
-      "atk": 161,
-      "def": 129,
-      "spd": 159,
-      "foc": 151
-     },
-     "level": 41
-    },
-    {
-     "charId": "sugai-ssr",
-     "stats": {
-      "hp": 911,
-      "mp": 30,
-      "atk": 280,
-      "def": 176,
-      "spd": 178,
-      "foc": 165
-     },
-     "level": 49
-    }
-   ],
-   "mult": 0.83
-  },
-  {
-   "lv": 3,
-   "seed": 4,
+   "lv": 1,
+   "seed": 3,
    "hard": true,
    "team": [
     {
-     "charId": "kazuma-sr",
+     "charId": "nakata-sr",
      "stats": {
-      "hp": 446,
-      "mp": 40,
-      "atk": 84,
-      "def": 93,
-      "spd": 81,
-      "foc": 84
-     },
-     "level": 14
-    },
-    {
-     "charId": "yamaguchi-ssr-bb",
-     "stats": {
-      "hp": 750,
-      "mp": 30,
-      "atk": 168,
-      "def": 135,
-      "spd": 130,
-      "foc": 122
-     },
-     "level": 21
-    },
-    {
-     "charId": "sugai-ssr-w1",
-     "stats": {
-      "hp": 640,
+      "hp": 424,
       "mp": 25,
-      "atk": 180,
-      "def": 125,
-      "spd": 135,
-      "foc": 115
+      "atk": 73,
+      "def": 96,
+      "spd": 105,
+      "foc": 40
      },
-     "level": 21
-    }
-   ],
-   "mult": 0.83
-  },
-  {
-   "lv": 4,
-   "seed": 1,
-   "hard": false,
-   "team": [
-    {
-     "charId": "kazuma-sr",
-     "stats": {
-      "hp": 398,
-      "mp": 40,
-      "atk": 76,
-      "def": 87,
-      "spd": 79,
-      "foc": 76
-     },
-     "level": 9
-    },
-    {
-     "charId": "matsumura-sr",
-     "stats": {
-      "hp": 502,
-      "mp": 25,
-      "atk": 107,
-      "def": 97,
-      "spd": 84,
-      "foc": 66
-     },
-     "level": 11
-    },
-    {
-     "charId": "kinpara-ssr-bd",
-     "stats": {
-      "hp": 532,
-      "mp": 35,
-      "atk": 134,
-      "def": 98,
-      "spd": 106,
-      "foc": 104
-     },
-     "level": 13
-    }
-   ],
-   "mult": 1
-  },
-  {
-   "lv": 4,
-   "seed": 1,
-   "hard": true,
-   "team": [
-    {
-     "charId": "kinpara-ssr",
-     "stats": {
-      "hp": 494,
-      "mp": 25,
-      "atk": 143,
-      "def": 91,
-      "spd": 102,
-      "foc": 78
-     },
-     "level": 5
+     "level": 4
     },
     {
      "charId": "kazuma-ssr",
@@ -3585,96 +2705,8 @@
       "mp": 50,
       "atk": 83,
       "def": 96,
-      "spd": 87,
-      "foc": 88
-     },
-     "level": 5
-    },
-    {
-     "charId": "matsumura-sr",
-     "stats": {
-      "hp": 454,
-      "mp": 25,
-      "atk": 93,
-      "def": 91,
-      "spd": 82,
-      "foc": 58
-     },
-     "level": 5
-    }
-   ],
-   "mult": 1
-  },
-  {
-   "lv": 4,
-   "seed": 2,
-   "hard": false,
-   "team": [
-    {
-     "charId": "sugai-sr",
-     "stats": {
-      "hp": 610,
-      "mp": 20,
-      "atk": 167,
-      "def": 108,
-      "spd": 128,
-      "foc": 99
-     },
-     "level": 35
-    },
-    {
-     "charId": "kazuma-ssr",
-     "stats": {
-      "hp": 690,
-      "mp": 50,
-      "atk": 149,
-      "def": 150,
-      "spd": 105,
-      "foc": 160
-     },
-     "level": 40
-    },
-    {
-     "charId": "kinpara-sr-w1",
-     "stats": {
-      "hp": 680,
-      "mp": 25,
-      "atk": 171,
-      "def": 145,
-      "spd": 105,
-      "foc": 90
-     },
-     "level": 37
-    }
-   ],
-   "mult": 1
-  },
-  {
-   "lv": 4,
-   "seed": 2,
-   "hard": true,
-   "team": [
-    {
-     "charId": "usukura-ssr",
-     "stats": {
-      "hp": 464,
-      "mp": 45,
-      "atk": 108,
-      "def": 81,
-      "spd": 95,
-      "foc": 95
-     },
-     "level": 4
-    },
-    {
-     "charId": "naoto-ssr-bd",
-     "stats": {
-      "hp": 544,
-      "mp": 50,
-      "atk": 78,
-      "def": 101,
       "spd": 85,
-      "foc": 60
+      "foc": 80
      },
      "level": 4
     },
@@ -3685,28 +2717,732 @@
       "mp": 25,
       "atk": 148,
       "def": 101,
-      "spd": 125,
-      "foc": 75
+      "spd": 127,
+      "foc": 83
      },
-     "level": 4
+     "level": 5
     }
    ],
-   "mult": 1
+   "mult": 0.5
   },
   {
-   "lv": 4,
+   "lv": 1,
+   "seed": 4,
+   "hard": false,
+   "team": [
+    {
+     "charId": "nakata-ssr",
+     "stats": {
+      "hp": 684,
+      "mp": 30,
+      "atk": 158,
+      "def": 141,
+      "spd": 112,
+      "foc": 98
+     },
+     "level": 25
+    },
+    {
+     "charId": "ogata-sr",
+     "stats": {
+      "hp": 664,
+      "mp": 20,
+      "atk": 114,
+      "def": 130,
+      "spd": 55,
+      "foc": 45
+     },
+     "level": 21
+    },
+    {
+     "charId": "yamaguchi-sr",
+     "stats": {
+      "hp": 480,
+      "mp": 35,
+      "atk": 92,
+      "def": 89,
+      "spd": 98,
+      "foc": 112
+     },
+     "level": 18
+    }
+   ],
+   "mult": 0.5
+  },
+  {
+   "lv": 1,
+   "seed": 4,
+   "hard": true,
+   "team": [
+    {
+     "charId": "nakata-sr",
+     "stats": {
+      "hp": 472,
+      "mp": 25,
+      "atk": 81,
+      "def": 102,
+      "spd": 109,
+      "foc": 56
+     },
+     "level": 10
+    },
+    {
+     "charId": "yamaguchi-ssr-bb",
+     "stats": {
+      "hp": 702,
+      "mp": 30,
+      "atk": 152,
+      "def": 123,
+      "spd": 126,
+      "foc": 106
+     },
+     "level": 13
+    },
+    {
+     "charId": "sugai-ssr-w1",
+     "stats": {
+      "hp": 592,
+      "mp": 25,
+      "atk": 164,
+      "def": 113,
+      "spd": 131,
+      "foc": 99
+     },
+     "level": 13
+    }
+   ],
+   "mult": 0.5
+  },
+  {
+   "lv": 2,
+   "seed": 1,
+   "hard": false,
+   "team": [
+    {
+     "charId": "yamaguchi-sr",
+     "stats": {
+      "hp": 456,
+      "mp": 35,
+      "atk": 92,
+      "def": 89,
+      "spd": 96,
+      "foc": 104
+     },
+     "level": 16
+    },
+    {
+     "charId": "sugai-ssr",
+     "stats": {
+      "hp": 570,
+      "mp": 25,
+      "atk": 170,
+      "def": 105,
+      "spd": 135,
+      "foc": 110
+     },
+     "level": 21
+    },
+    {
+     "charId": "kinpara-sr-w1",
+     "stats": {
+      "hp": 560,
+      "mp": 25,
+      "atk": 133,
+      "def": 109,
+      "spd": 93,
+      "foc": 82
+     },
+     "level": 19
+    }
+   ],
+   "mult": 0.67
+  },
+  {
+   "lv": 2,
+   "seed": 1,
+   "hard": true,
+   "team": [
+    {
+     "charId": "kinpara-sr",
+     "stats": {
+      "hp": 452,
+      "mp": 20,
+      "atk": 124,
+      "def": 88,
+      "spd": 96,
+      "foc": 74
+     },
+     "level": 13
+    },
+    {
+     "charId": "sugai-ssr",
+     "stats": {
+      "hp": 546,
+      "mp": 25,
+      "atk": 160,
+      "def": 93,
+      "spd": 131,
+      "foc": 94
+     },
+     "level": 15
+    },
+    {
+     "charId": "kazuma-sr",
+     "stats": {
+      "hp": 422,
+      "mp": 40,
+      "atk": 82,
+      "def": 87,
+      "spd": 79,
+      "foc": 76
+     },
+     "level": 11
+    }
+   ],
+   "mult": 0.67
+  },
+  {
+   "lv": 2,
+   "seed": 2,
+   "hard": false,
+   "team": [
+    {
+     "charId": "sugai-sr",
+     "stats": {
+      "hp": 466,
+      "mp": 20,
+      "atk": 127,
+      "def": 84,
+      "spd": 118,
+      "foc": 87
+     },
+     "level": 17
+    },
+    {
+     "charId": "ogata-ssr-post",
+     "stats": {
+      "hp": 794,
+      "mp": 30,
+      "atk": 160,
+      "def": 145,
+      "spd": 85,
+      "foc": 58
+     },
+     "level": 21
+    },
+    {
+     "charId": "kinpara-sr-w1",
+     "stats": {
+      "hp": 560,
+      "mp": 25,
+      "atk": 127,
+      "def": 109,
+      "spd": 93,
+      "foc": 82
+     },
+     "level": 18
+    }
+   ],
+   "mult": 0.67
+  },
+  {
+   "lv": 2,
+   "seed": 2,
+   "hard": true,
+   "team": [
+    {
+     "charId": "nakata-sr",
+     "stats": {
+      "hp": 520,
+      "mp": 25,
+      "atk": 105,
+      "def": 120,
+      "spd": 113,
+      "foc": 72
+     },
+     "level": 20
+    },
+    {
+     "charId": "sugai-ssr",
+     "stats": {
+      "hp": 618,
+      "mp": 25,
+      "atk": 178,
+      "def": 111,
+      "spd": 137,
+      "foc": 118
+     },
+     "level": 26
+    },
+    {
+     "charId": "kazuma-sr",
+     "stats": {
+      "hp": 470,
+      "mp": 40,
+      "atk": 92,
+      "def": 99,
+      "spd": 83,
+      "foc": 92
+     },
+     "level": 18
+    }
+   ],
+   "mult": 0.67
+  },
+  {
+   "lv": 2,
    "seed": 3,
+   "hard": false,
+   "team": [
+    {
+     "charId": "nakata-ssr",
+     "stats": {
+      "hp": 708,
+      "mp": 30,
+      "atk": 158,
+      "def": 141,
+      "spd": 112,
+      "foc": 98
+     },
+     "level": 26
+    },
+    {
+     "charId": "usukura-sr",
+     "stats": {
+      "hp": 480,
+      "mp": 35,
+      "atk": 113,
+      "def": 84,
+      "spd": 93,
+      "foc": 102
+     },
+     "level": 19
+    },
+    {
+     "charId": "kinpara-sr-w1",
+     "stats": {
+      "hp": 584,
+      "mp": 25,
+      "atk": 141,
+      "def": 115,
+      "spd": 95,
+      "foc": 90
+     },
+     "level": 23
+    }
+   ],
+   "mult": 0.67
+  },
+  {
+   "lv": 2,
+   "seed": 3,
+   "hard": true,
+   "team": [
+    {
+     "charId": "kinpara-ssr",
+     "stats": {
+      "hp": 542,
+      "mp": 25,
+      "atk": 159,
+      "def": 103,
+      "spd": 106,
+      "foc": 94
+     },
+     "level": 13
+    },
+    {
+     "charId": "sugai-sr",
+     "stats": {
+      "hp": 442,
+      "mp": 20,
+      "atk": 117,
+      "def": 72,
+      "spd": 114,
+      "foc": 71
+     },
+     "level": 11
+    },
+    {
+     "charId": "matsumura-ssr",
+     "stats": {
+      "hp": 592,
+      "mp": 30,
+      "atk": 139,
+      "def": 123,
+      "spd": 96,
+      "foc": 89
+     },
+     "level": 13
+    }
+   ],
+   "mult": 0.67
+  },
+  {
+   "lv": 2,
+   "seed": 4,
+   "hard": false,
+   "team": [
+    {
+     "charId": "ogata-sr",
+     "stats": {
+      "hp": 544,
+      "mp": 20,
+      "atk": 78,
+      "def": 106,
+      "spd": 45,
+      "foc": 25
+     },
+     "level": 4
+    },
+    {
+     "charId": "naoto-ssr",
+     "stats": {
+      "hp": 484,
+      "mp": 40,
+      "atk": 98,
+      "def": 91,
+      "spd": 90,
+      "foc": 80
+     },
+     "level": 4
+    },
+    {
+     "charId": "yamaguchi-ssr-bb",
+     "stats": {
+      "hp": 654,
+      "mp": 30,
+      "atk": 136,
+      "def": 111,
+      "spd": 122,
+      "foc": 90
+     },
+     "level": 5
+    }
+   ],
+   "mult": 0.67
+  },
+  {
+   "lv": 2,
+   "seed": 4,
+   "hard": true,
+   "team": [
+    {
+     "charId": "nakata-sr",
+     "stats": {
+      "hp": 767,
+      "mp": 27,
+      "atk": 125,
+      "def": 173,
+      "spd": 184,
+      "foc": 77
+     },
+     "level": 45
+    },
+    {
+     "charId": "kinpara-sr",
+     "stats": {
+      "hp": 728,
+      "mp": 21,
+      "atk": 192,
+      "def": 132,
+      "spd": 158,
+      "foc": 96
+     },
+     "level": 46
+    },
+    {
+     "charId": "sugai-ssr",
+     "stats": {
+      "hp": 820,
+      "mp": 27,
+      "atk": 249,
+      "def": 160,
+      "spd": 161,
+      "foc": 147
+     },
+     "level": 50
+    }
+   ],
+   "mult": 0.67
+  },
+  {
+   "lv": 3,
+   "seed": 1,
    "hard": false,
    "team": [
     {
      "charId": "yamaguchi-ssr",
      "stats": {
-      "hp": 454,
+      "hp": 598,
       "mp": 45,
-      "atk": 86,
-      "def": 80,
+      "atk": 128,
+      "def": 116,
+      "spd": 117,
+      "foc": 158
+     },
+     "level": 26
+    },
+    {
+     "charId": "usukura-sr",
+     "stats": {
+      "hp": 480,
+      "mp": 35,
+      "atk": 115,
+      "def": 90,
+      "spd": 93,
+      "foc": 102
+     },
+     "level": 20
+    },
+    {
+     "charId": "kinpara-sr",
+     "stats": {
+      "hp": 524,
+      "mp": 20,
+      "atk": 140,
+      "def": 100,
+      "spd": 100,
+      "foc": 90
+     },
+     "level": 22
+    }
+   ],
+   "mult": 0.83
+  },
+  {
+   "lv": 3,
+   "seed": 1,
+   "hard": true,
+   "team": [
+    {
+     "charId": "matsumura-sr",
+     "stats": {
+      "hp": 526,
+      "mp": 25,
+      "atk": 109,
+      "def": 103,
+      "spd": 86,
+      "foc": 74
+     },
+     "level": 14
+    },
+    {
+     "charId": "sugai-ssr-w1",
+     "stats": {
+      "hp": 640,
+      "mp": 25,
+      "atk": 172,
+      "def": 119,
+      "spd": 133,
+      "foc": 107
+     },
+     "level": 18
+    },
+    {
+     "charId": "kinpara-sr-w1",
+     "stats": {
+      "hp": 536,
+      "mp": 25,
+      "atk": 125,
+      "def": 103,
+      "spd": 91,
+      "foc": 74
+     },
+     "level": 15
+    }
+   ],
+   "mult": 0.83
+  },
+  {
+   "lv": 3,
+   "seed": 2,
+   "hard": false,
+   "team": [
+    {
+     "charId": "usukura-sr",
+     "stats": {
+      "hp": 432,
+      "mp": 35,
+      "atk": 91,
+      "def": 72,
+      "spd": 89,
+      "foc": 86
+     },
+     "level": 10
+    },
+    {
+     "charId": "ogata-ssr-post",
+     "stats": {
+      "hp": 722,
+      "mp": 30,
+      "atk": 144,
+      "def": 133,
+      "spd": 81,
+      "foc": 54
+     },
+     "level": 13
+    },
+    {
+     "charId": "kazuma-ssr-bd",
+     "stats": {
+      "hp": 696,
+      "mp": 50,
+      "atk": 124,
+      "def": 128,
+      "spd": 96,
+      "foc": 114
+     },
+     "level": 14
+    }
+   ],
+   "mult": 0.83
+  },
+  {
+   "lv": 3,
+   "seed": 2,
+   "hard": true,
+   "team": [
+    {
+     "charId": "nakata-sr",
+     "stats": {
+      "hp": 544,
+      "mp": 25,
+      "atk": 113,
+      "def": 123,
+      "spd": 115,
+      "foc": 72
+     },
+     "level": 23
+    },
+    {
+     "charId": "sugai-ssr-w1",
+     "stats": {
+      "hp": 712,
+      "mp": 25,
+      "atk": 196,
+      "def": 137,
+      "spd": 139,
+      "foc": 131
+     },
+     "level": 30
+    },
+    {
+     "charId": "kinpara-sr-w1",
+     "stats": {
+      "hp": 608,
+      "mp": 25,
+      "atk": 147,
+      "def": 121,
+      "spd": 97,
+      "foc": 90
+     },
+     "level": 26
+    }
+   ],
+   "mult": 0.83
+  },
+  {
+   "lv": 3,
+   "seed": 3,
+   "hard": false,
+   "team": [
+    {
+     "charId": "nakata-sr",
+     "stats": {
+      "hp": 424,
+      "mp": 25,
+      "atk": 73,
+      "def": 96,
       "spd": 105,
-      "foc": 110
+      "foc": 40
+     },
+     "level": 4
+    },
+    {
+     "charId": "naoto-ssr",
+     "stats": {
+      "hp": 484,
+      "mp": 40,
+      "atk": 98,
+      "def": 91,
+      "spd": 92,
+      "foc": 88
+     },
+     "level": 5
+    },
+    {
+     "charId": "matsumura-ssr",
+     "stats": {
+      "hp": 568,
+      "mp": 30,
+      "atk": 123,
+      "def": 111,
+      "spd": 92,
+      "foc": 73
+     },
+     "level": 6
+    }
+   ],
+   "mult": 0.83
+  },
+  {
+   "lv": 3,
+   "seed": 3,
+   "hard": true,
+   "team": [
+    {
+     "charId": "yamaguchi-sr",
+     "stats": {
+      "hp": 432,
+      "mp": 35,
+      "atk": 84,
+      "def": 83,
+      "spd": 94,
+      "foc": 96
+     },
+     "level": 12
+    },
+    {
+     "charId": "usukura-ssr",
+     "stats": {
+      "hp": 536,
+      "mp": 45,
+      "atk": 132,
+      "def": 99,
+      "spd": 101,
+      "foc": 119
+     },
+     "level": 16
+    },
+    {
+     "charId": "sugai-ssr-w1",
+     "stats": {
+      "hp": 616,
+      "mp": 25,
+      "atk": 172,
+      "def": 119,
+      "spd": 133,
+      "foc": 107
+     },
+     "level": 17
+    }
+   ],
+   "mult": 0.83
+  },
+  {
+   "lv": 3,
+   "seed": 4,
+   "hard": false,
+   "team": [
+    {
+     "charId": "ogata-ssr",
+     "stats": {
+      "hp": 704,
+      "mp": 25,
+      "atk": 101,
+      "def": 125,
+      "spd": 50,
+      "foc": 30
      },
      "level": 3
     },
@@ -3723,16 +3459,280 @@
      "level": 3
     },
     {
-     "charId": "kinpara-ssr-bd",
+     "charId": "kinpara-ssr",
      "stats": {
-      "hp": 484,
-      "mp": 35,
-      "atk": 116,
-      "def": 80,
+      "hp": 494,
+      "mp": 25,
+      "atk": 141,
+      "def": 85,
       "spd": 100,
-      "foc": 80
+      "foc": 70
      },
      "level": 3
+    }
+   ],
+   "mult": 0.83
+  },
+  {
+   "lv": 3,
+   "seed": 4,
+   "hard": true,
+   "team": [
+    {
+     "charId": "ogata-ssr",
+     "stats": {
+      "hp": 856,
+      "mp": 25,
+      "atk": 151,
+      "def": 167,
+      "spd": 64,
+      "foc": 58
+     },
+     "level": 27
+    },
+    {
+     "charId": "kinpara-ssr",
+     "stats": {
+      "hp": 638,
+      "mp": 25,
+      "atk": 189,
+      "def": 121,
+      "spd": 112,
+      "foc": 118
+     },
+     "level": 27
+    },
+    {
+     "charId": "matsumura-sr",
+     "stats": {
+      "hp": 574,
+      "mp": 25,
+      "atk": 131,
+      "def": 115,
+      "spd": 90,
+      "foc": 90
+     },
+     "level": 23
+    }
+   ],
+   "mult": 0.83
+  },
+  {
+   "lv": 4,
+   "seed": 1,
+   "hard": false,
+   "team": [
+    {
+     "charId": "sugai-sr",
+     "stats": {
+      "hp": 490,
+      "mp": 20,
+      "atk": 135,
+      "def": 90,
+      "spd": 120,
+      "foc": 95
+     },
+     "level": 21
+    },
+    {
+     "charId": "ogata-ssr-post",
+     "stats": {
+      "hp": 826,
+      "mp": 30,
+      "atk": 176,
+      "def": 157,
+      "spd": 89,
+      "foc": 58
+     },
+     "level": 27
+    },
+    {
+     "charId": "kinpara-sr-w1",
+     "stats": {
+      "hp": 584,
+      "mp": 25,
+      "atk": 141,
+      "def": 115,
+      "spd": 95,
+      "foc": 90
+     },
+     "level": 23
+    }
+   ],
+   "mult": 1
+  },
+  {
+   "lv": 4,
+   "seed": 1,
+   "hard": true,
+   "team": [
+    {
+     "charId": "kinpara-sr",
+     "stats": {
+      "hp": 476,
+      "mp": 20,
+      "atk": 132,
+      "def": 94,
+      "spd": 98,
+      "foc": 82
+     },
+     "level": 17
+    },
+    {
+     "charId": "sugai-ssr",
+     "stats": {
+      "hp": 570,
+      "mp": 25,
+      "atk": 170,
+      "def": 105,
+      "spd": 133,
+      "foc": 102
+     },
+     "level": 20
+    },
+    {
+     "charId": "naoto-ssr-bd",
+     "stats": {
+      "hp": 720,
+      "mp": 50,
+      "atk": 110,
+      "def": 140,
+      "spd": 103,
+      "foc": 92
+     },
+     "level": 20
+    }
+   ],
+   "mult": 1
+  },
+  {
+   "lv": 4,
+   "seed": 2,
+   "hard": false,
+   "team": [
+    {
+     "charId": "nakata-ssr",
+     "stats": {
+      "hp": 564,
+      "mp": 30,
+      "atk": 118,
+      "def": 111,
+      "spd": 102,
+      "foc": 58
+     },
+     "level": 5
+    },
+    {
+     "charId": "ogata-ssr",
+     "stats": {
+      "hp": 704,
+      "mp": 25,
+      "atk": 103,
+      "def": 131,
+      "spd": 52,
+      "foc": 38
+     },
+     "level": 5
+    },
+    {
+     "charId": "matsumura-sr",
+     "stats": {
+      "hp": 454,
+      "mp": 25,
+      "atk": 93,
+      "def": 91,
+      "spd": 80,
+      "foc": 50
+     },
+     "level": 4
+    }
+   ],
+   "mult": 1
+  },
+  {
+   "lv": 4,
+   "seed": 2,
+   "hard": true,
+   "team": [
+    {
+     "charId": "matsumura-sr",
+     "stats": {
+      "hp": 526,
+      "mp": 25,
+      "atk": 117,
+      "def": 109,
+      "spd": 86,
+      "foc": 74
+     },
+     "level": 16
+    },
+    {
+     "charId": "naoto-ssr-bd",
+     "stats": {
+      "hp": 720,
+      "mp": 50,
+      "atk": 108,
+      "def": 134,
+      "spd": 103,
+      "foc": 92
+     },
+     "level": 19
+    },
+    {
+     "charId": "sugai-ssr-w1",
+     "stats": {
+      "hp": 640,
+      "mp": 25,
+      "atk": 180,
+      "def": 125,
+      "spd": 133,
+      "foc": 107
+     },
+     "level": 20
+    }
+   ],
+   "mult": 1
+  },
+  {
+   "lv": 4,
+   "seed": 3,
+   "hard": false,
+   "team": [
+    {
+     "charId": "kinpara-ssr",
+     "stats": {
+      "hp": 518,
+      "mp": 25,
+      "atk": 151,
+      "def": 97,
+      "spd": 102,
+      "foc": 78
+     },
+     "level": 8
+    },
+    {
+     "charId": "kazuma-ssr",
+     "stats": {
+      "hp": 498,
+      "mp": 50,
+      "atk": 89,
+      "def": 96,
+      "spd": 87,
+      "foc": 88
+     },
+     "level": 7
+    },
+    {
+     "charId": "matsumura-ssr",
+     "stats": {
+      "hp": 568,
+      "mp": 30,
+      "atk": 131,
+      "def": 117,
+      "spd": 92,
+      "foc": 73
+     },
+     "level": 8
     }
    ],
    "mult": 1
@@ -3743,40 +3743,40 @@
    "hard": true,
    "team": [
     {
-     "charId": "ogata-sr",
+     "charId": "nakata-sr",
      "stats": {
-      "hp": 616,
-      "mp": 20,
-      "atk": 102,
-      "def": 124,
-      "spd": 53,
-      "foc": 45
+      "hp": 814,
+      "mp": 28,
+      "atk": 132,
+      "def": 183,
+      "spd": 168,
+      "foc": 81
      },
-     "level": 16
+     "level": 41
     },
     {
-     "charId": "matsumura-ssr",
+     "charId": "kinpara-sr",
      "stats": {
-      "hp": 640,
-      "mp": 30,
-      "atk": 153,
-      "def": 129,
-      "spd": 98,
-      "foc": 97
+      "hp": 773,
+      "mp": 23,
+      "atk": 203,
+      "def": 140,
+      "spd": 140,
+      "foc": 102
      },
-     "level": 19
+     "level": 42
     },
     {
-     "charId": "sugai-ssr-w1",
+     "charId": "sugai-ssr",
      "stats": {
-      "hp": 640,
-      "mp": 25,
-      "atk": 178,
-      "def": 119,
-      "spd": 133,
-      "foc": 107
+      "hp": 861,
+      "mp": 28,
+      "atk": 258,
+      "def": 166,
+      "spd": 168,
+      "foc": 156
      },
-     "level": 19
+     "level": 48
     }
    ],
    "mult": 1
@@ -3789,38 +3789,38 @@
     {
      "charId": "yamaguchi-sr",
      "stats": {
-      "hp": 504,
+      "hp": 480,
       "mp": 35,
-      "atk": 100,
-      "def": 95,
-      "spd": 100,
-      "foc": 120
+      "atk": 98,
+      "def": 89,
+      "spd": 98,
+      "foc": 112
      },
-     "level": 22
+     "level": 19
     },
     {
-     "charId": "matsumura-ssr",
-     "stats": {
-      "hp": 712,
-      "mp": 30,
-      "atk": 171,
-      "def": 147,
-      "spd": 104,
-      "foc": 121
-     },
-     "level": 30
-    },
-    {
-     "charId": "kinpara-ssr-bd",
+     "charId": "naoto-ssr",
      "stats": {
       "hp": 628,
-      "mp": 35,
-      "atk": 166,
-      "def": 122,
-      "spd": 114,
-      "foc": 136
+      "mp": 40,
+      "atk": 138,
+      "def": 121,
+      "spd": 102,
+      "foc": 128
      },
-     "level": 29
+     "level": 26
+    },
+    {
+     "charId": "ogata-ssr-post",
+     "stats": {
+      "hp": 826,
+      "mp": 30,
+      "atk": 176,
+      "def": 157,
+      "spd": 89,
+      "foc": 58
+     },
+     "level": 27
     }
    ],
    "mult": 1
@@ -3831,14 +3831,114 @@
    "hard": true,
    "team": [
     {
-     "charId": "matsumura-ssr-dog",
+     "charId": "ogata-ssr",
      "stats": {
-      "hp": 636,
-      "mp": 30,
-      "atk": 158,
-      "def": 110,
+      "hp": 776,
+      "mp": 25,
+      "atk": 127,
+      "def": 149,
+      "spd": 56,
+      "foc": 54
+     },
+     "level": 16
+    },
+    {
+     "charId": "kazuma-ssr",
+     "stats": {
+      "hp": 546,
+      "mp": 50,
+      "atk": 105,
+      "def": 108,
+      "spd": 91,
+      "foc": 104
+     },
+     "level": 15
+    },
+    {
+     "charId": "sugai-ssr-w1",
+     "stats": {
+      "hp": 616,
+      "mp": 25,
+      "atk": 172,
+      "def": 119,
+      "spd": 131,
+      "foc": 99
+     },
+     "level": 16
+    }
+   ],
+   "mult": 1
+  },
+  {
+   "lv": 5,
+   "seed": 1,
+   "hard": false,
+   "team": [
+    {
+     "charId": "kinpara-ssr",
+     "stats": {
+      "hp": 662,
+      "mp": 25,
+      "atk": 199,
+      "def": 133,
       "spd": 116,
-      "foc": 86
+      "foc": 134
+     },
+     "level": 33
+    },
+    {
+     "charId": "sugai-sr",
+     "stats": {
+      "hp": 538,
+      "mp": 20,
+      "atk": 151,
+      "def": 96,
+      "spd": 122,
+      "foc": 99
+     },
+     "level": 27
+    },
+    {
+     "charId": "kazuma-ssr",
+     "stats": {
+      "hp": 642,
+      "mp": 50,
+      "atk": 137,
+      "def": 132,
+      "spd": 99,
+      "foc": 136
+     },
+     "level": 31
+    }
+   ],
+   "mult": 1.17
+  },
+  {
+   "lv": 5,
+   "seed": 1,
+   "hard": true,
+   "team": [
+    {
+     "charId": "naoto-ssr-bd",
+     "stats": {
+      "hp": 696,
+      "mp": 50,
+      "atk": 102,
+      "def": 134,
+      "spd": 101,
+      "foc": 84
+     },
+     "level": 16
+    },
+    {
+     "charId": "kazuma-ssr-bd",
+     "stats": {
+      "hp": 696,
+      "mp": 50,
+      "atk": 132,
+      "def": 134,
+      "spd": 98,
+      "foc": 122
      },
      "level": 17
     },
@@ -3853,534 +3953,82 @@
       "foc": 107
      },
      "level": 17
-    },
-    {
-     "charId": "kinpara-sr-w1",
-     "stats": {
-      "hp": 536,
-      "mp": 25,
-      "atk": 125,
-      "def": 103,
-      "spd": 91,
-      "foc": 74
-     },
-     "level": 15
-    }
-   ],
-   "mult": 1
-  },
-  {
-   "lv": 5,
-   "seed": 1,
-   "hard": false,
-   "team": [
-    {
-     "charId": "yamaguchi-sr",
-     "stats": {
-      "hp": 632,
-      "mp": 35,
-      "atk": 108,
-      "def": 116,
-      "spd": 112,
-      "foc": 144
-     },
-     "level": 35
-    },
-    {
-     "charId": "matsumura-sr",
-     "stats": {
-      "hp": 742,
-      "mp": 25,
-      "atk": 153,
-      "def": 151,
-      "spd": 104,
-      "foc": 90
-     },
-     "level": 40
-    },
-    {
-     "charId": "ogata-ssr-post",
-     "stats": {
-      "hp": 970,
-      "mp": 30,
-      "atk": 224,
-      "def": 193,
-      "spd": 101,
-      "foc": 58
-     },
-     "level": 47
     }
    ],
    "mult": 1.17
   },
   {
    "lv": 5,
-   "seed": 1,
+   "seed": 2,
+   "hard": false,
+   "team": [
+    {
+     "charId": "kazuma-sr",
+     "stats": {
+      "hp": 446,
+      "mp": 40,
+      "atk": 84,
+      "def": 93,
+      "spd": 81,
+      "foc": 84
+     },
+     "level": 14
+    },
+    {
+     "charId": "matsumura-ssr-dog",
+     "stats": {
+      "hp": 660,
+      "mp": 30,
+      "atk": 166,
+      "def": 116,
+      "spd": 116,
+      "foc": 86
+     },
+     "level": 20
+    },
+    {
+     "charId": "naoto-ssr-bd",
+     "stats": {
+      "hp": 720,
+      "mp": 50,
+      "atk": 108,
+      "def": 134,
+      "spd": 103,
+      "foc": 92
+     },
+     "level": 19
+    }
+   ],
+   "mult": 1.17
+  },
+  {
+   "lv": 5,
+   "seed": 2,
    "hard": true,
    "team": [
     {
      "charId": "nakata-sr",
      "stats": {
-      "hp": 720,
+      "hp": 640,
       "mp": 25,
       "atk": 117,
-      "def": 162,
-      "spd": 167,
+      "def": 150,
+      "spd": 123,
       "foc": 72
-     },
-     "level": 44
-    },
-    {
-     "charId": "kinpara-sr",
-     "stats": {
-      "hp": 684,
-      "mp": 20,
-      "atk": 180,
-      "def": 124,
-      "spd": 142,
-      "foc": 90
-     },
-     "level": 45
-    },
-    {
-     "charId": "sugai-ssr-w1",
-     "stats": {
-      "hp": 832,
-      "mp": 25,
-      "atk": 244,
-      "def": 173,
-      "spd": 149,
-      "foc": 147
-     },
-     "level": 50
-    }
-   ],
-   "mult": 1.17
-  },
-  {
-   "lv": 5,
-   "seed": 2,
-   "hard": false,
-   "team": [
-    {
-     "charId": "sugai-sr",
-     "stats": {
-      "hp": 578,
-      "mp": 20,
-      "atk": 159,
-      "def": 108,
-      "spd": 126,
-      "foc": 99
      },
      "level": 32
     },
     {
-     "charId": "ogata-ssr-post",
-     "stats": {
-      "hp": 914,
-      "mp": 30,
-      "atk": 208,
-      "def": 175,
-      "spd": 95,
-      "foc": 58
-     },
-     "level": 39
-    },
-    {
-     "charId": "kazuma-ssr-bd",
-     "stats": {
-      "hp": 840,
-      "mp": 50,
-      "atk": 178,
-      "def": 164,
-      "spd": 108,
-      "foc": 162
-     },
-     "level": 39
-    }
-   ],
-   "mult": 1.17
-  },
-  {
-   "lv": 5,
-   "seed": 2,
-   "hard": true,
-   "team": [
-    {
-     "charId": "kinpara-sr",
-     "stats": {
-      "hp": 703,
-      "mp": 21,
-      "atk": 192,
-      "def": 132,
-      "spd": 119,
-      "foc": 96
-     },
-     "level": 39
-    },
-    {
-     "charId": "sugai-ssr",
-     "stats": {
-      "hp": 786,
-      "mp": 27,
-      "atk": 241,
-      "def": 153,
-      "spd": 157,
-      "foc": 147
-     },
-     "level": 46
-    },
-    {
-     "charId": "naoto-ssr-bd",
-     "stats": {
-      "hp": 920,
-      "mp": 53,
-      "atk": 149,
-      "def": 191,
-      "spd": 120,
-      "foc": 128
-     },
-     "level": 46
-    }
-   ],
-   "mult": 1.17
-  },
-  {
-   "lv": 5,
-   "seed": 3,
-   "hard": false,
-   "team": [
-    {
-     "charId": "usukura-ssr",
-     "stats": {
-      "hp": 608,
-      "mp": 45,
-      "atk": 156,
-      "def": 117,
-      "spd": 107,
-      "foc": 143
-     },
-     "level": 28
-    },
-    {
-     "charId": "kinpara-ssr",
-     "stats": {
-      "hp": 638,
-      "mp": 25,
-      "atk": 191,
-      "def": 127,
-      "spd": 114,
-      "foc": 126
-     },
-     "level": 29
-    },
-    {
      "charId": "kazuma-ssr",
      "stats": {
-      "hp": 618,
+      "hp": 690,
       "mp": 50,
-      "atk": 129,
-      "def": 126,
-      "spd": 97,
-      "foc": 128
+      "atk": 147,
+      "def": 144,
+      "spd": 103,
+      "foc": 152
      },
-     "level": 27
-    }
-   ],
-   "mult": 1.17
-  },
-  {
-   "lv": 5,
-   "seed": 3,
-   "hard": true,
-   "team": [
-    {
-     "charId": "usukura-ssr",
-     "stats": {
-      "hp": 536,
-      "mp": 45,
-      "atk": 130,
-      "def": 93,
-      "spd": 101,
-      "foc": 119
-     },
-     "level": 15
-    },
-    {
-     "charId": "matsumura-ssr-dog",
-     "stats": {
-      "hp": 636,
-      "mp": 30,
-      "atk": 156,
-      "def": 104,
-      "spd": 114,
-      "foc": 78
-     },
-     "level": 15
-    },
-    {
-     "charId": "naoto-ssr-bd",
-     "stats": {
-      "hp": 616,
-      "mp": 50,
-      "atk": 100,
-      "def": 113,
-      "spd": 91,
-      "foc": 84
-     },
-     "level": 15
-    }
-   ],
-   "mult": 1.17
-  },
-  {
-   "lv": 5,
-   "seed": 4,
-   "hard": false,
-   "team": [
-    {
-     "charId": "usukura-ssr",
-     "stats": {
-      "hp": 608,
-      "mp": 45,
-      "atk": 156,
-      "def": 117,
-      "spd": 107,
-      "foc": 143
-     },
-     "level": 28
-    },
-    {
-     "charId": "matsumura-ssr",
-     "stats": {
-      "hp": 688,
-      "mp": 30,
-      "atk": 171,
-      "def": 147,
-      "spd": 104,
-      "foc": 121
-     },
-     "level": 29
-    },
-    {
-     "charId": "yamaguchi-ssr-bb",
-     "stats": {
-      "hp": 822,
-      "mp": 30,
-      "atk": 184,
-      "def": 147,
-      "spd": 134,
-      "foc": 138
-     },
-     "level": 30
-    }
-   ],
-   "mult": 1.17
-  },
-  {
-   "lv": 5,
-   "seed": 4,
-   "hard": true,
-   "team": [
-    {
-     "charId": "matsumura-sr",
-     "stats": {
-      "hp": 975,
-      "mp": 32,
-      "atk": 193,
-      "def": 190,
-      "spd": 166,
-      "foc": 113
-     },
-     "level": 46
-    },
-    {
-     "charId": "sugai-ssr-w1",
-     "stats": {
-      "hp": 1048,
-      "mp": 32,
-      "atk": 305,
-      "def": 210,
-      "spd": 188,
-      "foc": 185
-     },
-     "level": 49
-    },
-    {
-     "charId": "kinpara-sr-w1",
-     "stats": {
-      "hp": 998,
-      "mp": 32,
-      "atk": 215,
-      "def": 190,
-      "spd": 175,
-      "foc": 113
-     },
-     "level": 48
-    }
-   ],
-   "mult": 1.17
-  },
-  {
-   "lv": 6,
-   "seed": 1,
-   "hard": false,
-   "team": [
-    {
-     "charId": "kazuma-ssr",
-     "stats": {
-      "hp": 618,
-      "mp": 50,
-      "atk": 123,
-      "def": 126,
-      "spd": 97,
-      "foc": 128
-     },
-     "level": 26
-    },
-    {
-     "charId": "matsumura-sr",
-     "stats": {
-      "hp": 574,
-      "mp": 25,
-      "atk": 131,
-      "def": 115,
-      "spd": 90,
-      "foc": 90
-     },
-     "level": 23
-    },
-    {
-     "charId": "yamaguchi-ssr-bb",
-     "stats": {
-      "hp": 798,
-      "mp": 30,
-      "atk": 184,
-      "def": 147,
-      "spd": 132,
-      "foc": 130
-     },
-     "level": 28
-    }
-   ],
-   "mult": 1.33
-  },
-  {
-   "lv": 6,
-   "seed": 1,
-   "hard": true,
-   "team": [
-    {
-     "charId": "kinpara-sr",
-     "stats": {
-      "hp": 703,
-      "mp": 21,
-      "atk": 192,
-      "def": 132,
-      "spd": 119,
-      "foc": 96
-     },
-     "level": 39
-    },
-    {
-     "charId": "matsumura-sr",
-     "stats": {
-      "hp": 765,
-      "mp": 27,
-      "atk": 163,
-      "def": 161,
-      "spd": 111,
-      "foc": 96
-     },
-     "level": 39
-    },
-    {
-     "charId": "sugai-ssr-w1",
-     "stats": {
-      "hp": 861,
-      "mp": 27,
-      "atk": 251,
-      "def": 178,
-      "spd": 159,
-      "foc": 157
-     },
-     "level": 47
-    }
-   ],
-   "mult": 1.33
-  },
-  {
-   "lv": 6,
-   "seed": 2,
-   "hard": false,
-   "team": [
-    {
-     "charId": "yamaguchi-sr",
-     "stats": {
-      "hp": 732,
-      "mp": 40,
-      "atk": 122,
-      "def": 131,
-      "spd": 156,
-      "foc": 163
-     },
-     "level": 40
-    },
-    {
-     "charId": "matsumura-sr",
-     "stats": {
-      "hp": 875,
-      "mp": 28,
-      "atk": 173,
-      "def": 171,
-      "spd": 129,
-      "foc": 102
-     },
-     "level": 43
-    },
-    {
-     "charId": "ogata-ssr-post",
-     "stats": {
-      "hp": 1114,
-      "mp": 34,
-      "atk": 262,
-      "def": 218,
-      "spd": 114,
-      "foc": 66
-     },
-     "level": 49
-    }
-   ],
-   "mult": 1.33
-  },
-  {
-   "lv": 6,
-   "seed": 2,
-   "hard": true,
-   "team": [
-    {
-     "charId": "usukura-ssr",
-     "stats": {
-      "hp": 680,
-      "mp": 45,
-      "atk": 180,
-      "def": 135,
-      "spd": 113,
-      "foc": 167
-     },
-     "level": 40
-    },
-    {
-     "charId": "matsumura-sr",
-     "stats": {
-      "hp": 654,
-      "mp": 25,
-      "atk": 153,
-      "def": 139,
-      "spd": 98,
-      "foc": 90
-     },
-     "level": 34
+     "level": 38
     },
     {
      "charId": "sugai-ssr-w1",
@@ -4393,6 +4041,358 @@
       "foc": 147
      },
      "level": 42
+    }
+   ],
+   "mult": 1.17
+  },
+  {
+   "lv": 5,
+   "seed": 3,
+   "hard": false,
+   "team": [
+    {
+     "charId": "kinpara-ssr",
+     "stats": {
+      "hp": 847,
+      "mp": 28,
+      "atk": 252,
+      "def": 171,
+      "spd": 138,
+      "foc": 156
+     },
+     "level": 44
+    },
+    {
+     "charId": "sugai-sr",
+     "stats": {
+      "hp": 709,
+      "mp": 21,
+      "atk": 182,
+      "def": 115,
+      "spd": 211,
+      "foc": 105
+     },
+     "level": 50
+    },
+    {
+     "charId": "kazuma-ssr-bd",
+     "stats": {
+      "hp": 976,
+      "mp": 56,
+      "atk": 212,
+      "def": 199,
+      "spd": 127,
+      "foc": 201
+     },
+     "level": 45
+    }
+   ],
+   "mult": 1.17
+  },
+  {
+   "lv": 5,
+   "seed": 3,
+   "hard": true,
+   "team": [
+    {
+     "charId": "usukura-sr",
+     "stats": {
+      "hp": 796,
+      "mp": 44,
+      "atk": 170,
+      "def": 136,
+      "spd": 135,
+      "foc": 159
+     },
+     "level": 36
+    },
+    {
+     "charId": "matsumura-sr",
+     "stats": {
+      "hp": 935,
+      "mp": 32,
+      "atk": 193,
+      "def": 190,
+      "spd": 131,
+      "foc": 113
+     },
+     "level": 40
+    },
+    {
+     "charId": "sugai-ssr-w1",
+     "stats": {
+      "hp": 1018,
+      "mp": 32,
+      "atk": 297,
+      "def": 210,
+      "spd": 188,
+      "foc": 185
+     },
+     "level": 47
+    }
+   ],
+   "mult": 1.17
+  },
+  {
+   "lv": 5,
+   "seed": 4,
+   "hard": false,
+   "team": [
+    {
+     "charId": "ogata-sr",
+     "stats": {
+      "hp": 1230,
+      "mp": 27,
+      "atk": 167,
+      "def": 236,
+      "spd": 102,
+      "foc": 60
+     },
+     "level": 43
+    },
+    {
+     "charId": "yamaguchi-sr",
+     "stats": {
+      "hp": 859,
+      "mp": 46,
+      "atk": 143,
+      "def": 154,
+      "spd": 199,
+      "foc": 191
+     },
+     "level": 42
+    },
+    {
+     "charId": "kinpara-ssr",
+     "stats": {
+      "hp": 1036,
+      "mp": 33,
+      "atk": 317,
+      "def": 208,
+      "spd": 164,
+      "foc": 183
+     },
+     "level": 49
+    }
+   ],
+   "mult": 1.17
+  },
+  {
+   "lv": 5,
+   "seed": 4,
+   "hard": true,
+   "team": [
+    {
+     "charId": "matsumura-ssr-dog",
+     "stats": {
+      "hp": 732,
+      "mp": 30,
+      "atk": 190,
+      "def": 128,
+      "spd": 122,
+      "foc": 106
+     },
+     "level": 31
+    },
+    {
+     "charId": "naoto-ssr-bd",
+     "stats": {
+      "hp": 792,
+      "mp": 50,
+      "atk": 126,
+      "def": 152,
+      "spd": 109,
+      "foc": 116
+     },
+     "level": 30
+    },
+    {
+     "charId": "kazuma-ssr-bd",
+     "stats": {
+      "hp": 792,
+      "mp": 50,
+      "atk": 164,
+      "def": 158,
+      "spd": 104,
+      "foc": 146
+     },
+     "level": 32
+    }
+   ],
+   "mult": 1.17
+  },
+  {
+   "lv": 6,
+   "seed": 1,
+   "hard": false,
+   "team": [
+    {
+     "charId": "ogata-ssr",
+     "stats": {
+      "hp": 896,
+      "mp": 25,
+      "atk": 159,
+      "def": 173,
+      "spd": 66,
+      "foc": 58
+     },
+     "level": 31
+    },
+    {
+     "charId": "sugai-sr",
+     "stats": {
+      "hp": 522,
+      "mp": 20,
+      "atk": 143,
+      "def": 96,
+      "spd": 122,
+      "foc": 99
+     },
+     "level": 25
+    },
+    {
+     "charId": "yamaguchi-ssr-bb",
+     "stats": {
+      "hp": 822,
+      "mp": 30,
+      "atk": 192,
+      "def": 153,
+      "spd": 134,
+      "foc": 138
+     },
+     "level": 32
+    }
+   ],
+   "mult": 1.33
+  },
+  {
+   "lv": 6,
+   "seed": 1,
+   "hard": true,
+   "team": [
+    {
+     "charId": "kinpara-sr",
+     "stats": {
+      "hp": 572,
+      "mp": 20,
+      "atk": 164,
+      "def": 112,
+      "spd": 104,
+      "foc": 90
+     },
+     "level": 30
+    },
+    {
+     "charId": "yamaguchi-ssr-bb",
+     "stats": {
+      "hp": 870,
+      "mp": 30,
+      "atk": 200,
+      "def": 159,
+      "spd": 138,
+      "foc": 154
+     },
+     "level": 38
+    },
+    {
+     "charId": "naoto-ssr-bd",
+     "stats": {
+      "hp": 816,
+      "mp": 50,
+      "atk": 140,
+      "def": 161,
+      "spd": 111,
+      "foc": 120
+     },
+     "level": 35
+    }
+   ],
+   "mult": 1.33
+  },
+  {
+   "lv": 6,
+   "seed": 2,
+   "hard": false,
+   "team": [
+    {
+     "charId": "kinpara-ssr",
+     "stats": {
+      "hp": 782,
+      "mp": 25,
+      "atk": 239,
+      "def": 163,
+      "spd": 126,
+      "foc": 138
+     },
+     "level": 50
+    },
+    {
+     "charId": "sugai-sr",
+     "stats": {
+      "hp": 666,
+      "mp": 20,
+      "atk": 171,
+      "def": 108,
+      "spd": 182,
+      "foc": 99
+     },
+     "level": 47
+    },
+    {
+     "charId": "kazuma-ssr",
+     "stats": {
+      "hp": 786,
+      "mp": 50,
+      "atk": 149,
+      "def": 174,
+      "spd": 113,
+      "foc": 160
+     },
+     "level": 48
+    }
+   ],
+   "mult": 1.33
+  },
+  {
+   "lv": 6,
+   "seed": 2,
+   "hard": true,
+   "team": [
+    {
+     "charId": "kazuma-ssr",
+     "stats": {
+      "hp": 714,
+      "mp": 50,
+      "atk": 149,
+      "def": 156,
+      "spd": 107,
+      "foc": 160
+     },
+     "level": 42
+    },
+    {
+     "charId": "sugai-ssr-w1",
+     "stats": {
+      "hp": 808,
+      "mp": 25,
+      "atk": 230,
+      "def": 161,
+      "spd": 147,
+      "foc": 147
+     },
+     "level": 45
+    },
+    {
+     "charId": "kinpara-sr-w1",
+     "stats": {
+      "hp": 704,
+      "mp": 25,
+      "atk": 171,
+      "def": 151,
+      "spd": 107,
+      "foc": 90
+     },
+     "level": 39
     }
    ],
    "mult": 1.33
@@ -4415,28 +4415,28 @@
      "level": 38
     },
     {
-     "charId": "sugai-sr",
+     "charId": "yamaguchi-ssr-bb",
      "stats": {
-      "hp": 839,
-      "mp": 25,
-      "atk": 215,
-      "def": 136,
-      "spd": 169,
-      "foc": 125
+      "hp": 1167,
+      "mp": 38,
+      "atk": 282,
+      "def": 223,
+      "spd": 181,
+      "foc": 204
      },
-     "level": 39
+     "level": 48
     },
     {
-     "charId": "kinpara-ssr-bd",
+     "charId": "kinpara-sr-w1",
      "stats": {
-      "hp": 942,
-      "mp": 44,
-      "atk": 255,
-      "def": 184,
-      "spd": 154,
-      "foc": 202
+      "hp": 978,
+      "mp": 32,
+      "atk": 215,
+      "def": 190,
+      "spd": 142,
+      "foc": 113
      },
-     "level": 46
+     "level": 43
     }
    ],
    "mult": 1.33
@@ -4449,258 +4449,258 @@
     {
      "charId": "ogata-sr",
      "stats": {
-      "hp": 712,
-      "mp": 20,
-      "atk": 126,
-      "def": 142,
-      "spd": 59,
-      "foc": 45
+      "hp": 946,
+      "mp": 21,
+      "atk": 134,
+      "def": 190,
+      "spd": 80,
+      "foc": 48
      },
-     "level": 27
-    },
-    {
-     "charId": "matsumura-ssr-dog",
-     "stats": {
-      "hp": 756,
-      "mp": 30,
-      "atk": 190,
-      "def": 134,
-      "spd": 124,
-      "foc": 106
-     },
-     "level": 33
+     "level": 41
     },
     {
      "charId": "kazuma-ssr-bd",
      "stats": {
-      "hp": 792,
-      "mp": 50,
-      "atk": 164,
-      "def": 158,
-      "spd": 106,
-      "foc": 154
+      "hp": 946,
+      "mp": 53,
+      "atk": 209,
+      "def": 194,
+      "spd": 119,
+      "foc": 190
      },
-     "level": 33
-    }
-   ],
-   "mult": 1.33
-  },
-  {
-   "lv": 6,
-   "seed": 4,
-   "hard": false,
-   "team": [
-    {
-     "charId": "kazuma-sr",
-     "stats": {
-      "hp": 542,
-      "mp": 40,
-      "atk": 108,
-      "def": 117,
-      "spd": 89,
-      "foc": 108
-     },
-     "level": 28
-    },
-    {
-     "charId": "matsumura-ssr-dog",
-     "stats": {
-      "hp": 788,
-      "mp": 30,
-      "atk": 206,
-      "def": 146,
-      "spd": 128,
-      "foc": 106
-     },
-     "level": 39
+     "level": 48
     },
     {
      "charId": "sugai-ssr-w1",
      "stats": {
-      "hp": 760,
-      "mp": 25,
-      "atk": 220,
-      "def": 155,
-      "spd": 143,
-      "foc": 147
-     },
-     "level": 40
-    }
-   ],
-   "mult": 1.33
-  },
-  {
-   "lv": 6,
-   "seed": 4,
-   "hard": true,
-   "team": [
-    {
-     "charId": "kinpara-sr",
-     "stats": {
-      "hp": 906,
+      "hp": 886,
       "mp": 27,
-      "atk": 239,
-      "def": 164,
-      "spd": 196,
-      "foc": 119
-     },
-     "level": 46
-    },
-    {
-     "charId": "matsumura-sr",
-     "stats": {
-      "hp": 1026,
-      "mp": 33,
-      "atk": 203,
-      "def": 200,
-      "spd": 175,
-      "foc": 119
-     },
-     "level": 46
-    },
-    {
-     "charId": "sugai-ssr-w1",
-     "stats": {
-      "hp": 1102,
-      "mp": 33,
-      "atk": 321,
-      "def": 221,
-      "spd": 197,
-      "foc": 195
-     },
-     "level": 49
-    }
-   ],
-   "mult": 1.33
-  },
-  {
-   "lv": 7,
-   "seed": 1,
-   "hard": false,
-   "team": [
-    {
-     "charId": "ogata-sr",
-     "stats": {
-      "hp": 985,
-      "mp": 23,
-      "atk": 142,
-      "def": 201,
-      "spd": 82,
-      "foc": 51
-     },
-     "level": 40
-    },
-    {
-     "charId": "matsumura-sr",
-     "stats": {
-      "hp": 838,
-      "mp": 28,
-      "atk": 173,
-      "def": 171,
-      "spd": 118,
-      "foc": 102
-     },
-     "level": 40
-    },
-    {
-     "charId": "kazuma-ssr-bd",
-     "stats": {
-      "hp": 1003,
-      "mp": 56,
-      "atk": 219,
-      "def": 199,
-      "spd": 127,
-      "foc": 201
-     },
-     "level": 47
-    }
-   ],
-   "mult": 1.5
-  },
-  {
-   "lv": 7,
-   "seed": 1,
-   "hard": true,
-   "team": [
-    {
-     "charId": "nakata-sr",
-     "stats": {
-      "hp": 814,
-      "mp": 28,
-      "atk": 132,
-      "def": 183,
-      "spd": 209,
-      "foc": 81
-     },
-     "level": 47
-    },
-    {
-     "charId": "usukura-ssr",
-     "stats": {
-      "hp": 850,
-      "mp": 51,
-      "atk": 224,
-      "def": 166,
-      "spd": 134,
-      "foc": 211
-     },
-     "level": 50
-    },
-    {
-     "charId": "kinpara-sr",
-     "stats": {
-      "hp": 773,
-      "mp": 23,
-      "atk": 203,
-      "def": 140,
-      "spd": 181,
-      "foc": 102
+      "atk": 251,
+      "def": 178,
+      "spd": 159,
+      "foc": 157
      },
      "level": 48
     }
    ],
-   "mult": 1.5
+   "mult": 1.33
+  },
+  {
+   "lv": 6,
+   "seed": 4,
+   "hard": false,
+   "team": [
+    {
+     "charId": "sugai-ssr",
+     "stats": {
+      "hp": 690,
+      "mp": 25,
+      "atk": 210,
+      "def": 129,
+      "spd": 143,
+      "foc": 138
+     },
+     "level": 39
+    },
+    {
+     "charId": "matsumura-ssr-dog",
+     "stats": {
+      "hp": 804,
+      "mp": 30,
+      "atk": 208,
+      "def": 146,
+      "spd": 128,
+      "foc": 106
+     },
+     "level": 40
+    },
+    {
+     "charId": "naoto-ssr-bd",
+     "stats": {
+      "hp": 864,
+      "mp": 50,
+      "atk": 140,
+      "def": 173,
+      "spd": 115,
+      "foc": 120
+     },
+     "level": 39
+    }
+   ],
+   "mult": 1.33
+  },
+  {
+   "lv": 6,
+   "seed": 4,
+   "hard": true,
+   "team": [
+    {
+     "charId": "matsumura-ssr-dog",
+     "stats": {
+      "hp": 708,
+      "mp": 30,
+      "atk": 182,
+      "def": 128,
+      "spd": 120,
+      "foc": 102
+     },
+     "level": 28
+    },
+    {
+     "charId": "ogata-ssr-post",
+     "stats": {
+      "hp": 842,
+      "mp": 30,
+      "atk": 184,
+      "def": 157,
+      "spd": 89,
+      "foc": 58
+     },
+     "level": 29
+    },
+    {
+     "charId": "naoto-ssr-bd",
+     "stats": {
+      "hp": 768,
+      "mp": 50,
+      "atk": 124,
+      "def": 146,
+      "spd": 107,
+      "foc": 108
+     },
+     "level": 27
+    }
+   ],
+   "mult": 1.33
   },
   {
    "lv": 7,
-   "seed": 2,
+   "seed": 1,
    "hard": false,
    "team": [
     {
      "charId": "ogata-ssr",
      "stats": {
-      "hp": 784,
+      "hp": 824,
       "mp": 25,
-      "atk": 127,
-      "def": 149,
-      "spd": 58,
+      "atk": 141,
+      "def": 155,
+      "spd": 60,
       "foc": 58
      },
-     "level": 17
+     "level": 22
     },
     {
-     "charId": "matsumura-ssr",
+     "charId": "kinpara-ssr",
      "stats": {
-      "hp": 616,
-      "mp": 30,
-      "atk": 147,
-      "def": 129,
-      "spd": 98,
-      "foc": 97
+      "hp": 614,
+      "mp": 25,
+      "atk": 175,
+      "def": 115,
+      "spd": 110,
+      "foc": 110
      },
-     "level": 17
+     "level": 22
     },
+    {
+     "charId": "naoto-ssr-bd",
+     "stats": {
+      "hp": 720,
+      "mp": 50,
+      "atk": 110,
+      "def": 140,
+      "spd": 105,
+      "foc": 100
+     },
+     "level": 21
+    }
+   ],
+   "mult": 1.5
+  },
+  {
+   "lv": 7,
+   "seed": 1,
+   "hard": true,
+   "team": [
+    {
+     "charId": "ogata-ssr-post",
+     "stats": {
+      "hp": 794,
+      "mp": 30,
+      "atk": 160,
+      "def": 145,
+      "spd": 85,
+      "foc": 58
+     },
+     "level": 21
+    },
+    {
+     "charId": "naoto-ssr-bd",
+     "stats": {
+      "hp": 720,
+      "mp": 50,
+      "atk": 110,
+      "def": 140,
+      "spd": 103,
+      "foc": 92
+     },
+     "level": 20
+    },
+    {
+     "charId": "sugai-ssr-w1",
+     "stats": {
+      "hp": 640,
+      "mp": 25,
+      "atk": 180,
+      "def": 125,
+      "spd": 135,
+      "foc": 115
+     },
+     "level": 21
+    }
+   ],
+   "mult": 1.5
+  },
+  {
+   "lv": 7,
+   "seed": 2,
+   "hard": false,
+   "team": [
     {
      "charId": "yamaguchi-ssr-bb",
      "stats": {
-      "hp": 750,
+      "hp": 942,
       "mp": 30,
-      "atk": 160,
-      "def": 129,
-      "spd": 128,
-      "foc": 114
+      "atk": 232,
+      "def": 177,
+      "spd": 144,
+      "foc": 162
      },
-     "level": 18
+     "level": 50
+    },
+    {
+     "charId": "sugai-ssr-w1",
+     "stats": {
+      "hp": 832,
+      "mp": 25,
+      "atk": 242,
+      "def": 167,
+      "spd": 149,
+      "foc": 147
+     },
+     "level": 49
+    },
+    {
+     "charId": "kinpara-sr-w1",
+     "stats": {
+      "hp": 776,
+      "mp": 25,
+      "atk": 171,
+      "def": 151,
+      "spd": 113,
+      "foc": 90
+     },
+     "level": 43
     }
    ],
    "mult": 1.5
@@ -4710,6 +4710,30 @@
    "seed": 2,
    "hard": true,
    "team": [
+    {
+     "charId": "usukura-ssr",
+     "stats": {
+      "hp": 560,
+      "mp": 45,
+      "atk": 132,
+      "def": 99,
+      "spd": 103,
+      "foc": 127
+     },
+     "level": 18
+    },
+    {
+     "charId": "sugai-ssr",
+     "stats": {
+      "hp": 570,
+      "mp": 25,
+      "atk": 162,
+      "def": 99,
+      "spd": 133,
+      "foc": 102
+     },
+     "level": 18
+    },
     {
      "charId": "matsumura-ssr-dog",
      "stats": {
@@ -4721,30 +4745,6 @@
       "foc": 86
      },
      "level": 18
-    },
-    {
-     "charId": "naoto-ssr-bd",
-     "stats": {
-      "hp": 616,
-      "mp": 50,
-      "atk": 102,
-      "def": 119,
-      "spd": 93,
-      "foc": 92
-     },
-     "level": 17
-    },
-    {
-     "charId": "sugai-ssr-w1",
-     "stats": {
-      "hp": 640,
-      "mp": 25,
-      "atk": 172,
-      "def": 119,
-      "spd": 133,
-      "foc": 107
-     },
-     "level": 18
     }
    ],
    "mult": 1.5
@@ -4755,28 +4755,28 @@
    "hard": false,
    "team": [
     {
-     "charId": "yamaguchi-sr",
+     "charId": "yamaguchi-ssr",
      "stats": {
-      "hp": 736,
-      "mp": 42,
-      "atk": 129,
-      "def": 139,
-      "spd": 131,
-      "foc": 172
-     },
-     "level": 34
-    },
-    {
-     "charId": "kazuma-ssr",
-     "stats": {
-      "hp": 915,
-      "mp": 56,
-      "atk": 168,
-      "def": 203,
-      "spd": 130,
-      "foc": 181
+      "hp": 866,
+      "mp": 51,
+      "atk": 181,
+      "def": 179,
+      "spd": 148,
+      "foc": 242
      },
      "level": 50
+    },
+    {
+     "charId": "matsumura-sr",
+     "stats": {
+      "hp": 875,
+      "mp": 28,
+      "atk": 173,
+      "def": 171,
+      "spd": 163,
+      "foc": 102
+     },
+     "level": 48
     },
     {
      "charId": "sugai-ssr-w1",
@@ -4799,500 +4799,148 @@
    "hard": true,
    "team": [
     {
-     "charId": "yamaguchi-ssr",
+     "charId": "yamaguchi-ssr-bb",
      "stats": {
-      "hp": 574,
-      "mp": 45,
-      "atk": 126,
-      "def": 110,
-      "spd": 115,
-      "foc": 150
+      "hp": 798,
+      "mp": 30,
+      "atk": 184,
+      "def": 147,
+      "spd": 134,
+      "foc": 138
      },
-     "level": 23
-    },
-    {
-     "charId": "kinpara-ssr",
-     "stats": {
-      "hp": 614,
-      "mp": 25,
-      "atk": 183,
-      "def": 121,
-      "spd": 110,
-      "foc": 110
-     },
-     "level": 24
+     "level": 29
     },
     {
      "charId": "matsumura-ssr-dog",
      "stats": {
-      "hp": 684,
+      "hp": 708,
       "mp": 30,
-      "atk": 174,
-      "def": 122,
-      "spd": 118,
-      "foc": 94
-     },
-     "level": 24
-    }
-   ],
-   "mult": 1.5
-  },
-  {
-   "lv": 7,
-   "seed": 4,
-   "hard": false,
-   "team": [
-    {
-     "charId": "ogata-ssr",
-     "stats": {
-      "hp": 1214,
-      "mp": 30,
-      "atk": 226,
-      "def": 250,
-      "spd": 93,
-      "foc": 69
-     },
-     "level": 47
-    },
-    {
-     "charId": "usukura-ssr",
-     "stats": {
-      "hp": 870,
-      "mp": 54,
-      "atk": 225,
-      "def": 168,
-      "spd": 140,
-      "foc": 219
-     },
-     "level": 46
-    },
-    {
-     "charId": "kinpara-sr",
-     "stats": {
-      "hp": 808,
-      "mp": 24,
-      "atk": 215,
-      "def": 148,
-      "spd": 136,
-      "foc": 108
-     },
-     "level": 40
-    }
-   ],
-   "mult": 1.5
-  },
-  {
-   "lv": 7,
-   "seed": 4,
-   "hard": true,
-   "team": [
-    {
-     "charId": "matsumura-sr",
-     "stats": {
-      "hp": 875,
-      "mp": 28,
-      "atk": 173,
-      "def": 171,
-      "spd": 142,
+      "atk": 182,
+      "def": 128,
+      "spd": 120,
       "foc": 102
      },
-     "level": 45
+     "level": 28
     },
     {
-     "charId": "yamaguchi-ssr-bb",
+     "charId": "kazuma-ssr-bd",
      "stats": {
-      "hp": 1064,
-      "mp": 34,
-      "atk": 262,
-      "def": 200,
-      "spd": 163,
-      "foc": 183
+      "hp": 768,
+      "mp": 50,
+      "atk": 156,
+      "def": 152,
+      "spd": 104,
+      "foc": 146
      },
-     "level": 50
-    },
-    {
-     "charId": "sugai-ssr-w1",
-     "stats": {
-      "hp": 940,
-      "mp": 28,
-      "atk": 276,
-      "def": 195,
-      "spd": 168,
-      "foc": 166
-     },
-     "level": 50
+     "level": 29
     }
    ],
    "mult": 1.5
   },
   {
-   "lv": 8,
-   "seed": 1,
+   "lv": 7,
+   "seed": 4,
    "hard": false,
    "team": [
     {
-     "charId": "ogata-ssr",
+     "charId": "ogata-sr",
      "stats": {
-      "hp": 776,
-      "mp": 25,
-      "atk": 125,
-      "def": 143,
-      "spd": 56,
-      "foc": 54
+      "hp": 856,
+      "mp": 20,
+      "atk": 126,
+      "def": 178,
+      "spd": 71,
+      "foc": 45
      },
-     "level": 15
-    },
-    {
-     "charId": "yamaguchi-ssr-bb",
-     "stats": {
-      "hp": 726,
-      "mp": 30,
-      "atk": 158,
-      "def": 123,
-      "spd": 126,
-      "foc": 106
-     },
-     "level": 15
-    },
-    {
-     "charId": "matsumura-ssr-dog",
-     "stats": {
-      "hp": 636,
-      "mp": 30,
-      "atk": 156,
-      "def": 104,
-      "spd": 114,
-      "foc": 78
-     },
-     "level": 15
-    }
-   ],
-   "mult": 1.67
-  },
-  {
-   "lv": 8,
-   "seed": 1,
-   "hard": true,
-   "team": [
-    {
-     "charId": "ogata-ssr",
-     "stats": {
-      "hp": 896,
-      "mp": 25,
-      "atk": 167,
-      "def": 179,
-      "spd": 66,
-      "foc": 58
-     },
-     "level": 33
-    },
-    {
-     "charId": "matsumura-ssr",
-     "stats": {
-      "hp": 712,
-      "mp": 30,
-      "atk": 179,
-      "def": 153,
-      "spd": 106,
-      "foc": 129
-     },
-     "level": 33
-    },
-    {
-     "charId": "sugai-ssr-w1",
-     "stats": {
-      "hp": 736,
-      "mp": 25,
-      "atk": 204,
-      "def": 143,
-      "spd": 141,
-      "foc": 139
-     },
-     "level": 34
-    }
-   ],
-   "mult": 1.67
-  },
-  {
-   "lv": 8,
-   "seed": 2,
-   "hard": false,
-   "team": [
-    {
-     "charId": "yamaguchi-sr",
-     "stats": {
-      "hp": 816,
-      "mp": 44,
-      "atk": 136,
-      "def": 146,
-      "spd": 189,
-      "foc": 181
-     },
-     "level": 42
-    },
-    {
-     "charId": "usukura-ssr",
-     "stats": {
-      "hp": 927,
-      "mp": 57,
-      "atk": 247,
-      "def": 185,
-      "spd": 150,
-      "foc": 236
-     },
-     "level": 49
-    },
-    {
-     "charId": "sugai-ssr-w1",
-     "stats": {
-      "hp": 1048,
-      "mp": 32,
-      "atk": 305,
-      "def": 210,
-      "spd": 188,
-      "foc": 185
-     },
-     "level": 49
-    }
-   ],
-   "mult": 1.67
-  },
-  {
-   "lv": 8,
-   "seed": 2,
-   "hard": true,
-   "team": [
-    {
-     "charId": "nakata-ssr",
-     "stats": {
-      "hp": 660,
-      "mp": 30,
-      "atk": 142,
-      "def": 129,
-      "spd": 108,
-      "foc": 82
-     },
-     "level": 18
+     "level": 39
     },
     {
      "charId": "kinpara-ssr-bd",
      "stats": {
-      "hp": 556,
+      "hp": 740,
       "mp": 35,
-      "atk": 142,
-      "def": 104,
-      "spd": 108,
-      "foc": 112
+      "atk": 198,
+      "def": 146,
+      "spd": 122,
+      "foc": 160
      },
-     "level": 17
+     "level": 45
     },
     {
      "charId": "matsumura-ssr-dog",
      "stats": {
-      "hp": 660,
+      "hp": 844,
       "mp": 30,
-      "atk": 158,
-      "def": 110,
-      "spd": 116,
-      "foc": 86
-     },
-     "level": 18
-    }
-   ],
-   "mult": 1.67
-  },
-  {
-   "lv": 8,
-   "seed": 3,
-   "hard": false,
-   "team": [
-    {
-     "charId": "nakata-sr",
-     "stats": {
-      "hp": 796,
-      "mp": 28,
-      "atk": 132,
-      "def": 183,
-      "spd": 146,
-      "foc": 81
-     },
-     "level": 37
-    },
-    {
-     "charId": "matsumura-ssr-dog",
-     "stats": {
-      "hp": 954,
-      "mp": 34,
-      "atk": 251,
-      "def": 179,
-      "spd": 149,
-      "foc": 120
-     },
-     "level": 46
-    },
-    {
-     "charId": "ogata-ssr-post",
-     "stats": {
-      "hp": 1087,
-      "mp": 34,
-      "atk": 253,
-      "def": 215,
-      "spd": 112,
-      "foc": 66
+      "atk": 222,
+      "def": 158,
+      "spd": 132,
+      "foc": 106
      },
      "level": 46
     }
    ],
-   "mult": 1.67
+   "mult": 1.5
   },
   {
-   "lv": 8,
-   "seed": 3,
+   "lv": 7,
+   "seed": 4,
    "hard": true,
    "team": [
     {
      "charId": "ogata-sr",
      "stats": {
-      "hp": 988,
-      "mp": 21,
-      "atk": 134,
-      "def": 190,
-      "spd": 82,
-      "foc": 48
+      "hp": 1169,
+      "mp": 25,
+      "atk": 159,
+      "def": 224,
+      "spd": 97,
+      "foc": 57
      },
      "level": 43
     },
     {
-     "charId": "yamaguchi-ssr-bb",
+     "charId": "kinpara-sr",
      "stats": {
-      "hp": 1010,
-      "mp": 34,
-      "atk": 244,
-      "def": 193,
-      "spd": 158,
-      "foc": 183
+      "hp": 862,
+      "mp": 25,
+      "atk": 227,
+      "def": 156,
+      "spd": 171,
+      "foc": 113
      },
      "level": 44
     },
     {
      "charId": "matsumura-ssr-dog",
      "stats": {
-      "hp": 933,
-      "mp": 32,
-      "atk": 247,
-      "def": 175,
-      "spd": 143,
-      "foc": 113
-     },
-     "level": 50
-    }
-   ],
-   "mult": 1.67
-  },
-  {
-   "lv": 8,
-   "seed": 4,
-   "hard": false,
-   "team": [
-    {
-     "charId": "ogata-sr",
-     "stats": {
-      "hp": 1023,
-      "mp": 24,
-      "atk": 151,
-      "def": 213,
-      "spd": 85,
-      "foc": 54
-     },
-     "level": 39
-    },
-    {
-     "charId": "yamaguchi-ssr-bb",
-     "stats": {
-      "hp": 1097,
-      "mp": 36,
-      "atk": 263,
-      "def": 204,
-      "spd": 170,
-      "foc": 194
-     },
-     "level": 46
-    },
-    {
-     "charId": "matsumura-ssr-dog",
-     "stats": {
-      "hp": 1009,
-      "mp": 36,
-      "atk": 265,
-      "def": 189,
-      "spd": 158,
-      "foc": 127
-     },
-     "level": 46
-    }
-   ],
-   "mult": 1.67
-  },
-  {
-   "lv": 8,
-   "seed": 4,
-   "hard": true,
-   "team": [
-    {
-     "charId": "matsumura-sr",
-     "stats": {
-      "hp": 1026,
-      "mp": 33,
-      "atk": 203,
-      "def": 200,
-      "spd": 175,
-      "foc": 119
-     },
-     "level": 46
-    },
-    {
-     "charId": "kinpara-ssr-bd",
-     "stats": {
-      "hp": 1023,
-      "mp": 46,
-      "atk": 276,
-      "def": 201,
-      "spd": 164,
-      "foc": 212
-     },
-     "level": 49
-    },
-    {
-     "charId": "sugai-ssr-w1",
-     "stats": {
-      "hp": 1102,
-      "mp": 33,
-      "atk": 321,
-      "def": 221,
-      "spd": 197,
-      "foc": 195
+      "hp": 1084,
+      "mp": 38,
+      "atk": 290,
+      "def": 207,
+      "spd": 169,
+      "foc": 134
      },
      "level": 49
     }
    ],
-   "mult": 1.67
+   "mult": 1.5
   },
   {
-   "lv": 9,
+   "lv": 8,
    "seed": 1,
    "hard": false,
    "team": [
     {
-     "charId": "yamaguchi-ssr",
+     "charId": "naoto-sr",
      "stats": {
-      "hp": 965,
-      "mp": 57,
-      "atk": 202,
-      "def": 199,
-      "spd": 165,
-      "foc": 270
+      "hp": 853,
+      "mp": 40,
+      "atk": 167,
+      "def": 164,
+      "spd": 135,
+      "foc": 143
      },
-     "level": 50
+     "level": 35
     },
     {
      "charId": "matsumura-sr",
@@ -5319,6 +4967,358 @@
      "level": 45
     }
    ],
+   "mult": 1.67
+  },
+  {
+   "lv": 8,
+   "seed": 1,
+   "hard": true,
+   "team": [
+    {
+     "charId": "nakata-ssr",
+     "stats": {
+      "hp": 684,
+      "mp": 30,
+      "atk": 156,
+      "def": 135,
+      "spd": 110,
+      "foc": 90
+     },
+     "level": 23
+    },
+    {
+     "charId": "matsumura-ssr-dog",
+     "stats": {
+      "hp": 684,
+      "mp": 30,
+      "atk": 172,
+      "def": 116,
+      "spd": 118,
+      "foc": 94
+     },
+     "level": 23
+    },
+    {
+     "charId": "naoto-ssr-bd",
+     "stats": {
+      "hp": 744,
+      "mp": 50,
+      "atk": 116,
+      "def": 140,
+      "spd": 105,
+      "foc": 100
+     },
+     "level": 23
+    }
+   ],
+   "mult": 1.67
+  },
+  {
+   "lv": 8,
+   "seed": 2,
+   "hard": false,
+   "team": [
+    {
+     "charId": "kazuma-ssr",
+     "stats": {
+      "hp": 786,
+      "mp": 53,
+      "atk": 159,
+      "def": 173,
+      "spd": 116,
+      "foc": 170
+     },
+     "level": 44
+    },
+    {
+     "charId": "matsumura-ssr",
+     "stats": {
+      "hp": 861,
+      "mp": 32,
+      "atk": 223,
+      "def": 182,
+      "spd": 119,
+      "foc": 137
+     },
+     "level": 45
+    },
+    {
+     "charId": "sugai-ssr-w1",
+     "stats": {
+      "hp": 861,
+      "mp": 27,
+      "atk": 251,
+      "def": 171,
+      "spd": 157,
+      "foc": 157
+     },
+     "level": 46
+    }
+   ],
+   "mult": 1.67
+  },
+  {
+   "lv": 8,
+   "seed": 2,
+   "hard": true,
+   "team": [
+    {
+     "charId": "kinpara-sr",
+     "stats": {
+      "hp": 862,
+      "mp": 25,
+      "atk": 227,
+      "def": 156,
+      "spd": 202,
+      "foc": 113
+     },
+     "level": 48
+    },
+    {
+     "charId": "kazuma-ssr",
+     "stats": {
+      "hp": 1021,
+      "mp": 63,
+      "atk": 188,
+      "def": 219,
+      "spd": 142,
+      "foc": 202
+     },
+     "level": 49
+    },
+    {
+     "charId": "sugai-ssr-w1",
+     "stats": {
+      "hp": 1048,
+      "mp": 32,
+      "atk": 307,
+      "def": 218,
+      "spd": 188,
+      "foc": 185
+     },
+     "level": 50
+    }
+   ],
+   "mult": 1.67
+  },
+  {
+   "lv": 8,
+   "seed": 3,
+   "hard": false,
+   "team": [
+    {
+     "charId": "ogata-sr",
+     "stats": {
+      "hp": 1080,
+      "mp": 24,
+      "atk": 151,
+      "def": 213,
+      "spd": 92,
+      "foc": 54
+     },
+     "level": 42
+    },
+    {
+     "charId": "matsumura-ssr-dog",
+     "stats": {
+      "hp": 1018,
+      "mp": 36,
+      "atk": 275,
+      "def": 192,
+      "spd": 158,
+      "foc": 127
+     },
+     "level": 48
+    },
+    {
+     "charId": "naoto-ssr-bd",
+     "stats": {
+      "hp": 1157,
+      "mp": 60,
+      "atk": 167,
+      "def": 239,
+      "spd": 149,
+      "foc": 143
+     },
+     "level": 48
+    }
+   ],
+   "mult": 1.67
+  },
+  {
+   "lv": 8,
+   "seed": 3,
+   "hard": true,
+   "team": [
+    {
+     "charId": "usukura-ssr",
+     "stats": {
+      "hp": 965,
+      "mp": 60,
+      "atk": 257,
+      "def": 187,
+      "spd": 155,
+      "foc": 242
+     },
+     "level": 47
+    },
+    {
+     "charId": "kazuma-ssr",
+     "stats": {
+      "hp": 1041,
+      "mp": 66,
+      "atk": 197,
+      "def": 223,
+      "spd": 147,
+      "foc": 212
+     },
+     "level": 47
+    },
+    {
+     "charId": "matsumura-sr",
+     "stats": {
+      "hp": 1004,
+      "mp": 33,
+      "atk": 203,
+      "def": 200,
+      "spd": 140,
+      "foc": 119
+     },
+     "level": 41
+    }
+   ],
+   "mult": 1.67
+  },
+  {
+   "lv": 8,
+   "seed": 4,
+   "hard": false,
+   "team": [
+    {
+     "charId": "matsumura-ssr",
+     "stats": {
+      "hp": 1018,
+      "mp": 38,
+      "atk": 263,
+      "def": 215,
+      "spd": 141,
+      "foc": 163
+     },
+     "level": 45
+    },
+    {
+     "charId": "yamaguchi-ssr-bb",
+     "stats": {
+      "hp": 1157,
+      "mp": 38,
+      "atk": 277,
+      "def": 215,
+      "spd": 179,
+      "foc": 204
+     },
+     "level": 46
+    },
+    {
+     "charId": "kazuma-ssr-bd",
+     "stats": {
+      "hp": 1089,
+      "mp": 63,
+      "atk": 237,
+      "def": 222,
+      "spd": 141,
+      "foc": 224
+     },
+     "level": 45
+    }
+   ],
+   "mult": 1.67
+  },
+  {
+   "lv": 8,
+   "seed": 4,
+   "hard": true,
+   "team": [
+    {
+     "charId": "yamaguchi-ssr-bb",
+     "stats": {
+      "hp": 952,
+      "mp": 32,
+      "atk": 230,
+      "def": 182,
+      "spd": 149,
+      "foc": 173
+     },
+     "level": 44
+    },
+    {
+     "charId": "kinpara-ssr-bd",
+     "stats": {
+      "hp": 772,
+      "mp": 35,
+      "atk": 208,
+      "def": 152,
+      "spd": 124,
+      "foc": 160
+     },
+     "level": 49
+    },
+    {
+     "charId": "matsumura-ssr-dog",
+     "stats": {
+      "hp": 876,
+      "mp": 30,
+      "atk": 232,
+      "def": 164,
+      "spd": 134,
+      "foc": 106
+     },
+     "level": 50
+    }
+   ],
+   "mult": 1.67
+  },
+  {
+   "lv": 9,
+   "seed": 1,
+   "hard": false,
+   "team": [
+    {
+     "charId": "kinpara-ssr",
+     "stats": {
+      "hp": 662,
+      "mp": 25,
+      "atk": 199,
+      "def": 133,
+      "spd": 116,
+      "foc": 134
+     },
+     "level": 33
+    },
+    {
+     "charId": "naoto-ssr",
+     "stats": {
+      "hp": 652,
+      "mp": 40,
+      "atk": 154,
+      "def": 133,
+      "spd": 104,
+      "foc": 136
+     },
+     "level": 32
+    },
+    {
+     "charId": "matsumura-ssr-dog",
+     "stats": {
+      "hp": 756,
+      "mp": 30,
+      "atk": 190,
+      "def": 134,
+      "spd": 124,
+      "foc": 106
+     },
+     "level": 33
+    }
+   ],
    "mult": 1.83
   },
   {
@@ -5327,40 +5327,40 @@
    "hard": true,
    "team": [
     {
-     "charId": "kinpara-sr",
+     "charId": "yamaguchi-sr",
      "stats": {
-      "hp": 817,
-      "mp": 24,
-      "atk": 215,
-      "def": 148,
-      "spd": 141,
-      "foc": 108
+      "hp": 816,
+      "mp": 46,
+      "atk": 143,
+      "def": 154,
+      "spd": 146,
+      "foc": 191
      },
-     "level": 41
+     "level": 34
     },
     {
-     "charId": "matsumura-ssr-dog",
+     "charId": "usukura-ssr",
      "stats": {
-      "hp": 1018,
-      "mp": 36,
-      "atk": 270,
-      "def": 189,
-      "spd": 158,
-      "foc": 127
-     },
-     "level": 47
-    },
-    {
-     "charId": "naoto-ssr-bd",
-     "stats": {
-      "hp": 1052,
+      "hp": 933,
       "mp": 60,
-      "atk": 167,
-      "def": 217,
-      "spd": 135,
-      "foc": 143
+      "atk": 249,
+      "def": 187,
+      "spd": 155,
+      "foc": 242
      },
-     "level": 47
+     "level": 45
+    },
+    {
+     "charId": "sugai-ssr-w1",
+     "stats": {
+      "hp": 1071,
+      "mp": 33,
+      "atk": 305,
+      "def": 213,
+      "spd": 195,
+      "foc": 195
+     },
+     "level": 45
     }
    ],
    "mult": 1.83
@@ -5371,16 +5371,28 @@
    "hard": false,
    "team": [
     {
-     "charId": "matsumura-ssr-dog",
+     "charId": "ogata-ssr",
      "stats": {
-      "hp": 1009,
-      "mp": 36,
-      "atk": 265,
-      "def": 189,
-      "spd": 158,
-      "foc": 127
+      "hp": 1214,
+      "mp": 30,
+      "atk": 226,
+      "def": 243,
+      "spd": 91,
+      "foc": 69
      },
      "level": 46
+    },
+    {
+     "charId": "kazuma-ssr",
+     "stats": {
+      "hp": 911,
+      "mp": 60,
+      "atk": 178,
+      "def": 194,
+      "spd": 130,
+      "foc": 191
+     },
+     "level": 45
     },
     {
      "charId": "sugai-ssr-w1",
@@ -5388,23 +5400,11 @@
       "hp": 966,
       "mp": 30,
       "atk": 282,
-      "def": 200,
-      "spd": 178,
+      "def": 192,
+      "spd": 176,
       "foc": 176
      },
-     "level": 47
-    },
-    {
-     "charId": "kinpara-sr-w1",
-     "stats": {
-      "hp": 908,
-      "mp": 30,
-      "atk": 204,
-      "def": 180,
-      "spd": 133,
-      "foc": 108
-     },
-     "level": 42
+     "level": 46
     }
    ],
    "mult": 1.83
@@ -5415,38 +5415,38 @@
    "hard": true,
    "team": [
     {
-     "charId": "matsumura-ssr-dog",
+     "charId": "usukura-ssr",
      "stats": {
-      "hp": 907,
-      "mp": 32,
-      "atk": 245,
-      "def": 171,
-      "spd": 141,
-      "foc": 113
+      "hp": 775,
+      "mp": 48,
+      "atk": 209,
+      "def": 157,
+      "spd": 125,
+      "foc": 195
      },
      "level": 48
     },
     {
-     "charId": "naoto-ssr-bd",
+     "charId": "sugai-ssr",
      "stats": {
-      "hp": 937,
-      "mp": 53,
-      "atk": 149,
-      "def": 194,
-      "spd": 120,
-      "foc": 128
+      "hp": 812,
+      "mp": 27,
+      "atk": 249,
+      "def": 157,
+      "spd": 159,
+      "foc": 147
      },
-     "level": 47
+     "level": 49
     },
     {
-     "charId": "sugai-ssr-w1",
+     "charId": "matsumura-ssr-dog",
      "stats": {
-      "hp": 886,
-      "mp": 27,
-      "atk": 258,
-      "def": 178,
-      "spd": 159,
-      "foc": 157
+      "hp": 916,
+      "mp": 32,
+      "atk": 245,
+      "def": 175,
+      "spd": 143,
+      "foc": 113
      },
      "level": 49
     }
@@ -5459,157 +5459,25 @@
    "hard": false,
    "team": [
     {
-     "charId": "ogata-ssr-post",
+     "charId": "kinpara-ssr",
      "stats": {
-      "hp": 1285,
-      "mp": 40,
-      "atk": 297,
-      "def": 256,
-      "spd": 134,
-      "foc": 77
-     },
-     "level": 47
-    },
-    {
-     "charId": "naoto-ssr-bd",
-     "stats": {
-      "hp": 1166,
-      "mp": 66,
-      "atk": 186,
-      "def": 241,
-      "spd": 150,
-      "foc": 159
-     },
-     "level": 47
-    },
-    {
-     "charId": "kazuma-ssr-bd",
-     "stats": {
-      "hp": 1177,
-      "mp": 66,
-      "atk": 257,
-      "def": 233,
-      "spd": 148,
-      "foc": 236
-     },
-     "level": 47
-    }
-   ],
-   "mult": 1.83
-  },
-  {
-   "lv": 9,
-   "seed": 3,
-   "hard": true,
-   "team": [
-    {
-     "charId": "kinpara-sr",
-     "stats": {
-      "hp": 862,
-      "mp": 25,
-      "atk": 227,
-      "def": 156,
-      "spd": 149,
-      "foc": 113
-     },
-     "level": 41
-    },
-    {
-     "charId": "yamaguchi-ssr-bb",
-     "stats": {
-      "hp": 1167,
-      "mp": 38,
-      "atk": 282,
-      "def": 223,
-      "spd": 181,
-      "foc": 204
-     },
-     "level": 48
-    },
-    {
-     "charId": "matsumura-ssr-dog",
-     "stats": {
-      "hp": 1074,
-      "mp": 38,
-      "atk": 285,
-      "def": 199,
-      "spd": 166,
-      "foc": 134
-     },
-     "level": 47
-    }
-   ],
-   "mult": 1.83
-  },
-  {
-   "lv": 9,
-   "seed": 4,
-   "hard": false,
-   "team": [
-    {
-     "charId": "ogata-sr",
-     "stats": {
-      "hp": 1177,
+      "hp": 807,
       "mp": 27,
-      "atk": 167,
-      "def": 236,
-      "spd": 99,
-      "foc": 60
-     },
-     "level": 41
-    },
-    {
-     "charId": "yamaguchi-ssr-bb",
-     "stats": {
-      "hp": 1216,
-      "mp": 40,
-      "atk": 292,
-      "def": 227,
-      "spd": 188,
-      "foc": 215
+      "atk": 246,
+      "def": 164,
+      "spd": 130,
+      "foc": 147
      },
      "level": 46
     },
     {
-     "charId": "matsumura-ssr-dog",
-     "stats": {
-      "hp": 1129,
-      "mp": 40,
-      "atk": 299,
-      "def": 209,
-      "spd": 175,
-      "foc": 140
-     },
-     "level": 47
-    }
-   ],
-   "mult": 1.83
-  },
-  {
-   "lv": 9,
-   "seed": 4,
-   "hard": true,
-   "team": [
-    {
-     "charId": "nakata-ssr",
-     "stats": {
-      "hp": 907,
-      "mp": 32,
-      "atk": 219,
-      "def": 189,
-      "spd": 132,
-      "foc": 104
-     },
-     "level": 46
-    },
-    {
-     "charId": "kinpara-ssr-bd",
+     "charId": "naoto-ssr",
      "stats": {
       "hp": 788,
-      "mp": 37,
-      "atk": 211,
-      "def": 155,
-      "spd": 130,
+      "mp": 43,
+      "atk": 190,
+      "def": 161,
+      "spd": 119,
       "foc": 170
      },
      "level": 45
@@ -5630,45 +5498,177 @@
    "mult": 1.83
   },
   {
+   "lv": 9,
+   "seed": 3,
+   "hard": true,
+   "team": [
+    {
+     "charId": "ogata-ssr",
+     "stats": {
+      "hp": 1202,
+      "mp": 28,
+      "atk": 214,
+      "def": 243,
+      "spd": 90,
+      "foc": 66
+     },
+     "level": 50
+    },
+    {
+     "charId": "naoto-ssr",
+     "stats": {
+      "hp": 881,
+      "mp": 45,
+      "atk": 203,
+      "def": 184,
+      "spd": 131,
+      "foc": 181
+     },
+     "level": 49
+    },
+    {
+     "charId": "sugai-ssr-w1",
+     "stats": {
+      "hp": 940,
+      "mp": 28,
+      "atk": 276,
+      "def": 195,
+      "spd": 168,
+      "foc": 166
+     },
+     "level": 50
+    }
+   ],
+   "mult": 1.83
+  },
+  {
+   "lv": 9,
+   "seed": 4,
+   "hard": false,
+   "team": [
+    {
+     "charId": "matsumura-ssr-dog",
+     "stats": {
+      "hp": 1118,
+      "mp": 40,
+      "atk": 294,
+      "def": 209,
+      "spd": 175,
+      "foc": 140
+     },
+     "level": 46
+    },
+    {
+     "charId": "naoto-ssr-bd",
+     "stats": {
+      "hp": 1251,
+      "mp": 66,
+      "atk": 186,
+      "def": 257,
+      "spd": 163,
+      "foc": 159
+     },
+     "level": 46
+    },
+    {
+     "charId": "kazuma-ssr-bd",
+     "stats": {
+      "hp": 1177,
+      "mp": 66,
+      "atk": 249,
+      "def": 233,
+      "spd": 148,
+      "foc": 236
+     },
+     "level": 46
+    }
+   ],
+   "mult": 1.83
+  },
+  {
+   "lv": 9,
+   "seed": 4,
+   "hard": true,
+   "team": [
+    {
+     "charId": "nakata-ssr",
+     "stats": {
+      "hp": 1018,
+      "mp": 36,
+      "atk": 246,
+      "def": 212,
+      "spd": 148,
+      "foc": 117
+     },
+     "level": 46
+    },
+    {
+     "charId": "kazuma-ssr",
+     "stats": {
+      "hp": 911,
+      "mp": 60,
+      "atk": 178,
+      "def": 194,
+      "spd": 130,
+      "foc": 191
+     },
+     "level": 45
+    },
+    {
+     "charId": "matsumura-ssr-dog",
+     "stats": {
+      "hp": 1009,
+      "mp": 36,
+      "atk": 265,
+      "def": 189,
+      "spd": 158,
+      "foc": 127
+     },
+     "level": 46
+    }
+   ],
+   "mult": 1.83
+  },
+  {
    "lv": 10,
    "seed": 1,
    "hard": false,
    "team": [
     {
-     "charId": "nakata-ssr",
+     "charId": "yamaguchi-ssr-bb",
      "stats": {
-      "hp": 933,
-      "mp": 32,
-      "atk": 232,
-      "def": 195,
-      "spd": 134,
-      "foc": 104
+      "hp": 1097,
+      "mp": 36,
+      "atk": 263,
+      "def": 204,
+      "spd": 170,
+      "foc": 194
      },
-     "level": 50
+     "level": 46
     },
     {
-     "charId": "ogata-ssr",
+     "charId": "kinpara-ssr-bd",
      "stats": {
-      "hp": 1133,
-      "mp": 27,
-      "atk": 201,
-      "def": 229,
-      "spd": 85,
-      "foc": 62
+      "hp": 894,
+      "mp": 42,
+      "atk": 241,
+      "def": 174,
+      "spd": 146,
+      "foc": 191
      },
-     "level": 50
+     "level": 46
     },
     {
      "charId": "matsumura-ssr-dog",
      "stats": {
-      "hp": 933,
-      "mp": 32,
-      "atk": 247,
-      "def": 175,
-      "spd": 143,
-      "foc": 113
+      "hp": 1009,
+      "mp": 36,
+      "atk": 265,
+      "def": 189,
+      "spd": 158,
+      "foc": 127
      },
-     "level": 50
+     "level": 46
     }
    ],
    "mult": 2
@@ -5679,40 +5679,40 @@
    "hard": true,
    "team": [
     {
-     "charId": "nakata-ssr",
+     "charId": "yamaguchi-ssr-bb",
      "stats": {
-      "hp": 933,
-      "mp": 32,
-      "atk": 232,
-      "def": 195,
-      "spd": 134,
-      "foc": 104
+      "hp": 1097,
+      "mp": 36,
+      "atk": 263,
+      "def": 204,
+      "spd": 170,
+      "foc": 194
      },
-     "level": 50
+     "level": 46
     },
     {
-     "charId": "ogata-ssr",
+     "charId": "kinpara-ssr-bd",
      "stats": {
-      "hp": 1133,
-      "mp": 27,
-      "atk": 201,
-      "def": 229,
-      "spd": 85,
-      "foc": 62
+      "hp": 894,
+      "mp": 42,
+      "atk": 241,
+      "def": 174,
+      "spd": 146,
+      "foc": 191
      },
-     "level": 50
+     "level": 46
     },
     {
      "charId": "matsumura-ssr-dog",
      "stats": {
-      "hp": 933,
-      "mp": 32,
-      "atk": 247,
-      "def": 175,
-      "spd": 143,
-      "foc": 113
+      "hp": 1009,
+      "mp": 36,
+      "atk": 265,
+      "def": 189,
+      "spd": 158,
+      "foc": 127
      },
-     "level": 50
+     "level": 46
     }
    ],
    "mult": 2
@@ -5723,40 +5723,40 @@
    "hard": false,
    "team": [
     {
-     "charId": "yamaguchi-ssr",
+     "charId": "nakata-ssr",
      "stats": {
-      "hp": 983,
-      "mp": 60,
-      "atk": 212,
-      "def": 209,
-      "spd": 171,
-      "foc": 273
-     },
-     "level": 48
-    },
-    {
-     "charId": "kinpara-ssr",
-     "stats": {
-      "hp": 1036,
-      "mp": 33,
-      "atk": 309,
-      "def": 208,
+      "hp": 1129,
+      "mp": 40,
+      "atk": 273,
+      "def": 235,
       "spd": 164,
-      "foc": 183
+      "foc": 130
      },
-     "level": 48
+     "level": 46
     },
     {
      "charId": "matsumura-ssr-dog",
      "stats": {
-      "hp": 1129,
+      "hp": 1118,
       "mp": 40,
-      "atk": 305,
-      "def": 213,
+      "atk": 294,
+      "def": 209,
       "spd": 175,
       "foc": 140
      },
-     "level": 48
+     "level": 46
+    },
+    {
+     "charId": "naoto-ssr-bd",
+     "stats": {
+      "hp": 1251,
+      "mp": 66,
+      "atk": 186,
+      "def": 257,
+      "spd": 163,
+      "foc": 159
+     },
+     "level": 46
     }
    ],
    "mult": 2
@@ -5767,40 +5767,40 @@
    "hard": true,
    "team": [
     {
-     "charId": "yamaguchi-ssr",
+     "charId": "nakata-ssr",
      "stats": {
-      "hp": 983,
-      "mp": 60,
-      "atk": 212,
-      "def": 209,
-      "spd": 171,
-      "foc": 273
-     },
-     "level": 48
-    },
-    {
-     "charId": "kinpara-ssr",
-     "stats": {
-      "hp": 1036,
-      "mp": 33,
-      "atk": 309,
-      "def": 208,
+      "hp": 1129,
+      "mp": 40,
+      "atk": 273,
+      "def": 235,
       "spd": 164,
-      "foc": 183
+      "foc": 130
      },
-     "level": 48
+     "level": 46
     },
     {
      "charId": "matsumura-ssr-dog",
      "stats": {
-      "hp": 1129,
+      "hp": 1118,
       "mp": 40,
-      "atk": 305,
-      "def": 213,
+      "atk": 294,
+      "def": 209,
       "spd": 175,
       "foc": 140
      },
-     "level": 48
+     "level": 46
+    },
+    {
+     "charId": "naoto-ssr-bd",
+     "stats": {
+      "hp": 1251,
+      "mp": 66,
+      "atk": 186,
+      "def": 257,
+      "spd": 163,
+      "foc": 159
+     },
+     "level": 46
     }
    ],
    "mult": 2
@@ -5811,40 +5811,40 @@
    "hard": false,
    "team": [
     {
-     "charId": "nakata-ssr",
+     "charId": "naoto-ssr",
      "stats": {
-      "hp": 1074,
-      "mp": 38,
-      "atk": 270,
-      "def": 231,
-      "spd": 156,
-      "foc": 123
+      "hp": 991,
+      "mp": 53,
+      "atk": 239,
+      "def": 204,
+      "spd": 148,
+      "foc": 212
      },
-     "level": 48
-    },
-    {
-     "charId": "ogata-ssr",
-     "stats": {
-      "hp": 1310,
-      "mp": 32,
-      "atk": 238,
-      "def": 263,
-      "spd": 98,
-      "foc": 73
-     },
-     "level": 48
+     "level": 46
     },
     {
      "charId": "matsumura-ssr-dog",
      "stats": {
-      "hp": 1074,
-      "mp": 38,
-      "atk": 285,
-      "def": 199,
-      "spd": 166,
-      "foc": 134
+      "hp": 1118,
+      "mp": 40,
+      "atk": 294,
+      "def": 209,
+      "spd": 175,
+      "foc": 140
      },
-     "level": 47
+     "level": 46
+    },
+    {
+     "charId": "ogata-ssr-post",
+     "stats": {
+      "hp": 1275,
+      "mp": 40,
+      "atk": 297,
+      "def": 252,
+      "spd": 131,
+      "foc": 77
+     },
+     "level": 46
     }
    ],
    "mult": 2
@@ -5855,40 +5855,40 @@
    "hard": true,
    "team": [
     {
-     "charId": "nakata-ssr",
+     "charId": "naoto-ssr",
      "stats": {
-      "hp": 1074,
-      "mp": 38,
-      "atk": 270,
-      "def": 231,
-      "spd": 156,
-      "foc": 123
+      "hp": 991,
+      "mp": 53,
+      "atk": 239,
+      "def": 204,
+      "spd": 148,
+      "foc": 212
      },
-     "level": 48
-    },
-    {
-     "charId": "ogata-ssr",
-     "stats": {
-      "hp": 1310,
-      "mp": 32,
-      "atk": 238,
-      "def": 263,
-      "spd": 98,
-      "foc": 73
-     },
-     "level": 48
+     "level": 46
     },
     {
      "charId": "matsumura-ssr-dog",
      "stats": {
-      "hp": 1074,
-      "mp": 38,
-      "atk": 285,
-      "def": 199,
-      "spd": 166,
-      "foc": 134
+      "hp": 1118,
+      "mp": 40,
+      "atk": 294,
+      "def": 209,
+      "spd": 175,
+      "foc": 140
      },
-     "level": 47
+     "level": 46
+    },
+    {
+     "charId": "ogata-ssr-post",
+     "stats": {
+      "hp": 1275,
+      "mp": 40,
+      "atk": 297,
+      "def": 252,
+      "spd": 131,
+      "foc": 77
+     },
+     "level": 46
     }
    ],
    "mult": 2
@@ -5899,26 +5899,14 @@
    "hard": false,
    "team": [
     {
-     "charId": "nakata-ssr",
+     "charId": "naoto-ssr",
      "stats": {
-      "hp": 1161,
-      "mp": 40,
-      "atk": 289,
-      "def": 242,
-      "spd": 167,
-      "foc": 130
-     },
-     "level": 50
-    },
-    {
-     "charId": "ogata-ssr",
-     "stats": {
-      "hp": 1410,
-      "mp": 33,
-      "atk": 250,
-      "def": 285,
-      "spd": 106,
-      "foc": 77
+      "hp": 1055,
+      "mp": 53,
+      "atk": 239,
+      "def": 220,
+      "spd": 154,
+      "foc": 212
      },
      "level": 50
     },
@@ -5933,6 +5921,18 @@
       "foc": 140
      },
      "level": 50
+    },
+    {
+     "charId": "ogata-ssr-post",
+     "stats": {
+      "hp": 1306,
+      "mp": 40,
+      "atk": 307,
+      "def": 264,
+      "spd": 136,
+      "foc": 77
+     },
+     "level": 50
     }
    ],
    "mult": 2
@@ -5943,26 +5943,14 @@
    "hard": true,
    "team": [
     {
-     "charId": "nakata-ssr",
+     "charId": "naoto-ssr",
      "stats": {
-      "hp": 1161,
-      "mp": 40,
-      "atk": 289,
-      "def": 242,
-      "spd": 167,
-      "foc": 130
-     },
-     "level": 50
-    },
-    {
-     "charId": "ogata-ssr",
-     "stats": {
-      "hp": 1410,
-      "mp": 33,
-      "atk": 250,
-      "def": 285,
-      "spd": 106,
-      "foc": 77
+      "hp": 1055,
+      "mp": 53,
+      "atk": 239,
+      "def": 220,
+      "spd": 154,
+      "foc": 212
      },
      "level": 50
     },
@@ -5975,6 +5963,18 @@
       "def": 217,
       "spd": 178,
       "foc": 140
+     },
+     "level": 50
+    },
+    {
+     "charId": "ogata-ssr-post",
+     "stats": {
+      "hp": 1306,
+      "mp": 40,
+      "atk": 307,
+      "def": 264,
+      "spd": 136,
+      "foc": 77
      },
      "level": 50
     }

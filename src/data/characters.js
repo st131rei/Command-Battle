@@ -304,7 +304,7 @@ const LIMITED = [
     ] },
   ] },
   // なおと SSR〈バースデーボーイ〉: 誕生日記念。全員に配る(2026-12-20)
-  { ...limited('bd', 'バースデーボーイ', 'support', char('naoto', 'なおと', 'SSR', b(520, 100, 70, 95, 85, 60), 150, 'blessing', [
+  { ...limited('bd', 'バースデーボーイ', 'support', char('naoto', 'なおと', 'SSR', b(600, 100, 70, 110, 95, 60), 150, 'blessing', [   // 2027-01-02: 毒・電気の強化で勝率が下がったので HP520→600・防御95→110・速さ85→95
     atk('クラッカー', 80, 'enemy', 0, [{ name: '強化解除', kind: 'dispel', target: 'enemy', mp: 0 }]),
     heal('ピクルスケーキ', 'allyAll', 0.15 / BALANCE.healScale, 25, {   // 2026-12-26: 10%・MP30 → 15%・MP25(勝率46%→55%)
       also: [mpGain('ピクルスケーキ', 'allyAll', 10)] }),

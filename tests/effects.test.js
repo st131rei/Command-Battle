@@ -49,7 +49,7 @@ test('防御デバフで受けるダメージが増える', () => {
   assert.ok(d2 > d1, `${d2} > ${d1}`);
 });
 
-test('毒: ターン終了時にかけた人の攻撃×0.5、3ターンで切れる', () => {
+test('毒: ターン終了時にかけた人の攻撃×0.7、3ターンで切れる', () => {
   let s = battle([{ charId: 'p3-sr', stats: { spd: 100 } }, spd(90), spd(80)],
     [{ charId: 'p1-ssr', stats: { hp: 5000, spd: 30 } }, spd(20), spd(10)]);
   let r = resolveTurn(s, { A0: { skill: 1, target: 'B0' } }, () => 0.5);
@@ -58,7 +58,7 @@ test('毒: ターン終了時にかけた人の攻撃×0.5、3ターンで切れ
   for (let i = 0; i < 3; i++) { r = resolveTurn(r.state, { A0: { skill: 0, target: 'B1' } }, makeRng(i)); ticks.push(...r.events); }
   const p = ticks.filter(e => e.type === 'dot' && e.unit === 'B0');
   assert.equal(p.length, 3);
-  for (const e of p) assert.equal(e.amount, Math.round(getUnit(s, 'A0').stats.atk * 0.5));
+  for (const e of p) assert.equal(e.amount, Math.round(getUnit(s, 'A0').stats.atk * 0.7));
   assert.deepEqual(getUnit(r.state, 'B0').dots, []);
 });
 

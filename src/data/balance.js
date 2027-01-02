@@ -12,9 +12,9 @@ export const BALANCE = {
   gauge: { action: 15, hit: 10, kill: 15 },   // 技を使う(攻撃・支援・弱体…)1回 +15、被弾1回 +10、敵を倒すと +15
   // 継続ダメージ: ターンの終わりに、かけた人の(かけた時点の)攻撃 × ratio。turns ターン続き、重ねると足される
   dots: {
-    poison: { name: '毒', ratio: 0.5, turns: 3 },
+    poison: { name: '毒', ratio: 0.7, turns: 3 },
     bruise: { name: '打撲', ratio: 0.4, turns: 2 },
-    shock: { name: '電気', ratio: 0.3, turns: 3 },
+    shock: { name: '電気', ratio: 0.45, turns: 3 },
     devour: { name: '食撃', ratio: 0.3, turns: 3 },   // 与えたぶん、かけた人が回復する
     burn: { name: 'やけど', ratio: 0.6, turns: 2 },
   },
