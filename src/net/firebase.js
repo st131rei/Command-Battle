@@ -463,7 +463,8 @@ export async function watchMatches(code, cb, onError = () => {}) {
 // turn: a の通信(TURN)の設定。b もこれでつなぐ(フレンド対戦の申し込みと同じ。試合は参加者にしか読めない)
 export async function setMatchRoom(code, mid, { a, b, room, turn = {} }) {
   const { F, db } = await load();
-  const data = { a, b, room, at: Date.now(), waiting: F.deleteField(), ...turnFields(turn) };
+  // TURN が無い部屋では、前の部屋の設定を消す(merge で残って、b が古い設定でつなぎに行かないように)
+  const data = { a, b, room, at: Date.now(), waiting: F.deleteField(), turnApp: F.deleteField(), turnKey: F.deleteField(), ...turnFields(turn) };
   await F.setDoc(matchRef(F, db, code, mid), data, { merge: true });
 }
 // a の部屋を閉じたら消す(今の部屋がまだ自分のものなら)。古い部屋に b が入りに行かないように

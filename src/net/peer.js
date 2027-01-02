@@ -15,7 +15,9 @@ export function loadPeer() {
 }
 const STUN = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
 const PING_MS = 1000;
-const TIMEOUT_MS = 6000;
+// 6秒では、スマホで通知を見ただけ・回線が一瞬ゆれただけで切れていた(2027-01-03 大会で多発)
+const TIMEOUT_MS = 15000;
+const SLEPT_MS = 3000;   // ping の間がこれより空いた = この端末が止まっていた(裏に回った・画面が消えた)
 // シグナリングサーバーとの間だけの不調。つながったデータ通信には影響しない
 const SIGNAL_ERRORS = new Set(['network', 'server-error', 'socket-error', 'socket-closed', 'disconnected']);
 
@@ -41,7 +43,7 @@ export async function iceConfig({ app, key } = {}, timeoutMs = ICE_TIMEOUT_MS) {
 // 開く前に失敗したら onAbort(部屋は残す)、開いた後に切れたら peer ごと閉じて onClose
 // keepRoom: 開いた後でも true なら(ホストで対戦がまだ始まっていない)、部屋は残して onAbort
 function wire(conn, peer, { onOpen, onData, onClose, onAbort, keepRoom }) {
-  let lastRecv = Date.now(), timer = null, closed = false, opened = false;
+  let lastRecv = Date.now(), lastTick = 0, timer = null, closed = false, opened = false;
   const end = why => {
     if (closed) return;
     closed = true;
@@ -55,10 +57,14 @@ function wire(conn, peer, { onOpen, onData, onClose, onAbort, keepRoom }) {
   conn.on('open', () => {
     if (closed) return;
     opened = true;
-    lastRecv = Date.now();
+    lastRecv = lastTick = Date.now();
     timer = setInterval(() => {
-      send({ t: 'ping', at: Date.now() });
-      if (Date.now() - lastRecv > TIMEOUT_MS) end('timeout');
+      const now = Date.now();
+      // 自分が止まっていた後は、相手の返事が届く前に切らない(戻った直後に切れていた)
+      if (now - lastTick > SLEPT_MS) lastRecv = Math.max(lastRecv, now - PING_MS);
+      lastTick = now;
+      send({ t: 'ping', at: now });
+      if (now - lastRecv > TIMEOUT_MS) end('timeout');
     }, PING_MS);
     onOpen?.();
   });

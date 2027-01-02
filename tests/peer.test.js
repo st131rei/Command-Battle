@@ -261,3 +261,31 @@ test('ホスト: 対戦の前に相手の接続がなくなると onDrop を呼�
   assert.deepEqual(calls.close, []);
   assert.equal(peer.destroyed, false);
 });
+
+test('受信が止まっても15秒までは切らない。この端末が止まっていた後は、戻ってすぐには切らない', t => {
+  t.mock.timers.enable({ apis: ['setInterval', 'Date'] });
+  const step = ms => { for (let i = 0; i < ms / 1000; i++) t.mock.timers.tick(1000); };
+  const calls = setup();
+  const room = hostRoom({ ice: {}, onOpen() {}, onData() {}, onClose: w => calls.close.push(w) });
+  const conn = new FakeConn();
+  FakePeer.all[0].emit('connection', conn);
+  conn.doOpen();
+  room.started();
+  step(14000);
+  assert.deepEqual(calls.close, []);
+  step(2000);
+  assert.deepEqual(calls.close, ['timeout']);
+
+  const calls2 = setup();
+  const room2 = hostRoom({ ice: {}, onOpen() {}, onData() {}, onClose: w => calls2.close.push(w) });
+  const c2 = new FakeConn();
+  FakePeer.all[0].emit('connection', c2);
+  c2.doOpen();
+  room2.started();
+  t.mock.timers.setTime(Date.now() + 60000);   // 画面が消えていて、タイマーが1分止まっていた
+  t.mock.timers.tick(1000);
+  assert.deepEqual(calls2.close, []);
+  c2.emit('data', { t: 'pong', at: 0 });
+  step(14000);
+  assert.deepEqual(calls2.close, []);
+});

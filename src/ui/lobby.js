@@ -106,10 +106,11 @@ export function startOnline(mode, { onBattle, team, manager = null, deep = false
     if (screen && lastState) {
       // 途中切断は切断した側の負け。
       //  負け: 自分の回線が切れている・降参を送った後・対戦中に画面を裏に回した(戻ってきたら切れていた)
-      //  勝ち: 相手が閉じた・去った(はっきり切れた知らせが届いた)
-      //  どちらとも言えない(両方とも画面を開いたまま、つながらなくなった): 記録しない(両方が勝ちにならないように)
+      //  勝ち: 相手が去った知らせ(bye)が届いた
+      //  どちらとも言えない(両方とも画面を開いたまま、つながらなくなった・原因の分からない close/error): 記録しない
+      //  (2027-01-03: close/error は通信の経路が切れただけでも両方の端末に届き、両方が勝ちにしていた)
       const lost = navigator.onLine === false || surrendering || awayRecently();
-      if (!lost && why === 'timeout') {
+      if (!lost && why !== 'bye') {
         over = true;
         try { onMatchVoid?.(); } catch { /* 無視 */ }
         notice(tour ? '通信が途切れました。この試合は記録しません。もう一度対戦できます' : '通信が途切れました。この対戦は記録しません');
