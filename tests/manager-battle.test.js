@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBattle } from '../src/battle/state.js';
 import { resolveTurn } from '../src/battle/turn.js';
-import { endOfTurn } from '../src/battle/effects.js';
+import { endOfTurn, applySkill } from '../src/battle/effects.js';
 import { calcDamage, damageTaken } from '../src/battle/damage.js';
 import { BALANCE } from '../src/data/balance.js';
 
@@ -161,4 +161,24 @@ test('ふかせは全員を1%回復し、回復無効中は除く', () => {
   assert.deepEqual(state.units.map(u => u.hp), [5000, 5100, 5000, 5000]);
   finish(state);
   assert.equal(state.units[0].hp, 5100);
+});
+
+test('抜き打ち実験の40%は集中の差で変わらない', () => {
+  const state = battle('kamata');
+  for (const u of state.units) u.stats.foc = u.side === 'A' ? 300 : 0;
+  const { events } = resolveTurn(state, { MA: {} }, () => 0.5);
+  assert.ok(!events.some(e => e.type === 'status' && e.status === 'poison'));
+});
+
+test('ほづみの被ダメ減は受取拒否のはね返しにも効く', () => {
+  const hit = managers => {
+    const state = createBattle([fighter('nakata-sr')], [fighter('ogata-sr')], { managers });
+    const [a, b] = state.units;
+    b.takenThisTurn = 1000;
+    const events = [];
+    applySkill({ state, events, rng: () => 0.99 }, b, { name: '受取拒否', kind: 'refuse', target: 'enemy', ratio: 0.5 }, a.id);
+    return events.find(e => e.type === 'refuse').amount;
+  };
+  assert.equal(hit({}), 500);
+  assert.equal(hit({ A: 'hozumi' }), 425);
 });

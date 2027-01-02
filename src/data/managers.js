@@ -8,7 +8,7 @@ export const MANAGERS = {
     likes: ['ogata', 'yamaguchi', 'naoto'], rage: ['matsumura', 'usukura'],
     trait: { text: '継続ダメージ ×1.25。激怒で敵のまつむら・うすくらの被ダメージ ×1.2', dotMult: 1.25, rageTake: 1.2 },
     skill: { name: '抜き打ち実験', text: '敵全体を40%の確率で1ターン毒にする',
-      kind: 'poison', target: 'enemyAll', chance: 0.4, turns: 1 },
+      kind: 'poison', target: 'enemyAll', chance: 0.4, fixedChance: true, turns: 1 },
   },
   okuyama: {
     id: 'okuyama', name: 'おくやま', subject: '古文', uses: 2,

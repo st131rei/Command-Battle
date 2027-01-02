@@ -248,7 +248,7 @@ const EFFECTS = {
     else healUnit(ctx, t, t.stats.hp * 0.15);
   },
   refuse(ctx, actor, t, skill, hit, opts) {
-    const take = (t.raidTake ? damageTaken(t) : 1) * (t.finePlay ? BALANCE.finePlayTake : 1);
+    const take = (t.raidTake ? damageTaken(t) : (t.managerTake ?? 1)) * (t.finePlay ? BALANCE.finePlayTake : 1);
     const weak = weakTo(t, { ult: opts.ult, target: 'enemy' });   // はね返しは技の的に関係なく単体攻撃あつかい
     const amount = Math.round((actor.takenThisTurn ?? 0) * take * (weak ? BALANCE.raid.weakness : 1) * skill.ratio * (opts.mult ?? 1) * (hit.takeMult ?? 1));   // かばった人は被ダメ倍率も(2026-12-26)
     const mods = actor.mods.filter(m => isDebuff(m));
@@ -293,7 +293,7 @@ const EFFECTS = {
     if (skill.power) skillDamage(ctx, actor, t, skill, hit);
     const kind = skill.dot || 'poison';
     if (t.alive && !(kind === 'poison' && blocksPoison(ctx, t))) {
-      if (skill.sure || ctx.rng() < statusChance(actor, t, skill.chance)) addDot(ctx, actor, t, kind, skill.turns);
+      if (skill.sure || ctx.rng() < (skill.fixedChance ? skill.chance : statusChance(actor, t, skill.chance))) addDot(ctx, actor, t, kind, skill.turns);
       else ctx.events.push({ type: 'miss', actor: actor.id, target: t.id });
     }
     if (skill.power) maybeCounter(ctx, actor, t, skill, opts);
@@ -335,7 +335,7 @@ const EFFECTS = {
     addMod(ctx, t, skill);
   },
   debuff(ctx, actor, t, skill) {
-    if (skill.sure || ctx.rng() < statusChance(actor, t, skill.chance)) addMod(ctx, t, skill);
+    if (skill.sure || ctx.rng() < (skill.fixedChance ? skill.chance : statusChance(actor, t, skill.chance))) addMod(ctx, t, skill);
     else ctx.events.push({ type: 'miss', actor: actor.id, target: t.id });
   },
   guard(ctx, actor, t, skill) {
