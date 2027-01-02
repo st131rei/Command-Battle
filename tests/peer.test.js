@@ -225,3 +225,24 @@ test('見直し: 版違いで断った接続は少し後に切り、部屋は残
   await wait(150);
   assert.equal(peer.destroyed, true);
 });
+
+test('ゲスト: 決まった時間つながらなければ connect-timeout で閉じる(「接続しています…」で止まらない)', async () => {
+  const calls = setup();
+  joinRoom('AB2C', { ice: {}, openTimeoutMs: 20, onClose: w => calls.close.push(w) });
+  const peer = FakePeer.all[0];
+  peer.emit('open');
+  await new Promise(r => setTimeout(r, 40));
+  assert.deepEqual(calls.close, ['connect-timeout']);
+  assert.equal(peer.destroyed, true);
+});
+
+test('ゲスト: 時間内につながれば、時間切れにしない', async () => {
+  const calls = setup();
+  joinRoom('AB2C', { ice: {}, openTimeoutMs: 20, onClose: w => calls.close.push(w) });
+  const peer = FakePeer.all[0];
+  peer.emit('open');
+  peer.conn.doOpen();
+  await new Promise(r => setTimeout(r, 40));
+  assert.deepEqual(calls.close, []);
+  peer.conn.emit('close');
+});

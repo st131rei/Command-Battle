@@ -21,6 +21,9 @@
 #tournament .tr-foot button { flex:1; min-width:0; padding:4px; font-size:var(--fs-btn); }
 #tournament .note { margin:0; font-size:var(--fs-body); }
 #tournament .tr-players { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:var(--gap); }
+#tournament .tr-rules { margin-top:var(--gap); }
+#tournament .tr-rules .note { margin:2px 0; }
+#tournament .tr-rules .warn { color:var(--c-notice); }
 #tournament .tr-player { display:flex; align-items:center; justify-content:space-between; gap:4px; padding:6px 10px; border:1px solid var(--c-line); border-radius:var(--radius); font-weight:800; font-size:var(--fs-body); overflow:hidden; }
 #tournament .tr-player.me, #tournament .tr-table tr.me td, #tournament .tr-fin.me { color:var(--c-accent); }
 #tournament .tr-next { display:flex; align-items:center; justify-content:space-between; gap:var(--gap); }

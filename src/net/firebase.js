@@ -380,14 +380,15 @@ const tourOf = (code, d) => ({ ...d, code, players: d.players || {}, groups: Arr
 export const makeTourCode = (rng = Math.random) => makeCode(TOUR_CODE_LEN, rng);
 export const normalizeTourCode = s => (typeof s === 'string' ? readCode(s, TOUR_CODE_LEN, { hyphen: true }) : null);
 // 大会を作る。使われていないコードが見つかるまで引き直す
-export async function createTour(name) {
+// turn: 作った人の通信(TURN)の設定。大会のどの試合でも使う(設定の無い人どうしでもつながるように)
+export async function createTour(name, turn = {}) {
   const { F, db, uid } = await me();
   for (let i = 0; i < 6; i++) {
     const code = makeTourCode();
     const ref = tourRef(F, db, code);
     const ok = await F.runTransaction(db, async tx => {
       if ((await tx.get(ref)).exists()) return false;
-      tx.set(ref, { owner: uid, at: Date.now(), state: 'open', players: { [uid]: name } });
+      tx.set(ref, { owner: uid, at: Date.now(), state: 'open', players: { [uid]: name }, ...turnFields(turn) });
       return true;
     });
     if (ok) return code;
@@ -428,7 +429,7 @@ export async function watchTour(code, cb, onError = () => {}) {
 }
 // 作った人が締め切って始める。組はサーバーの最新の参加者から作る(build(uid の配列) → { seed, groups })
 // 戻り値は組に入った人数。もう始まっていれば code: 'tour-closed'
-export async function startTour(code, build) {
+export async function startTour(code, build, turn = {}) {
   const { F, db } = await load();
   const ref = tourRef(F, db, code);
   return F.runTransaction(db, async tx => {
@@ -437,7 +438,8 @@ export async function startTour(code, build) {
     if (s.data().state !== 'open') throw Object.assign(new Error('closed'), { code: 'tour-closed' });
     const ids = Object.keys(s.data().players || {});
     const { seed, groups } = build(ids);
-    tx.update(ref, { state: 'running', seed, groups: groups.map(g => g.join(',')) });
+    // 作った後に通信の設定を入れた人のために、始めるときにも書く
+    tx.update(ref, { state: 'running', seed, groups: groups.map(g => g.join(',')), ...turnFields(turn) });
     return ids.length;
   });
 }

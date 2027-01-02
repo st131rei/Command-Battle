@@ -154,6 +154,14 @@ function drawLobby(root, { v, h, t, back, msg, name }) {
     ul.append(p);
   }
   list.append(ul);
+  const rules = el('div', 'tr-rules');
+  rules.append(el('div', 'tr-h', 'ルール'), ...[
+    '全員 Lv50 で戦います',
+    'SSR 2体と SR 1体を選んで戦います',
+    '一度使ったキャラは、この大会ではもう使えません',
+  ].map(t => el('p', 'note', t)));
+  if (owner && v.noTurn) rules.append(el('p', 'note warn', '設定の「通信」が空です。つながらない組が出ることがあります'));
+  list.append(rules);
   root.append(side, list);
 }
 
@@ -178,7 +186,7 @@ function drawPick(root, { v, h, back, name, used }) {
   ok.disabled = chosen.length !== 3 || !!problem || !!v.busy;
   ok.onclick = h.decide;
   const info = el('div', 'tr-pick-info');
-  info.append(el('b', null, `${name(m.a === v.uid ? m.b : m.a)}さんと対戦`), el('span', 'note', problem || v.msg || 'SSR 2体と SR 1体を選んでください'));
+  info.append(el('b', null, `${name(m.a === v.uid ? m.b : m.a)}さんと対戦`), el('span', 'note', problem || v.msg || 'SSR 2体と SR 1体を選んでください。使ったキャラは、この大会ではもう使えません'));
   head.append(back, info, slots, ok);
   const pool = el('div', 'tr-pool');
   // SSR → SR、同じ名前どうしを並べる
@@ -368,7 +376,7 @@ export function openTournament(ctx) {
     else if (!['pick', 'wait'].includes(view) || !S.pick) view = 'board';
     S.view = view;
     try {
-      drawTour(root, { ...S, view, claimed: claimedNow(), pending: view === 'board' ? pendingCount() : 0, resending: send.active() }, handlers);
+      drawTour(root, { ...S, view, noTurn: !ctx.loadTurn().key, claimed: claimedNow(), pending: view === 'board' ? pendingCount() : 0, resending: send.active() }, handlers);
     } catch (e) {
       // 計算の途中で落ちても、戻れるようにだけはしておく
       root.replaceChildren(el('p', 'note', '表示できませんでした: ' + (e?.message || e)));
@@ -429,12 +437,19 @@ export function openTournament(ctx) {
         if (!t) { forget(); say('大会が見つかりません'); return; }
         if (watchErr && S.msg === watchErr) S.msg = '';   // 見張り直せたら、切れた知らせを消す
         watchErr = '';
-        S.tour = t; syncMatchWatch(); render();
+        S.tour = t; keepTurn(t); syncMatchWatch(); render();
       }, lostWatch(code));
       if (closed || watching !== code) { a(); return; }
       stopTour = a;
     } catch (e) { if (watching === code) lostWatch(code)(e); }
   }
+  // 大会の通信の設定を、設定の無い端末にも残す(フレンド対戦の申し込みと同じ)
+  function keepTurn(t) {
+    const got = fb.turnOf(t);
+    if (got.app && got.key && !ctx.loadTurn().key) ctx.saveTurn(got);
+  }
+  // 使う通信の設定: 先に挙げたものから、入っているものを使う
+  const turnFrom = (...list) => list.find(x => x?.app && x?.key) || { app: '', key: '' };
   function forget() {
     stopWatch();
     S.code = ''; S.tour = null; S.matches = {}; S.pick = null; S.view = 'start';
@@ -479,7 +494,7 @@ export function openTournament(ctx) {
   function hostRoom(m, ids) {
     const code = S.code, other = m.b;
     const plan = planOf(S.tour, S.matches);
-    const turn = ctx.loadTurn();
+    const turn = turnFrom(fb.turnOf(S.tour), ctx.loadTurn());
     let room = '';
     S.view = 'board'; S.pick = null;
     const params = { mode: 'host', options: baseOptions(ids, {
@@ -502,7 +517,7 @@ export function openTournament(ctx) {
   function joinRoom(live) {
     const pick = S.pick, m = pick.match, ids = pick.ids, code = S.code, room = live.room;
     const sent = fb.turnOf(live);
-    const turn = sent.app && sent.key ? sent : ctx.loadTurn();
+    const turn = turnFrom(sent, fb.turnOf(S.tour), ctx.loadTurn());
     let started = false, teamRefused = false;
     S.view = 'board'; S.retry = false;
     nav.go('lobby', { mode: 'join', options: baseOptions(ids, {
@@ -537,7 +552,7 @@ export function openTournament(ctx) {
     resend: () => { audio?.playSe('se-tap'); send.flush(); },
     create() {
       if (!canEdit()) return;
-      busy('大会を作っています…', async () => { const code = await T(fb.createTour(myName())); S.busy = false; enter(code); });
+      busy('大会を作っています…', async () => { const code = await T(fb.createTour(myName(), ctx.loadTurn())); S.busy = false; enter(code); });
     },
     join(text) {
       if (!canEdit()) return;
@@ -558,7 +573,7 @@ export function openTournament(ctx) {
             if (ids.length < TOUR.min || ids.length > TOUR.max) throw Object.assign(new Error('size'), { code: 'tour-size' });
             const seed = Math.floor(Math.random() * 2 ** 31);
             return { seed, groups: makeGroups(ids, seed) };
-          }));
+          }, ctx.loadTurn()));
           S.busy = false; say(got !== n ? `${got}人で始めました` : '');
         }) },
       ] });

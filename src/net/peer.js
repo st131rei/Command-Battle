@@ -129,16 +129,18 @@ export function hostRoom({ ice, onCode, onOpen, onData, onClose }) {
   return api;
 }
 
-// 部屋に入る
-export function joinRoom(code, { ice, onOpen, onData, onClose }) {
+// 部屋に入る。openTimeoutMs たってもつながらなければ connect-timeout で閉じる(中継が無く直接つなげないときに、待ち続けないように)
+const OPEN_TIMEOUT_MS = 20000;
+export function joinRoom(code, { ice, onOpen, onData, onClose, openTimeoutMs = OPEN_TIMEOUT_MS }) {
   let link = null, done = false;
   const peer = new window.Peer(undefined, { config: ice });
-  const finish = why => { if (done) return; done = true; onClose?.(why); };
+  const finish = why => { if (done) return; done = true; clearTimeout(openTimer); onClose?.(why); };
+  const openTimer = setTimeout(() => { if (!link?.isOpen()) fail('connect-timeout'); }, openTimeoutMs);
   const fail = why => { if (done) return; try { peer.destroy(); } catch { /* 無視 */ } finish(why); };
   peer.on('open', () => {
     if (done || link) return;
     const conn = peer.connect(peerIdOf(code), { reliable: true, serialization: 'json' });
-    link = wire(conn, peer, { onOpen, onData, onClose: finish, onAbort: fail });
+    link = wire(conn, peer, { onOpen: () => { clearTimeout(openTimer); onOpen?.(); }, onData, onClose: finish, onAbort: fail });
   });
   peer.on('error', err => {
     if (link?.isOpen()) return;   // 対戦中は ping の途切れで判断する
