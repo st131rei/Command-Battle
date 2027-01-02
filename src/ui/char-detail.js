@@ -197,7 +197,7 @@ function managerDialog(title) {
 
 export function showManagerDetail(id) {
   const m = MANAGERS[id];
-  const { box, close } = managerDialog(m.name + '先生');
+  const { box, close } = managerDialog(m.name);
   const allies = m.likes === 'all' ? '味方全員' : m.likes.map(friend => CHARACTERS[friend + '-sr'].name).join('・');
   box.append(teacherFace(id), el('b', 'cd-title', '特性'), el('div', 'cd-row', '対象　' + allies),
     el('div', 'cd-row', m.trait.text),
@@ -207,7 +207,7 @@ export function showManagerDetail(id) {
 export function managerBadge(id, cls) {
   const b = el('button', cls);
   if (id) {
-    b.append(teacherFace(id), el('span', '', MANAGERS[id].name + '先生'));
+    b.append(teacherFace(id), el('span', '', MANAGERS[id].name));
     onLongPress(b, () => showManagerDetail(id));
   } else b.textContent = 'なし';
   return b;

@@ -34,7 +34,7 @@ const battle = () => createBattle(team, team, { managers: { A: 'fujisaki', B: 'f
 test('担任の知らせは短い1コマ', () => {
   const beats = buildTimeline([{ type: 'manager', side: 'A', id: 'fujisaki', skill: '証明終了' }], battle(), 'A');
   assert.equal(beats.length, 1);
-  assert.equal(beats[0].line.text, 'ふじさき先生の証明終了!');
+  assert.equal(beats[0].line.text, 'ふじさきの証明終了!');
   assert.ok(beats[0].ms <= 500);
 });
 
@@ -72,7 +72,7 @@ test('フレンド対戦は編成の担任から変更して決定', t => {
   let chosen;
   mountTeamPick(app, { chars, initial: chars, manager: 'kamata', teachers: ['fukase', 'kamata'],
     onDecide: (...args) => { chosen = args; } });
-  assert.match(app.querySelector('.manager-slot').textContent, /かまた先生/);
+  assert.match(app.querySelector('.manager-slot').textContent, /かまた/);
   click(app.querySelector('.manager-slot'));
   click(app.querySelector('.manager-option'));
   click(app.querySelector('.primary'));

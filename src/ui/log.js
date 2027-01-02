@@ -61,7 +61,7 @@ export function formatEvent(e, state, mySide) {
   };
   const line = (text, kind) => ({ text, kind });
   switch (e.type) {
-    case 'manager': return line(MANAGERS[e.id].name + '先生の' + e.skill + '!', 'info');
+    case 'manager': return line(MANAGERS[e.id].name + 'の' + e.skill + '!', 'info');
     case 'dogDamage': return line(`${e.crit ? '会心! ' : ''}アレンに ${e.amount} ダメージ`, e.crit ? 'crit' : 'damage');
     case 'dogHeal': return line(`アレンのHPが ${e.amount} 回復`, 'good');
     case 'dogFaint': return line(e.follow ? 'アレンもまつむらと一緒に戦線離脱!' : 'アレンは戦闘不能になった!', 'damage');

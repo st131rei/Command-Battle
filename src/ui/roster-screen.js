@@ -41,7 +41,7 @@ export function openRoster({ getSave, setSave, audio, onDeep, start = null, goGa
         if (b.disabled) {
           b.append(el('span', 'manager-shadow'), el('b', '', '？？？'));
         } else {
-          b.append(teacherFace(id), el('b', '', MANAGERS[id].name + '先生'));
+          b.append(teacherFace(id), el('b', '', MANAGERS[id].name));
           b.onclick = () => { audio?.playSe('se-tap'); showManagerDetail(id); };
         }
         grid.append(b);
