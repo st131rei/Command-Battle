@@ -246,3 +246,18 @@ test('ゲスト: 時間内につながれば、時間切れにしない', async 
   assert.deepEqual(calls.close, []);
   peer.conn.emit('close');
 });
+
+test('ホスト: 対戦の前に相手の接続がなくなると onDrop を呼び、部屋は残す', () => {
+  const calls = setup();
+  let drops = 0;
+  hostRoom({ ice: {}, onDrop: () => drops++, onClose: w => calls.close.push(w) });
+  const peer = FakePeer.all[0];
+  peer.emit('open');
+  const c = new FakeConn();
+  peer.emit('connection', c);
+  c.doOpen();
+  c.emit('close');
+  assert.equal(drops, 1);
+  assert.deepEqual(calls.close, []);
+  assert.equal(peer.destroyed, false);
+});

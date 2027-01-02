@@ -81,7 +81,8 @@ function wire(conn, peer, { onOpen, onData, onClose, onAbort, keepRoom }) {
 }
 
 // 部屋を作る。コードが使われていたら作り直す(最大5回)
-export function hostRoom({ ice, onCode, onOpen, onData, onClose }) {
+// onDrop: 対戦の前に、入ってきた相手の接続がなくなった(部屋は残る)
+export function hostRoom({ ice, onCode, onOpen, onData, onClose, onDrop }) {
   let link = null, peer = null, tries = 0, done = false, ready = false, started = false, closing = false;
   const finish = why => { if (done) return; done = true; onClose?.(why); };
   const fail = why => { if (done) return; try { peer?.destroy(); } catch { /* 無視 */ } finish(why); };
@@ -107,7 +108,7 @@ export function hostRoom({ ice, onCode, onOpen, onData, onClose }) {
       if (link) link.end('replaced');   // 開きかけの古い接続は捨てて、新しい方を使う
       const mine = wire(conn, p, {
         onOpen, onData, onClose: finish,
-        onAbort: () => { if (link === mine) link = null; },   // 部屋は残し、入り直しを待つ
+        onAbort: () => { if (link === mine) link = null; onDrop?.(); },   // 部屋は残し、入り直しを待つ
         keepRoom: () => !started && !closing,
       });
       link = mine;

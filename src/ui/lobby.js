@@ -1,7 +1,8 @@
 import { mountBattle } from './battle-screen.js';
 import { inviteUrl, normalizeCode } from '../net/protocol.js';
 import { loadPeer, iceConfig, hostRoom, joinRoom } from '../net/peer.js';
-import { createHost, onGuest, onHostCommands, onHostReady, onTick, hostRemaining } from '../net/host.js';
+import { createHost, onGuest, onHostCommands, onHostReady, onTick, hostRemaining, hostPick, hostDrop } from '../net/host.js';
+import { mountTeamPick } from './team-pick.js';
 import { createGuest, guestHello, onHost, guestCommands, guestDraft, guestReady, guestRemaining } from '../net/guest.js';
 import { $ } from './dom.js';
 import { NET_DOWN } from '../net/account.js';
@@ -38,9 +39,25 @@ export const lobbyOptions = (ctx, team, extra = {}) => ({
 // helloExtra: ゲストが最初に送る hello に足すもの(フレンド対戦: 自分の uid)。ホストは受け取った hello を onMatchEnd の3つ目で渡す
 // tour: 大会の試合(2027-01-02)。ホストは { used, mid }、ゲストは { code, mid, ids } を createHost / createGuest に渡す。
 //   切断の勝ち負けはふだんの対戦と同じ。onMatchEnd の3つ目に dropped: true が付く
+// pick: つながった後に2人ともチームを選ぶ(フレンド対戦。2027-01-02)。
+//   { chars, initial, check(ids), ownOf(id), build(ids) → 送るチーム }。team は使わない
 // onRefused: ゲストがホストに断られたとき、理由('version' / 'team' / 'tour-team' / 'room')を受け取る
-export function startOnline(mode, { onBattle, team, deep = false, turn, audio, getSettings, onSettings, onMatchStart, onMatchEnd, initialCode = '', title = '', onCode = null, onCleanup = null, back, helloExtra = null, onMatchVoid = null, fixedSpeed = null, tour = null, onRefused = null }) {
+export function startOnline(mode, { onBattle, team, deep = false, turn, audio, getSettings, onSettings, onMatchStart, onMatchEnd, initialCode = '', title = '', onCode = null, onCleanup = null, back, helloExtra = null, onMatchVoid = null, fixedSpeed = null, tour = null, onRefused = null, pick = null }) {
   let link = null, screen = null, loop = null, draftLoop = null, helloTimer = null;
+  // チームを選ぶ画面(pick のときだけ)。picked = 自分が決めた
+  let picker = null, picked = false;
+  const closePicker = () => {
+    picker?.close(); picker = null;
+    $('team-pick').hidden = true;
+    $('lobby').classList.remove('picking');
+  };
+  const openPicker = onDecide => {
+    if (picker || ended) return;
+    $('lobby').classList.add('picking');
+    $('team-pick').hidden = false;
+    picker = mountTeamPick($('team-pick'), { ...pick, title: pick.title || title || 'チームを選ぶ', audio, onBack: goHome,
+      onDecide: ids => { picked = true; onDecide(ids); } });
+  };
   let ended = false, over = false;
   const stopLoops = () => { clearInterval(loop); clearInterval(draftLoop); };
 
@@ -69,6 +86,7 @@ export function startOnline(mode, { onBattle, team, deep = false, turn, audio, g
     document.removeEventListener('visibilitychange', onHide);
     window.removeEventListener('pagehide', onHide);
     stopLoops(); clearTimeout(helloTimer);
+    closePicker();
     clearTimeout(surrenderTimer);   // 降参の返事を待つ間に離れても、後から負けを精算しない(次の対戦の印を消さないように)
     try { link?.close(); } catch { /* 無視 */ }
     screen?.destroy(); screen = null;
@@ -145,6 +163,7 @@ export function startOnline(mode, { onBattle, team, deep = false, turn, audio, g
   };
 
   function mount(state, side, onSubmit) {
+    closePicker();
     lastState = state; mySide = side;
     onMatchStart?.();
     onBattle();
@@ -169,7 +188,7 @@ export function startOnline(mode, { onBattle, team, deep = false, turn, audio, g
   status(mode === 'host' ? '部屋を準備しています…' : '');
 
   if (mode === 'host') {
-    let match = createHost(team, Math.random, { deep, ...(tour ? { tour } : {}) });
+    let match = createHost(pick ? null : team, Math.random, { deep, ...(tour ? { tour } : {}) });
     const apply = r => {
       match = r.match;
       for (const m of r.out) link.send(m);
@@ -208,13 +227,23 @@ export function startOnline(mode, { onBattle, team, deep = false, turn, audio, g
           status(onCode ? '相手の返事を待っています…' : '相手を待っています…');
           onCode?.(code);
         },
-        onOpen: () => { if (!ended) status('準備中…'); },
+        onOpen: () => {
+          if (ended) return;
+          status('準備中…');
+          if (pick && !picked) openPicker(ids => apply(hostPick(match, pick.build(ids), Date.now())));
+        },
+        // 始まる前に相手が抜けた: 届いていたチームを捨てて、入り直すのを待つ(自分が決めたチームは残す)
+        onDrop: () => {
+          if (ended || screen) return;
+          match = hostDrop(match);
+          if (pick) { closePicker(); status('相手との接続が切れました。入り直すのを待っています…'); }
+        },
         onData: msg => { if (msg?.t === 'hello' && !screen) lastHello = msg; if (!ended && !onSurrendered(msg)) apply(onGuest(match, msg, Date.now())); },
         onClose,
       });
     }).catch(() => { if (!ended) status('接続できませんでした'); });
   } else {
-    let view = createGuest(team, { deep, ...(tour ? { tour } : {}) });
+    let view = createGuest(pick ? null : team, { deep, ...(tour ? { tour } : {}) });
     $('join-code').value = initialCode;
     const go = () => {
       const code = normalizeCode($('join-code').value);
@@ -230,10 +259,15 @@ export function startOnline(mode, { onBattle, team, deep = false, turn, audio, g
           onOpen: () => {
             if (ended) return;
             status('接続しました。準備中…');
-            link.send({ ...guestHello(view), ...(helloExtra || {}) });
-            // 古い版のホストは新しい hello を読めず、何も返さないことがある。待ち続けずに版違いとして閉じる
-            clearTimeout(helloTimer);
-            helloTimer = setTimeout(() => { if (!ended && !screen) refuse('version'); }, HELLO_WAIT_MS);
+            const hello = () => {
+              link.send({ ...guestHello(view), ...(helloExtra || {}) });
+              // 古い版のホストは新しい hello を読めず、何も返さないことがある。待ち続けずに版違いとして閉じる
+              clearTimeout(helloTimer);
+              helloTimer = setTimeout(() => { if (!ended && !screen) refuse('version'); }, HELLO_WAIT_MS);
+            };
+            // 選んでから hello を送る(ホストがまだ選んでいれば wait が返る)
+            if (pick) openPicker(ids => { view = { ...view, team: pick.build(ids) }; hello(); });
+            else hello();
           },
           onData: msg => {
             if (ended || onSurrendered(msg)) return;   // やめた直後に届いたものは使わない
@@ -255,6 +289,8 @@ export function startOnline(mode, { onBattle, team, deep = false, turn, audio, g
               if (r.show.result.state.winner) matchOver(r.show.result.state, 'B');
               const played = view;   // この再生のターン番号で ready を送る(次の結果が届いた後に古い再生が終わっても、次のターンの分にしない)
               screen.showTurn(r.show.result, () => link.send(guestReady(played)));
+            } else if (r.show.type === 'wait') {
+              clearTimeout(helloTimer);   // ホストが選び終わるのを待つ(版違いではない)
             } else if (r.show.type === 'error' && !screen) {
               refuse(r.show.reason);   // つないだままだと、ホストの部屋が埋まったままになる
             }
@@ -262,6 +298,7 @@ export function startOnline(mode, { onBattle, team, deep = false, turn, audio, g
           onClose: why => {
             clearTimeout(helloTimer);
             if (ended) return;   // 前のロビーの接続が後から閉じても、今の画面のボタンを触らない
+            closePicker(); picked = false;
             $('join-go').disabled = false;
             onClose(refused || why);
           },

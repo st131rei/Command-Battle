@@ -20,7 +20,7 @@ import { raidOptions, raidBoss, raidFoes, settleSharedRaid } from '../game/raid.
 import { makeRng } from '../battle/rng.js';
 import { toast, openModal } from './modal.js';
 import { recordKill, challengeRaid } from './raid-net.js';
-import { activeTeam, fightersOf, onlineFightersOf, randomTeam } from '../game/teams.js';
+import { activeTeam, fightersOf, onlineFightersOf, randomTeam, teamError } from '../game/teams.js';
 import { $ } from './dom.js';
 import { readJson, writeJson } from '../game/prefs.js';
 import { lobbyOptions, PVP_SPEED } from './lobby.js';
@@ -275,8 +275,17 @@ export function createMatch(ctx) {
         : '対戦するには、先に「編成」で3人選んでください');
       return;
     }
+    // フレンド対戦: つながった後に2人ともチームを選ぶ(2027-01-02)。最初はホームの編成が入っている
+    const pick = extra.friend ? {
+      title: `${extra.friend.name || ''}さんと対戦`,
+      chars: Object.keys(save.roster).filter(id => Object.hasOwn(CHARACTERS, id)),
+      initial: ids || [],
+      check: picked => teamError(getSave(), picked),
+      ownOf: id => { const own = getSave().roster[id]; return deep ? own : { ...own, deep: undefined }; },
+      build: picked => (deep ? fightersOf(getSave(), picked) : onlineFightersOf(getSave(), picked)),
+    } : null;
     const params = { mode, options: lobbyOptions(ctx, team, {
-      initialCode, deep,
+      initialCode, deep, pick,
       turn: loadTurn,
       onMatchStart: () => beginMatch(team.map(f => f.charId), 'online'),   // 前の印が残っていれば先に負けにする
       onMatchEnd: (state, side, { surrendered } = {}) => settle(team.map(f => f.charId), state, side, 1, 'online', surrendered),

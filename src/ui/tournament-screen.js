@@ -178,6 +178,7 @@ function drawPick(root, { v, h, back, name, used }) {
       nm.append(rankTag(CHARACTERS[id].rank), el('b', null, displayName(CHARACTERS[id])));
       s.append(portrait(unitOf(id), 'face'), nm);
       s.onclick = () => h.toggle(id);
+      onLongPress(s, () => showCharDetail(id, autoOwn(id, TOUR.level, 0), { max: true }));
     } else s.textContent = '空き';
     slots.append(s);
   }

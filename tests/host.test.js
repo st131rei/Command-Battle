@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createHost, onGuest, onHostCommands, onHostReady, onTick, hostRemaining, READY_CAP_MS } from '../src/net/host.js';
+import { createHost, onGuest, onHostCommands, onHostReady, onTick, hostRemaining, READY_CAP_MS, hostPick, hostDrop } from '../src/net/host.js';
 import { PROTOCOL } from '../src/net/protocol.js';
 import { TURN_MS } from '../src/battle/session.js';
 import { makeRng } from '../src/battle/rng.js';
@@ -268,4 +268,24 @@ test('大会: 形のおかしな hello.tour は受け取らない', async () => 
   // 大会でない guestHello には tour が付かない(今までと同じ形)
   const { createGuest, guestHello } = await import('../src/net/guest.js');
   assert.equal('tour' in guestHello(createGuest(guestTeam)), false);
+});
+
+test('つながった後に選ぶ: ホストが選ぶ前に届いた hello は wait を返して待ち、決めたら始まる', () => {
+  let r = onGuest(createHost(null, makeRng(1)), hello, 0);
+  assert.deepEqual(r.out, [{ t: 'wait' }]);
+  assert.equal(r.match.phase, 'lobby');
+  r = hostPick(r.match, hostTeam, 10);
+  assert.equal(r.match.phase, 'battle');
+  assert.equal(r.out[0].t, 'start');
+  assert.equal(r.out[0].state.units.filter(u => u.side === 'A').map(u => u.charId).join(), hostTeam.map(f => f.charId).join());
+});
+
+test('つながった後に選ぶ: ホストが先に決めれば、hello ですぐ始まる。始まる前に抜けたら届いたチームは捨てる', () => {
+  let r = hostPick(createHost(null, makeRng(1)), hostTeam, 0);
+  assert.deepEqual(r.out, []);
+  assert.equal(onGuest(r.match, hello, 0).out[0].t, 'start');
+  const waiting = onGuest(createHost(null, makeRng(1)), hello, 0).match;
+  const dropped = hostDrop(waiting);
+  assert.equal(dropped.guestTeam, null);
+  assert.deepEqual(hostPick(dropped, hostTeam, 0).out, []);
 });

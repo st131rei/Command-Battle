@@ -30,6 +30,8 @@ export function onHost(view, msg, now) {
     }
     case 'error':
       return { view, out: null, show: { type: 'error', reason: msg.reason } };
+    case 'wait':   // ホストがまだチームを選んでいる(2027-01-02)
+      return { view, out: null, show: { type: 'wait' } };
     default:
       return same(view);
   }
