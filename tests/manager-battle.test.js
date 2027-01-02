@@ -26,10 +26,10 @@ test('監督なし・不明なidは従来と同じ状態と乱数消費', () => 
 
 const finish = state => endOfTurn({ state, events: [], rng: () => 0.6 });
 
-test('おくやまは相性キャラだけ初期MP最大・毎ターン+8', () => {
+test('おくやまは相性キャラだけ毎ターンMP+8', () => {
   const state = battle('okuyama'), plain = battle();
   for (const [i, u] of state.units.entries()) {
-    assert.equal(u.mp, i ? plain.units[i].mp : u.stats.mp);
+    assert.equal(u.mp, plain.units[i].mp);
     assert.equal(u.gauge, plain.units[i].gauge);
     assert.equal(u.stats.def, 90);
     u.mp = plain.units[i].mp = 0;

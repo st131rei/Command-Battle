@@ -13,7 +13,7 @@ export const MANAGERS = {
   okuyama: {
     id: 'okuyama', name: 'おくやま', subject: '古文', uses: 2,
     likes: ['ogata', 'nakata', 'yamaguchi', 'matsumura', 'sugai', 'naoto'],
-    trait: { text: '開始時にMPが最大・ターン終了時のMP回復 +8', fullMp: true, mpRegen: 8 },
+    trait: { text: 'ターン終了時のMP回復 +8', mpRegen: 8 },
     skill: { name: 'いとをかし', text: '味方全体の必殺ゲージ +30',
       kind: 'gauge', target: 'allyAll', amount: 30 },
   },
