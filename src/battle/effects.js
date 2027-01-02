@@ -151,13 +151,8 @@ function maybeCounter(ctx, attacker, target, skill, opts) {
 function addMod(ctx, unit, skill) {
   const mod = { stat: skill.stat, mult: skill.mult, turns: skill.turns };
   if (skill.modName) mod.modName = skill.modName;
-  // 被ダメ軽減は重ねずに1つにまとめる(強いほうの倍率・長いほうの残りターン。2027-01-03)
-  const had = mod.stat === 'cut' && unit.mods.find(m => m.stat === 'cut');
-  if (had) {
-    had.mult = Math.min(had.mult, mod.mult);
-    had.turns = Math.max(had.turns, mod.turns);
-  } else unit.mods.push(mod);
-  ctx.events.push({ type: 'mod', unit: unit.id, ...(had || mod) });
+  unit.mods.push(mod);
+  ctx.events.push({ type: 'mod', unit: unit.id, ...mod });
 }
 
 // 盗塁の受け手: 自分以外で攻撃が最も高い味方。このターンにもう動き終わっていたら残りターンを1つ足す

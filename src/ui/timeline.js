@@ -98,8 +98,7 @@ export function buildTimeline(events, state, mySide, speed = 1) {
     beats.push(b);
   };
 
-  // 被ダメ軽減は1つにまとめてある(effects.js の addMod)ので置き換える
-  const modPatch = e => set(e.unit, { mods: [...u(e.unit).mods.filter(m => e.stat !== 'cut' || m.stat !== 'cut'), { stat: e.stat, mult: e.mult, turns: e.turns }] });
+  const modPatch = e => set(e.unit, { mods: [...u(e.unit).mods, { stat: e.stat, mult: e.mult, turns: e.turns }] });
   const statusPatch = e => set(e.unit, e.status === 'healBlock' ? { healBlock: e.turns } : { dots: e.dots });
   // まとめたコマ: 全員に同時に効果。声は出さない。ログの1行はまとめた文、履歴には1人ずつの行
   const pushGroup = g => {

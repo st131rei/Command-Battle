@@ -71,20 +71,16 @@ test('被ダメ軽減は強化: 強化解除で消え、受取拒否では移ら
   assert.deepEqual(foe.mods, [{ stat: 'atk', mult: 0.8, turns: 2 }]);
 });
 
-test('被ダメ軽減は重ならない: 強い倍率・長い残りターンの1つにまとまる', () => {
+test('被ダメ軽減は重ねがけできる: 倍率が掛け算で重なる', () => {
   const s = createBattle([f('kazuma-ssr-bd'), f('p2-sr'), f('p2-sr')], [f('p2-sr'), f('p2-sr'), f('p2-sr')]);
   const t = s.units[1], ctx = ctxOf(s);
   const giv = K.skills[1];
   applySkill(ctx, s.units[0], giv, t.id);
-  t.mods = t.mods.map(x => ({ ...x, turns: 1 }));
   applySkill(ctx, s.units[0], giv, t.id);
-  assert.deepEqual(t.mods.filter(x => x.stat === 'cut'), [{ stat: 'cut', mult: 0.7, turns: 3 }]);
-  // 連携の ×0.8(2ターン)が後から来ても、強いギプスの ×0.7 のまま。残りターンは長いほう
-  applySkill(ctx, s.units[0], { name: 'x', kind: 'buff', target: 'ally', stat: 'cut', mult: 0.8, turns: 5, mp: 0 }, t.id);
-  assert.deepEqual(t.mods.filter(x => x.stat === 'cut'), [{ stat: 'cut', mult: 0.7, turns: 5 }]);
-  assert.equal(damageTaken(t), 0.7);
-  const ev = ctx.events.filter(e => e.type === 'mod' && e.stat === 'cut').at(-1);
-  assert.deepEqual([ev.mult, ev.turns], [0.7, 5]);
+  assert.deepEqual(t.mods.filter(x => x.stat === 'cut'), [{ stat: 'cut', mult: 0.85, turns: 3 }, { stat: 'cut', mult: 0.85, turns: 3 }]);
+  assert.ok(Math.abs(damageTaken(t) - 0.7225) < 1e-9);
+  applySkill(ctx, s.units[0], { name: 'x', kind: 'buff', target: 'ally', stat: 'cut', mult: 0.9, turns: 2, mp: 0 }, t.id);
+  assert.ok(Math.abs(damageTaken(t) - 0.65025) < 1e-9);
 });
 
 test('被ダメ軽減の下限: 祝福と合わせても 0.5 倍より下がらない', () => {
@@ -95,17 +91,17 @@ test('被ダメ軽減の下限: 祝福と合わせても 0.5 倍より下がら�
   assert.equal(damageTaken(unit({ trait: 'blessing' })), BALANCE.blessingTake);
 });
 
-test('ギプス: 味方1体の防御×1.3と被ダメ×0.7。回復はしない', () => {
+test('ギプス: 味方1体の防御×1.3と被ダメ×0.85。回復はしない', () => {
   const s = createBattle([f('kazuma-ssr-bd'), f('p2-sr'), f('p2-sr')], [f('p2-sr'), f('p2-sr'), f('p2-sr')]);
   const t = s.units[1]; t.hp = 100;
   applySkill(ctxOf(s), s.units[0], K.skills[1], t.id);
-  assert.deepEqual(t.mods.map(m => [m.stat, m.mult, m.turns]), [['def', 1.3, 3], ['cut', 0.7, 3]]);
+  assert.deepEqual(t.mods.map(m => [m.stat, m.mult, m.turns]), [['def', 1.3, 3], ['cut', 0.85, 3]]);
   assert.equal(t.hp, 100);
-  assert.equal(describeSkill(K.skills[1]), '味方1体の防御を1.3倍にする(3ターン)。味方1体の受けるダメージを0.7倍にする(3ターン)');
-  assert.equal(skillSummary(K.skills[1].also[0]), '味方1体・被ダメ×0.7');
+  assert.equal(describeSkill(K.skills[1]), '味方1体の防御を1.3倍にする(3ターン)。味方1体の受けるダメージを0.85倍にする(3ターン)');
+  assert.equal(skillSummary(K.skills[1].also[0]), '味方1体・被ダメ×0.85');
   // 表示: 札の丸と長押しの状態
   assert.ok(iconsOf(t).some(i => i.label === '被' && i.cls === 'up' && i.arrow.startsWith('▼')));
-  assert.ok(stateLines(t).includes('被ダメ×0.7 あと3ターン'));
+  assert.ok(stateLines(t).includes('被ダメ×0.85 あと3ターン'));
 });
 
 test('回診: ターンの終わりに、HP の割合が一番低い味方をその味方の最大HP の5%回復', () => {
@@ -149,6 +145,6 @@ test('ドクターストップ: 敵全体の攻撃×0.75(3ターン・必ず)と
   assert.ok(foes.every(u => u.mods.some(m => m.stat === 'atk' && m.mult === 0.75 && m.turns === 2)));   // ターンの終わりに 3 → 2
   const drained = r.events.filter(e => e.type === 'mpDrain' || (e.type === 'mp' && foes.some(x => x.id === e.unit)));
   assert.ok(drained.length > 0);
-  assert.ok(r.state.units.filter(u => u.side === 'A' && u.alive).every(u => u.mods.some(m => m.stat === 'cut' && m.mult === 0.8)));
-  assert.equal(K.skills[3].combo.text, '味方全体の被ダメ ×0.8');
+  assert.ok(r.state.units.filter(u => u.side === 'A' && u.alive).every(u => u.mods.some(m => m.stat === 'cut' && m.mult === 0.9)));
+  assert.equal(K.skills[3].combo.text, '味方全体の被ダメ ×0.9');
 });
