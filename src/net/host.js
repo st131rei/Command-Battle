@@ -15,8 +15,8 @@ export { knownFighter };
 // tour: 大会の試合なら { used: ゲストの使用済み charId, mid?: この試合の mid }(2027-01-02)。
 // hostTeam は呼ぶ側が tourFighter で作って渡す。ゲストの強さは送られた team を見ずに hello.tour.ids から作り直す
 // hostTeam = null: つながった後に選ぶ(フレンド対戦。2027-01-02)。先に届いたゲストのチームは guestTeam に置き、hostPick で始める
-export function createHost(hostTeam, rng, { deep = false, tour = null } = {}) {
-  return { phase: 'lobby', deep, tour, hostTeam, guestTeam: null, session: null, ready: { A: false, B: false }, resultAt: 0, draftB: null, rng };
+export function createHost(hostTeam, rng, { deep = false, tour = null, manager = null } = {}) {
+  return { phase: 'lobby', deep, tour, manager, hostTeam, guestTeam: null, session: null, ready: { A: false, B: false }, resultAt: 0, draftB: null, rng };
 }
 
 // ゲストのチーム。受け取れなければ断る理由:
@@ -36,7 +36,7 @@ function guestTeamOf(match, msg) {
 }
 
 function begin(match, guestTeam, now) {
-  const state = createBattle(match.hostTeam, guestTeam);
+  const state = createBattle(match.hostTeam, guestTeam, { managers: { A: match.manager, B: match.guestManager } });
   const session = createSession(state, now, match.rng);
   return { match: { ...match, phase: 'battle', guestTeam: null, session }, out: [{ t: 'start', state }, { t: 'timer', turn: state.turn, ms: TURN_MS }], result: null };
 }
@@ -48,7 +48,7 @@ export function hostPick(match, hostTeam, now) {
   return m.guestTeam ? begin(m, m.guestTeam, now) : none(m);
 }
 // 始まる前にゲストが抜けた: 届いていたチームを捨てる(入り直したら hello からやり直す)
-export const hostDrop = match => (match.phase === 'lobby' ? { ...match, guestTeam: null } : match);
+export const hostDrop = match => (match.phase === 'lobby' ? { ...match, guestTeam: null, guestManager: null } : match);
 
 function afterResult(match, r, now) {
   const turn = match.session.turn;
@@ -80,8 +80,9 @@ export function onGuest(match, msg, now) {
     if (msg.v !== PROTOCOL) return { match, out: [{ t: 'error', reason: 'version' }], result: null };
     const { team, reason } = guestTeamOf(match, msg);
     if (!team) return { match, out: [{ t: 'error', reason }], result: null };
-    if (!match.hostTeam) return { match: { ...match, guestTeam: team }, out: [{ t: 'wait' }], result: null };   // ホストがまだ選んでいる
-    return begin(match, team, now);
+    const joined = { ...match, guestTeam: team, guestManager: msg.manager };
+    if (!match.hostTeam) return { match: joined, out: [{ t: 'wait' }], result: null };   // ホストがまだ選んでいる
+    return begin(joined, team, now);
   }
   if (match.phase !== 'battle') return none(match);
   const cur = match.session.turn;

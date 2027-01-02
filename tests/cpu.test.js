@@ -154,3 +154,29 @@ test('avoid: 自分とまったく同じ3人の組は相手に出ない', () => 
     assert.notDeepEqual(ids, ['nakata-ssr', 'ogata-ssr', 'yamaguchi-ssr']);
   }
 });
+
+test('監督の条件と残り回数。通常コマンドと乱数消費は変えない', () => {
+  const s = battle();
+  const u = getUnit(s, 'B0');
+  u.gauge = u.gaugeMax;
+  const run = () => cpuCommands(s, 'B', makeRng(5));
+  s.managers = { B: { id: 'kamata', left: 2 } };
+  assert.equal(run().MB, undefined);
+  s.turn = 2;
+  u.gauge = 0;
+  assert.equal(run().MB, undefined);
+  u.gauge = u.gaugeMax;
+  const a = makeRng(5), b = makeRng(5);
+  const { MB, ...rest } = cpuCommands(s, 'B', a, { smart: 1 });
+  assert.deepEqual(MB, {});
+  assert.deepEqual(rest, cpuCommands({ ...s, managers: undefined }, 'B', b, { smart: 1 }));
+  assert.equal(a(), b());
+  s.managers.B.left = 0;
+  assert.equal(run().MB, undefined);
+  s.managers = { A: { id: 'fukase', left: 1 } };
+  s.turn = 1;
+  for (const ally of s.units.filter(x => x.side === 'A')) ally.hp = ally.stats.hp / 2;
+  assert.equal(cpuCommands(s, 'A', a).MA, undefined);
+  getUnit(s, 'A0').hp--;
+  assert.deepEqual(cpuCommands(s, 'A', a).MA, {});
+});

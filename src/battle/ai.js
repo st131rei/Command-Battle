@@ -14,6 +14,14 @@ export function cpuCommands(state, side, rng, { smart = 0 } = {}) {
     if (skillsOf(u)[cmd.skill].kind === 'ban' && cmd.target) cmd.ban = defaultBan(getUnit(state, cmd.target));
     if (skillsOf(u)[cmd.skill].kind === 'parcel') cmd.delay = 1 + Math.floor(rng() * 3);
   }
+  const manager = state.managers?.[side];
+  if (manager?.left > 0) {
+    const allies = state.units.filter(u => u.side === side);
+    const use = manager.id === 'fukase'
+      ? allies.reduce((sum, u) => sum + u.hp, 0) * 2 < allies.reduce((sum, u) => sum + u.stats.hp, 0)
+      : state.turn >= 2 && allies.some(u => u.alive && u.gauge >= u.gaugeMax);
+    if (use && allies.some(u => u.alive)) cmds['M' + side] = {};
+  }
   return cmds;
 }
 

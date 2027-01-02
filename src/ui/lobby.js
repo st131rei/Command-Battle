@@ -42,7 +42,7 @@ export const lobbyOptions = (ctx, team, extra = {}) => ({
 // pick: つながった後に2人ともチームを選ぶ(フレンド対戦。2027-01-02)。
 //   { chars, initial, check(ids), ownOf(id), build(ids) → 送るチーム }。team は使わない
 // onRefused: ゲストがホストに断られたとき、理由('version' / 'team' / 'tour-team' / 'room')を受け取る
-export function startOnline(mode, { onBattle, team, deep = false, turn, audio, getSettings, onSettings, onMatchStart, onMatchEnd, initialCode = '', title = '', onCode = null, onCleanup = null, back, helloExtra = null, onMatchVoid = null, fixedSpeed = null, tour = null, onRefused = null, pick = null }) {
+export function startOnline(mode, { onBattle, team, manager = null, deep = false, turn, audio, getSettings, onSettings, onMatchStart, onMatchEnd, initialCode = '', title = '', onCode = null, onCleanup = null, back, helloExtra = null, onMatchVoid = null, fixedSpeed = null, tour = null, onRefused = null, pick = null }) {
   let link = null, screen = null, loop = null, draftLoop = null, helloTimer = null;
   // チームを選ぶ画面(pick のときだけ)。picked = 自分が決めた
   let picker = null, picked = false;
@@ -188,7 +188,7 @@ export function startOnline(mode, { onBattle, team, deep = false, turn, audio, g
   status(mode === 'host' ? '部屋を準備しています…' : '');
 
   if (mode === 'host') {
-    let match = createHost(pick ? null : team, Math.random, { deep, ...(tour ? { tour } : {}) });
+    let match = createHost(pick ? null : team, Math.random, { deep, tour, manager });
     const apply = r => {
       match = r.match;
       for (const m of r.out) link.send(m);
@@ -240,7 +240,7 @@ export function startOnline(mode, { onBattle, team, deep = false, turn, audio, g
       });
     }).catch(() => { if (!ended) status('接続できませんでした'); });
   } else {
-    let view = createGuest(pick ? null : team, { deep, ...(tour ? { tour } : {}) });
+    let view = createGuest(pick ? null : team, { deep, tour, manager });
     $('join-code').value = initialCode;
     const go = () => {
       const code = normalizeCode($('join-code').value);

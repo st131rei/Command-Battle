@@ -20,13 +20,16 @@ import { raidOptions, raidBoss, raidFoes, settleSharedRaid } from '../game/raid.
 import { makeRng } from '../battle/rng.js';
 import { toast, openModal } from './modal.js';
 import { recordKill, challengeRaid } from './raid-net.js';
-import { activeTeam, fightersOf, onlineFightersOf, randomTeam, teamError } from '../game/teams.js';
+import { managerOf } from '../game/managers.js';
+import { activeSlot, activeTeam, fightersOf, onlineFightersOf, randomTeam, teamError } from '../game/teams.js';
 import { $ } from './dom.js';
 import { readJson, writeJson } from '../game/prefs.js';
 import { lobbyOptions, PVP_SPEED } from './lobby.js';
 
 export function createMatch(ctx) {
   const { getSave, setSave, storage, audio, updateSettings, nav, canEdit, myFighters } = ctx;
+  const myManager = save => managerOf(save, activeSlot(save));
+  const myManagers = () => ({ A: myManager(getSave()) });
   const renderHomeTeam = message => ctx.renderHomeTeam(message);
   const fighter = id => ({ charId: id, stats: { ...CHARACTERS[id].base } });
 
@@ -80,7 +83,7 @@ export function createMatch(ctx) {
     if (busyElsewhere()) return;
     const ids = activeTeam(getSave());
     if (towerProblem(getSave(), n, ids)) return nav.current().id === 'battle' ? nav.back() : nav.replace('tower');
-    const state = createBattle(fightersOf(getSave(), ids), buildTowerTeam(n));
+    const state = createBattle(fightersOf(getSave(), ids), buildTowerTeam(n), { managers: myManagers() });
     // CPU戦と同じ中断判定。戦績の対象外にするため印の種類を分ける。
     beginMatch(ids, 'tower');
     const matchId = liveId;
@@ -109,7 +112,7 @@ export function createMatch(ctx) {
     const level = cpuLv;
     const lvl = practiceLevel(level, isHard);   // 裏モード: CPU は必ず賢く、強い組み合わせの上位から
     const total = mine.reduce((a, f) => a + powerOfStats(f.charId, f.stats, f.deep), 0);
-    const state = createBattle(mine, buildCpuTeam(lvl.power, Math.random, { ...lvl, avoid: mine.map(f => f.charId) }));
+    const state = createBattle(mine, buildCpuTeam(lvl.power, Math.random, { ...lvl, avoid: mine.map(f => f.charId) }), { managers: myManagers() });
     const owned = !!myFighters();   // 編成なし(手持ちでないランダムな3人)の練習は、勝っても負けても何も変わらない
     if (owned) beginMatch(mine.map(f => f.charId), 'cpu');   // 途中で閉じたら次に開いたとき負け
     runCpuBattle({
@@ -198,7 +201,7 @@ export function createMatch(ctx) {
     const lv = evSave(getSave(), ev).boss.lv, startHp = bossHpLeft(getSave(), ev);
     const boss = { ...bossFighter(ev, lv), hp: startHp };
     const ids = mine.map(f => f.charId);
-    const state = createBattle(mine, [boss], { lastTurn: ev.maxTurns, raid: true });
+    const state = createBattle(mine, [boss], { lastTurn: ev.maxTurns, raid: true, managers: myManagers() });
     const settleRaid = st => {
       const { damage, killed, ...r } = settleRaidBattle(getSave(), ev, st, startHp, ids);
       if (!setSave(r.save).ok) return '';
@@ -224,7 +227,7 @@ export function createMatch(ctx) {
     const foes = raidFoes(ev, lv, left, makeRng((Date.now() >>> 0) ^ 0x5eed));
     const ids = mine.map(f => f.charId);
     const opts = raidOptions(ev, lv);
-    const state = createBattle(mine, foes, opts);
+    const state = createBattle(mine, foes, { ...opts, managers: myManagers() });
     toast(`弱点: ${opts.weakness} ×${BALANCE.raid.weakness}`);
     const before = evSave(getSave(), ev);
     const tally = { unit: state.units.find(u => u.charId === ev.boss).id, start: left, best: before.raidBest };
@@ -285,7 +288,7 @@ export function createMatch(ctx) {
       build: picked => (deep ? fightersOf(getSave(), picked) : onlineFightersOf(getSave(), picked)),
     } : null;
     const params = { mode, options: lobbyOptions(ctx, team, {
-      initialCode, deep, pick,
+      initialCode, deep, pick, manager: myManager(save),
       turn: loadTurn,
       onMatchStart: () => beginMatch(team.map(f => f.charId), 'online'),   // 前の印が残っていれば先に負けにする
       onMatchEnd: (state, side, { surrendered } = {}) => settle(team.map(f => f.charId), state, side, 1, 'online', surrendered),

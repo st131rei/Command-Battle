@@ -224,6 +224,10 @@ test('大会: hello.tour.ids から tourFighter で作り直し、送られた�
   assert.deepEqual(msg.tour, { code: 'ABC123', mid: 'g0-x-y', ids });
   assert.equal(msg.deep, false);
   const r = onGuest(createHost(hostT, makeRng(1), { tour: { used: [] } }), msg, 0);
+  const withManager = guestHello(createGuest(fat, { tour: msg.tour, manager: 'hozumi' }));
+  const managed = onGuest(createHost(hostT, makeRng(1), { tour: { used: [] }, manager: 'kamata' }), withManager, 0);
+  assert.equal(managed.match.session.state.managers.A.id, 'kamata');
+  assert.equal(managed.match.session.state.managers.B.id, 'hozumi');
   assert.deepEqual(r.out.map(m => m.t), ['start', 'timer']);
   const st = r.out[0].state;
   assert.deepEqual(st.units.map(u => u.charId), ['yamaguchi-ssr', 'ogata-ssr', 'ogata-sr', ...ids]);
@@ -288,4 +292,42 @@ test('つながった後に選ぶ: ホストが先に決めれば、hello です
   const dropped = hostDrop(waiting);
   assert.equal(dropped.guestTeam, null);
   assert.deepEqual(hostPick(dropped, hostTeam, 0).out, []);
+});
+
+test('知らない監督は無視し、後からホストが選んでもゲストの監督を保持', () => {
+  const host = createHost(null, makeRng(1), { manager: 'constructor' });
+  const wait = onGuest(host, { ...hello, manager: 'fukase' }, 0).match;
+  assert.deepEqual(hostPick(wait, hostTeam, 1).match.session.state.managers, { B: { id: 'fukase', left: 2 } });
+  const unknown = onGuest(createHost(hostTeam, makeRng(1)), { ...hello, manager: 'constructor' }, 0);
+  assert.equal(unknown.match.session.state.managers, undefined);
+});
+
+test('確定と時間切れの両方で自分の監督だけ使える', () => {
+  for (const t of ['cmd', 'draft']) {
+    const host = createHost(hostTeam, makeRng(1), { manager: 'fukase' });
+    let m = onGuest(host, { ...hello, manager: 'kamata' }, 0).match;
+    for (const commands of [{ MA: {} }, { MB: {} }]) {
+      const received = onGuest(m, { t, turn: 1, commands }, 1).match;
+      const r = t === 'cmd' ? onHostCommands(received, {}, 2) : onTick(received, TURN_MS + 1, {});
+      const { A, B } = r.match.session.state.managers;
+      assert.equal(A.left, 2);
+      assert.equal(B.left, commands.MB ? 1 : 2);
+    }
+    m = onHostCommands(m, { MA: {}, MB: {} }, 1).match;
+    const r = onGuest(m, { t: 'cmd', turn: 1, commands: {} }, 2);
+    assert.equal(r.match.session.state.managers.A.left, 1);
+    assert.equal(r.match.session.state.managers.B.left, 2);
+  }
+});
+
+test('ゲストが3回目の監督スキルを送っても発動しない', () => {
+  let m = onGuest(createHost(hostTeam, makeRng(1)), { ...hello, manager: 'fukase' }, 0).match;
+  for (let turn = 1; turn <= 3; turn++) {
+    m = onHostCommands(m, {}, turn * 10).match;
+    const r = onGuest(m, { t: 'cmd', turn, commands: { MB: {} } }, turn * 10 + 1);
+    assert.equal(r.result.events.filter(e => e.type === 'manager').length, turn <= 2 ? 1 : 0);
+    assert.equal(r.match.session.state.managers.B.left, Math.max(0, 2 - turn));
+    m = onHostReady(r.match, turn * 10 + 2).match;
+    m = onGuest(m, { t: 'ready', turn: m.session.turn }, turn * 10 + 3).match;
+  }
 });

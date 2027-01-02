@@ -80,7 +80,7 @@ export function actionOrder(state, normalized, rng) {
 export function mergeCommands(cmdsA, cmdsB) {
   const out = {};
   for (const [side, cmds] of [['A', cmdsA], ['B', cmdsB]]) {
-    for (const [id, c] of Object.entries(cmds || {})) if (id.startsWith(side)) out[id] = c;
+    for (const [id, c] of Object.entries(cmds || {})) if (id.startsWith(side) || id === 'M' + side) out[id] = c;
   }
   return out;
 }

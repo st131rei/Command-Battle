@@ -78,3 +78,11 @@ test('validMessage: 不正な形', () => {
   ];
   for (const m of ng) assert.equal(validMessage(m), false, JSON.stringify(m));
 });
+
+test('監督は省略または文字列', () => {
+  assert.equal(PROTOCOL, 15);
+  const hello = { t: 'hello', v: PROTOCOL, team: [F, F, F] };
+  assert.ok(validMessage(hello));
+  assert.ok(validMessage({ ...hello, manager: 'unknown' }));
+  assert.ok(!validMessage({ ...hello, manager: 1 }));
+});
