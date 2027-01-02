@@ -80,7 +80,7 @@ test('validMessage: 不正な形', () => {
 });
 
 test('監督は省略または文字列', () => {
-  assert.equal(PROTOCOL, 16);
+  assert.equal(PROTOCOL, 17);
   const hello = { t: 'hello', v: PROTOCOL, team: [F, F, F] };
   assert.ok(validMessage(hello));
   assert.ok(validMessage({ ...hello, manager: 'unknown' }));
