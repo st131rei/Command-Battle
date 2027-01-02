@@ -61,6 +61,17 @@
 @keyframes ci-enter { from { transform: translateY(165%); opacity: 0; } }
 @keyframes ci-shake { 20%,60% { transform: translate(3px,-2px); } 40%,80% { transform: translate(-3px,2px); } }
 
+/* かずま〈バースデードクター〉(2027-01-03): 心電図の線、光はミント色。顔の位置は下の横長の段 */
+.ci-pulse {
+  top: 50%; left: 0; width: 100%; height: 90px; margin-top: -45px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 90' preserveAspectRatio='none'%3E%3Cpolyline points='0,45 150,45 170,45 182,12 196,80 210,30 222,45 400,45' fill='none' stroke='%23b8ffe4' stroke-width='3'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 0 6px #5fe8b8); animation: ci-beat 1.1s 1.2s linear both;
+}
+@keyframes ci-beat { from { clip-path: inset(0 100% 0 0); } 80% { clip-path: inset(0 0 0 0); opacity: 1; } to { clip-path: inset(0 0 0 0); opacity: 0; } }
+.ci-kazuma-bd .ci-dot { background: #eafff6; box-shadow: 0 0 7px 2px #4fe0b0; }
+.ci-kazuma-bd .ci-quote { text-shadow: 0 0 12px #9ff5d6; }
+.ci-kazuma-bd .ci-glint { box-shadow: 0 0 12px 4px #7af0c8; }
+
 /* 横長の画面を広く使う(2027-01-01): 球場・目元は横いっぱい、登場は左に大きく絵・右に札とボタン */
 .ci-stage .ci-field { object-position: 50% 62%; }
 .ci-stage .ci-eyes { object-position: 50% 52%; }
@@ -69,6 +80,9 @@
   inset: 0 auto 0 3%; width: 50%; object-position: 62% 10%;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 8% 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8% 88%, transparent);
 }
+.ci-kazuma-bd .ci-stage .ci-card { object-position: 52% 10%; }
+.ci-kazuma-bd .ci-stage .ci-field { object-position: 50% 30%; }
+.ci-kazuma-bd .ci-stage .ci-eyes { object-position: 50% 48%; }
 .ci-reveal .ci-plate {
   left: 51%; right: calc(var(--sa-r) + 3%); width: auto; top: 18%; bottom: auto;
   padding: calc(var(--vh) * 2.2) 0; gap: calc(var(--vh) * .8); font-size: min(calc(var(--vh) * 5), calc(var(--vw) * 2.6));

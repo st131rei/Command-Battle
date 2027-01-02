@@ -56,12 +56,12 @@ test('登場ムービーのないSSRは通常演出', async t => {
 test('やまぐちの登場は開催中の未視聴セーブで一度だけ', () => {
   const intro = nextIntro({}, start);
   assert.equal(intro.char, 'yamaguchi-ssr-bb');
-  assert.equal(nextIntro({}, end - 1), intro);
+  assert.equal(nextIntro({ introsSeen: ['kazuma-bd'] }, end - 1), intro);   // 1/3 からはかずまの登場もある
   assert.equal(nextIntro(normalize(markIntroSeen(normalize({}), intro.id)), start), undefined);
 });
 test('開催前と終了時刻以降は登場しない', () => {
   assert.equal(nextIntro({}, start - 1), undefined);
-  assert.equal(nextIntro({}, end), undefined);
+  assert.equal(nextIntro({ introsSeen: ['kazuma-bd'] }, end), undefined);
 });
 
 for (const [button, target] of [['.ci-close', undefined], ['.ci-gacha', 'pu-yamaguchi']]) {
@@ -92,3 +92,23 @@ for (const [button, target] of [['.ci-close', undefined], ['.ci-gacha', 'pu-yama
     assert.equal(doc.querySelector('.char-intro'), null);
   });
 }
+
+test('かずま〈バースデードクター〉の登場: 誕生日ガチャの期間、病院の絵と心電図', async t => {
+  const b = SPECIAL_BANNERS.find(x => x.id === 'bd-kazuma');
+  const intro = nextIntro({ introsSeen: ['yamaguchi-bb'] }, b.start);
+  assert.equal(intro.char, 'kazuma-ssr-bd');
+  assert.equal(nextIntro({}, b.start).id, 'kazuma-bd');
+  const doc = installDom(t);
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const audio = { duckBgm() {}, playSe() {}, stopVoice() {}, playVoice() {} };
+  const result = playIntro(intro, audio, new AbortController().signal);
+  t.mock.timers.tick(1500);
+  assert.ok(doc.querySelector('.char-intro.ci-kazuma-bd'));
+  assert.match(doc.querySelector('.ci-field').src, /kazuma-bd-hospital\.jpg$/);
+  assert.ok(doc.querySelector('.ci-pulse'));
+  assert.equal(doc.querySelector('.ci-ball'), null);
+  t.mock.timers.tick(12000);
+  assert.equal(doc.querySelector('.ci-gacha').textContent, '期間限定1/5 までかずま誕生日ガチャ限定ガチャを回す');
+  doc.querySelector('.ci-close').click();
+  await result;
+});

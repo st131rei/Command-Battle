@@ -6,7 +6,7 @@ export function playIntro(intro, audio, signal, { gacha = false } = {}) {
     if (signal?.aborted) return resolve();
     let done = false;
     const ch = CHARACTERS[intro.char];
-    const root = el('div', gacha ? 'char-intro ci-from-gacha' : 'char-intro');
+    const root = el('div', (gacha ? 'char-intro ci-from-gacha' : 'char-intro') + ' ci-' + intro.id);
     const stage = el('div', 'ci-stage');
     root.tabIndex = -1;
     const timers = [], sounds = [];
@@ -18,7 +18,7 @@ export function playIntro(intro, audio, signal, { gacha = false } = {}) {
       img.alt = '';
       return img;
     }
-    const field = picture('ci-field', art + '-stadium.jpg');
+    const field = picture('ci-field', art + '-' + intro.bg + '.jpg');
     const eyes = picture('ci-eyes', art + '-eyes.jpg');
     const card = picture('ci-card', 'assets/chars/' + ch.id + '.jpg');
     const cardBg = picture('ci-card-bg', 'assets/chars/' + ch.id + '.jpg');
@@ -66,7 +66,7 @@ export function playIntro(intro, audio, signal, { gacha = false } = {}) {
         stage.append(shade);
       }
       particles(true);
-      stage.append(el('div', 'ci-ball'));
+      if (intro.prop) stage.append(el('div', 'ci-' + intro.prop));
     });
     at(3500, () => {
       const quote = el('div', 'ci-quote');
