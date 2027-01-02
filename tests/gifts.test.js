@@ -55,7 +55,7 @@ test('受取印は文字列だけを重複なく残し、未知の印を保持�
 
 test('クラウドの自動採用と選択で受取印と演出の印を保ち、再配布しない', () => {
   const seen = markGiftSeen(newSave(), gift.id);
-  assert.equal(nextCelebration(newSave()), gift);
+  assert.equal(nextCelebration(newSave(), Date.UTC(2026, 11, 20)), gift);   // かずまの誕生日プレゼント(1/2〜)より前
   assert.equal(nextCelebration(normalize(seen), Date.UTC(2026, 11, 20)), undefined);
   assert.equal(markGiftSeen(seen, gift.id), seen);
   assert.ok(pendingGifts(seen).includes(gift));

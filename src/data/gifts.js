@@ -3,7 +3,7 @@ import { jst } from './events.js';
 export const GIFTS = [
   {
     id: 'bd-kazuma-2027', char: 'kazuma-ssr-bd', title: 'かずまの誕生日プレゼント',
-    start: jst(2027, 1, 3),
+    start: jst(2027, 1, 2),   // 2027-01-02 ユーザー指示で今日から
     celebrate: {
       title: 'かずま、Happy Birthday!!',
       after: 'かずまSSR【バースデードクター】を獲得しました！プレゼントBOXをご確認ください。',

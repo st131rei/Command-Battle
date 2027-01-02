@@ -5,7 +5,7 @@ export const PICKUP_ORDER = ['nakata-ssr', 'ogata-ssr', 'yamaguchi-ssr', 'usukur
 
 export const SPECIAL_BANNERS = [{
   id: 'bd-kazuma', name: 'かずま誕生日ガチャ', pickup: 'kazuma-ssr-bd',
-  start: jst(2027, 1, 3), end: jst(2027, 1, 6),   // なおと誕生日ガチャと同じ3日間(1/5 まで)
+  start: jst(2027, 1, 2), end: jst(2027, 1, 6),   // 2027-01-02 ユーザー指示で今日から(1/5 まで)
 }, {
   id: 'bd-kinpara', name: 'きんぱら誕生日ガチャ', pickup: 'kinpara-ssr-bd',
   start: jst(2027, 1, 1), end: jst(2027, 1, 3),   // 2027-01-01 ユーザー指示で復刻(1/2 まで)。元は jst(2026, 12, 26) 〜 jst(2026, 12, 30)
