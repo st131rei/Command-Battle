@@ -186,6 +186,7 @@ window.stepClock = () => now += 400;
 const save = SAVE_JSON;
 if (location.search === '?login-bonus') save.loginBonus.last = '';
 if (location.search === '?unformed') save.teams = [];
+save.managers = ['fukase', 'fukase', 'fukase', 'fukase'];
 localStorage.clear();
 localStorage.setItem('cb-save2', JSON.stringify(save));
 """
