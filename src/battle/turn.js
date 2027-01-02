@@ -202,12 +202,13 @@ export function resolveTurn(input, commands, rng) {
   const state = structuredClone(input);
   const trackSkills = state.units.some(u => u.charId === 'kinpara-ssr-bd');
   const ctx = { state, events: [], rng, trackSkills };
-  if (state.managers) runManagers(ctx, commands);
   const lastTurn = lastTurnOf(state);
   for (const u of state.units) if (u.takenThisTurn !== undefined) u.takenThisTurn = 0;
   announceLate(ctx);
   transfer(ctx);
   const norm = normalizeCommands(state, commands, rng);
+  // 監督スキル: キャラが動く前。コマンドはスキルの前の状態で確かめる(ゲージ +30 で足りない必殺技を通さない)
+  if (state.managers) runManagers(ctx, commands);
   const fired = { A: [], B: [] };
   const count = { A: [], B: [] };   // その側で必殺技を選んだキャラ(連携の倍率)
   for (const [id, c] of Object.entries(norm)) {

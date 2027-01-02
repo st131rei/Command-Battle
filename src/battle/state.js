@@ -21,6 +21,7 @@ function setupManagers(units, ids) {
         u.stats[stat] *= mult;
         if (stat === 'hp' || stat === 'mp') u.stats[stat] = Math.round(u.stats[stat]);   // HP・MP は整数のまま
         if (stat === 'hp') u.hp = Math.min(u.stats.hp, Math.round(u.hp * mult));
+        if (stat === 'mp') u.mp = Math.min(u.stats.mp, Math.floor(u.mp * mult));   // 始まりの MP も同じ割合で増やす
       }
       if (trait.gauge) u.gauge = Math.min(u.gaugeMax, u.gauge + trait.gauge);
       if (trait.dotMult) u.dotMult = trait.dotMult;

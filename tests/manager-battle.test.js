@@ -109,3 +109,19 @@ test('はぎわらは敵全体の強化を解除して速さを下げる', () =>
     assert.deepEqual(mods.map(m => [m.stat, m.mult]), [['spd', 0.8]]);
   }
 });
+
+test('おくやまのゲージ +30 は、そのターンの必殺技の選択には効かない', () => {
+  const s = battle('okuyama');
+  const a = s.units[0];
+  a.gauge = a.gaugeMax - 10;   // 10 足りない
+  const { events } = resolveTurn(s, { MA: {}, A0: { skill: 3, target: 'B0' } }, () => 0.6);
+  assert.equal(events[0].type, 'manager');
+  const act = events.find(e => e.type === 'action' && e.actor === 'A0');
+  assert.equal(act.skillIndex, 0);   // 足りない必殺技は技1に置き換わる
+});
+
+test('はぎわらは始まりの MP も同じ割合で増やす', () => {
+  const plain = battle().units[0], h = battle('hagiwara').units[0];   // やまぐちは相性あり
+  assert.equal(h.stats.mp, Math.round(plain.stats.mp * 1.3));
+  assert.equal(h.mp, Math.floor(plain.mp * 1.3));
+});
