@@ -529,12 +529,13 @@ export function endOfTurn(ctx) {
   }
   for (const u of state.units) {
     if (u.alive) {
-      const mp = Math.min(u.stats.mp, u.mp + (u.trait2 === 'mpRegen' ? BALANCE.mpRegenTrait : BALANCE.mpRegen));
+      const mp = Math.min(u.stats.mp, u.mp + (u.trait2 === 'mpRegen' ? BALANCE.mpRegenTrait : BALANCE.mpRegen) + (u.managerMpRegen ?? 0));
       if (mp !== u.mp) {
         if (u.trait2 === 'mpRegen') ctx.events.push({ type: 'trait', unit: u.id, trait: 'mpRegen' });
         u.mp = mp; ctx.events.push({ type: 'mp', unit: u.id, mp });
       }
     }
+    if (u.alive && u.managerRegen) healUnit(ctx, u, u.stats.hp * u.managerRegen);
     if (u.alive && u.trait === 'regen') healUnit(ctx, u, u.stats.hp * BALANCE.regenRatio);   // 毎ターン出るので特性の行は出さない
   }
   // 回診(2027-01-03): 回復できる味方(自分も)のうち HP の割合が一番低い味方(同じなら並び順で先)を、その味方の最大HP の roundsRatio 回復

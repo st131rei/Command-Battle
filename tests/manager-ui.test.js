@@ -106,7 +106,7 @@ test('B側は全体技を対象選択なしで予約し、長押しで詳細を�
   await new Promise(resolve => setTimeout(resolve, 500));
   const detail = root.querySelector('.manager-box').textContent;
   assert.match(detail, /味方全員/);
-  assert.match(detail, /最大HP ×1\.05/);
+  assert.match(detail, /最大HPの1%を回復/);
   assert.match(detail, /保健室/);
 });
 

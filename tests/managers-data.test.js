@@ -16,7 +16,7 @@ test('先生6人の順番・ガチャ対象・スキル', () => {
     assert.deepEqual((m.skill.also ?? []).map(s => s.kind), id === 'hagiwara' ? ['dispel'] : []);
   });
   assert.equal(MANAGERS.fukase.skill.ratio, 0.10 * BALANCE.healScale);
-  assert.equal(MANAGERS.fukase.skill.cure, true);
+  assert.equal(MANAGERS.fukase.skill.cure, undefined);
 });
 
 test('相性と激怒は実在する friend で指定する', () => {

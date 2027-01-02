@@ -13,17 +13,18 @@ function setupManagers(units, ids) {
     managers[side] = { id, left: uses };
     for (const u of units) {
       if (u.side !== side) {
-        if (rage?.includes(u.friend)) u.managerTake = trait.rageTake;
+        if (rage?.includes(u.friend)) u.managerTake = (u.managerTake ?? 1) * trait.rageTake;
         continue;
       }
       if (!likes(id, u.friend)) continue;
       for (const [stat, mult] of Object.entries(trait.stats ?? {})) {
         u.stats[stat] *= mult;
-        if (stat === 'hp' || stat === 'mp') u.stats[stat] = Math.round(u.stats[stat]);   // HP・MP は整数のまま
-        if (stat === 'hp') u.hp = Math.min(u.stats.hp, Math.round(u.hp * mult));
-        if (stat === 'mp') u.mp = Math.min(u.stats.mp, Math.floor(u.mp * mult));   // 始まりの MP も同じ割合で増やす
       }
-      if (trait.gauge) u.gauge = Math.min(u.gaugeMax, u.gauge + trait.gauge);
+      if (trait.fullMp) u.mp = u.stats.mp;
+      if (trait.mpRegen) u.managerMpRegen = trait.mpRegen;
+      if (trait.regen) u.managerRegen = trait.regen;
+      if (trait.attackMult) u.managerAttack = trait.attackMult;
+      if (trait.take) u.managerTake = (u.managerTake ?? 1) * trait.take;
       if (trait.dotMult) u.dotMult = trait.dotMult;
     }
   }
