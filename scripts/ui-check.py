@@ -36,7 +36,7 @@ ROUTES = [
     ("panels", "btn-items back btn-rules back btn-settings back btn-credits back btn-feedback back btn-data back menu-close"),
     ("shop", "btn-home-menu btn-shop home shop upgrade"),
     ("upgrade", "up-teams arrow up-stones arrow"),
-    ("roster", "up-roster card deep menu-btn menu-close arrow arrow arrow"),
+    ("roster", "up-roster roster-managers roster-characters card deep menu-btn menu-close arrow arrow arrow"),
     ("arena", "arena arena-friends fr-back arena-event arrow"),
     ("tour", "arena-tour tr-make tour-run tr-play tr-back tr-back"),
     ("practice", "arena-cpu practice-teams arrow btn-practice surrender yes leave arrow"),
@@ -308,7 +308,7 @@ def run(browser, folder, url):
                 act(page, step, url)
                 state = page.evaluate(STATE)
                 name, = state["screen"]
-                if step == "login-bonus":
+                if step in ("roster-managers", "login-bonus"):
                     name = step
                 elif route == "tour" and step in TOUR_VIEWS:
                     name = TOUR_VIEWS[step][0]
@@ -324,7 +324,7 @@ def run(browser, folder, url):
             except Exception:
                 print(route, step, page.evaluate(STATE), errors, page.locator("body").inner_text()[-300:])
                 raise
-    expected = set(page.locator("section.screen").evaluate_all("es=>es.map(e=>e.id)")) | set(overlays.values()) | {"login-bonus"} | {v for v, _ in TOUR_VIEWS.values()}
+    expected = set(page.locator("section.screen").evaluate_all("es=>es.map(e=>e.id)")) | set(overlays.values()) | {"login-bonus", "roster-managers"} | {v for v, _ in TOUR_VIEWS.values()}
     if seen != expected:
         raise ValueError(expected ^ seen)
     (folder / "nav.json").write_text(json.dumps(nav, ensure_ascii=False, indent=2), encoding="utf8")

@@ -146,12 +146,12 @@ export function rulebook(now = Date.now()) {
     { id: 'traits', title: '特性', blocks: [
       { h: '特性の一覧', p: TRAITS.map(traitInfo).filter(Boolean).map(t => `${t.name}: ${t.text}`) },
     ] },
-    { id: 'manager', title: '監督', blocks: [
-      { h: '監督', p: ['編成ごとに先生を1人、監督に付けられる。監督は戦わない。付けなくてもよい。',
+    { id: 'manager', title: '担任', blocks: [
+      { h: '担任', p: ['編成ごとに先生を1人、担任に付けられる。担任は戦わない。付けなくてもよい。',
         '特性: 相性のいいキャラに、バトルの最初から最後まで効く。消されない。',
-        `監督スキル: 1回のバトルで ${MANAGERS.fukase.uses} 回まで。コマンドを選ぶ画面の「監督スキル」で使う。MP と必殺ゲージは使わない。`,
+        `担任スキル: 1回のバトルで ${MANAGERS.fukase.uses} 回まで。コマンドを選ぶ画面の「担任スキル」で使う。MP と必殺ゲージは使わない。`,
         'そのターンのいちばん最初、キャラが動く前に起きる。',
-        '監督の顔を長押しすると、特性とスキルを見られる。'] },
+        '担任の顔を長押しすると、特性とスキルを見られる。'] },
       { h: '先生の一覧', p: MANAGER_IDS.map(id => { const m = MANAGERS[id];
         const who = m.likes === 'all' ? '全員' : m.likes.map(f => Object.values(CHARACTERS).find(c => c.friend === f)?.name ?? f).join('・');
         return `${m.name}・${m.subject}。相性: ${who}。特性: ${m.trait.text}。スキル「${m.skill.name}」: ${m.skill.text}`; }) },
@@ -205,7 +205,7 @@ export function rulebook(now = Date.now()) {
       { h: 'チーム', p: [`試合ごとに SSR 2体と SR 1体を選ぶ。持っていないキャラも選べる。`,
         `強さは全員同じで、Lv${TOUR.level}・覚醒なし・深層解放なし。`,
         '一度試合で使ったキャラは、その大会が終わるまで使えない。同じ友人の SR と SSR は別のキャラとして使える。',
-        '監督は先生6人から選べる。持っていない先生も選べて、何度でも使える。',
+        '担任は先生6人から選べる。持っていない先生も選べて、何度でも使える。',
         '再生は2倍速。大会の試合では星片・ランク経験値・戦績は変わらない。'] },
       { h: '切断と不戦勝', p: ['通信が切れて決着しなかった試合は記録されず、もう一度対戦できる。',
         '来られない人の試合は、作った人が不戦勝にできる。不戦勝は相手を3体倒して勝ったものとして数える。'] },

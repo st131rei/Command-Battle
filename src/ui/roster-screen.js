@@ -5,7 +5,9 @@ import { openPoints as openPointsPop, openLevel as openLevelPop, openAwaken as o
 import { deepOf } from '../game/deep.js';
 import { portrait, unitOf } from './portrait.js';
 import { awakenStone, icon, skillIcon } from './icons.js';
-import { onLongPress, showCharDetail } from './char-detail.js';
+import { MANAGERS, MANAGER_IDS } from '../data/managers.js';
+import { ownedTeachers } from '../game/managers.js';
+import { onLongPress, showCharDetail, showManagerDetail, teacherFace } from './char-detail.js';
 import { describeSkill, traitInfo, comboText } from './describe.js';
 import { openModal } from './modal.js';
 import { powerOf, byPower } from '../game/power.js';
@@ -17,6 +19,7 @@ import { $, el, noCharacters } from './dom.js';
 
 export function openRoster({ getSave, setSave, audio, onDeep, start = null, goGacha = null }) {
   let current = start && getSave().roster[start] ? start : null;   // null = 一覧
+  let managersOpen = false;
   let rageOn = false;   // 逆鱗モードの顔と技で見る(逆鱗のあるキャラだけ。2026-12-25)
   let deepOn = true;   // ステータス欄: 深層解放の効果を入れて見るか(ON/OFF で見比べる。2026-12-17)
   const change = next => { if (next !== getSave()) { if (!setSave(next).ok) return false; audio?.playSe('se-tap'); } render(); };
@@ -26,6 +29,27 @@ export function openRoster({ getSave, setSave, audio, onDeep, start = null, goGa
     const head = el('div', 'cs-head');
     head.append(el('span', 'cs-count', `手持ち ${byPower(save).length}体`), el('span', 'cs-wallet', `聖晶 ${save.shards || 0}`));
     const grid = el('div', 'cs-grid');
+    const toggle = el('button', 'n-btn', managersOpen ? 'キャラ' : '担任');
+    toggle.id = managersOpen ? 'roster-characters' : 'roster-managers';
+    toggle.onclick = () => { audio?.playSe('se-tap'); managersOpen = !managersOpen; render(); };
+    if (managersOpen) {
+      const owned = ownedTeachers(save);
+      head.replaceChildren(el('span', 'cs-count', `担任 ${owned.length}/${MANAGER_IDS.length}人`), toggle);
+      for (const id of MANAGER_IDS) {
+        const b = el('button', 'cs-card');
+        b.disabled = !owned.includes(id);
+        if (b.disabled) {
+          b.append(el('span', 'manager-shadow'), el('b', '', '？？？'));
+        } else {
+          b.append(teacherFace(id), el('b', '', MANAGERS[id].name + '先生'));
+          b.onclick = () => { audio?.playSe('se-tap'); showManagerDetail(id); };
+        }
+        grid.append(b);
+      }
+      $('roster').replaceChildren(head, grid);
+      return;
+    }
+    head.append(toggle);
     const ids = byPower(save);
     if (!ids.length) grid.append(noCharacters(goGacha, audio));
     for (const id of ids) {

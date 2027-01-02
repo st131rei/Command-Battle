@@ -6,9 +6,10 @@ import { mountBattle } from '../src/ui/battle-screen.js';
 import { buildTimeline } from '../src/ui/timeline.js';
 import { mountTeamPick } from '../src/ui/team-pick.js';
 import { drawTour } from '../src/ui/tournament-screen.js';
+import { openRoster } from '../src/ui/roster-screen.js';
 import { openTeams } from '../src/ui/team-screen.js';
 
-test('編成ごとに所持監督を付け外し', t => {
+test('編成ごとに所持担任を付け外し', t => {
   const d = installDom(t);
   const app = h(d, 'div', { id: 'app' });
   d.body.append(app);
@@ -30,14 +31,14 @@ test('編成ごとに所持監督を付け外し', t => {
 const team = [{ charId: 'kinpara-sr', stats: { hp: 1000, mp: 100, atk: 100, def: 90, spd: 80, foc: 50 } }];
 const battle = () => createBattle(team, team, { managers: { A: 'fujisaki', B: 'fukase' } });
 
-test('監督の知らせは短い1コマ', () => {
+test('担任の知らせは短い1コマ', () => {
   const beats = buildTimeline([{ type: 'manager', side: 'A', id: 'fujisaki', skill: '証明終了' }], battle(), 'A');
   assert.equal(beats.length, 1);
   assert.equal(beats[0].line.text, 'ふじさき先生の証明終了!');
   assert.ok(beats[0].ms <= 500);
 });
 
-for (const left of [0, 2]) test('監督スキル 残り' + left, t => {
+for (const left of [0, 2]) test('担任スキル 残り' + left, t => {
   const root = installDom(t).body;
   const state = battle();
   state.managers.A.left = left;
@@ -46,6 +47,7 @@ for (const left of [0, 2]) test('監督スキル 残り' + left, t => {
   t.after(() => screen.destroy());
   assert.match(root.querySelector('.manager-enemy img').src, /t-fukase.jpg/);
   const btn = root.querySelector('.manager-skill');
+  assert.equal(btn.textContent, '担任スキル');
   assert.equal(btn.disabled, !left);
   if (!left) return;
   const enemy = root.querySelector('.enemy');
@@ -62,7 +64,7 @@ for (const left of [0, 2]) test('監督スキル 残り' + left, t => {
   assert.deepEqual(sent.MA, { target: 'B0' });
 });
 
-test('フレンド対戦は編成の監督から変更して決定', t => {
+test('フレンド対戦は編成の担任から変更して決定', t => {
   const d = installDom(t);
   const app = h(d, 'div', { id: 'app' });
   d.body.append(app);
@@ -106,4 +108,30 @@ test('B側は全体技を対象選択なしで予約し、長押しで詳細を�
   assert.match(detail, /味方全員/);
   assert.match(detail, /最大HP ×1\.05/);
   assert.match(detail, /保健室/);
+});
+
+test('担任一覧は所持した先生だけ顔と名前を表示し詳細を開く', t => {
+  const d = installDom(t);
+  const app = h(d, 'div', { id: 'app' });
+  d.body.append(app);
+  app.append(h(d, 'div', { id: 'roster' }));
+  openRoster({ getSave: () => ({ roster: {}, teachers: ['kamata'] }) });
+  click(app.querySelector('#roster-managers'));
+  const cards = app.querySelectorAll('.cs-card');
+  assert.equal(cards.length, 6);
+  assert.equal(cards.filter(b => b.disabled).length, 4);
+  for (const b of cards) {
+    if (b.disabled) {
+      assert.equal(b.textContent, '？？？');
+      assert.ok(b.querySelector('.manager-shadow'));
+      assert.ok(!b.onclick);
+    } else {
+      assert.match(b.querySelector('img').src, /t-(fukase|kamata)\.jpg$/);
+      click(b);
+      assert.equal(app.querySelector('.cd-title').textContent, b.textContent);
+      click(app.querySelector('.manager-box button'));
+    }
+  }
+  click(app.querySelector('#roster-characters'));
+  assert.ok(app.querySelector('#roster-managers'));
 });

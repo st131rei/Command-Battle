@@ -176,7 +176,7 @@ export function detailTabs(charId, status, spec, change = () => {}) {
 }
 
 
-function teacherFace(id) {
+export function teacherFace(id) {
   const face = el('img', 'manager-face');
   face.alt = '';
   face.onerror = () => face.remove();
@@ -215,9 +215,9 @@ export function managerBadge(id, cls) {
 
 export function managerSlot(ids, selected, choose) {
   const slot = managerBadge(selected, 'n-btn manager-slot');
-  slot.prepend(el('b', '', '監督'));
+  slot.prepend(el('b', '', '担任'));
   slot.onclick = () => {
-    const { overlay, box, close } = managerDialog('監督を選ぶ');
+    const { overlay, box, close } = managerDialog('担任を選ぶ');
     const list = el('div', 'manager-list');
     for (const id of ids) {
       const b = managerBadge(id, 'n-btn manager-option' + (selected === id ? ' primary' : ''));

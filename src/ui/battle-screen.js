@@ -55,7 +55,7 @@ export function mountBattle(root, { state, mySide, onGuide, onSubmit, onLeave, a
   const counts = {};
   const mineId = state.managers?.[mySide]?.id;
   const managerSkill = MANAGERS[mineId]?.skill;
-  const managerBtn = el('button', 'chip manager-skill', '監督スキル');
+  const managerBtn = el('button', 'chip manager-skill', '担任スキル');
   let targeting = false, managerCommand = null;
   for (const side of [enemySide(mySide), mySide]) {
     const manager = state.managers?.[side];
@@ -325,7 +325,7 @@ export function mountBattle(root, { state, mySide, onGuide, onSubmit, onLeave, a
     doneBtn.hidden = !(phase === 'pick' || phase === 'wait');
     managerBtn.disabled = phase !== 'pick' || !shown.managers?.[mySide]?.left;
     managerBtn.classList.toggle('selected', !!managerCommand || targeting);
-    managerBtn.textContent = targeting || managerCommand ? '取り消す' : '監督スキル';
+    managerBtn.textContent = targeting || managerCommand ? '取り消す' : '担任スキル';
     if (phase === 'pick' && targeting) setLine(managerSkill.name + 'の対象を選んでください', 'hint');
     else if (phase === 'pick' && managerCommand) setLine(managerSkill.name + (managerCommand.target ? ' → ' + unitName(managerCommand.target) : ''), 'hint');
     doneBtn.disabled = targeting || phase !== 'pick' || !isComplete(shown, picker);
