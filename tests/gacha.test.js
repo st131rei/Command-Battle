@@ -119,7 +119,7 @@ test('10回引くの10回目は SR 以上確定(SSR 3%・SR 97%)。1〜9回目�
 
 test('ピックアップ: SSR が出たら半分はピックアップの SSR。提供割合の合計は100%', () => {
   const b = banners(new Date(2026, 11, 14, 12).getTime());
-  assert.deepEqual(b.map(x => x.id), ['pickup', 'standard']);
+  assert.deepEqual(b.map(x => x.id), ['pickup', 'standard', 'teacher']);
   const pk = b[0].pickup;
   assert.equal(CHARACTERS[pk].rank, 'SSR');
   assert.deepEqual(rollOne(seq(0.01, PICKUP_SHARE - 0.01), { pickup: pk }), { kind: 'char', charId: pk });

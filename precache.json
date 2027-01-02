@@ -44,6 +44,7 @@
   "./src/game/hard.js?v=20270103e",
   "./src/game/home.js?v=20270103e",
   "./src/game/login-bonus.js?v=20270103e",
+  "./src/game/managers.js?v=20270103e",
   "./src/game/news.js?v=20270103e",
   "./src/game/outcome.js?v=20270103e",
   "./src/game/power.js?v=20270103e",

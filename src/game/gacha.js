@@ -1,3 +1,5 @@
+import { GACHA_TEACHERS } from '../data/managers.js';
+import { grantTeacher, ownedTeachers } from './managers.js';
 import { CHARACTERS, regularIds } from '../data/characters.js';
 import { PULL_COST, newOwned } from './save.js';
 import { MAX_AWAKEN } from './awaken.js';
@@ -6,6 +8,32 @@ import { SPECIAL_BANNERS, PICKUP_ORDER } from '../data/banners.js';
 import { EVENTS } from '../data/events.js';
 
 // ガチャ: 抽選と重複の処理(DOM に触れない)
+export const TEACHER_RATE = 0.01;
+export const DUP_CANDY = 50;
+const rollCandy = rng => ({ kind: 'candy', count: 1 + Math.min(9, Math.floor(rng() * 10)) });
+
+export function rollTeacher(rng) {
+  if (rng() >= TEACHER_RATE) return rollCandy(rng);
+  const n = GACHA_TEACHERS.length;
+  return { kind: 'teacher', id: GACHA_TEACHERS[Math.min(n - 1, Math.floor(rng() * n))] };
+}
+
+export function pullTeacher(save, times, rng) {
+  if (times !== 1 && times !== 10) return { save, results: null, error: 'times' };
+  if (save.stones < times * PULL_COST) return { save, results: null, error: 'stones' };
+  let next = { ...save, stones: save.stones - times * PULL_COST };
+  const results = Array.from({ length: times }, () => {
+    let result = rollTeacher(rng);
+    if (result.kind === 'teacher' && ownedTeachers(next).includes(result.id)) {
+      result = { kind: 'candy', count: DUP_CANDY, dup: result.id };
+    }
+    if (result.kind === 'teacher') next = grantTeacher(next, result.id);
+    else next.candy += result.count;
+    return result;
+  });
+  return { save: next, results };
+}
+
 export const RATES = { SSR: 0.03, SR: 0.10 };
 // 10回引くの 1% は、10枚すべて SSR の「ウルスラパック」(2026-12-23 ユーザーの指示)
 export const PACK_RATE = 0.005;   // 2026-12-26 ユーザー指示で 1% から 0.5% に
@@ -30,7 +58,7 @@ export function banners(now = Date.now(), events = EVENTS) {
   const special = SPECIAL_BANNERS
     .filter(b => b.start <= now && now < b.end)
     .map(b => ({ ...b, main: b.pickup, until: new Date(b.end - 60 * 1000) }));
-  return [...limited, ...special, ...regularBanners(now)];
+  return [...limited, ...special, ...regularBanners(now), { id: 'teacher', name: '教師ガチャ' }];
 }
 function regularBanners(now) {
   const order = pickupOrder(), k = Math.floor((now - EPOCH) / (PICKUP_DAYS * DAY));
@@ -49,7 +77,7 @@ function regularBanners(now) {
 export function rollOne(rng, { pickup = null, sure = false, srPickup = null, srShare = 0, ssr = false, ssrRate = RATES.SSR } = {}) {
   const r = rng();
   const rank = ssr ? 'SSR' : sure ? (r < ssrRate ? 'SSR' : 'SR') : r < ssrRate ? 'SSR' : r < ssrRate + RATES.SR ? 'SR' : null;
-  if (!rank) return { kind: 'candy', count: 1 + Math.min(9, Math.floor(rng() * 10)) };
+  if (!rank) return rollCandy(rng);
   let ids = ofRank(rank);
   const ok = id => !!id && Object.hasOwn(CHARACTERS, id) && !CHARACTERS[id].hidden;   // 知らない・隠しのキャラは出さない
   if (rank === 'SSR' && ok(pickup) && CHARACTERS[pickup].rank === 'SSR') {

@@ -1,3 +1,4 @@
+import { normalizeManagers } from './managers.js';
 import { DEEP } from '../data/deep.js';
 import { normalizeDeep, isOldTile } from './deep.js';
 import { CHARACTERS } from '../data/characters.js';
@@ -91,6 +92,8 @@ export function normalize(raw) {
     candy: natFloor(raw.candy),
     drops: Math.min(Number.MAX_SAFE_INTEGER, natFloor(raw.drops) + refund),   // 深層の雫(2026-12-15)
     roster,
+    // 旧セーブは先生を入手・設定するまで従来の保存形式を保つ。
+    ...('teachers' in raw || 'managers' in raw ? normalizeManagers(raw) : {}),
     teams: Array.isArray(raw.teams) ? raw.teams : [],
     mpRefunded: true,
     defFocRefunded: true,

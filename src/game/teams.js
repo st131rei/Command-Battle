@@ -5,6 +5,7 @@ import { statsOf, levelOf } from './growth.js';
 
 // 編成: 3人・3枠まで。保存された編成は読むたびに確かめる(DOM に触れない)
 export const TEAM_SLOTS = 3;
+export const validTeamSlot = slot => Number.isInteger(slot) && slot >= 0 && slot < TEAM_SLOTS;
 const known = id => typeof id === 'string' && Object.hasOwn(CHARACTERS, id);
 
 export function teamError(save, ids) {
@@ -21,7 +22,7 @@ export function teamsOf(save) {
 }
 
 export function setTeam(save, slot, ids) {
-  if (!Number.isInteger(slot) || slot < 0 || slot >= TEAM_SLOTS || teamError(save, ids)) return save;
+  if (!validTeamSlot(slot) || teamError(save, ids)) return save;
   // ほかの枠はそのまま(新しい版のキャラが入った枠を消さないように)
   const raw = Array.isArray(save.teams) ? save.teams : [];
   const teams = Array.from({ length: Math.max(TEAM_SLOTS, raw.length) }, (_, i) => raw[i] ?? null);
@@ -30,7 +31,7 @@ export function setTeam(save, slot, ids) {
 }
 
 export function setActive(save, slot) {
-  if (!Number.isInteger(slot) || slot < 0 || slot >= TEAM_SLOTS) return save;
+  if (!validTeamSlot(slot)) return save;
   return { ...save, activeTeam: slot };
 }
 

@@ -1,6 +1,7 @@
 import { CHARACTERS, displayName } from '../data/characters.js';
 import { eventOf, countGachaPulls } from '../game/event.js';
-import { pull, banners, rateTable, RATES, PICKUP_SHARE, PICKUP_DAYS, PACK_RATE } from '../game/gacha.js';
+import { MANAGERS, GACHA_TEACHERS } from '../data/managers.js';
+import { pullTeacher, TEACHER_RATE, DUP_CANDY, pull, banners, rateTable, RATES, PICKUP_SHARE, PICKUP_DAYS, PACK_RATE } from '../game/gacha.js';
 import { SHARD_PER_STONE } from '../game/awaken.js';
 import { PULL_COST, ownedIds } from '../game/save.js';
 import { traitInfo } from './describe.js';
@@ -14,9 +15,20 @@ import { $, el, coin, rankTag } from './dom.js';
 import { isDevSite } from '../net/firebase-config.js';
 
 
+const teacherPortrait = id => portrait({ charId: 't-' + id, friend: id, name: MANAGERS[id].name, rank: '先生' });
+
 export function card(r, i) {   // 結果の札(画面の確認用に export)
+  if (r.kind === 'teacher') {
+    const c = el('div', 'gacha-card sr new');
+    const info = el('div', 'gc-info');
+    info.append(el('div', 'rk', '先生'), el('div', 'nm', MANAGERS[r.id].name), el('div', 'tag', 'NEW'));
+    c.append(teacherPortrait(r.id), info);
+    c.style.animationDelay = `${i * 80}ms`;
+    return c;
+  }
   if (r.kind === 'candy') {
     const c = el('div', 'gacha-card candy');
+    if (r.dup) c.append(el('div', 'nm', MANAGERS[r.dup].name));
     c.append(coin('飴', r.count, '×'));
     c.style.animationDelay = `${i * 80}ms`;
     return c;
@@ -44,12 +56,24 @@ export const fmtUntil = d => {
 };
 
 // ガチャ詳細: 「ガチャ説明」と「提供割合」の2つのタブ
-function showRates(b) {
+function showRates(b, details = false) {
+  const teacher = b.id === 'teacher';
   const ov = el('div', 'cd-overlay');
   const box = el('div', 'cd-box gd-box');
   const tabs = el('div', 'gd-tabs'), body = el('div', 'gd-body');
   const pk = b.pickup ? CHARACTERS[b.pickup] : null;
   const explain = () => {
+    if (teacher) {
+      body.replaceChildren(el('div', 'gd-h', '教師ガチャ'),
+        el('p', 'gd-p', `1回は星片 ${PULL_COST}、10回は星片 ${10 * PULL_COST}。毎回同じ確率で先生か飴1〜10個が出ます。`),
+        el('p', 'gd-p', `持っている先生が出たら飴${DUP_CANDY}個になります。`),
+        ...GACHA_TEACHERS.flatMap(id => {
+          const m = MANAGERS[id];
+          return [el('div', 'gd-h', m.name + ' ・ ' + m.subject), el('p', 'gd-p', '特性　' + m.trait.text),
+            el('p', 'gd-p', m.skill.name + '　' + m.skill.text)];
+        }));
+      return;
+    }
     const lines = [
       `「${b.name}」は、SSR・SR のキャラクターと飴が出るガチャです。`,
       ...(pk ? [`SSR が出たとき、${PICKUP_SHARE * 100}% の確率でピックアップの「${displayName(pk)}(SSR)」になります。`,
@@ -69,6 +93,16 @@ function showRates(b) {
     body.replaceChildren(el('div', 'gd-h', 'ガチャ概要'), ...lines.map(t => el('p', 'gd-p', '・' + t)));
   };
   const rates = () => {
+    if (teacher) {
+      body.replaceChildren(el('div', 'gd-h', '1回・10回共通'),
+        el('p', 'gd-p', `先生 ${TEACHER_RATE * 100}% ・ 飴 ${100 - TEACHER_RATE * 100}%`),
+        ...GACHA_TEACHERS.map(id => {
+          const row = el('div', 'gd-row');
+          row.append(el('span', 'gd-nm', MANAGERS[id].name), el('span', 'gd-rate', pct(100 * TEACHER_RATE / GACHA_TEACHERS.length)));
+          return row;
+        }));
+      return;
+    }
     const t = rateTable(b.pickup, b.srPickup, b.srShare, b.ssrRate);
     const head = (title, x) => {
       const d = el('div', 'gd-sum');
@@ -93,7 +127,7 @@ function showRates(b) {
   };
   const t1 = tab('ガチャ説明', explain), t2 = tab('提供割合', rates);
   tabs.append(el('div', 'gd-title', 'ガチャ詳細'), t1, t2);
-  t1.click();
+  (teacher && !details ? t2 : t1).click();
   const close = el('button', 'n-iconbtn cd-x');
   close.setAttribute('aria-label', '閉じる');
   close.append(icon('close'));
@@ -114,17 +148,25 @@ export function openGacha({ getSave, setSave, audio, canEdit = () => true, goTea
     $('gacha-banners').replaceChildren(...list.map(b => {
       const bt = el('button', 'gb-item' + (b.id === cur.id ? ' on' : '') + ' ' + b.id);
       const pic = el('div', 'gb-pic');
-      pic.append(portrait(unitOf(b.main), 'bust'));
+      pic.append(b.id === 'teacher' ? teacherPortrait(GACHA_TEACHERS[0]) : portrait(unitOf(b.main), 'bust'));
       bt.append(pic, el('div', 'gb-name', b.name), el('div', 'gb-until', b.until ? fmtUntil(b.until) : 'いつでも'));
       bt.onclick = () => { cur = b; audio?.playSe('se-tap'); drawBanner(); };
       return bt;
     }));
     const c = CHARACTERS[cur.main];
-    $('gs-pic').replaceChildren(portrait({ ...c, charId: cur.main }, 'bust'));
+    const teacher = cur.id === 'teacher';
+    document.querySelector('#gacha .gs-sure').hidden = teacher;
+    $('gs-pic').replaceChildren(teacher ? teacherPortrait(GACHA_TEACHERS[0]) : portrait({ ...c, charId: cur.main }, 'bust'));
     $('gs-banner').textContent = cur.name;
     $('gs-banner').className = 'gs-banner ' + cur.id;
     $('gs-until').textContent = cur.until ? fmtUntil(cur.until) : '';
     const ch = $('gs-char');
+    if (teacher) {
+      ch.replaceChildren(el('b', null, GACHA_TEACHERS.length + '人の先生'));
+      $('gs-desc').textContent = `先生 ${TEACHER_RATE * 100}%・飴 ${100 - TEACHER_RATE * 100}%。持っている先生は飴${DUP_CANDY}個に変わります。`;
+      fitPanel();
+      return;
+    }
     ch.replaceChildren(rankTag(c.rank), el('b', null, displayName(c)));
     const tr = traitInfo(c.trait);
     $('gs-desc').textContent = cur.srPickup
@@ -168,7 +210,8 @@ export function openGacha({ getSave, setSave, audio, canEdit = () => true, goTea
     const before = cur.pickup;
     drawBanner();
     if (cur.pickup !== before) { closeResults(); toast('ガチャが入れ替わりました。確かめてから、もう一度押してください'); return; }   // 切り替わった: 新しいガチャを見てから引き直してもらう
-    const r = pull(getSave(), times, Math.random, { pickup: cur.pickup, srPickup: cur.srPickup, srShare: cur.srShare, ssrRate: cur.ssrRate });
+    const r = cur.id === 'teacher' ? pullTeacher(getSave(), times, Math.random)
+      : pull(getSave(), times, Math.random, { pickup: cur.pickup, srPickup: cur.srPickup, srShare: cur.srShare, ssrRate: cur.ssrRate });
     if (!r.results) return;
     // 限定ガチャはイベントのミッション(限定ガチャを引く)に数える
     const ev = cur.ev ? eventOf(cur.ev) : null;
@@ -210,7 +253,7 @@ export function openGacha({ getSave, setSave, audio, canEdit = () => true, goTea
   $('gacha-10').onclick = () => ask(10);
   $('gacha-result-close').onclick = closeResults;
   $('gacha-result-teams').onclick = () => { closeResults(); audio?.playSe('se-tap'); goTeams?.(); };
-  $('gs-get').onclick = () => showCharDetail(cur.main, null, { max: true, title: '獲得詳細', choices: [cur.main, cur.pickup, cur.srPickup].filter((id, i, a) => id && a.indexOf(id) === i) });
+  $('gs-get').onclick = () => cur.id === 'teacher' ? showRates(cur, true) : showCharDetail(cur.main, null, { max: true, title: '獲得詳細', choices: [cur.main, cur.pickup, cur.srPickup].filter((id, i, a) => id && a.indexOf(id) === i) });
   $('gs-rates').onclick = () => showRates(cur);
   $('gacha-result-ov').hidden = true;
   $('gacha-results').replaceChildren();

@@ -15,7 +15,8 @@ const FLY_MS = 380, LAND_GAP = 70, LAND_MS = 320;
 // 山札の厚み(重ねる札の枚数)。10枚飛んでも束は残る(ユーザーの指示: まだ SSR が眠っていたかもと思えるように)
 const DECK_LAYERS = 9;
 // 一気にめくるときの次の札までの間。SR は光(350ms)を待つ
-export const flipDelay = tier => tier === 'SR' ? 650 : 200;
+const glows = tier => tier === 'SR' || tier === 'teacher';
+export const flipDelay = tier => glows(tier) ? 650 : 200;
 
 export function startReveal({ box, results, plan, audio, makeCard, onAgain, onDone }) {
   const ov = $('gacha-result-ov'), skip = $('gacha-skip');
@@ -135,14 +136,14 @@ export function startReveal({ box, results, plan, audio, makeCard, onAgain, onDo
 
   async function next(i, all) {
     phase = 'flipping';
-    const { tier } = plan.cards[i];
+    const tier = results[i].kind === 'teacher' ? 'teacher' : plan.cards[i].tier;
     const slot = slots[i];
     if (tier === 'SSR') {
       await ssrShow({ layer: $('app'), charId: results[i].charId, audio, signal });
       if (signal.aborted) return;
     }
     // SR は最初の350msで光を走らせ、残りの150msでめくる。
-    if (tier === 'SR') { slot.classList.add('charged'); audio?.playSe('se-gacha-sr'); }
+    if (glows(tier)) { slot.classList.add('charged'); audio?.playSe('se-gacha-sr'); }
     slot.classList.add('open');
     audio?.playSe('se-card-flip');
     slot.removeAttribute('tabindex');
